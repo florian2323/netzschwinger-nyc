@@ -2,6 +2,7 @@
 // Aufruf: node scripts/nyc-fetch.mjs [--neu]   schreibt data/nyc/raw.json; vorhandene Datei bleibt ohne --neu.
 // Eine Abfrage reicht (etwa 10000 Gebaeude, unter einer Minute); Hoehe height_roof in Fuss.
 import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { toLatLon } from './osm-geo.mjs';
 
 const URL = 'https://data.cityofnewyork.us/resource/5zhs-2jue.json';
@@ -29,11 +30,13 @@ async function fetchAll() {
   return res.json();
 }
 
-if (existsSync(FILE) && !process.argv.includes('--neu')) {
-  console.log(`${FILE} ist schon da (--neu laedt neu).`);
-} else {
-  const list = await fetchAll();
-  mkdirSync('data/nyc', { recursive: true });
-  writeFileSync(FILE, `${JSON.stringify(list)}\n`);
-  console.log(`${FILE}: ${list.length} Gebaeude.`);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (existsSync(FILE) && !process.argv.includes('--neu')) {
+    console.log(`${FILE} ist schon da (--neu laedt neu).`);
+  } else {
+    const list = await fetchAll();
+    mkdirSync('data/nyc', { recursive: true });
+    writeFileSync(FILE, `${JSON.stringify(list)}\n`);
+    console.log(`${FILE}: ${list.length} Gebaeude.`);
+  }
 }

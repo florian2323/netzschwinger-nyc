@@ -2,7 +2,7 @@
 
 Gilt, wenn: Gebäude einer Kachel aus OpenStreetMap ins Spiel kommen oder neu geladen werden.
 
-Seit 2026-11-30 ist NYC Open Data die Hauptquelle (`npm run nyc`: holen, umrechnen, prüfen; Regeln oben in `scripts/nyc-convert.mjs`). Aus OSM kommt nur noch das Empire State Building (Kachel 0_0, mit Stufen und Antenne).
+Seit 2026-11-30 ist NYC Open Data die Hauptquelle (`npm run nyc`: holen, umrechnen, prüfen; Regeln oben in `scripts/nyc-convert.mjs`). Aus OSM kommt nur noch das Empire State Building (Kachel 0_0, mit Stufen und Antenne). Dächer und Boden zeigen ein Luftbild (`npm run ortho`, `src/world/ortho.js`).
 
 ## Eingabe
 Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das Empire State Building). `--alle` für alle fehlenden Kacheln.
