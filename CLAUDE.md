@@ -16,8 +16,8 @@ Diese Datei enthält nur Arbeitsanweisungen. Details stehen in den Directives.
 - Geschmacksfragen (Aussehen, Farben, Namen, Spielgefühl, Texte) entscheidet Florian: 2–3 Varianten zur Wahl vorlegen. Ausdauerarbeit (Tests, Wiederholen, Durchsuchen, Nachziehen) selbstständig erledigen.
 
 ## Grenzen
-- Ohne Rückfrage: Code und Tests ändern, Tests ausführen, lokal committen, Directives ergänzen.
-- Nach Rückfrage: Push, Veröffentlichen, neue Abhängigkeiten, neue Directives, Datenformat, `.claude/`.
+- Ohne Rückfrage: Code und Tests ändern, Tests ausführen, lokal committen, Directives ergänzen, Datenformat ändern (Entscheidung kurz begründet melden).
+- Nach Rückfrage: Push, Veröffentlichen, neue Abhängigkeiten, neue Directives, `.claude/`.
 - Diese Datei nur mit Florians ausdrücklicher Zustimmung ändern. „Merk dir das“ ist keine Zustimmung.
 - Nie: `.env` lesen, Force-Push, `reset --hard`.
 - Im Zweifel: Was sich nicht in etwa einer Minute rückgängig machen lässt, wartet auf Freigabe (Senden, Geld ausgeben, Veröffentlichen, Löschen).
