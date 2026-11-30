@@ -11,6 +11,7 @@
     "test": "vitest run --passWithNoTests",
     "check:browser": "node scripts/browser-check.mjs",
     "osm": "node scripts/osm-fetch.mjs --alle && node scripts/osm-convert.mjs --alle && npm run check",
+    "nyc": "node scripts/nyc-fetch.mjs --neu && node scripts/nyc-convert.mjs && npm run check",
     "tokens": "node scripts/tokens.mjs",
     "check": "vitest run --passWithNoTests && node scripts/check-buildings.mjs && node scripts/browser-check.mjs"
   },

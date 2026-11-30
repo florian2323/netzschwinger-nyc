@@ -1,0 +1,80 @@
+// Rechnet die NYC-Gebaeudeumrisse in Quader im eigenen Format um (siehe directives/code.md).
+// Aufruf: node scripts/nyc-convert.mjs   liest data/nyc/raw.json, schreibt data/nyc/buildings.json.
+// Regeln:
+// - Aeusserer Ring des Umrisses -> Rechtecke auf dem gemeinsamen 1-m-Raster (rectangles aus osm-convert.mjs); Hoefe werden gefuellt.
+// - Hoehe height_roof (Fuss) in Meter; ein Gebaeude ist ein Block vom Boden bis zum Dach (keine Stufen).
+// - Es bleibt, wessen Mitte im Kachelraster liegt (wie bei den OSM-Kacheln).
+// - Ueberlagern sich zwei Umrisse schon in den Quelldaten, behaelt das hoehere Gebaeude die Flaeche;
+//   die ueberlappenden Stuecke des niedrigeren fallen weg und werden gemeldet.
+// - Das Empire State Building fehlt hier: es kommt mit Stufen und Antenne aus OSM (data/osm/0_0.json).
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { toLocal, TILE_SIZE, TILE_RANGE } from './osm-geo.mjs';
+import { rectangles, formatBuildings } from './osm-convert.mjs';
+
+const FEET = 0.3048;
+export const ESB_BIN = '1015862';
+const GRID_HALF = (TILE_RANGE + 0.5) * TILE_SIZE; // 625 m
+const round = (v) => Math.round(v * 10) / 10;
+const OVERLAP_TOLERANCE = 1; // m, wie in scripts/check-buildings.mjs
+const ALWAYS_RASTER = 2; // immer aufs 1-m-Raster: ein ganzes Rechteck ragt bei schraegen Gebaeuden bis 6 m in den Nachbarn
+
+export function convert(raw) {
+  const problems = [];
+  const result = [];
+  for (const f of raw) {
+    if (f.bin === ESB_BIN) continue;
+    const label = `bin ${f.bin}`;
+    const ring = f.the_geom?.coordinates?.[0]?.[0];
+    if (!ring || ring.length < 4) { problems.push(`${label}: kein Grundriss`); continue; }
+    const height = Number(f.height_roof) * FEET;
+    if (!(height > 0)) { problems.push(`${label}: ohne Hoehe`); continue; }
+    const poly = ring.slice(0, -1).map(([lon, lat]) => toLocal(lat, lon));
+    const xs = poly.map((p) => p.x);
+    const zs = poly.map((p) => p.z);
+    const center = { x: xs.reduce((a, b) => a + b) / xs.length, z: zs.reduce((a, b) => a + b) / zs.length };
+    if (Math.abs(center.x) >= GRID_HALF || Math.abs(center.z) >= GRID_HALF) continue;
+    const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+    const boxes = rectangles(poly, box, ALWAYS_RASTER).map((r) => ({
+      x: round((r.minX + r.maxX) / 2), z: round((r.minZ + r.maxZ) / 2), width: round(r.maxX - r.minX), depth: round(r.maxZ - r.minZ),
+      height: round(height), source: 'nyc',
+    }));
+    if (boxes.length === 0) { problems.push(`${label}: Grundriss kleiner als das 1-m-Raster`); continue; }
+    boxes.forEach((b, n) => result.push({ id: boxes.length === 1 ? `nyc${f.bin}` : `nyc${f.bin}-${n + 1}`, ...b }));
+  }
+  const kept = withoutOverlaps(result, problems);
+  kept.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return { buildings: kept, problems };
+}
+
+const BUCKET = 50; // m, grobes Raster, damit nur nahe Quader verglichen werden
+
+function withoutOverlaps(list, problems) {
+  const kept = [];
+  const buckets = new Map();
+  const group = (id) => id.replace(/-\d+$/, '');
+  const keys = (b) => {
+    const out = [];
+    for (let i = Math.floor((b.x - b.width / 2) / BUCKET); i <= Math.floor((b.x + b.width / 2) / BUCKET); i++) {
+      for (let k = Math.floor((b.z - b.depth / 2) / BUCKET); k <= Math.floor((b.z + b.depth / 2) / BUCKET); k++) out.push(`${i},${k}`);
+    }
+    return out;
+  };
+  for (const b of [...list].sort((p, q) => q.height - p.height || (p.id < q.id ? -1 : 1))) {
+    const near = keys(b).flatMap((key) => buckets.get(key) ?? []);
+    const hit = near.find((k) => group(k.id) !== group(b.id)
+      && (k.width + b.width) / 2 - Math.abs(k.x - b.x) > OVERLAP_TOLERANCE
+      && (k.depth + b.depth) / 2 - Math.abs(k.z - b.z) > OVERLAP_TOLERANCE);
+    if (hit) { problems.push(`${b.id}: liegt in ${hit.id} (Umrisse ueberlagern sich in den Quelldaten), weggelassen`); continue; }
+    kept.push(b);
+    for (const key of keys(b)) buckets.set(key, [...(buckets.get(key) ?? []), b]);
+  }
+  return kept;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { buildings, problems } = convert(JSON.parse(readFileSync('data/nyc/raw.json', 'utf8')));
+  writeFileSync('data/nyc/buildings.json', formatBuildings(buildings));
+  console.log(`data/nyc/buildings.json: ${buildings.length} Quader, ${problems.length} Probleme`);
+  for (const p of problems) console.log(`  - ${p}`);
+}

@@ -45,10 +45,11 @@ function inside(p, poly) {
 
 const area = (poly) => Math.abs(poly.reduce((sum, p, i) => { const q = poly[(i + 1) % poly.length]; return sum + p.x * q.z - q.x * p.z; }, 0)) / 2;
 
-// Rechtecke { minX, maxX, minZ, maxZ } fuer einen Grundriss: das umschliessende Rechteck oder eine Zerlegung
-export function rectangles(poly, box) {
+// Rechtecke { minX, maxX, minZ, maxZ } fuer einen Grundriss: das umschliessende Rechteck oder eine Zerlegung.
+// minFill > 1 zerlegt immer; dann ueberschneiden sich Nachbarn nie (jede Rasterzelle gehoert hoechstens einem Grundriss).
+export function rectangles(poly, box, minFill = MIN_FILL) {
   const boxArea = (box.maxX - box.minX) * (box.maxZ - box.minZ);
-  if (area(poly) >= MIN_FILL * boxArea) return [box];
+  if (area(poly) >= minFill * boxArea) return [box];
   const x0 = Math.floor(box.minX / CELL);
   const x1 = Math.ceil(box.maxX / CELL);
   const done = [];

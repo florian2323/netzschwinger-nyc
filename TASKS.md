@@ -45,9 +45,9 @@ Ablauf nach `directives/pilot.md`: eine Kachel komplett, danach übernimmt das S
   - Fertig, wenn: Rohdaten der Kachel mit dem Empire State Building liegen im Repo; Quellenangabe (ODbL) in der README.
 - [x] **14. Umrechnen:** (2026-11-30; 188 Quader; unregelmäßige Grundrisse in Rechtecke zerlegt; Empire State Building laut OSM: Dach 390 m, Antenne 443 m) `scripts/osm-convert.mjs` macht aus Rohdaten Quader im eigenen Format (`source: "osm"`): Meter um das Empire State Building, Achsen am Straßenraster von Manhattan ausgerichtet, Höhe aus `height` oder `building:levels`, Gebäudeteile gestapelt über `min_height`.
   - Fertig, wenn: Referenzdatei der Pilot-Kachel (Golden File) und Tests: gute Rohdaten ergeben sie, kaputte (ohne Höhe, ohne Umriss) werden gemeldet; Empire State Building etwa 381 m.
-- [ ] **15. Einbauen:** (Code 2026-11-30, 615c334; offen: Florian von Hand) Spiel lädt die OSM-Kacheln statt der geschätzten Gebäude; Start und Durchlauf A bis Z passen sich an.
+- [x] **15. Einbauen:** (2026-11-30, 615c334; Florian ist geschwungen) Spiel lädt die OSM-Kacheln statt der geschätzten Gebäude; Start und Durchlauf A bis Z passen sich an.
   - Fertig, wenn: `npm run check` grün, Florian ist von Hand geschwungen.
-- [ ] **16. Übergabe:** ⛔ PROBLEME.md 2026-11-30. (Directive `directives/osm-kachel.md` steht seit 24857be) Die übrigen Kacheln des Bodens (1250 × 1250 m) laufen nur noch über die Skripte.
+- [x] **16. Übergabe:** (2026-11-30; statt 25 OSM-Kacheln eine Abfrage bei NYC Open Data, 4310 Quader; Empire State Building bleibt aus OSM; `npm run nyc`) Die übrigen Kacheln des Bodens (1250 × 1250 m) laufen nur noch über die Skripte.
   - Fertig, wenn: alle 25 Kacheln drin, ohne Handarbeit, `npm run check` grün.
 
 ## Später (noch nicht zerlegen)

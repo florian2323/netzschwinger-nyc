@@ -2,6 +2,8 @@
 
 Gilt, wenn: Gebäude einer Kachel aus OpenStreetMap ins Spiel kommen oder neu geladen werden.
 
+Seit 2026-11-30 ist NYC Open Data die Hauptquelle (`npm run nyc`: holen, umrechnen, prüfen; Regeln oben in `scripts/nyc-convert.mjs`). Aus OSM kommt nur noch das Empire State Building (Kachel 0_0, mit Stufen und Antenne).
+
 ## Eingabe
 Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das Empire State Building). `--alle` für alle fehlenden Kacheln.
 
@@ -25,5 +27,6 @@ Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das 
 
 ## Learnings
 - Bessere Quelle für Umrisse und Höhen: NYC Open Data „Building Footprints“ (`https://data.cityofnewyork.us/resource/5zhs-2jue.json`, Abfrage `$where=within_box(the_geom, …)`, Höhe `height_roof` in Fuß). Ganzes Gebiet in einer Abfrage (1.713 Gebäude, 14 s), Höhe bei jedem Gebäude, aber keine Gebäudeteile (keine Stufen, keine Antenne). Overpass brauchte für 8 von 25 Kacheln über 20 min (2026-11-30).
+- Überschneidungen benachbarter Gebäude kamen von der Abkürzung „Grundriss füllt ≥ 95 % → ganzes Rechteck“: bei schrägen Gebäuden ragen die Ecken bis 6 m in den Nachbarn. Immer aufs gemeinsame 1-m-Raster zerlegen, dann gehört jede Zelle höchstens einem Gebäude (27 → 0 Überschneidungen bis auf echte Überlagerungen der Quelldaten).
 - Die Overpass-Server sind kostenlos und oft ausgelastet (502, Timeout, XML-Fehlerseite statt JSON); das Skript wechselt den Server und wiederholt.
 - Das Straßenraster von Manhattan steht 29° östlich von Nord; an den Gebäudekanten der Kachel 0_0 nachgemessen (mittlere Abweichung −0,15°).

@@ -13,4 +13,6 @@ npm run dev
 Technik: Three.js, Vite, Vitest.
 
 ## Daten
-Gebäude: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende, verfügbar unter der [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). Die Rohdaten liegen in `data/osm/raw/`, umgerechnet von `scripts/osm-convert.mjs`.
+Gebäude: [NYC Open Data, Building Footprints](https://data.cityofnewyork.us/Housing-Development/Building-Footprints/5zhs-2jue) (Stadt New York), umgerechnet von `scripts/nyc-convert.mjs`.
+
+Empire State Building: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende, verfügbar unter der [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). Rohdaten in `data/osm/raw/`, umgerechnet von `scripts/osm-convert.mjs`.

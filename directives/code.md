@@ -4,7 +4,7 @@ Gilt, wenn: `src/` oder `tests/` geändert wird.
 
 ## Konventionen
 - Einheiten: Meter und Sekunden. Ursprung (0, 0, 0) ist der Fuß des Empire State Building, y zeigt nach oben.
-- Gebäude (`data/osm/<kachel>.json` fürs Spiel, `tests/fixtures/simple-city.json` als einfache Teststadt): `x`, `z` sind die Mitte der Grundfläche; `base` (optional, Standard 0) ist die Höhe, auf der der Quader beginnt; `height` seine eigene Höhe; `source` sagt, woher die Maße stammen (`estimate` = geschätzt, `osm` = OpenStreetMap). Teile eines gestapelten Gebäudes heißen `<gebäude>-<n>` (z. B. `esb-1` bis `esb-4`, `osm34633854-12`), Einzelgebäude enden nicht auf `-<zahl>` (z. B. `m01`, `osm265260794`). Überlappung bis 1 m ist erlaubt (gemeinsame Wände). Prüfen: `node scripts/check-buildings.mjs [datei ...]`.
+- Gebäude (`data/osm/<kachel>.json` fürs Spiel, `tests/fixtures/simple-city.json` als einfache Teststadt): `x`, `z` sind die Mitte der Grundfläche; `base` (optional, Standard 0) ist die Höhe, auf der der Quader beginnt; `height` seine eigene Höhe; `source` sagt, woher die Maße stammen (`estimate` = geschätzt, `osm` = OpenStreetMap, `nyc` = NYC Open Data). Teile eines gestapelten Gebäudes heißen `<gebäude>-<n>` (z. B. `esb-1` bis `esb-4`, `osm34633854-12`), Einzelgebäude enden nicht auf `-<zahl>` (z. B. `m01`, `osm265260794`). Überlappung bis 1 m ist erlaubt (gemeinsame Wände). Prüfen: `node scripts/check-buildings.mjs [datei ...]`.
 - Bezeichner, Dateinamen und JSON-Schlüssel englisch und ASCII; Texte für Menschen deutsch.
 - ES-Module, eine Datei hat eine Aufgabe. Keine Abstraktionen auf Vorrat.
 - Physik (`src/physics/`) als reine Funktionen: bekommt Zustand und Zeitschritt, gibt den neuen Zustand zurück, kennt die Szene nicht. So bleibt sie testbar.
