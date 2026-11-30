@@ -50,8 +50,24 @@ Ablauf nach `directives/pilot.md`: eine Kachel komplett, danach übernimmt das S
 - [x] **16. Übergabe:** (2026-11-30; statt 25 OSM-Kacheln eine Abfrage bei NYC Open Data, 4310 Quader; Empire State Building bleibt aus OSM; `npm run nyc`) Die übrigen Kacheln des Bodens (1250 × 1250 m) laufen nur noch über die Skripte.
   - Fertig, wenn: alle 25 Kacheln drin, ohne Handarbeit, `npm run check` grün.
 
+## Woche 5: Schön und spielbar
+
+Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentlich spielbar. 🎨 = Florian wählt aus Varianten.
+
+- [ ] **17. Eine Zeichnung für alle Gebäude:** `src/world/buildings.js` baut die über 4000 Quader als ein `InstancedMesh` statt als einzelne Meshes (eine Zeichnung statt Tausender).
+  - Fertig, wenn: Test prüft Anzahl, Lage und Größe der Instanzen gegen die Daten; `npm run check` grün; Screenshot unverändert.
+- [ ] **18. Kamera bleibt draußen:** Das Auge (1,8 m über den Füßen) gerät nie in einen Quader, auch nicht beim Schwingen unter Vorsprünge oder dicht an Fassaden; sonst sieht man die dunkle Unterseite gestapelter Quader.
+  - Fertig, wenn: Test spielt Schwünge unter einen Vorsprung und an eine Wand und prüft nach jedem Schritt, dass das Auge in keinem Quader liegt; bisherige Tests grün.
+- [ ] **19. 🎨 Fassaden zur Wahl:** 3 Varianten für Gebäudefarben und Fenster im Abendrot (z. B. warmer Stein mit hellen Fenstern, dunkles Glas mit Lichtreflex, je Gebäude leicht andere Töne), als Screenshots von derselben Stelle.
+  - Fertig, wenn: drei Screenshots liegen vor, Florian hat gewählt.
+- [ ] **20. Gewählte Fassade umsetzen:** Variante aus Task 19 für alle Gebäude, ohne Bildrate spürbar zu senken.
+  - Fertig, wenn: `npm run check` grün, Screenshot zeigt die Wahl, Florian hat sie im Spiel gesehen.
+- [ ] **21. Auf GitHub Pages:** Vite für den Unterordner `/netzschwinger-nyc/` einstellen, Workflow baut bei jedem Push auf `main` und veröffentlicht. Vor dem ersten Veröffentlichen fragen.
+  - Fertig, wenn: das Spiel läuft unter https://florian2323.github.io/netzschwinger-nyc/ ohne Konsolenfehler.
+- [ ] **22. 🎨 README fürs Portfolio:** Screenshot, Steuerung, Link zum Spiel, kurz wie es entstand (Directives, Skripte, Agenten-Läufe). Text als Entwurf an Florian.
+  - Fertig, wenn: Florian hat den Text freigegeben.
+
 ## Später (noch nicht zerlegen)
 
-- Kamera kommt nicht in Gebäude (von innen sieht man sonst die dunkle Unterseite gestapelter Quader als schwarzes Quadrat am Himmel)
-- Aussehen: Fenster, Farben, Licht (Geschmack: Florian wählt aus Varianten)
-- Deploy auf GitHub Pages, README fürs Portfolio
+- Spielziel (z. B. Punkte, Zeitrennen von Dach zu Dach)
+- Ton
