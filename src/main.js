@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createBuildings } from './world/buildings.js';
 import { buildings, startPoint, GROUND_SIZE } from './world/city.js';
 import { createSky } from './world/sky.js';
+import { createGrid } from './world/grid.js';
 import { createControls } from './player/controls.js';
 import { update, PHYSICS_DT } from './player/movement.js';
 import { findAnchor } from './player/web.js';
@@ -10,6 +11,8 @@ import { findAnchor } from './player/web.js';
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
 const START = startPoint();
 const MAX_DT = 0.1; // s, groessere Spruenge (z. B. nach Tab-Wechsel) werden gekappt
+const NEAR = 10; // m, so weit um die Figur sucht die Physik je Schritt nach Gebaeuden (ein Schritt ist hoechstens etwa 1 m)
+const near = createGrid(buildings);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
@@ -80,7 +83,7 @@ renderer.setAnimationLoop(() => {
   pending += Math.min(clock.getDelta(), MAX_DT);
   const input = readInput();
   while (pending >= PHYSICS_DT) {
-    player = update(player, input, PHYSICS_DT, buildings, START, rope);
+    player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope);
     if (player.restarted) rope = null;
     pending -= PHYSICS_DT;
   }

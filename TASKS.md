@@ -54,7 +54,7 @@ Ablauf nach `directives/pilot.md`: eine Kachel komplett, danach übernimmt das S
 
 Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentlich spielbar. 🎨 = Florian wählt aus Varianten.
 
-- [ ] **17. Eine Zeichnung für alle Gebäude:** `src/world/buildings.js` baut die über 4000 Quader als ein `InstancedMesh` statt als einzelne Meshes (eine Zeichnung statt Tausender).
+- [x] **17. Eine Zeichnung für alle Gebäude:** (2026-11-30; dazu Raster `src/world/grid.js`: Physik und Gebäudeprüfung vergleichen nur Nachbarn) `src/world/buildings.js` baut die über 4000 Quader als ein `InstancedMesh` statt als einzelne Meshes (eine Zeichnung statt Tausender).
   - Fertig, wenn: Test prüft Anzahl, Lage und Größe der Instanzen gegen die Daten; `npm run check` grün; Screenshot unverändert.
 - [ ] **18. Kamera bleibt draußen:** Das Auge (1,8 m über den Füßen) gerät nie in einen Quader, auch nicht beim Schwingen unter Vorsprünge oder dicht an Fassaden; sonst sieht man die dunkle Unterseite gestapelter Quader.
   - Fertig, wenn: Test spielt Schwünge unter einen Vorsprung und an eine Wand und prüft nach jedem Schritt, dass das Auge in keinem Quader liegt; bisherige Tests grün.

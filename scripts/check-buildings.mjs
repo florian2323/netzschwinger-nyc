@@ -2,6 +2,7 @@
 // Aufruf: node scripts/check-buildings.mjs [datei ...]   (Standard: tests/fixtures/simple-city.json), Exit 1 bei Fehlern.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { createGrid } from '../src/world/grid.js';
 
 const NUMBER_KEYS = ['x', 'z', 'width', 'depth', 'height'];
 const POSITIVE_KEYS = ['width', 'depth', 'height'];
@@ -37,11 +38,15 @@ export function buildingErrors(list) {
 }
 
 // Grundflaechen verschiedener Gebaeude duerfen sich nicht ueberschneiden (Beruehren und bis 1 m Ueberlappung erlaubt).
+// Verglichen werden nur Nachbarn aus dem Raster (src/world/grid.js), sonst dauert es bei Tausenden Quadern Sekunden.
 function overlapErrors(list) {
   const errors = [];
+  const near = createGrid(list);
+  const index = new Map(list.map((b, i) => [b, i]));
   for (let i = 0; i < list.length; i++) {
-    for (let j = i + 1; j < list.length; j++) {
-      const a = list[i];
+    const a = list[i];
+    const others = near(a.x, a.z, Math.max(a.width, a.depth) / 2).map((b) => index.get(b)).filter((j) => j > i).sort((p, q) => p - q);
+    for (const j of others) {
       const b = list[j];
       if (groupOf(a.id) === groupOf(b.id)) continue;
       const overlapX = (a.width + b.width) / 2 - Math.abs(a.x - b.x) > OVERLAP_TOLERANCE;

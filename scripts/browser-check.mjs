@@ -70,7 +70,7 @@ try {
 } finally {
   chrome.kill();
   await server.close();
-  setTimeout(() => rmSync(profile, { recursive: true, force: true }), 500);
+  setTimeout(() => rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }), 500); // Chrome schreibt beim Beenden noch kurz ins Profil (macOS)
 }
 
 console.log(`Seite: ${url}`);
