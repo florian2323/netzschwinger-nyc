@@ -4,7 +4,7 @@ import { top } from '../player/movement.js';
 import osmCenter from '../../data/osm/0_0.json';
 import nyc from '../../data/nyc/buildings.json';
 
-export const GROUND_SIZE = 1400; // m, 5 x 5 Kacheln zu je 250 m plus Rand: Randgebaeude gehoeren zur Kachel ihrer Mitte und ragen darueber
+export const GROUND_SIZE = 2400; // m, 9 x 9 Kacheln zu je 250 m plus Rand: Randgebaeude gehoeren zur Kachel ihrer Mitte und ragen darueber
 export const ESB_ID = 'osm34633854'; // Empire State Building in OSM
 
 const isEsb = (b) => b.id === ESB_ID || b.id.startsWith(`${ESB_ID}-`);

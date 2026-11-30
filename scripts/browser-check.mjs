@@ -68,9 +68,11 @@ try {
   writeFileSync(SHOT, Buffer.from(shot.data, 'base64'));
   ws.close();
 } finally {
+  const exited = new Promise((r) => chrome.once('exit', r));
   chrome.kill();
+  await exited; // erst aufraeumen, wenn Chrome nicht mehr ins Profil schreibt (sonst ENOTEMPTY auf macOS)
   await server.close();
-  setTimeout(() => rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }), 500); // Chrome schreibt beim Beenden noch kurz ins Profil (macOS)
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* Profil im Temp-Ordner, raeumt das System auf */ }
 }
 
 console.log(`Seite: ${url}`);

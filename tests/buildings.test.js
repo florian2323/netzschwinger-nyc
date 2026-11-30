@@ -33,7 +33,7 @@ describe('Pruefung erkennt kaputte Daten', () => {
   });
 
   it('Gebaeude ausserhalb des Bodens', () => {
-    expect(broken((l) => { l[0].x = 690; })).toContain(`Eintrag 0 (${buildings[0].id}): ragt in x ueber den Boden hinaus`);
+    expect(broken((l) => { l[0].x = 1250; })).toContain(`Eintrag 0 (${buildings[0].id}): ragt in x ueber den Boden hinaus`);
   });
 
   it('Ueberschneidung am Boden', () => {

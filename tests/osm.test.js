@@ -91,7 +91,7 @@ describe('Hilfsfunktionen', () => {
 
   it('Kachelnamen', () => {
     expect(parseTile('-1_2')).toMatchObject({ minX: -375, maxX: -125, minZ: 375, maxZ: 625 });
-    expect(() => parseTile('3_0')).toThrow();
+    expect(() => parseTile('5_0')).toThrow();
     expect(() => parseTile('a')).toThrow();
   });
 });

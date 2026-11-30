@@ -44,7 +44,7 @@ window.netzschwinger = {
   release,
 };
 
-createSky(scene, 4000); // innerhalb der Sichtweite der Kamera (5000 m)
+const sky = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
 
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE),
@@ -88,6 +88,7 @@ renderer.setAnimationLoop(() => {
     pending -= PHYSICS_DT;
   }
   camera.position.set(player.x, player.y + EYE_HEIGHT, player.z);
+  sky.position.copy(camera.position);
   drawWeb();
   renderer.render(scene, camera);
 });

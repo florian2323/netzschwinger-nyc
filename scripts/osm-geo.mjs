@@ -4,7 +4,7 @@
 export const ORIGIN = { lat: 40.748440, lon: -73.985664 };
 export const GRID_ANGLE_DEG = 29;
 export const TILE_SIZE = 250; // m
-export const TILE_RANGE = 2; // Kacheln -2..2 in x und z, also 5 x 5
+export const TILE_RANGE = 4; // Kacheln -4..4 in x und z, also 9 x 9 (2250 m)
 
 const R = 6371000; // Erdradius in m; fuer wenige Kilometer genau genug
 const RAD = Math.PI / 180;

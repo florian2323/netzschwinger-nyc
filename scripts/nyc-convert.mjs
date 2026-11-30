@@ -14,7 +14,7 @@ import { rectangles, formatBuildings } from './osm-convert.mjs';
 
 const FEET = 0.3048;
 export const ESB_BIN = '1015862';
-const GRID_HALF = (TILE_RANGE + 0.5) * TILE_SIZE; // 625 m
+const GRID_HALF = (TILE_RANGE + 0.5) * TILE_SIZE; // 1125 m
 const round = (v) => Math.round(v * 10) / 10;
 const OVERLAP_TOLERANCE = 1; // m, wie in scripts/check-buildings.mjs
 const ALWAYS_RASTER = 2; // immer aufs 1-m-Raster: ein ganzes Rechteck ragt bei schraegen Gebaeuden bis 6 m in den Nachbarn

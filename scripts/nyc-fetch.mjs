@@ -1,11 +1,11 @@
 // Laedt die Gebaeudeumrisse der Stadt New York (NYC Open Data, "Building Footprints") fuer den ganzen Boden.
 // Aufruf: node scripts/nyc-fetch.mjs [--neu]   schreibt data/nyc/raw.json; vorhandene Datei bleibt ohne --neu.
-// Eine Abfrage reicht (etwa 2000 Gebaeude, wenige Sekunden); Hoehe height_roof in Fuss.
+// Eine Abfrage reicht (etwa 10000 Gebaeude, unter einer Minute); Hoehe height_roof in Fuss.
 import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { toLatLon } from './osm-geo.mjs';
 
 const URL = 'https://data.cityofnewyork.us/resource/5zhs-2jue.json';
-const HALF = 700; // m, wie GROUND_HALF in scripts/check-buildings.mjs
+const HALF = 1200; // m, wie GROUND_HALF in scripts/check-buildings.mjs
 const FILE = 'data/nyc/raw.json';
 
 // Umschliessendes Laenge/Breite-Rechteck des (gedrehten) Bodens
