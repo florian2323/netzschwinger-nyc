@@ -37,9 +37,21 @@ Ziel: einmal komplett belegt, dass der Kern trägt, bevor die Stadt wächst.
 - [x] **12. Durchlauf A bis Z:** (2026-11-30; Test grün, Florian hat es selbst geschafft) Test spielt eine feste Eingabe ab: vom Empire State Building Faden schießen, schwingen, lösen, auf einem anderen Dach landen. Dazu von Hand gespielt.
   - Fertig, wenn: Test grün, und Florian hat es selbst geschafft.
 
+## Woche 4: OSM-Pilot (echte Gebäude)
+
+Ablauf nach `directives/pilot.md`: eine Kachel komplett, danach übernimmt das Skript die übrigen.
+
+- [x] **13. Rohdaten holen:** (2026-11-30; Kachel 0_0, 90 Elemente; Overpass-Server oft ausgelastet, Skript wechselt Server und wiederholt) `scripts/osm-fetch.mjs <kachel>` lädt Gebäude und Gebäudeteile einer Kachel (250 × 250 m) über die Overpass-API nach `data/osm/raw/`. Vorhandene Dateien werden nicht neu geladen.
+  - Fertig, wenn: Rohdaten der Kachel mit dem Empire State Building liegen im Repo; Quellenangabe (ODbL) in der README.
+- [x] **14. Umrechnen:** (2026-11-30; 188 Quader; unregelmäßige Grundrisse in Rechtecke zerlegt; Empire State Building laut OSM: Dach 390 m, Antenne 443 m) `scripts/osm-convert.mjs` macht aus Rohdaten Quader im eigenen Format (`source: "osm"`): Meter um das Empire State Building, Achsen am Straßenraster von Manhattan ausgerichtet, Höhe aus `height` oder `building:levels`, Gebäudeteile gestapelt über `min_height`.
+  - Fertig, wenn: Referenzdatei der Pilot-Kachel (Golden File) und Tests: gute Rohdaten ergeben sie, kaputte (ohne Höhe, ohne Umriss) werden gemeldet; Empire State Building etwa 381 m.
+- [ ] **15. Einbauen:** Spiel lädt die OSM-Kacheln statt der geschätzten Gebäude; Start und Durchlauf A bis Z passen sich an.
+  - Fertig, wenn: `npm run check` grün, Florian ist von Hand geschwungen.
+- [ ] **16. Übergabe:** Directive „OSM-Kachel übernehmen“; die übrigen Kacheln des Bodens (1000 × 1000 m) laufen nur noch über die Skripte.
+  - Fertig, wenn: alle 16 Kacheln drin, ohne Handarbeit, `npm run check` grün.
+
 ## Später (noch nicht zerlegen)
 
 - Kamera kommt nicht in Gebäude (von innen sieht man sonst die dunkle Unterseite gestapelter Quader als schwarzes Quadrat am Himmel)
 - Aussehen: Fenster, Farben, Licht (Geschmack: Florian wählt aus Varianten)
-- OSM-Import als Pilot (`directives/pilot.md`)
 - Deploy auf GitHub Pages, README fürs Portfolio

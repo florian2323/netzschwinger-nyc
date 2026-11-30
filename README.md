@@ -11,3 +11,6 @@ npm run dev
 ```
 
 Technik: Three.js, Vite, Vitest.
+
+## Daten
+Gebäude: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende, verfügbar unter der [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). Die Rohdaten liegen in `data/osm/raw/`, umgerechnet von `scripts/osm-convert.mjs`.

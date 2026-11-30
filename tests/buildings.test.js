@@ -29,7 +29,7 @@ describe('Pruefung erkennt kaputte Daten', () => {
   });
 
   it('source fehlt', () => {
-    expect(broken((l) => delete l[0].source)).toContain(`Eintrag 0 (${buildings[0].id}): source muss einer von estimate sein`);
+    expect(broken((l) => delete l[0].source)).toContain(`Eintrag 0 (${buildings[0].id}): source muss einer von estimate, osm sein`);
   });
 
   it('Gebaeude ausserhalb des Bodens', () => {

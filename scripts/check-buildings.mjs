@@ -1,11 +1,12 @@
 // Prueft Gebaeudedaten: Schema und Ueberschneidungen am Boden. Format siehe directives/code.md.
-// Aufruf: node scripts/check-buildings.mjs [datei]   (Standard: data/buildings.json), Exit 1 bei Fehlern.
+// Aufruf: node scripts/check-buildings.mjs [datei ...]   (Standard: data/buildings.json), Exit 1 bei Fehlern.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const NUMBER_KEYS = ['x', 'z', 'width', 'depth', 'height'];
 const POSITIVE_KEYS = ['width', 'depth', 'height'];
-const SOURCES = ['estimate'];
+const SOURCES = ['estimate', 'osm'];
+const OVERLAP_TOLERANCE = 1; // m, gemeinsame Waende echter Gebaeude ueberlappen nach dem Runden leicht
 const GROUND_HALF = 500; // Boden ist 1000 x 1000 m um den Ursprung
 
 // Teile eines gestapelten Gebaeudes heissen <gebaeude>-<n>, z. B. esb-1.
@@ -35,7 +36,7 @@ export function buildingErrors(list) {
   return errors;
 }
 
-// Grundflaechen verschiedener Gebaeude duerfen sich nicht ueberschneiden (Beruehren ist erlaubt).
+// Grundflaechen verschiedener Gebaeude duerfen sich nicht ueberschneiden (Beruehren und bis 1 m Ueberlappung erlaubt).
 function overlapErrors(list) {
   const errors = [];
   for (let i = 0; i < list.length; i++) {
@@ -43,22 +44,24 @@ function overlapErrors(list) {
       const a = list[i];
       const b = list[j];
       if (groupOf(a.id) === groupOf(b.id)) continue;
-      const overlapX = Math.abs(a.x - b.x) < (a.width + b.width) / 2;
-      const overlapZ = Math.abs(a.z - b.z) < (a.depth + b.depth) / 2;
+      const overlapX = (a.width + b.width) / 2 - Math.abs(a.x - b.x) > OVERLAP_TOLERANCE;
+      const overlapZ = (a.depth + b.depth) / 2 - Math.abs(a.z - b.z) > OVERLAP_TOLERANCE;
       if (overlapX && overlapZ) errors.push(`${a.id} und ${b.id} ueberschneiden sich am Boden`);
     }
   }
   return errors;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const file = process.argv[2] ?? 'data/buildings.json';
-  const errors = buildingErrors(JSON.parse(readFileSync(file, 'utf8')));
-  if (errors.length) {
-    console.log(`${file}: ${errors.length} Fehler`);
-    for (const e of errors) console.log(`  - ${e}`);
-    process.exitCode = 1;
-  } else {
-    console.log(`${file}: in Ordnung`);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const files = process.argv.length > 2 ? process.argv.slice(2) : ['data/buildings.json'];
+  for (const file of files) {
+    const errors = buildingErrors(JSON.parse(readFileSync(file, 'utf8')));
+    if (errors.length) {
+      console.log(`${file}: ${errors.length} Fehler`);
+      for (const e of errors) console.log(`  - ${e}`);
+      process.exitCode = 1;
+    } else {
+      console.log(`${file}: in Ordnung`);
+    }
   }
 }

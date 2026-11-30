@@ -1,0 +1,69 @@
+// Laedt Gebaeude und Gebaeudeteile einer Kachel ueber die Overpass-API nach data/osm/raw/<kachel>.json.
+// Aufruf: node scripts/osm-fetch.mjs <kachel> [--neu]   z. B. 0_0. Vorhandene Dateien bleiben ohne --neu unangetastet.
+// Daten (c) OpenStreetMap-Mitwirkende, Lizenz ODbL.
+import { existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { parseTile, toLatLon } from './osm-geo.mjs';
+
+const SERVERS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+];
+const ROUNDS = 4; // so oft wird die Serverliste durchprobiert
+const PAUSE_MS = 15000; // Wartezeit zwischen den Runden
+
+export function tileQuery(name) {
+  const t = parseTile(name);
+  const corners = [[t.minX, t.minZ], [t.maxX, t.minZ], [t.maxX, t.maxZ], [t.minX, t.maxZ]].map(([x, z]) => toLatLon(x, z));
+  const poly = corners.map((c) => `${c.lat.toFixed(7)} ${c.lon.toFixed(7)}`).join(' ');
+  return `[out:json][timeout:90];(way["building"](poly:"${poly}");way["building:part"](poly:"${poly}"););out tags geom;`;
+}
+
+async function fetchOnce(url, query) {
+  const res = await fetch(url, {
+    method: 'POST',
+    body: `data=${encodeURIComponent(query)}`,
+    headers: { 'User-Agent': 'netzschwinger-lernprojekt', 'Content-Type': 'application/x-www-form-urlencoded' },
+    signal: AbortSignal.timeout(120000),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!text.trimStart().startsWith('{')) throw new Error('Server ausgelastet (Antwort ist kein JSON)');
+  const json = JSON.parse(text);
+  if (json.remark && /error|timed out/i.test(json.remark)) throw new Error(`Server meldet: ${json.remark}`);
+  return json;
+}
+
+export async function fetchTile(name) {
+  const query = tileQuery(name);
+  for (let round = 1; round <= ROUNDS; round++) {
+    for (const url of SERVERS) {
+      try {
+        const json = await fetchOnce(url, query);
+        return { tile: name, fetched: new Date().toISOString().slice(0, 10), server: url, osm_base: json.osm3s?.timestamp_osm_base, elements: json.elements };
+      } catch (e) {
+        console.log(`  ${new URL(url).host}: ${e.message}`);
+      }
+    }
+    if (round < ROUNDS) await new Promise((r) => setTimeout(r, PAUSE_MS));
+  }
+  throw new Error(`Kachel ${name}: kein Server hat geantwortet`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const name = process.argv[2];
+  parseTile(name);
+  const file = `data/osm/raw/${name}.json`;
+  if (existsSync(file) && !process.argv.includes('--neu')) {
+    console.log(`${file} ist schon da (mit --neu neu laden)`);
+  } else {
+    console.log(`Lade Kachel ${name} ...`);
+    const data = await fetchTile(name);
+    mkdirSync('data/osm/raw', { recursive: true });
+    // eine Zeile pro Element: kleine Diffs, wenn eine Kachel neu geladen wird
+    const { elements, ...head } = data;
+    writeFileSync(file, `${JSON.stringify(head).slice(0, -1)},"elements":[\n${elements.map((e) => JSON.stringify(e)).join(',\n')}\n]}\n`);
+    console.log(`${file}: ${elements.length} Elemente`);
+  }
+}
