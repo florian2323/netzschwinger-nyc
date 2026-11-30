@@ -6,7 +6,7 @@ Ablauf: `directives/task-lauf.md`.
 
 - [x] **1. Szene:** (2026-11-30; Boden und Konsole in Chrome ohne Fenster geprüft, Maus von Florian geprüft) `src/main.js` mit Renderer, Kamera, Licht und grauem Boden (1000 × 1000 m); `index.html` lädt das Skript. Kamera per OrbitControls drehbar.
   - Fertig, wenn: `npm run dev` zeigt den Boden, Maus dreht die Kamera, keine Fehler in der Konsole.
-- [ ] **2. Gebäudedaten:** `data/buildings.json` mit 3 Quadern von Hand (`id`, `x`, `z`, `width`, `depth`, `height`) und `tests/buildings.test.js` als Schema-Check.
+- [x] **2. Gebäudedaten:** (2026-11-30; kaputte Datei getestet: scheitert) `data/buildings.json` mit 3 Quadern von Hand (`id`, `x`, `z`, `width`, `depth`, `height`) und `tests/buildings.test.js` als Schema-Check.
   - Fertig, wenn: Test grün; ein absichtlich kaputter Eintrag (z. B. Höhe fehlt) lässt ihn scheitern.
 - [ ] **3. Gebäude zeigen:** `src/world/buildings.js` erzeugt aus der JSON-Datei Quader in der Szene.
   - Fertig, wenn: die 3 Quader stehen an den richtigen Stellen und Höhen.

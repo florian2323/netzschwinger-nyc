@@ -1,0 +1,5 @@
+[
+  { "id": "test-a", "x": 60, "z": 0, "width": 30, "depth": 40, "height": 50 },
+  { "id": "test-b", "x": -80, "z": 50, "width": 40, "depth": 40, "height": 120 },
+  { "id": "test-c", "x": 0, "z": -100, "width": 50, "depth": 25, "height": 80 }
+]
