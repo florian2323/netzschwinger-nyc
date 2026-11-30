@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 export function createBuildings(list) {
-  const material = new THREE.MeshStandardMaterial({ color: 0xa0a0a0 }); // Platzhalter, Farbe entscheidet Florian spaeter
+  const material = new THREE.MeshStandardMaterial({ color: 0xffffff }); // Farbe je Gebaeude kommt aus facade.js (instanceColor)
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, list.length);
   const matrix = new THREE.Matrix4();
   list.forEach((b, i) => {

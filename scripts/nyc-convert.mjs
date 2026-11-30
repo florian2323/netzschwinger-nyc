@@ -6,6 +6,7 @@
 // - Es bleibt, wessen Mitte im Kachelraster liegt (wie bei den OSM-Kacheln).
 // - Ueberlagern sich zwei Umrisse schon in den Quelldaten, behaelt das hoehere Gebaeude die Flaeche;
 //   die ueberlappenden Stuecke des niedrigeren fallen weg und werden gemeldet.
+// - Dazu je Gebaeude: year (Baujahr), use (Nutzung aus der PLUTO-Gebaeudeklasse), floors (Stockwerke) fuer die Fassaden.
 // - Das Empire State Building fehlt hier: es kommt mit Stufen und Antenne aus OSM (data/osm/0_0.json).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -19,7 +20,11 @@ const round = (v) => Math.round(v * 10) / 10;
 const OVERLAP_TOLERANCE = 1; // m, wie in scripts/check-buildings.mjs
 const ALWAYS_RASTER = 2; // immer aufs 1-m-Raster: ein ganzes Rechteck ragt bei schraegen Gebaeuden bis 6 m in den Nachbarn
 
-export function convert(raw) {
+// PLUTO-Gebaeudeklasse (erster Buchstabe) -> Nutzung
+const USE = { O: 'office', H: 'hotel', K: 'retail', C: 'residential', D: 'residential', R: 'residential', S: 'residential', A: 'residential', B: 'residential' };
+
+export function convert(raw, pluto = []) {
+  const lots = new Map(pluto.map((p) => [p.bbl, p]));
   const problems = [];
   const result = [];
   for (const f of raw) {
@@ -35,9 +40,15 @@ export function convert(raw) {
     const center = { x: xs.reduce((a, b) => a + b) / xs.length, z: zs.reduce((a, b) => a + b) / zs.length };
     if (Math.abs(center.x) >= GRID_HALF || Math.abs(center.z) >= GRID_HALF) continue;
     const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+    const lot = lots.get(String(Math.round(Number(f.mappluto_bbl ?? 0))));
+    const extra = {};
+    const year = Number(f.construction_year) || lot?.year || 0;
+    if (year > 1700) extra.year = year;
+    extra.use = USE[lot?.cls?.[0]] ?? 'other';
+    if (lot?.floors > 0) extra.floors = lot.floors;
     const boxes = rectangles(poly, box, ALWAYS_RASTER).map((r) => ({
       x: round((r.minX + r.maxX) / 2), z: round((r.minZ + r.maxZ) / 2), width: round(r.maxX - r.minX), depth: round(r.maxZ - r.minZ),
-      height: round(height), source: 'nyc',
+      height: round(height), source: 'nyc', ...extra,
     }));
     if (boxes.length === 0) { problems.push(`${label}: Grundriss kleiner als das 1-m-Raster`); continue; }
     boxes.forEach((b, n) => result.push({ id: boxes.length === 1 ? `nyc${f.bin}` : `nyc${f.bin}-${n + 1}`, ...b }));
@@ -73,7 +84,7 @@ function withoutOverlaps(list, problems) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { buildings, problems } = convert(JSON.parse(readFileSync('data/nyc/raw.json', 'utf8')));
+  const { buildings, problems } = convert(JSON.parse(readFileSync('data/nyc/raw.json', 'utf8')), JSON.parse(readFileSync('data/nyc/pluto.json', 'utf8')));
   writeFileSync('data/nyc/buildings.json', formatBuildings(buildings));
   console.log(`data/nyc/buildings.json: ${buildings.length} Quader, ${problems.length} Probleme`);
   for (const p of problems) console.log(`  - ${p}`);

@@ -7,11 +7,12 @@ import { buildingErrors } from '../scripts/check-buildings.mjs';
 import { buildings, startPoint } from '../src/world/city.js';
 
 const raw = JSON.parse(readFileSync('data/nyc/raw.json', 'utf8'));
+const pluto = JSON.parse(readFileSync('data/nyc/pluto.json', 'utf8'));
 
 describe('NYC Open Data', () => {
   it('Umrechnung ergibt genau data/nyc/buildings.json', () => {
     const converted = readFileSync('data/nyc/buildings.json', 'utf8').replace(/\r\n/g, '\n');
-    expect(formatBuildings(convert(raw).buildings)).toBe(converted);
+    expect(formatBuildings(convert(raw, pluto).buildings)).toBe(converted);
   }, 20000); // ganze Karte umrechnen dauert einige Sekunden, parallel zu anderen Tests mehr
 
   it('Empire State Building kommt nur aus OSM', () => {
@@ -23,6 +24,14 @@ describe('NYC Open Data', () => {
   it('Hoehe in Meter (Quelle in Fuss)', () => {
     const f = raw.find((x) => x.bin === '1015264');
     expect(buildings.find((b) => b.id.startsWith('nyc1015264')).height).toBeCloseTo(Number(f.height_roof) * 0.3048, 1);
+  });
+
+  it('Fassadendaten: Baujahr, Nutzung und Stockwerke aus Umriss und PLUTO', () => {
+    const chrysler = buildings.find((b) => b.id.startsWith('nyc1036156')); // Chrysler Building (laut raw.json), 1930, Buero
+    expect(chrysler.year).toBe(1930);
+    expect(chrysler.use).toBe('office');
+    expect(chrysler.floors).toBeGreaterThan(50);
+    expect(buildings.filter((b) => b.source === 'nyc' && b.use !== 'other').length / buildings.filter((b) => b.source === 'nyc').length).toBeGreaterThan(0.9);
   });
 
   it('ganze Stadt besteht die Gebaeudepruefung', () => {

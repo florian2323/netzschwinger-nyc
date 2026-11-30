@@ -1,6 +1,6 @@
 // Browserpruefung: baut das Projekt, oeffnet die Seite in Chrome ohne Fenster,
 // meldet Konsolenfehler und speichert einen Screenshot.
-// Aufruf: npm run check:browser [-- <screenshot.png>] [--eval "<js>"]   Exit-Code 1 bei Fehlern.
+// Aufruf: npm run check:browser [-- <screenshot.png>] [--eval "<js>"] [--query "<a=b>"]   Exit-Code 1 bei Fehlern.
 // --eval fuehrt nach dem Laden JavaScript in der Seite aus (z. B. window.netzschwinger.shoot(0, -1, -1))
 // und gibt das Ergebnis aus; der Screenshot entsteht danach.
 import { build, preview } from 'vite';
@@ -17,6 +17,8 @@ const CHROME = process.env.CHROME_PATH ?? CHROME_DEFAULT;
 const args = process.argv.slice(2);
 const evalAt = args.indexOf('--eval');
 const EVAL = evalAt >= 0 ? args.splice(evalAt, 2)[1] : null;
+const queryAt = args.indexOf('--query');
+const QUERY = queryAt >= 0 ? args.splice(queryAt, 2)[1] : ''; // z. B. --query fassade=b haengt ?fassade=b an die Adresse
 const SHOT = resolve(args[0] ?? 'dist/screenshot.png');
 const DEBUG_PORT = 9334;
 const WAIT_MS = 2000; // so lange darf die Seite rendern, bevor geprueft wird
@@ -56,7 +58,7 @@ try {
   await send('Runtime.enable');
   await send('Log.enable');
   await send('Page.enable');
-  await send('Page.navigate', { url });
+  await send('Page.navigate', { url: QUERY ? `${url}?${QUERY}` : url });
   await new Promise((r) => setTimeout(r, WAIT_MS));
   if (EVAL) {
     const res = await send('Runtime.evaluate', { expression: EVAL, returnByValue: true });

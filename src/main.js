@@ -7,6 +7,7 @@ import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs } from './world/ortho.js';
 import { addWindows } from './world/windows.js';
 import { createLamps } from './world/lamps.js';
+import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { update, PHYSICS_DT } from './player/movement.js';
 import { findAnchor } from './player/web.js';
@@ -51,6 +52,7 @@ const sky = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerha
 
 scene.add(texturedGround(GROUND_SIZE, renderer)); // Luftbild: Strassen, Parks, Fluesse
 const city = createBuildings(buildings);
+applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | b | c
 addRoofs(city.material, renderer); // Daecher aus dem Luftbild
 addWindows(city.material); // Fenster, ein Teil erleuchtet
 scene.add(city);
