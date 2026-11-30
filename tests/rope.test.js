@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { constrain } from '../src/physics/rope.js';
+import { constrain, reel, MIN_LENGTH } from '../src/physics/rope.js';
 import { update, PHYSICS_DT as DT } from '../src/player/movement.js';
 import { G } from '../src/physics/gravity.js';
 
@@ -77,5 +77,61 @@ describe('Pendel', () => {
     expect(bottom.vx).toBeLessThan(-10);
     const free = update(bottom, STILL, DT, [], START, null);
     expect(free.x).toBeCloseTo(bottom.x + bottom.vx * DT, 9);
+  });
+});
+
+describe('Seil einholen (reel)', () => {
+  const anchor = { x: 0, y: 100, z: 0, length: 50 };
+  const swinging = { x: 0, y: 50, z: 0, vx: 10, vy: 0, vz: 0 }; // unten am Pendel, 10 m/s quer
+
+  it('macht das Seil 5 % kuerzer und hebt die Figur', () => {
+    const { state, rope } = reel(swinging, anchor, 0.95);
+    expect(rope.length).toBeCloseTo(47.5, 6);
+    expect(state.y).toBeCloseTo(52.5, 6);
+  });
+
+  it('erhaelt den Drehimpuls: Tempo quer zum Seil steigt um L_alt / L_neu', () => {
+    const { state } = reel(swinging, anchor, 0.95);
+    expect(state.vx).toBeCloseTo(10 / 0.95, 6);
+    expect(state.vy).toBeCloseTo(0, 6);
+  });
+
+  it('gewinnt Energie (Hoehe und Tempo), wie beim Schwungholen', () => {
+    const energy = (s) => 9.81 * s.y + 0.5 * (s.vx ** 2 + s.vy ** 2 + s.vz ** 2);
+    const { state } = reel(swinging, anchor, 0.95);
+    expect(energy(state)).toBeGreaterThan(energy(swinging));
+  });
+
+  it('lockeres Seil wird nur kuerzer, die Figur bleibt, wo sie ist', () => {
+    const near = { ...swinging, y: 90 };
+    const { state, rope } = reel(near, anchor, 0.95);
+    expect(state).toEqual(near);
+    expect(rope.length).toBeCloseTo(47.5, 6);
+  });
+
+  it('nie kuerzer als MIN_LENGTH', () => {
+    const { rope } = reel({ ...swinging, y: 97 }, { ...anchor, length: 3.1 }, 0.5);
+    expect(rope.length).toBe(MIN_LENGTH);
+  });
+});
+
+describe('Schwingen mit Einholen', () => {
+  // Pendel unter einem hohen Punkt, ohne Gebaeude im Weg; tief unten startet man, Neustart waere y <= 0
+  const START = { x: 0, y: 500, z: 0, vx: 0, vy: 0, vz: 0 };
+  const STILL = { forward: 0, right: 0, yaw: 0 };
+  function highest(reelEvery) {
+    let s = { x: -40, y: 200, z: 0, vx: 0, vy: 0, vz: 0 };
+    let rope = { x: 0, y: 260, z: 0, length: Math.hypot(40, 60) };
+    let top = -Infinity;
+    for (let i = 1; i <= Math.round(8 / DT); i++) {
+      if (reelEvery && i % Math.round(reelEvery / DT) === 0) ({ state: s, rope } = reel(s, rope, 0.95));
+      s = update(s, STILL, DT, [], START, rope);
+      if (i * DT > 1) top = Math.max(top, s.y); // nach dem ersten Durchschwingen
+    }
+    return top;
+  }
+
+  it('wer beim Schwingen einholt, kommt hoeher als ohne', () => {
+    expect(highest(0.5)).toBeGreaterThan(highest(null) + 10);
   });
 });

@@ -1,13 +1,13 @@
 // Ego-Perspektive: Klick ins Bild sperrt die Maus (Pointer Lock), die Maus dreht den Blick, Esc gibt sie frei.
-// WASD liefert die Laufrichtung, solange die Maus gesperrt ist. Linksklick ruft onShoot, Rechtsklick onRelease.
+// WASD liefert die Laufrichtung, solange die Maus gesperrt ist. Linksklick ruft onShoot, Rechtsklick onRelease, Leertaste onReel.
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
-export function createControls(camera, canvas, { onShoot, onRelease }) {
+export function createControls(camera, canvas, { onShoot, onRelease, onReel }) {
   const controls = new PointerLockControls(camera, canvas);
 
   const hint = document.createElement('div');
-  hint.textContent = 'Klicken zum Umsehen – WASD laufen – Linksklick Faden, Rechtsklick lösen – Esc gibt die Maus frei'; // Platzhalter-Text, Gestaltung entscheidet Florian später
+  hint.textContent = 'Klicken zum Umsehen – WASD laufen – Linksklick Faden, Leertaste einholen, Rechtsklick lösen – Esc gibt die Maus frei'; // Platzhalter-Text, Gestaltung entscheidet Florian später
   hint.style.cssText = 'position:fixed;inset:auto 0 2rem 0;text-align:center;pointer-events:none;'
     + 'font:16px sans-serif;color:#fff;text-shadow:0 0 4px #000;';
   document.body.appendChild(hint);
@@ -30,7 +30,10 @@ export function createControls(camera, canvas, { onShoot, onRelease }) {
 
   // event.code ist die Tastenposition, WASD liegt so auch auf anderen Tastaturbelegungen richtig
   const pressed = new Set();
-  window.addEventListener('keydown', (e) => pressed.add(e.code));
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && controls.isLocked && !e.repeat) { e.preventDefault(); onReel?.(); }
+    pressed.add(e.code);
+  });
   window.addEventListener('keyup', (e) => pressed.delete(e.code));
 
   const euler = new THREE.Euler(0, 0, 0, 'YXZ');

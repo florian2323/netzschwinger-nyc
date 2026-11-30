@@ -11,6 +11,7 @@ import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { update, PHYSICS_DT } from './player/movement.js';
 import { findAnchor } from './player/web.js';
+import { reel } from './physics/rope.js';
 
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
 const START = startPoint();
@@ -35,16 +36,23 @@ function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
   const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings);
   rope = hit && { x: hit.x, y: hit.y, z: hit.z, length: Math.hypot(hit.x - player.x, hit.y - player.y, hit.z - player.z) };
+  reelLeft = 1;
   return rope;
 }
-const release = () => { rope = null; };
-const { readInput } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: release });
+const release = () => { rope = null; reelLeft = 1; };
+// Einholen: je Leertaste 5 % kuerzer, verteilt ueber REEL_TIME, damit es nicht ruckelt
+const REEL_STEP = 0.95;
+const REEL_TIME = 0.2; // s
+let reelLeft = 1; // noch einzuholender Faktor (1 = nichts)
+const reelOnce = () => { if (rope) reelLeft *= REEL_STEP; };
+const { readInput } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: release, onReel: reelOnce });
 
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
 window.netzschwinger = {
   place: (x, y, z) => { player = { ...START, x, y, z }; camera.position.set(x, y + EYE_HEIGHT, z); },
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
+  reel: reelOnce,
   release,
 };
 
@@ -87,8 +95,13 @@ renderer.setAnimationLoop(() => {
   pending += Math.min(clock.getDelta(), MAX_DT);
   const input = readInput();
   while (pending >= PHYSICS_DT) {
+    if (rope && reelLeft < 1) {
+      const f = Math.max(reelLeft, REEL_STEP ** (PHYSICS_DT / REEL_TIME));
+      ({ state: player, rope } = reel(player, rope, f));
+      reelLeft /= f;
+    }
     player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope);
-    if (player.restarted) rope = null;
+    if (player.restarted) release();
     pending -= PHYSICS_DT;
   }
   camera.position.set(player.x, player.y + EYE_HEIGHT, player.z);

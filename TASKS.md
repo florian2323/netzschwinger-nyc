@@ -68,6 +68,11 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 - [ ] **22. 🎨 README fürs Portfolio:** Screenshot, Steuerung, Link zum Spiel, kurz wie es entstand (Directives, Skripte, Agenten-Läufe). Text als Entwurf an Florian.
   - Fertig, wenn: Florian hat den Text freigegeben.
 
+## Gameplay
+
+- [x] **23. Seil einholen:** (2026-11-30; Florians Idee) Leertaste holt das Seil um 5 % ein (über 0,2 s verteilt, mindestens 3 m). Der Drehimpuls bleibt erhalten: man wird schneller und kommt höher.
+  - Fertig, wenn: Tests für Länge, Tempo, Energie und „mit Einholen höher als ohne“ grün; Florian hat es gespielt.
+
 ## Später (noch nicht zerlegen)
 
 - Spielziel (z. B. Punkte, Zeitrennen von Dach zu Dach)
