@@ -1,6 +1,8 @@
 // Einstieg: Szene mit Boden, Licht und drehbarer Kamera.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import buildings from '../data/buildings.json';
+import { createBuildings } from './world/buildings.js';
 
 const GROUND_SIZE = 1000; // Meter
 
@@ -30,6 +32,7 @@ const ground = new THREE.Mesh(
 );
 ground.rotation.x = -Math.PI / 2; // Ebene liegt flach, y zeigt nach oben
 scene.add(ground);
+scene.add(createBuildings(buildings));
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;

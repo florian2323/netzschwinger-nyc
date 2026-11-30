@@ -8,7 +8,7 @@ Ablauf: `directives/task-lauf.md`.
   - Fertig, wenn: `npm run dev` zeigt den Boden, Maus dreht die Kamera, keine Fehler in der Konsole.
 - [x] **2. Gebäudedaten:** (2026-11-30; kaputte Datei getestet: scheitert) `data/buildings.json` mit 3 Quadern von Hand (`id`, `x`, `z`, `width`, `depth`, `height`) und `tests/buildings.test.js` als Schema-Check.
   - Fertig, wenn: Test grün; ein absichtlich kaputter Eintrag (z. B. Höhe fehlt) lässt ihn scheitern.
-- [ ] **3. Gebäude zeigen:** `src/world/buildings.js` erzeugt aus der JSON-Datei Quader in der Szene.
+- [x] **3. Gebäude zeigen:** (2026-11-30; Lage und Höhe per Test, Bild per Browserprüfung) `src/world/buildings.js` erzeugt aus der JSON-Datei Quader in der Szene.
   - Fertig, wenn: die 3 Quader stehen an den richtigen Stellen und Höhen.
 - [ ] **4. Empire State Building:** im Ursprung als 3–4 gestapelte Quader, Gesamthöhe 381 m (ohne Antenne).
   - Fertig, wenn: es ist das höchste Gebäude der Szene und steht bei (0, 0, 0).
