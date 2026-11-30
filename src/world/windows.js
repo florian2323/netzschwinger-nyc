@@ -8,6 +8,8 @@ const vec3 = (c) => `vec3(${c.r.toFixed(3)}, ${c.g.toFixed(3)}, ${c.b.toFixed(3)
 const SUN = `normalize(vec3(${SUN_DIRECTION.x.toFixed(4)}, ${SUN_DIRECTION.y.toFixed(4)}, ${SUN_DIRECTION.z.toFixed(4)}))`;
 const TILT = '0.16'; // wie schief eine Scheibe hoechstens steht (Glitzern)
 const GLINT = '5.0'; // Staerke der Sonnenblitze
+const CANYON = '0.4'; // so dunkel ist die Fassade am Boden (1 = gar nicht), heller nach oben bis CANYON_TOP
+const CANYON_TOP = '80.0'; // m
 const WALL_SELF = '0.18'; // Eigenfarbe der Wand, damit Stein und Backstein im violetten Abendlicht unterscheidbar bleiben
 const BAY = 3.2; // m je Fensterachse
 const LIT_SHARE = 0.15; // Anteil erleuchteter Fenster (mehr wirkt wie eine Diskokugel)
@@ -59,6 +61,7 @@ export function addWindows(material) {
           winMask = mix(inside, area * step(1.0, cell.y), far);
           winLit = mix(inside * lit, area * ${LIT_SHARE} * 0.7 * step(1.0, cell.y), far);
           float glassy = smoothstep(0.8, 0.9, g); // Glasfassade
+          diffuseColor.rgb *= mix(${CANYON}, 1.0, smoothstep(0.0, ${CANYON_TOP}, vWinPos.y)); // Strassenschlucht: unten dunkler
           winWall = diffuseColor.rgb * (1.0 - winMask) * ${WALL_SELF};
           diffuseColor.rgb *= 1.0 - (${GLASS_DARKEN} + 0.4 * glassy) * winMask;
           winLit *= 1.0 - 0.5 * glassy; // hinter Spiegelglas sieht man weniger Licht

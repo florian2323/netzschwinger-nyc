@@ -8,6 +8,8 @@ import imageUrl from '../../data/ortho/midtown.jpg?url';
 
 // Das Luftbild enthaelt schon Tageslicht; zur Haelfte leuchtet es selbst, sonst bleibt es in der flachen Abendsonne fast schwarz
 const SELF_LIGHT = 0.5;
+const ROOF_SELF_LIGHT = 0.2; // Daecher leuchten weniger, sonst stechen sie gegen die Fassaden heraus
+const ROOF_TINT = 0.55; // so viel Farbe des eigenen Gebaeudes bekommt das Dach (Details bleiben aus dem Luftbild)
 
 const at = (x, z) => {
   const p = toLatLon(x, z);
@@ -55,8 +57,14 @@ export function addRoofs(material, renderer) {
         vUp = normal.y;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D orthoMap;\nvarying vec2 vOrthoUv;\nvarying float vUp;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 orthoColor = texture2D(orthoMap, vOrthoUv).rgb;\nif (vUp > 0.5) diffuseColor.rgb = orthoColor;')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nif (vUp > 0.5) totalEmissiveRadiance += orthoColor * ${SELF_LIGHT.toFixed(2)};`);
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 orthoColor = texture2D(orthoMap, vOrthoUv).rgb;
+        if (vUp > 0.5) {
+          float l = dot(orthoColor, vec3(0.299, 0.587, 0.114));
+          orthoColor = mix(orthoColor, diffuseColor.rgb * (0.5 + l), ${ROOF_TINT}); // Helligkeit aus dem Bild, Farbe vom Gebaeude
+          diffuseColor.rgb = orthoColor;
+        }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nif (vUp > 0.5) totalEmissiveRadiance += orthoColor * ${ROOF_SELF_LIGHT.toFixed(2)};`);
   };
   return material;
 }

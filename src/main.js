@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { createBuildings } from './world/buildings.js';
 import { buildings, startPoint, GROUND_SIZE } from './world/city.js';
-import { createSky } from './world/sky.js';
+import { createSky, followSun } from './world/sky.js';
 import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs } from './world/ortho.js';
 import { addWindows } from './world/windows.js';
@@ -20,8 +20,11 @@ const NEAR = 10; // m, so weit um die Figur sucht die Physik je Schritt nach Geb
 const near = createGrid(buildings);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Retina rechnet sonst die vierfache Pixelzahl
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false; // nur neu rechnen, wenn sich die Schattenkarte bewegt (followSun)
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -40,8 +43,8 @@ function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   return rope;
 }
 const release = () => { rope = null; reelLeft = 1; };
-// Einholen: je Leertaste 5 % kuerzer, verteilt ueber REEL_TIME, damit es nicht ruckelt
-const REEL_STEP = 0.95;
+// Einholen: je Leertaste 10 % kuerzer, verteilt ueber REEL_TIME, damit es nicht ruckelt
+const REEL_STEP = 0.9; // Florian: 5 % war schon besser, 10 % zum Ausprobieren
 const REEL_TIME = 0.2; // s
 let reelLeft = 1; // noch einzuholender Faktor (1 = nichts)
 const reelOnce = () => { if (rope) reelLeft *= REEL_STEP; };
@@ -56,13 +59,17 @@ window.netzschwinger = {
   release,
 };
 
-const sky = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
+const { sky, sun } = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
 
-scene.add(texturedGround(GROUND_SIZE, renderer)); // Luftbild: Strassen, Parks, Fluesse
+const ground = texturedGround(GROUND_SIZE, renderer); // Luftbild: Strassen, Parks, Fluesse
+ground.receiveShadow = true;
+scene.add(ground);
 const city = createBuildings(buildings);
 applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | b | c
 addRoofs(city.material, renderer); // Daecher aus dem Luftbild
 addWindows(city.material); // Fenster, ein Teil erleuchtet
+city.castShadow = true;
+city.receiveShadow = true;
 scene.add(city);
 scene.add(createLamps(buildings, GROUND_SIZE)); // Strassenlampen
 
@@ -106,6 +113,7 @@ renderer.setAnimationLoop(() => {
   }
   camera.position.set(player.x, player.y + EYE_HEIGHT, player.z);
   sky.position.copy(camera.position);
+  if (followSun(sun, camera.position)) renderer.shadowMap.needsUpdate = true;
   drawWeb();
   renderer.render(scene, camera);
 });

@@ -70,7 +70,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 
 ## Gameplay
 
-- [x] **23. Seil einholen:** (2026-11-30; Florians Idee) Leertaste holt das Seil um 5 % ein (über 0,2 s verteilt, mindestens 3 m). Der Drehimpuls bleibt erhalten: man wird schneller und kommt höher.
+- [x] **23. Seil einholen:** (2026-11-30; Florians Idee) Leertaste holt das Seil um 10 % ein (erst 5 %, Florian: „war schon eine Verbesserung“, nun 10 % zum Ausprobieren; über 0,2 s verteilt, mindestens 3 m). Der Drehimpuls bleibt erhalten: man wird schneller und kommt höher.
   - Fertig, wenn: Tests für Länge, Tempo, Energie und „mit Einholen höher als ohne“ grün; Florian hat es gespielt.
 
 ## Später (noch nicht zerlegen)
