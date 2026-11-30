@@ -1,0 +1,30 @@
+# Directive: Dokumentation
+
+Gilt, wenn: committet oder ein Dokument angelegt oder geändert wird.
+
+## Jedes Dokument hat eine Rolle
+| Datei | Rolle |
+|---|---|
+| `TASKS.md` | Backlog und Stand: offen oder erledigt (mit Datum und Commit) |
+| `docs/projektdokumentation.md` | Für Dritte: wie das Projekt Woche für Woche entstand, Entscheidungen und Gründe |
+| `docs/tokens.md` | Tokenverbrauch je Sitzung, per Skript erzeugt |
+| `PROBLEME.md` | Abgebrochene Läufe und ihre Entscheidung |
+
+Andere Dokumente wiederholen den Stand nicht, sie verweisen darauf.
+
+## Regeln
+- Statusaussagen nur aus Code, Tests oder `git log`, mit Datum und Commit.
+- Beschreiben, was gilt. Vorgeschichte gehört in die Commit-Nachricht.
+- Nicht abschreiben, was Git oder der Code selbst zeigen.
+
+## Tokens
+- Sitzungen im Ordner `spyderman-nyc` starten, sonst lassen sie sich nicht zuordnen.
+- Eingabe, Cache-Schreiben, Cache-Lesen und Ausgabe getrennt ausweisen; eine Summe täuscht.
+- Lücken (z. B. Chats auf claude.ai, anderer Rechner) als Lücke kennzeichnen.
+
+## Commit
+- Direkt auf `main`. Nach jedem Push in einem Satz sagen, was sich geändert hat.
+- Ein Commit, der einen Task erledigt, hakt ihn in `TASKS.md` im selben Commit ab.
+
+## Learnings
+(noch keine)

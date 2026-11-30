@@ -1,0 +1,18 @@
+# Directive: Code
+
+Gilt, wenn: `src/` oder `tests/` geändert wird.
+
+## Konventionen
+- Einheiten: Meter und Sekunden. Ursprung (0, 0, 0) ist der Fuß des Empire State Building, y zeigt nach oben.
+- Bezeichner, Dateinamen und JSON-Schlüssel englisch und ASCII; Texte für Menschen deutsch.
+- ES-Module, eine Datei hat eine Aufgabe. Keine Abstraktionen auf Vorrat.
+- Physik (`src/physics/`) als reine Funktionen: bekommt Zustand und Zeitschritt, gibt den neuen Zustand zurück, kennt die Szene nicht. So bleibt sie testbar.
+- Die Figur ist eine eigene („Netzschwinger“), keine geschützte Figur und kein fremdes Logo.
+- Bestehenden Stil beibehalten. Jede geänderte Zeile muss auf den Task zurückführbar sein.
+
+## Stolperfallen
+- OSM-Koordinaten (Breite/Länge) erst in Meter um den Ursprung umrechnen.
+- Pointer Lock funktioniert erst nach einem Klick in die Seite.
+
+## Learnings
+(noch keine)

@@ -1,0 +1,31 @@
+# Tasks
+
+Ablauf: `directives/task-lauf.md`.
+
+## Woche 1: Stadt sichtbar
+
+- [ ] **1. Szene:** `src/main.js` mit Renderer, Kamera, Licht und grauem Boden (1000 × 1000 m); `index.html` lädt das Skript. Kamera per OrbitControls drehbar.
+  - Fertig, wenn: `npm run dev` zeigt den Boden, Maus dreht die Kamera, keine Fehler in der Konsole.
+- [ ] **2. Gebäudedaten:** `data/buildings.json` mit 3 Quadern von Hand (`id`, `x`, `z`, `width`, `depth`, `height`) und `tests/buildings.test.js` als Schema-Check.
+  - Fertig, wenn: Test grün; ein absichtlich kaputter Eintrag (z. B. Höhe fehlt) lässt ihn scheitern.
+- [ ] **3. Gebäude zeigen:** `src/world/buildings.js` erzeugt aus der JSON-Datei Quader in der Szene.
+  - Fertig, wenn: die 3 Quader stehen an den richtigen Stellen und Höhen.
+- [ ] **4. Empire State Building:** im Ursprung als 3–4 gestapelte Quader, Gesamthöhe 381 m (ohne Antenne).
+  - Fertig, wenn: es ist das höchste Gebäude der Szene und steht bei (0, 0, 0).
+- [ ] **5. Mehr Gebäude:** auf etwa 20 Gebäude rund um das Empire State Building erweitern (Höhen grob geschätzt, als Schätzung markiert).
+  - Fertig, wenn: Schema-Test grün, keine Überschneidungen am Boden.
+
+## Woche 2: Bewegen
+
+- [ ] **6. Maussteuerung:** `src/player/controls.js` mit Pointer Lock, Maus dreht den Blick (Ego-Perspektive).
+  - Fertig, wenn: Klick ins Bild sperrt die Maus, Esc gibt sie frei.
+- [ ] **7. Schwerkraft:** `src/physics/gravity.js` als reine Funktion `step(state, dt)` und `tests/gravity.test.js`.
+  - Fertig, wenn: Test prüft freien Fall (nach 1 s etwa 4,9 m gefallen, Geschwindigkeit etwa 9,81 m/s).
+- [ ] **8. Laufen und Absturz:** WASD auf dem Dach, über die Kante fällt man; unter y = 0 Neustart oben auf dem Empire State Building.
+  - Fertig, wenn: von Hand geprüft, Neustart passiert jedes Mal.
+
+## Später (noch nicht zerlegen)
+
+- Faden schießen (Linksklick, Raycast), lösen (Rechtsklick), Pendelphysik
+- OSM-Import als Pilot (`directives/pilot.md`)
+- Deploy auf GitHub Pages, README fürs Portfolio
