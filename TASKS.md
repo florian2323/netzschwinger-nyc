@@ -12,7 +12,7 @@ Ablauf: `directives/task-lauf.md`.
   - Fertig, wenn: die 3 Quader stehen an den richtigen Stellen und Höhen.
 - [x] **4. Empire State Building:** (2026-11-30; neues Feld `base` nach Florians Wahl; Blockmaße geschätzt, Gesamthöhe 381 m per Test) im Ursprung als 3–4 gestapelte Quader, Gesamthöhe 381 m (ohne Antenne).
   - Fertig, wenn: es ist das höchste Gebäude der Szene und steht bei (0, 0, 0).
-- [ ] **5. Mehr Gebäude:** auf etwa 20 Gebäude rund um das Empire State Building erweitern (Höhen grob geschätzt, als Schätzung markiert).
+- [x] **5. Mehr Gebäude:** (2026-11-30; 20 Gebäude plus Empire State Building, alle `source: estimate`; Prüfung `scripts/check-buildings.mjs`) auf etwa 20 Gebäude rund um das Empire State Building erweitern (Höhen grob geschätzt, als Schätzung markiert).
   - Fertig, wenn: Schema-Test grün, keine Überschneidungen am Boden.
 
 ## Woche 2: Bewegen

@@ -1,46 +1,51 @@
-// Schema-Check fuer data/buildings.json: x und z sind die Mitte der Grundflaeche, base (optional, Standard 0)
-// ist die Hoehe, auf der der Quader beginnt, height seine eigene Hoehe. Alles in Metern.
+// Prueft data/buildings.json mit scripts/check-buildings.mjs und testet, dass die Pruefung Fehler erkennt.
 import { describe, it, expect } from 'vitest';
 import buildings from '../data/buildings.json';
+import { buildingErrors, groupOf } from '../scripts/check-buildings.mjs';
 
-const NUMBER_KEYS = ['x', 'z', 'width', 'depth', 'height'];
-const POSITIVE_KEYS = ['width', 'depth', 'height'];
-
-function schemaErrors(list) {
-  const errors = [];
-  if (!Array.isArray(list)) return ['keine Liste'];
-  const ids = new Set();
-  list.forEach((b, i) => {
-    const where = `Eintrag ${i} (${b?.id ?? 'ohne id'})`;
-    if (typeof b?.id !== 'string' || b.id === '') errors.push(`${where}: id fehlt`);
-    else if (ids.has(b.id)) errors.push(`${where}: id doppelt`);
-    else ids.add(b.id);
-    for (const k of NUMBER_KEYS) {
-      if (!Number.isFinite(b?.[k])) errors.push(`${where}: ${k} fehlt oder ist keine Zahl`);
-    }
-    if (b?.base !== undefined && !(Number.isFinite(b.base) && b.base >= 0)) errors.push(`${where}: base muss eine Zahl >= 0 sein`);
-    for (const k of POSITIVE_KEYS) {
-      if (Number.isFinite(b?.[k]) && b[k] <= 0) errors.push(`${where}: ${k} muss > 0 sein`);
-    }
-  });
-  return errors;
-}
+const broken = (change) => {
+  const list = structuredClone(buildings);
+  change(list);
+  return buildingErrors(list);
+};
 
 describe('data/buildings.json', () => {
-  it('erfuellt das Schema', () => {
-    expect(schemaErrors(buildings)).toEqual([]);
+  it('ist in Ordnung', () => {
+    expect(buildingErrors(buildings)).toEqual([]);
   });
 
-  it('erkennt einen kaputten Eintrag (Hoehe fehlt)', () => {
-    const broken = structuredClone(buildings);
-    delete broken[0].height;
-    expect(schemaErrors(broken)).toContain(`Eintrag 0 (${broken[0].id}): height fehlt oder ist keine Zahl`);
+  it('hat etwa 20 Gebaeude', () => {
+    expect(new Set(buildings.map((b) => groupOf(b.id))).size).toBeGreaterThanOrEqual(18);
+  });
+});
+
+describe('Pruefung erkennt kaputte Daten', () => {
+  it('Hoehe fehlt', () => {
+    expect(broken((l) => delete l[0].height)).toContain(`Eintrag 0 (${buildings[0].id}): height fehlt oder ist keine Zahl`);
+  });
+
+  it('negative base', () => {
+    expect(broken((l) => { l[1].base = -5; })).toContain(`Eintrag 1 (${buildings[1].id}): base muss eine Zahl >= 0 sein`);
+  });
+
+  it('source fehlt', () => {
+    expect(broken((l) => delete l[0].source)).toContain(`Eintrag 0 (${buildings[0].id}): source muss einer von estimate sein`);
+  });
+
+  it('Gebaeude ausserhalb des Bodens', () => {
+    expect(broken((l) => { l[0].x = 480; })).toContain(`Eintrag 0 (${buildings[0].id}): ragt in x ueber den Boden hinaus`);
+  });
+
+  it('Ueberschneidung am Boden', () => {
+    const other = buildings.find((b) => groupOf(b.id) !== 'esb');
+    expect(broken((l) => { const o = l.find((b) => b.id === other.id); o.x = 0; o.z = 0; }))
+      .toContain(`esb-1 und ${other.id} ueberschneiden sich am Boden`);
   });
 });
 
 describe('Empire State Building', () => {
   const top = (b) => (b.base ?? 0) + b.height;
-  const esb = buildings.filter((b) => b.id.startsWith('esb-'));
+  const esb = buildings.filter((b) => groupOf(b.id) === 'esb');
 
   it('steht im Ursprung und ist 381 m hoch', () => {
     expect(esb.length).toBeGreaterThanOrEqual(3);
@@ -49,7 +54,7 @@ describe('Empire State Building', () => {
   });
 
   it('ist das hoechste Gebaeude der Szene', () => {
-    const others = buildings.filter((b) => !b.id.startsWith('esb-'));
+    const others = buildings.filter((b) => groupOf(b.id) !== 'esb');
     expect(Math.max(...others.map(top))).toBeLessThan(381);
   });
 });

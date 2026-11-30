@@ -6,7 +6,7 @@ Gilt, wenn: ein Task aus `TASKS.md` erledigt wird.
 1. Obersten offenen Task in `TASKS.md` nehmen. Nur diesen.
 2. Akzeptanzkriterium lesen. Ist es nicht prüfbar: abbrechen (siehe unten).
 3. Umsetzen. Höchstens 1–2 Dateien plus zugehöriger Test.
-4. `npm test` und `npm run check:browser` ausführen. Rot: Ursache beheben, nicht den Test aufweichen. Den Screenshot (`dist/screenshot.png`) ansehen.
+4. `npm run check` ausführen (Tests, Gebäudedaten, Browser). Rot: Ursache beheben, nicht den Test aufweichen. Den Screenshot (`dist/screenshot.png`) ansehen.
 5. Task abhaken mit Datum und Commit, committen nach `directives/dokumentation.md`.
 
 ## Abbrechen statt raten
@@ -16,7 +16,9 @@ Passt etwas nicht zum Task oder zur Directive: in `PROBLEME.md` eintragen (Task,
 Aktuelle Stufe: 1–2 (Florian liest alles und gibt einzeln frei). Ein Zeitplan oder automatischer Start erst ab Stufe 4 und nur nach Florians Entscheidung. Stufen: Projekt-Starter-Skill, „Autonomie schrittweise erhöhen“.
 
 ## Befehle
+- Alle Prüfungen: `npm run check` (Exit 0 = grün)
 - Tests: `npm test`
+- Gebäudedaten: `node scripts/check-buildings.mjs [datei]`
 - Entwicklungsserver: `npm run dev` (http://localhost:5173)
 - Bauen: `npm run build`
 - Browserprüfung: `npm run check:browser` (baut, öffnet Chrome ohne Fenster, Exit 1 bei Konsolenfehlern, Screenshot nach `dist/screenshot.png`)

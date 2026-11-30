@@ -1,0 +1,64 @@
+// Prueft Gebaeudedaten: Schema und Ueberschneidungen am Boden. Format siehe directives/code.md.
+// Aufruf: node scripts/check-buildings.mjs [datei]   (Standard: data/buildings.json), Exit 1 bei Fehlern.
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+const NUMBER_KEYS = ['x', 'z', 'width', 'depth', 'height'];
+const POSITIVE_KEYS = ['width', 'depth', 'height'];
+const SOURCES = ['estimate'];
+const GROUND_HALF = 500; // Boden ist 1000 x 1000 m um den Ursprung
+
+// Teile eines gestapelten Gebaeudes heissen <gebaeude>-<n>, z. B. esb-1.
+export const groupOf = (id) => id.replace(/-\d+$/, '');
+
+export function buildingErrors(list) {
+  if (!Array.isArray(list)) return ['keine Liste'];
+  const errors = [];
+  const ids = new Set();
+  list.forEach((b, i) => {
+    const where = `Eintrag ${i} (${b?.id ?? 'ohne id'})`;
+    if (typeof b?.id !== 'string' || b.id === '') errors.push(`${where}: id fehlt`);
+    else if (ids.has(b.id)) errors.push(`${where}: id doppelt`);
+    else ids.add(b.id);
+    for (const k of NUMBER_KEYS) {
+      if (!Number.isFinite(b?.[k])) errors.push(`${where}: ${k} fehlt oder ist keine Zahl`);
+    }
+    for (const k of POSITIVE_KEYS) {
+      if (Number.isFinite(b?.[k]) && b[k] <= 0) errors.push(`${where}: ${k} muss > 0 sein`);
+    }
+    if (b?.base !== undefined && !(Number.isFinite(b.base) && b.base >= 0)) errors.push(`${where}: base muss eine Zahl >= 0 sein`);
+    if (!SOURCES.includes(b?.source)) errors.push(`${where}: source muss einer von ${SOURCES.join(', ')} sein`);
+    if (Number.isFinite(b?.x) && Number.isFinite(b?.width) && Math.abs(b.x) + b.width / 2 > GROUND_HALF) errors.push(`${where}: ragt in x ueber den Boden hinaus`);
+    if (Number.isFinite(b?.z) && Number.isFinite(b?.depth) && Math.abs(b.z) + b.depth / 2 > GROUND_HALF) errors.push(`${where}: ragt in z ueber den Boden hinaus`);
+  });
+  if (errors.length === 0) errors.push(...overlapErrors(list));
+  return errors;
+}
+
+// Grundflaechen verschiedener Gebaeude duerfen sich nicht ueberschneiden (Beruehren ist erlaubt).
+function overlapErrors(list) {
+  const errors = [];
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i];
+      const b = list[j];
+      if (groupOf(a.id) === groupOf(b.id)) continue;
+      const overlapX = Math.abs(a.x - b.x) < (a.width + b.width) / 2;
+      const overlapZ = Math.abs(a.z - b.z) < (a.depth + b.depth) / 2;
+      if (overlapX && overlapZ) errors.push(`${a.id} und ${b.id} ueberschneiden sich am Boden`);
+    }
+  }
+  return errors;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const file = process.argv[2] ?? 'data/buildings.json';
+  const errors = buildingErrors(JSON.parse(readFileSync(file, 'utf8')));
+  if (errors.length) {
+    console.log(`${file}: ${errors.length} Fehler`);
+    for (const e of errors) console.log(`  - ${e}`);
+    process.exitCode = 1;
+  } else {
+    console.log(`${file}: in Ordnung`);
+  }
+}

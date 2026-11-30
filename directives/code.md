@@ -4,7 +4,7 @@ Gilt, wenn: `src/` oder `tests/` geändert wird.
 
 ## Konventionen
 - Einheiten: Meter und Sekunden. Ursprung (0, 0, 0) ist der Fuß des Empire State Building, y zeigt nach oben.
-- Gebäude (`data/buildings.json`): `x`, `z` sind die Mitte der Grundfläche; `base` (optional, Standard 0) ist die Höhe, auf der der Quader beginnt; `height` seine eigene Höhe. Gestapelte Quader eines Gebäudes teilen das Präfix der `id` (z. B. `esb-1` bis `esb-4`).
+- Gebäude (`data/buildings.json`): `x`, `z` sind die Mitte der Grundfläche; `base` (optional, Standard 0) ist die Höhe, auf der der Quader beginnt; `height` seine eigene Höhe; `source` sagt, woher die Maße stammen (`estimate` = geschätzt). Teile eines gestapelten Gebäudes heißen `<gebäude>-<n>` (z. B. `esb-1` bis `esb-4`), Einzelgebäude enden nicht auf `-<zahl>` (z. B. `m01`). Prüfen: `node scripts/check-buildings.mjs`.
 - Bezeichner, Dateinamen und JSON-Schlüssel englisch und ASCII; Texte für Menschen deutsch.
 - ES-Module, eine Datei hat eine Aufgabe. Keine Abstraktionen auf Vorrat.
 - Physik (`src/physics/`) als reine Funktionen: bekommt Zustand und Zeitschritt, gibt den neuen Zustand zurück, kennt die Szene nicht. So bleibt sie testbar.
