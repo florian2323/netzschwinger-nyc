@@ -12,6 +12,11 @@ export function createControls(camera, canvas, { onShoot, onRelease }) {
     + 'font:16px sans-serif;color:#fff;text-shadow:0 0 4px #000;';
   document.body.appendChild(hint);
 
+  const crosshair = document.createElement('div'); // zeigt, wohin der Faden geht; Platzhalter, Aussehen entscheidet Florian später
+  crosshair.style.cssText = 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;'
+    + 'border-radius:50%;background:#fff;box-shadow:0 0 2px #000;pointer-events:none;';
+  document.body.appendChild(crosshair);
+
   canvas.addEventListener('click', () => controls.lock());
   // Der Klick, der die Maus sperrt, schiesst noch nicht: beim mousedown ist sie dann noch frei
   canvas.addEventListener('mousedown', (e) => {
