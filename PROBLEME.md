@@ -1,11 +1,11 @@
 # Probleme
 
-Hier trägt ein Lauf ein, warum er abgebrochen hat: Task, was nicht passte, was er gefunden hat. Darunter die Entscheidung, sobald sie getroffen ist.
-
-(noch keine Einträge)
+Hier trägt ein Lauf ein, was er nicht lösen darf oder kann. Format und Ablauf: `directives/problem-lauf.md`.
 
 ## 2026-11-30 – Task 16, OSM-Kacheln: Gebäudeprüfung rot
 
+- **Art:** Regel (Rand), Daten (Überschneidungen)
+- **Status:** offen
 - **Was nicht passt:** 15 Kacheln geladen und umgerechnet, 9 davon bestehen `check-buildings` nicht.
 - **Gefunden:**
   - 53 Gebäude ragen über den Boden (±625 m) hinaus: Ein Gebäude gehört zur Kachel seiner Mitte; in den äußeren Kacheln reicht es dann über den Rand. Fehler in der Regel, nicht in den Daten.

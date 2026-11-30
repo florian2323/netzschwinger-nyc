@@ -24,5 +24,6 @@ Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das 
 - Rohdaten neu laden, ohne den Grund zu nennen: neue OSM-Stände ändern die Referenz.
 
 ## Learnings
+- Bessere Quelle für Umrisse und Höhen: NYC Open Data „Building Footprints“ (`https://data.cityofnewyork.us/resource/5zhs-2jue.json`, Abfrage `$where=within_box(the_geom, …)`, Höhe `height_roof` in Fuß). Ganzes Gebiet in einer Abfrage (1.713 Gebäude, 14 s), Höhe bei jedem Gebäude, aber keine Gebäudeteile (keine Stufen, keine Antenne). Overpass brauchte für 8 von 25 Kacheln über 20 min (2026-11-30).
 - Die Overpass-Server sind kostenlos und oft ausgelastet (502, Timeout, XML-Fehlerseite statt JSON); das Skript wechselt den Server und wiederholt.
 - Das Straßenraster von Manhattan steht 29° östlich von Nord; an den Gebäudekanten der Kachel 0_0 nachgemessen (mittlere Abweichung −0,15°).

@@ -9,7 +9,11 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const CHROME_DEFAULT = {
+  win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+}[process.platform] ?? 'google-chrome';
+const CHROME = process.env.CHROME_PATH ?? CHROME_DEFAULT;
 const args = process.argv.slice(2);
 const evalAt = args.indexOf('--eval');
 const EVAL = evalAt >= 0 ? args.splice(evalAt, 2)[1] : null;

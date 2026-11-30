@@ -7,7 +7,7 @@ const NUMBER_KEYS = ['x', 'z', 'width', 'depth', 'height'];
 const POSITIVE_KEYS = ['width', 'depth', 'height'];
 const SOURCES = ['estimate', 'osm'];
 const OVERLAP_TOLERANCE = 1; // m, gemeinsame Waende echter Gebaeude ueberlappen nach dem Runden leicht
-const GROUND_HALF = 625; // Boden ist 1250 x 1250 m um den Ursprung (5 x 5 Kacheln zu 250 m)
+const GROUND_HALF = 700; // Boden ist 1400 x 1400 m um den Ursprung (5 x 5 Kacheln zu 250 m plus Rand), wie GROUND_SIZE in src/world/city.js
 
 // Teile eines gestapelten Gebaeudes heissen <gebaeude>-<n>, z. B. esb-1.
 export const groupOf = (id) => id.replace(/-\d+$/, '');
