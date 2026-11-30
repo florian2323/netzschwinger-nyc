@@ -17,6 +17,8 @@ Aktuelle Stufe: 1–2 (Florian liest alles und gibt einzeln frei). Ein Zeitplan 
 
 ## Befehle
 - Alle Prüfungen: `npm run check` (Exit 0 = grün)
+- OSM-Kacheln holen, umrechnen, prüfen: `npm run osm` (siehe `directives/osm-kachel.md`)
+- Tokenverbrauch: `npm run tokens` (schreibt `docs/tokens.md`)
 - Tests: `npm test`
 - Gebäudedaten: `node scripts/check-buildings.mjs [datei]`
 - Entwicklungsserver: `npm run dev` (http://localhost:5173)

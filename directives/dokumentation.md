@@ -18,7 +18,7 @@ Andere Dokumente wiederholen den Stand nicht, sie verweisen darauf.
 - Nicht abschreiben, was Git oder der Code selbst zeigen.
 
 ## Tokens
-- Sitzungen im Ordner `netzschwinger-nyc` starten, sonst lassen sie sich nicht zuordnen.
+- `npm run tokens` schreibt `docs/tokens.md`. Eine Sitzung zählt, sobald sie einmal im Projektordner gearbeitet hat; am sichersten im Ordner `netzschwinger-nyc` starten.
 - Eingabe, Cache-Schreiben, Cache-Lesen und Ausgabe getrennt ausweisen; eine Summe täuscht.
 - Lücken (z. B. Chats auf claude.ai, anderer Rechner) als Lücke kennzeichnen.
 
