@@ -17,7 +17,7 @@ Ablauf: `directives/task-lauf.md`.
 
 ## Woche 2: Bewegen
 
-- [ ] **6. Maussteuerung:** `src/player/controls.js` mit Pointer Lock, Maus dreht den Blick (Ego-Perspektive).
+- [x] **6. Maussteuerung:** (2026-11-30; von Florian geprüft) `src/player/controls.js` mit Pointer Lock, Maus dreht den Blick (Ego-Perspektive).
   - Fertig, wenn: Klick ins Bild sperrt die Maus, Esc gibt sie frei.
 - [x] **7. Schwerkraft:** (2026-11-30; dazu Tests für Bildraten-Unabhängigkeit und Wurf; eine vereinfachte Rechnung fällt durch) `src/physics/gravity.js` als reine Funktion `step(state, dt)` und `tests/gravity.test.js`.
   - Fertig, wenn: Test prüft freien Fall (nach 1 s etwa 4,9 m gefallen, Geschwindigkeit etwa 9,81 m/s).
