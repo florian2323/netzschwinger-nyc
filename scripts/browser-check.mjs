@@ -1,0 +1,81 @@
+// Browserpruefung: baut das Projekt, oeffnet die Seite in Chrome ohne Fenster,
+// meldet Konsolenfehler und speichert einen Screenshot.
+// Aufruf: npm run check:browser [-- <screenshot.png>]   Exit-Code 1 bei Fehlern.
+import { build, preview } from 'vite';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const SHOT = resolve(process.argv[2] ?? 'dist/screenshot.png');
+const DEBUG_PORT = 9334;
+const WAIT_MS = 2000; // so lange darf die Seite rendern, bevor geprueft wird
+
+await build({ logLevel: 'warn' });
+const server = await preview({ preview: { port: 4318, strictPort: true }, logLevel: 'warn' });
+const url = server.resolvedUrls.local[0];
+
+const profile = mkdtempSync(join(tmpdir(), 'netzschwinger-chrome-'));
+const chrome = spawn(CHROME, [
+  '--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+  `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`,
+  '--no-first-run', '--window-size=1000,700', 'about:blank',
+], { stdio: 'ignore' });
+
+const errors = [];
+try {
+  const target = await waitForPage();
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
+
+  let nextId = 1;
+  const pending = new Map();
+  const send = (method, params = {}) => new Promise((ok) => {
+    const id = nextId++;
+    pending.set(id, ok);
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  ws.onmessage = ({ data }) => {
+    const msg = JSON.parse(data);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg.result); pending.delete(msg.id); }
+    if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text);
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') errors.push(msg.params.args.map((a) => a.value ?? a.description).join(' '));
+    if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') errors.push(`${msg.params.entry.text} ${msg.params.entry.url ?? ''}`.trim());
+  };
+
+  await send('Runtime.enable');
+  await send('Log.enable');
+  await send('Page.enable');
+  await send('Page.navigate', { url });
+  await new Promise((r) => setTimeout(r, WAIT_MS));
+  const shot = await send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(SHOT, Buffer.from(shot.data, 'base64'));
+  ws.close();
+} finally {
+  chrome.kill();
+  await server.close();
+  setTimeout(() => rmSync(profile, { recursive: true, force: true }), 500);
+}
+
+console.log(`Seite: ${url}`);
+console.log(`Screenshot: ${SHOT}`);
+if (errors.length) {
+  console.log(`Konsolenfehler (${errors.length}):`);
+  for (const e of errors) console.log(`  - ${e}`);
+  process.exitCode = 1;
+} else {
+  console.log('Keine Konsolenfehler.');
+}
+
+async function waitForPage() {
+  for (let i = 0; i < 50; i++) {
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json`)).json();
+      const page = list.find((t) => t.type === 'page');
+      if (page) return page;
+    } catch { /* Chrome startet noch */ }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error('Chrome hat sich nicht gemeldet.');
+}

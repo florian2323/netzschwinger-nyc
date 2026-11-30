@@ -6,7 +6,7 @@ Gilt, wenn: ein Task aus `TASKS.md` erledigt wird.
 1. Obersten offenen Task in `TASKS.md` nehmen. Nur diesen.
 2. Akzeptanzkriterium lesen. Ist es nicht prüfbar: abbrechen (siehe unten).
 3. Umsetzen. Höchstens 1–2 Dateien plus zugehöriger Test.
-4. `npm test` ausführen. Rot: Ursache beheben, nicht den Test aufweichen.
+4. `npm test` und `npm run check:browser` ausführen. Rot: Ursache beheben, nicht den Test aufweichen. Den Screenshot (`dist/screenshot.png`) ansehen.
 5. Task abhaken mit Datum und Commit, committen nach `directives/dokumentation.md`.
 
 ## Abbrechen statt raten
@@ -19,6 +19,7 @@ Aktuelle Stufe: 1–2 (Florian liest alles und gibt einzeln frei). Ein Zeitplan 
 - Tests: `npm test`
 - Entwicklungsserver: `npm run dev` (http://localhost:5173)
 - Bauen: `npm run build`
+- Browserprüfung: `npm run check:browser` (baut, öffnet Chrome ohne Fenster, Exit 1 bei Konsolenfehlern, Screenshot nach `dist/screenshot.png`)
 
 ## Learnings
 (noch keine)
