@@ -8,6 +8,7 @@ import { constrain } from '../physics/rope.js';
 
 export const WALK_SPEED = 6; // m/s, Platzhalter fuers Spielgefuehl
 export const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
+export const HEAD = 1.9; // m, Koerperhoehe: das Auge (1,8 m, src/main.js) liegt darunter, so bleibt die Kamera draussen
 const EPSILON = 0.01; // m, Toleranz beim Stehen auf einem Dach
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
@@ -23,9 +24,10 @@ export function supportHeight(buildings, x, z, feetY) {
   return best;
 }
 
-// Steckt die Figur an (x, z) mit den Fuessen auf feetY in einem Gebaeude?
+// Steckt die Figur an (x, z) mit den Fuessen auf feetY in einem Gebaeude? Geprueft wird der ganze Koerper bis zum Kopf,
+// sonst rutscht der Kopf unter Vorspruengen und Stufen hindurch ins Gebaeude.
 export function blocked(buildings, x, z, feetY) {
-  return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY >= (b.base ?? 0) - EPSILON);
+  return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY + HEAD > (b.base ?? 0) + EPSILON);
 }
 
 export function update(state, input, dt, buildings, start, rope = null) {
@@ -46,6 +48,11 @@ export function update(state, input, dt, buildings, start, rope = null) {
   const fallen = gravityStep({ y: state.y, vy: state.vy }, dt);
   let next = { x: state.x + vx * dt, y: fallen.y, z: state.z + vz * dt, vx, vy: fallen.vy, vz };
   if (rope) next = constrain(next, rope);
+
+  // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
+  if (next.y > state.y && blocked(buildings, state.x, state.z, next.y) && !blocked(buildings, state.x, state.z, state.y)) {
+    next = { ...next, y: state.y, vy: 0 };
+  }
 
   // Waende: je Achse einzeln pruefen, so gleitet man an einer Wand entlang, statt haengen zu bleiben
   if (blocked(buildings, next.x, state.z, state.y)) next = { ...next, x: state.x, vx: 0 };

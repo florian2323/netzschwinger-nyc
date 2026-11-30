@@ -56,7 +56,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 
 - [x] **17. Eine Zeichnung für alle Gebäude:** (2026-11-30; dazu Raster `src/world/grid.js`: Physik und Gebäudeprüfung vergleichen nur Nachbarn) `src/world/buildings.js` baut die über 4000 Quader als ein `InstancedMesh` statt als einzelne Meshes (eine Zeichnung statt Tausender).
   - Fertig, wenn: Test prüft Anzahl, Lage und Größe der Instanzen gegen die Daten; `npm run check` grün; Screenshot unverändert.
-- [ ] **18. Kamera bleibt draußen:** Das Auge (1,8 m über den Füßen) gerät nie in einen Quader, auch nicht beim Schwingen unter Vorsprünge oder dicht an Fassaden; sonst sieht man die dunkle Unterseite gestapelter Quader.
+- [x] **18. Kamera bleibt draußen:** (2026-11-30; Kollision prüft den ganzen Körper bis 1,9 m, Kopf stößt an Unterseiten; Gegenprobe: ohne Korrektur fallen 2 von 5 Tests in `tests/camera.test.js` durch) Das Auge (1,8 m über den Füßen) gerät nie in einen Quader, auch nicht beim Schwingen unter Vorsprünge oder dicht an Fassaden; sonst sieht man die dunkle Unterseite gestapelter Quader.
   - Fertig, wenn: Test spielt Schwünge unter einen Vorsprung und an eine Wand und prüft nach jedem Schritt, dass das Auge in keinem Quader liegt; bisherige Tests grün.
 - [x] **Echte Dächer:** (2026-11-30; Luftbild 4096 × 4096 Pixel, etwa 0,8 m je Pixel, auf Boden und Dachflächen; Bildkoordinaten aus der Lage im Spiel, Test `tests/ortho.test.js`)
 - [ ] **19. 🎨 Fassaden zur Wahl:** 3 Varianten für Gebäudefarben und Fenster im Abendrot (z. B. warmer Stein mit hellen Fenstern, dunkles Glas mit Lichtreflex, je Gebäude leicht andere Töne), als Screenshots von derselben Stelle.
