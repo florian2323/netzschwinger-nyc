@@ -1,30 +1,27 @@
-// Fassaden je Gebaeude: Wandfarbe, Stockwerkhoehe und Glasanteil (Groesse der Fenster) aus Baujahr, Nutzung und Stockwerken.
-// Drei Varianten zur Wahl (Geschmack: Florian), umschaltbar ueber die Adresse: ?fassade=a | b | c
+// Fassaden je Gebaeude: Wandfarbe, Stockwerkhoehe und Glasanteil aus Baujahr, Nutzung und Stockwerken.
+// Glasanteil ueber 0,8 = Glasfassade: spiegelt den Himmel und glitzert (windows.js).
+// Varianten umschaltbar ueber die Adresse (?fassade=...); Geschmack entscheidet Florian.
 import * as THREE from 'three';
 
 const DEFAULT_FLOOR = 3.6; // m, wenn die Stockwerkzahl fehlt
 const hash = (id) => { let h = 0; for (const c of id.replace(/-\d+$/, '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1000) / 1000; };
+const pick = (list, h) => list[Math.floor(h * list.length) % list.length];
 
-const BRICK = [0x9a5a44, 0x8a4e3c, 0xa86a4e]; // Backstein, leicht verschieden
-const LIMESTONE = 0xcdbb9a; // Kalkstein
-const BROWNSTONE = 0x6e4a3a;
-const CONCRETE = 0xb8b2a8;
-const GLASS_TOWER = 0x5d7290; // blaugraues Glas
+const GLASS = [0x4f6f96, 0x4a7a7a, 0x7a5e44, 0x8a95a3, 0x3d5a80]; // blau, gruenlich, bronze, silber, tiefblau
+const STONE = [0xd8c7a3, 0xe6dcc4, 0xece6da, 0xc9a57a]; // Kalkstein, Creme, weisse Terrakotta, Sandstein
+const BRICK = [0xa0523d, 0x8a4532, 0x6e3b2e, 0xb36a4a, 0x6b4636]; // Backstein hell bis dunkel, Brownstone
+const MODERN = [0x8d8a86, 0xb5b0a6, 0x9c968c]; // Granit, Beton
 
 export const STYLES = {
-  // A: nach Baujahr: Altbau Backstein/Kalkstein, Nachkriegszeit Beton, ab 1980 Glas
-  a: { name: 'Nach Baujahr', pick: (b, h) => {
+  // Nach Baujahr und Nutzung: Glastuerme ab 1980 (Bueros ab 1955), Art-Deco-Hochhaeuser in Stein, Wohnhaeuser in Backstein
+  a: { name: 'Glas und Stein', pick: (b, h) => {
     const y = b.year ?? 1930;
-    if (y < 1940) return h < 0.45 ? [BRICK[Math.floor(h * 6.6) % 3], 0.15] : h < 0.8 ? [LIMESTONE, 0.2] : [BROWNSTONE, 0.15];
-    if (y < 1980) return [CONCRETE, 0.35];
-    return [GLASS_TOWER, 0.85];
+    const office = b.use === 'office' || b.use === 'hotel';
+    if (y >= 1980 || (office && y >= 1955)) return [pick(GLASS, h), 0.92];
+    if (y >= 1940) return [pick(MODERN, h), 0.4];
+    if (office || b.use === 'retail') return [pick(STONE, h), 0.25];
+    return [pick(BRICK, h), 0.18];
   } },
-  // B: ruhig: ein heller Steinton mit leichter Abweichung je Gebaeude, Fenstergroesse nach Baujahr
-  b: { name: 'Ruhig', pick: (b, h) => [new THREE.Color(0xc9b9a0).multiplyScalar(0.92 + 0.16 * h), (b.year ?? 1930) < 1980 ? 0.2 : 0.7] },
-  // C: nach Nutzung: Bueros Glas, Wohnhaeuser Backstein, Hotels Sandstein, Laeden Terrakotta
-  c: { name: 'Nach Nutzung', pick: (b, h) => ({
-    office: [GLASS_TOWER, 0.75], residential: [BRICK[Math.floor(h * 3) % 3], 0.2], hotel: [0xd2c2a4, 0.35], retail: [0xb07a5a, 0.4],
-  })[b.use] ?? [0xa8a49c, 0.3] },
 };
 
 export function styleFromUrl() {

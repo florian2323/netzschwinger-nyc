@@ -1,11 +1,11 @@
 // Abendrot: Himmel mit Farbverlauf und Sonne, Dunst in der Ferne, tief stehendes Sonnenlicht.
 import * as THREE from 'three';
 
-const SUN_DIRECTION = new THREE.Vector3(-1, 0.08, -0.6).normalize(); // tief im Westen, knapp ueber dem Horizont
-const HORIZON = new THREE.Color(0xf08a5d); // Orange am Horizont
-const MIDDLE = new THREE.Color(0x9c4f7c); // Rosa-Violett darueber
-const ZENITH = new THREE.Color(0x1e2457); // Dunkelblau oben
-const SUN_COLOR = new THREE.Color(0xffd27a);
+export const SUN_DIRECTION = new THREE.Vector3(-1, 0.08, -0.6).normalize(); // tief im Westen, knapp ueber dem Horizont
+export const HORIZON = new THREE.Color(0xf08a5d); // Orange am Horizont
+export const MIDDLE = new THREE.Color(0x9c4f7c); // Rosa-Violett darueber
+export const ZENITH = new THREE.Color(0x1e2457); // Dunkelblau oben
+export const SUN_COLOR = new THREE.Color(0xffd27a);
 
 export function createSky(scene, radius) {
   const material = new THREE.ShaderMaterial({
