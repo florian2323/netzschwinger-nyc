@@ -1,10 +1,12 @@
-// Einstieg: Szene mit Boden, Licht und drehbarer Kamera.
+// Einstieg: Szene mit Boden, Licht und Gebaeuden; Ego-Blick vom Dach des Empire State Building.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import buildings from '../data/buildings.json';
 import { createBuildings } from './world/buildings.js';
+import { createControls } from './player/controls.js';
 
 const GROUND_SIZE = 1000; // Meter
+const EYE_HEIGHT = 1.8; // Meter ueber dem Dach
+const START_ROOF = 381; // Dach des Empire State Building
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
@@ -14,12 +16,10 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbfd1e5); // Platzhalter, Farbe entscheidet Florian später
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 5000);
-camera.position.set(600, 350, 600);
-
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 150, 0);
-controls.update();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 5000);
+camera.position.set(8, START_ROOF + EYE_HEIGHT, 8); // Dachkante, Dach ist 20 x 20 m
+camera.lookAt(250, 50, 250); // schraeg nach unten auf die Stadt
+createControls(camera, renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.5));
 const sun = new THREE.DirectionalLight(0xffffff, 2);
