@@ -1,18 +1,25 @@
 // Ego-Perspektive: Klick ins Bild sperrt die Maus (Pointer Lock), die Maus dreht den Blick, Esc gibt sie frei.
-// WASD liefert die Laufrichtung, solange die Maus gesperrt ist.
+// WASD liefert die Laufrichtung, solange die Maus gesperrt ist. Linksklick ruft onShoot, Rechtsklick onRelease.
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
-export function createControls(camera, canvas) {
+export function createControls(camera, canvas, { onShoot, onRelease }) {
   const controls = new PointerLockControls(camera, canvas);
 
   const hint = document.createElement('div');
-  hint.textContent = 'Klicken zum Umsehen – WASD zum Laufen – Esc gibt die Maus frei'; // Platzhalter-Text, Gestaltung entscheidet Florian später
+  hint.textContent = 'Klicken zum Umsehen – WASD laufen – Linksklick Faden, Rechtsklick lösen – Esc gibt die Maus frei'; // Platzhalter-Text, Gestaltung entscheidet Florian später
   hint.style.cssText = 'position:fixed;inset:auto 0 2rem 0;text-align:center;pointer-events:none;'
     + 'font:16px sans-serif;color:#fff;text-shadow:0 0 4px #000;';
   document.body.appendChild(hint);
 
   canvas.addEventListener('click', () => controls.lock());
+  // Der Klick, der die Maus sperrt, schiesst noch nicht: beim mousedown ist sie dann noch frei
+  canvas.addEventListener('mousedown', (e) => {
+    if (!controls.isLocked) return;
+    if (e.button === 0) onShoot();
+    if (e.button === 2) onRelease();
+  });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   controls.addEventListener('lock', () => { hint.hidden = true; });
   controls.addEventListener('unlock', () => { hint.hidden = false; pressed.clear(); });
 

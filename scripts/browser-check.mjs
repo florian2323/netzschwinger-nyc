@@ -1,6 +1,8 @@
 // Browserpruefung: baut das Projekt, oeffnet die Seite in Chrome ohne Fenster,
 // meldet Konsolenfehler und speichert einen Screenshot.
-// Aufruf: npm run check:browser [-- <screenshot.png>]   Exit-Code 1 bei Fehlern.
+// Aufruf: npm run check:browser [-- <screenshot.png>] [--eval "<js>"]   Exit-Code 1 bei Fehlern.
+// --eval fuehrt nach dem Laden JavaScript in der Seite aus (z. B. window.netzschwinger.shoot(0, -1, -1))
+// und gibt das Ergebnis aus; der Screenshot entsteht danach.
 import { build, preview } from 'vite';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -8,7 +10,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const SHOT = resolve(process.argv[2] ?? 'dist/screenshot.png');
+const args = process.argv.slice(2);
+const evalAt = args.indexOf('--eval');
+const EVAL = evalAt >= 0 ? args.splice(evalAt, 2)[1] : null;
+const SHOT = resolve(args[0] ?? 'dist/screenshot.png');
 const DEBUG_PORT = 9334;
 const WAIT_MS = 2000; // so lange darf die Seite rendern, bevor geprueft wird
 
@@ -49,6 +54,12 @@ try {
   await send('Page.enable');
   await send('Page.navigate', { url });
   await new Promise((r) => setTimeout(r, WAIT_MS));
+  if (EVAL) {
+    const res = await send('Runtime.evaluate', { expression: EVAL, returnByValue: true });
+    if (res.exceptionDetails) errors.push(`--eval: ${res.exceptionDetails.exception?.description ?? res.exceptionDetails.text}`);
+    else console.log(`--eval: ${JSON.stringify(res.result.value)}`);
+    await new Promise((r) => setTimeout(r, 500));
+  }
   const shot = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(SHOT, Buffer.from(shot.data, 'base64'));
   ws.close();
