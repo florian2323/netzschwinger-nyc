@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netzschwinger NYC · Agenten-System</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --grid: #e6e6e3;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --series-1: #257de0;
+    --muted-bar: #c9c9c4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --grid: #2e2e2e;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --series-1: #338ced;
+      --muted-bar: #4a4a4a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #111111;
+    --surface-1: #191919;
+    --grid: #2e2e2e;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --series-1: #338ced;
+    --muted-bar: #4a4a4a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-0); color: var(--text-primary); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; letter-spacing: -0.01em; }
+  h2 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+  .sub { color: var(--text-secondary); margin: 0 0 24px; max-width: 70ch; }
+  .note { color: var(--text-secondary); font-size: 12.5px; margin: 0 0 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .tile, .card { background: var(--surface-1); border-radius: 10px; padding: 14px 16px; }
+  .tile .label { color: var(--text-secondary); font-size: 12.5px; }
+  .tile .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile .hint { color: var(--text-secondary); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .card { margin-bottom: 12px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  svg .val { fill: var(--text-primary); font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { color: var(--text-secondary); font-weight: 500; }
+  #tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.12); line-height: 1.45; }
+  #tip b { font-weight: 600; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 0; }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Netzschwinger NYC · Agenten-System in Zahlen</h1>
+  <p class="sub">Ein Browser-Spiel, gebaut von einem Menschen und einem KI-Agenten. Der Agent arbeitet nach Directives, Deterministisches erledigen Skripte, jede Entscheidung wird zum Learning. Hier steht, wie viel er selbstständig schafft und was es kostet. <span id="stand"></span></p>
+
+  <section class="tiles" id="tiles"></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Ausgabe-Tokens je Sitzung</h2>
+      <p class="note">Was das Modell geschrieben hat. Hover zeigt alle vier Token-Arten.</p>
+      <div id="chart-tokens"></div>
+    </section>
+    <section class="card">
+      <h2>Werkzeugaufrufe je Eingabe von Florian</h2>
+      <p class="note">Wie viele Schritte der Agent pro menschlicher Nachricht allein geht. Höher = autonomer.</p>
+      <div id="chart-autonomy"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Das System wächst mit</h2>
+    <p class="note">Je Commit: was künftige Läufe absichert (Tests), anleitet (Directives, Learnings) und dem Modell abnimmt (Skripte).</p>
+    <div class="multiples" id="growth"></div>
+  </section>
+
+  <section class="card">
+    <h2>Sitzungen</h2>
+    <div class="table-wrap"><table id="sessions"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Was gemessen wird</h2>
+    <dl>
+      <dt>Tokens</dt><dd>Eingabe, Cache schreiben, Cache lesen und Ausgabe getrennt; sie kosten sehr unterschiedlich viel, deshalb keine Gesamtsumme.</dd>
+      <dt>Cache-Anteil</dt><dd>Anteil der gelesenen Eingabe, der aus dem Cache kam. Hoch heißt: stabiler Kontext (CLAUDE.md, Directives) wird wiederverwendet statt neu bezahlt.</dd>
+      <dt>Autonomie</dt><dd>Werkzeugaufrufe je Eingabe von Florian. Zählt Nachrichten mit eigenem Text, keine Systemhinweise.</dd>
+      <dt>Ausgabe je Task</dt><dd>Ausgabe-Tokens geteilt durch erledigte Tasks. Sinkt, wenn Directives und Skripte mehr Arbeit übernehmen.</dd>
+      <dt>Wachstum</dt><dd>Tests, Directives, Learnings und Skripte je Commit, aus der Git-Historie.</dd>
+    </dl>
+    <p class="note" style="margin-top:12px">Quelle: <code>npm run metrics</code> aus den Claude-Code-Protokollen, Git und TASKS.md. Sitzungen mehrerer Rechner werden zusammengeführt. Chats auf claude.ai fehlen.</p>
+  </section>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const de = (n) => n.toLocaleString('de-DE');
+const compact = (n) => (n >= 1e6 ? `${de(Math.round(n / 1e5) / 10)} Mio.` : n >= 1e4 ? `${de(Math.round(n / 1e3))} Tsd.` : de(Math.round(n)));
+const day = (iso) => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+const time = (iso) => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+const el = (name, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+
+const tip = document.getElementById('tip');
+function showTip(evt, html) {
+  tip.innerHTML = html;
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  const x = Math.min(evt.clientX + 14, window.innerWidth - r.width - 8);
+  const y = evt.clientY - r.height - 12 < 8 ? evt.clientY + 16 : evt.clientY - r.height - 12;
+  tip.style.left = `${x}px`;
+  tip.style.top = `${y}px`;
+}
+const hideTip = () => { tip.hidden = true; };
+
+const niceMax = (v) => {
+  if (v <= 0) return 1;
+  const p = 10 ** Math.floor(Math.log10(v));
+  return [1, 2, 2.5, 5, 10].map((m) => m * p).find((m) => m >= v);
+};
+
+// Saeulen: eine Serie, 4px runde Kappe, Wert ueber der Saeule, Raster als Haarlinie
+function columns(target, items, { value, label, tipHtml, empty = () => false, format = compact }) {
+  const W = 480, H = 220, L = 44, B = 28, T = 18;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+  const max = niceMax(Math.max(...items.map((d) => (empty(d) ? 0 : value(d)))));
+  for (let i = 0; i <= 4; i++) {
+    const y = H - B - ((H - B - T) * i) / 4;
+    el('line', { x1: L, x2: W, y1: y, y2: y, stroke: 'var(--grid)', 'stroke-width': 1 }, svg);
+    el('text', { x: L - 6, y: y + 4, 'text-anchor': 'end' }, svg).textContent = format((max * i) / 4);
+  }
+  const band = (W - L) / items.length;
+  const bw = Math.min(24, band * 0.6);
+  items.forEach((d, i) => {
+    const cx = L + band * (i + 0.5);
+    el('text', { x: cx, y: H - B + 16, 'text-anchor': 'middle' }, svg).textContent = label(d);
+    if (empty(d)) {
+      el('text', { x: cx, y: H - B - 6, 'text-anchor': 'middle' }, svg).textContent = 'k. A.';
+    } else {
+      const h = ((H - B - T) * value(d)) / max;
+      const x = cx - bw / 2, y = H - B - h, r = Math.min(4, h);
+      el('path', { d: `M${x},${H - B} V${y + r} Q${x},${y} ${x + r},${y} H${x + bw - r} Q${x + bw},${y} ${x + bw},${y + r} V${H - B} Z`, fill: 'var(--series-1)' }, svg);
+      el('text', { x: cx, y: y - 6, 'text-anchor': 'middle', class: 'val' }, svg).textContent = format(value(d));
+    }
+    const hit = el('rect', { x: L + band * i, y: T, width: band, height: H - B - T, fill: 'transparent' }, svg);
+    hit.addEventListener('mousemove', (e) => showTip(e, tipHtml(d)));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+  target.appendChild(svg);
+}
+
+// Kleine Linie je Kennzahl (eigene Achse, eine Serie), Endwert beschriftet
+function sparkline(target, title, points) {
+  const W = 260, H = 120, L = 30, B = 20, T = 14, R = 30;
+  const box = document.createElement('div');
+  const h = document.createElement('div');
+  h.style.cssText = 'font-size:12.5px;color:var(--text-secondary);margin-bottom:4px';
+  h.textContent = title;
+  box.appendChild(h);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': title });
+  const max = niceMax(Math.max(...points.map((p) => p.v)));
+  const x = (i) => L + ((W - L - R) * i) / Math.max(1, points.length - 1);
+  const y = (v) => H - B - ((H - B - T) * v) / max;
+  for (const v of [0, max / 2, max]) {
+    el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--grid)', 'stroke-width': 1 }, svg);
+    el('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, svg).textContent = de(v);
+  }
+  el('text', { x: L, y: H - 4 }, svg).textContent = day(points[0].date);
+  el('text', { x: W - R, y: H - 4, 'text-anchor': 'end' }, svg).textContent = `${points.length} Commits`;
+  el('path', { d: points.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.v)}`).join(''), fill: 'none', stroke: 'var(--series-1)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+  const last = points.at(-1);
+  el('circle', { cx: x(points.length - 1), cy: y(last.v), r: 4, fill: 'var(--series-1)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, svg);
+  el('text', { x: x(points.length - 1) + 8, y: y(last.v) + 4, class: 'val' }, svg).textContent = de(last.v);
+  const cross = el('line', { y1: T, y2: H - B, stroke: 'var(--text-secondary)', 'stroke-width': 1, visibility: 'hidden' }, svg);
+  const hit = el('rect', { x: L, y: T, width: W - L - R, height: H - B - T, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', (e) => {
+    const r = svg.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W;
+    const i = Math.max(0, Math.min(points.length - 1, Math.round(((px - L) / (W - L - R)) * (points.length - 1))));
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+    const p = points[i];
+    showTip(e, `<b>${title}: ${de(p.v)}</b><br>${day(p.date)} ${time(p.date)} · <code>${p.hash}</code>`);
+  });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
+  box.appendChild(svg);
+  target.appendChild(box);
+}
+
+function tile(label, value, hint) {
+  const d = document.createElement('div');
+  d.className = 'tile';
+  d.innerHTML = `<div class="label">${label}</div><div class="value">${value}</div>${hint ? `<div class="hint">${hint}</div>` : ''}`;
+  document.getElementById('tiles').appendChild(d);
+}
+
+fetch('metrics.json').then((r) => r.json()).then((m) => {
+  const S = m.sessions;
+  const sum = (f) => S.reduce((a, s) => a + f(s), 0);
+  const withTools = S.filter((s) => s.toolCalls !== null && s.prompts);
+  const cacheShare = sum((s) => s.tokens.cacheRead) / sum((s) => s.tokens.cacheRead + s.tokens.cacheWrite + s.tokens.input);
+  const lastH = m.history.at(-1);
+  document.getElementById('stand').textContent = `Stand: ${day(m.generated)} ${time(m.generated)}.`;
+
+  tile('Erledigte Tasks', de(m.tasks.length), `in ${de(S.length)} Sitzungen`);
+  tile('Tests', de(lastH.tests), `${de(lastH.scripts)} Skripte`);
+  tile('Learnings', de(lastH.learnings), `in ${de(lastH.directives)} Directives`);
+  tile('Ausgabe je Task', compact(sum((s) => s.tokens.output) / Math.max(1, m.tasks.length)), 'Tokens');
+  tile('Cache-Anteil', `${de(Math.round(cacheShare * 1000) / 10)} %`, 'der Eingabe aus dem Cache');
+  tile('Autonomie', withTools.length ? de(Math.round((sum((s) => s.toolCalls ?? 0) / withTools.reduce((a, s) => a + s.prompts, 0)) * 10) / 10) : '–', 'Werkzeugaufrufe je Eingabe');
+  tile('Offene Probleme', `${de(m.problems.open)} von ${de(m.problems.total)}`, 'PROBLEME.md');
+
+  const sLabel = (s) => `${day(s.start)} ${time(s.start)}`;
+  columns(document.getElementById('chart-tokens'), S, {
+    value: (s) => s.tokens.output,
+    label: sLabel,
+    tipHtml: (s) => `<b>${sLabel(s)} · ${s.id.slice(0, 8)}</b><br>Ausgabe ${de(s.tokens.output)}<br>Eingabe ${de(s.tokens.input)}<br>Cache schreiben ${de(s.tokens.cacheWrite)}<br>Cache lesen ${de(s.tokens.cacheRead)}<br>${s.answers} Antworten`,
+  });
+  columns(document.getElementById('chart-autonomy'), S, {
+    value: (s) => s.toolCalls / s.prompts,
+    empty: (s) => s.toolCalls === null || !s.prompts,
+    label: sLabel,
+    format: (n) => de(Math.round(n * 10) / 10),
+    tipHtml: (s) => (s.toolCalls === null ? `<b>${sLabel(s)}</b><br>keine Angaben (älteres Protokoll)` : `<b>${sLabel(s)}</b><br>${de(s.toolCalls)} Werkzeugaufrufe<br>${de(s.prompts)} Eingaben von Florian<br>${de(s.subagents)} Hilfsagenten`),
+  });
+
+  const g = document.getElementById('growth');
+  for (const [key, title] of [['tests', 'Tests'], ['learnings', 'Learnings'], ['directives', 'Directives'], ['scripts', 'Skripte']]) {
+    sparkline(g, title, m.history.map((h) => ({ v: h[key], date: h.date, hash: h.hash })));
+  }
+
+  const t = document.getElementById('sessions');
+  t.innerHTML = `<thead><tr><th>Beginn</th><th>Sitzung</th><th>Dauer</th><th>Eingaben</th><th>Werkzeuge</th><th>Antworten</th><th>Ausgabe</th><th>Cache lesen</th></tr></thead>`;
+  const tb = document.createElement('tbody');
+  for (const s of S) {
+    const min = Math.round((new Date(s.end) - new Date(s.start)) / 60000);
+    const na = (v) => (v === null || v === undefined ? '–' : de(v));
+    tb.insertAdjacentHTML('beforeend', `<tr><td>${sLabel(s)}</td><td><code>${s.id.slice(0, 8)}</code></td><td>${de(min)} min</td><td>${na(s.prompts)}</td><td>${na(s.toolCalls)}</td><td>${de(s.answers)}</td><td>${de(s.tokens.output)}</td><td>${de(s.tokens.cacheRead)}</td></tr>`);
+  }
+  t.appendChild(tb);
+});
+</script>
+</body>
+</html>

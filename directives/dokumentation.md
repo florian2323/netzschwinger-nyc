@@ -8,6 +8,7 @@ Gilt, wenn: committet oder ein Dokument angelegt oder geändert wird.
 | `TASKS.md` | Backlog und Stand: offen oder erledigt (mit Datum und Commit) |
 | `docs/projektdokumentation.md` | Für Dritte: wie das Projekt Woche für Woche entstand, Entscheidungen und Gründe |
 | `docs/tokens.md` | Tokenverbrauch je Sitzung, per Skript erzeugt |
+| `public/dashboard/` | Kennzahlen des Agenten-Systems (Tokens, Autonomie, Wachstum), Daten in `metrics.json` per Skript |
 | `PROBLEME.md` | Abgebrochene Läufe und ihre Entscheidung |
 
 Andere Dokumente wiederholen den Stand nicht, sie verweisen darauf.
@@ -18,7 +19,7 @@ Andere Dokumente wiederholen den Stand nicht, sie verweisen darauf.
 - Nicht abschreiben, was Git oder der Code selbst zeigen.
 
 ## Tokens
-- `npm run tokens` schreibt `docs/tokens.md`. Eine Sitzung zählt, sobald sie einmal im Projektordner gearbeitet hat; am sichersten im Ordner `netzschwinger-nyc` starten.
+- `npm run metrics` (alter Name `npm run tokens`) schreibt `public/dashboard/metrics.json` und `docs/tokens.md`. Sitzungen werden zusammengeführt, nicht überschrieben: so ergänzen sich mehrere Rechner. `metrics.json` mit dem nächsten Commit mitnehmen. Eine Sitzung zählt, sobald sie einmal im Projektordner gearbeitet hat; am sichersten im Ordner `netzschwinger-nyc` starten.
 - Eingabe, Cache-Schreiben, Cache-Lesen und Ausgabe getrennt ausweisen; eine Summe täuscht.
 - Lücken (z. B. Chats auf claude.ai, anderer Rechner) als Lücke kennzeichnen.
 
