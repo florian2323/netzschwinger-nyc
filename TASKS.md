@@ -32,7 +32,7 @@ Ziel: einmal komplett belegt, dass der Kern trägt, bevor die Stadt wächst.
   - Fertig, wenn: Tests für Wand stoppt, Entlanggleiten, Fallen dicht an einer Fassade; bisherige Tests grün.
 - [x] **10. Faden schießen:** (2026-11-30; Linie per `check:browser --eval` fotografiert) `src/player/web.js` findet per Strahl aus der Blickrichtung den ersten Gebäudepunkt (höchstens 300 m weit); Linksklick hängt den Faden dort ein, Rechtsklick löst ihn; der Faden ist als Linie sichtbar.
   - Fertig, wenn: Tests für Treffer, Fehlschuss (Himmel, zu weit) und verdecktes Ziel; Linie im Screenshot.
-- [ ] **11. Pendel:** `src/physics/rope.js`: Faden hält die Länge (nur Zug, kein Druck), Gebäude bremsen weiter. Nach dem Lösen fliegt man mit dem Schwung weiter.
+- [x] **11. Pendel:** (2026-11-30; feste Physikschritte 1/120 s, nach 20 s noch 97,7 % Energie) `src/physics/rope.js`: Faden hält die Länge (nur Zug, kein Druck), Gebäude bremsen weiter. Nach dem Lösen fliegt man mit dem Schwung weiter.
   - Fertig, wenn: Tests für Fadenlänge, Energie (höchstens wenige Prozent Verlust) und Schwingungsdauer etwa 2π·√(L/g) bei kleinem Ausschlag.
 - [ ] **12. Durchlauf A bis Z:** Test spielt eine feste Eingabe ab: vom Empire State Building Faden schießen, schwingen, lösen, auf einem anderen Dach landen. Dazu von Hand gespielt.
   - Fertig, wenn: Test grün, und Florian hat es selbst geschafft.

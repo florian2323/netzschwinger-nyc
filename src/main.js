@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import buildings from '../data/buildings.json';
 import { createBuildings } from './world/buildings.js';
 import { createControls } from './player/controls.js';
-import { update } from './player/movement.js';
+import { update, PHYSICS_DT } from './player/movement.js';
 import { findAnchor } from './player/web.js';
 
 const GROUND_SIZE = 1000; // Meter
@@ -23,14 +23,15 @@ const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerH
 camera.position.set(START.x, START.y + EYE_HEIGHT, START.z);
 camera.lookAt(250, START.y, 250); // waagerecht Richtung Stadt
 let player = { ...START };
-let anchor = null; // Einhaengepunkt des Fadens { x, y, z, distance } oder null
+let rope = null; // haengender Faden { x, y, z, length } oder null; length gemessen ab den Fuessen
 
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
-  anchor = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings);
-  return anchor;
+  const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings);
+  rope = hit && { x: hit.x, y: hit.y, z: hit.z, length: Math.hypot(hit.x - player.x, hit.y - player.y, hit.z - player.z) };
+  return rope;
 }
-const release = () => { anchor = null; };
+const release = () => { rope = null; };
 const { readInput } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: release });
 
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
@@ -63,11 +64,11 @@ scene.add(web);
 const HAND_BELOW_EYE = 0.4; // m, der Faden beginnt etwas unter dem Auge, sonst sieht man ihn nicht
 
 function drawWeb() {
-  web.visible = anchor !== null;
-  if (!anchor) return;
+  web.visible = rope !== null;
+  if (!rope) return;
   const pos = web.geometry.attributes.position;
   pos.setXYZ(0, camera.position.x, camera.position.y - HAND_BELOW_EYE, camera.position.z);
-  pos.setXYZ(1, anchor.x, anchor.y, anchor.z);
+  pos.setXYZ(1, rope.x, rope.y, rope.z);
   pos.needsUpdate = true;
 }
 
@@ -78,9 +79,15 @@ window.addEventListener('resize', () => {
 });
 
 const clock = new THREE.Clock();
+let pending = 0; // noch nicht gerechnete Zeit in s
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), MAX_DT);
-  player = update(player, readInput(), dt, buildings, START);
+  pending += Math.min(clock.getDelta(), MAX_DT);
+  const input = readInput();
+  while (pending >= PHYSICS_DT) {
+    player = update(player, input, PHYSICS_DT, buildings, START, rope);
+    if (player.restarted) rope = null;
+    pending -= PHYSICS_DT;
+  }
   camera.position.set(player.x, player.y + EYE_HEIGHT, player.z);
   drawWeb();
   renderer.render(scene, camera);
