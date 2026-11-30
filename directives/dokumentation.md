@@ -18,7 +18,7 @@ Andere Dokumente wiederholen den Stand nicht, sie verweisen darauf.
 - Nicht abschreiben, was Git oder der Code selbst zeigen.
 
 ## Tokens
-- Sitzungen im Ordner `spyderman-nyc` starten, sonst lassen sie sich nicht zuordnen.
+- Sitzungen im Ordner `netzschwinger-nyc` starten, sonst lassen sie sich nicht zuordnen.
 - Eingabe, Cache-Schreiben, Cache-Lesen und Ausgabe getrennt ausweisen; eine Summe täuscht.
 - Lücken (z. B. Chats auf claude.ai, anderer Rechner) als Lücke kennzeichnen.
 

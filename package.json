@@ -1,5 +1,5 @@
 {
-  "name": "spyderman-nyc",
+  "name": "netzschwinger-nyc",
   "private": true,
   "version": "0.1.0",
   "description": "Netzschwinger: durch ein vereinfachtes 3D-New-York schwingen, im Browser mit Three.js",
@@ -12,7 +12,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/florian2323/spyderman-nyc.git"
+    "url": "git+https://github.com/florian2323/netzschwinger-nyc.git"
   },
   "dependencies": {
     "three": "^0.187.0"
