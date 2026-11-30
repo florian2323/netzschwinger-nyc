@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createBuildings } from './world/buildings.js';
 import { buildings, startPoint, GROUND_SIZE } from './world/city.js';
 import { createSky, followSun } from './world/sky.js';
+import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs } from './world/ortho.js';
 import { addWindows } from './world/windows.js';
@@ -20,7 +21,7 @@ const NEAR = 10; // m, so weit um die Figur sucht die Physik je Schritt nach Geb
 const near = createGrid(buildings);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Retina rechnet sonst die vierfache Pixelzahl
+renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -98,7 +99,16 @@ window.addEventListener('resize', () => {
 
 const clock = new THREE.Clock();
 let pending = 0; // noch nicht gerechnete Zeit in s
-renderer.setAnimationLoop(() => {
+const MIN_FRAME = 1000 / 60 - 1; // ms: hoechstens 60 Bilder je Sekunde, auch auf 120-Hz-Bildschirmen
+let lastFrame = 0;
+const measure = createFps();
+renderer.setAnimationLoop((now) => {
+  if (now - lastFrame < MIN_FRAME) return;
+  lastFrame = now;
+  measure(frame);
+});
+
+function frame() {
   pending += Math.min(clock.getDelta(), MAX_DT);
   const input = readInput();
   while (pending >= PHYSICS_DT) {
@@ -116,4 +126,4 @@ renderer.setAnimationLoop(() => {
   if (followSun(sun, camera.position)) renderer.shadowMap.needsUpdate = true;
   drawWeb();
   renderer.render(scene, camera);
-});
+}
