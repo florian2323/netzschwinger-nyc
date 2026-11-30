@@ -1,14 +1,13 @@
-// Einstieg: Szene mit Boden, Licht und Gebaeuden; man startet auf dem Dach des Empire State Building.
+// Einstieg: Szene mit Boden, Licht und Gebaeuden aus OSM; man startet oben auf dem Empire State Building.
 import * as THREE from 'three';
-import buildings from '../data/buildings.json';
 import { createBuildings } from './world/buildings.js';
+import { buildings, startPoint, GROUND_SIZE } from './world/city.js';
 import { createControls } from './player/controls.js';
 import { update, PHYSICS_DT } from './player/movement.js';
 import { findAnchor } from './player/web.js';
 
-const GROUND_SIZE = 1000; // Meter
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
-const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 }; // Mitte des Dachs des Empire State Building
+const START = startPoint();
 const MAX_DT = 0.1; // s, groessere Spruenge (z. B. nach Tab-Wechsel) werden gekappt
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });

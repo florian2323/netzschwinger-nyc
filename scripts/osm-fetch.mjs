@@ -1,9 +1,10 @@
 // Laedt Gebaeude und Gebaeudeteile einer Kachel ueber die Overpass-API nach data/osm/raw/<kachel>.json.
-// Aufruf: node scripts/osm-fetch.mjs <kachel> [--neu]   z. B. 0_0. Vorhandene Dateien bleiben ohne --neu unangetastet.
+// Aufruf: node scripts/osm-fetch.mjs <kachel> | --alle  [--neu]   z. B. 0_0. Vorhandene Dateien bleiben ohne --neu unangetastet.
+// --alle laedt alle fehlenden Kacheln nacheinander, mit Pause dazwischen (die Server sind kostenlos und oft ausgelastet).
 // Daten (c) OpenStreetMap-Mitwirkende, Lizenz ODbL.
 import { existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { parseTile, toLatLon } from './osm-geo.mjs';
+import { parseTile, toLatLon, allTiles } from './osm-geo.mjs';
 
 const SERVERS = [
   'https://overpass-api.de/api/interpreter',
@@ -11,7 +12,7 @@ const SERVERS = [
   'https://overpass.kumi.systems/api/interpreter',
 ];
 const ROUNDS = 4; // so oft wird die Serverliste durchprobiert
-const PAUSE_MS = 15000; // Wartezeit zwischen den Runden
+const PAUSE_MS = 15000; // Wartezeit zwischen den Runden und zwischen zwei Kacheln
 
 export function tileQuery(name) {
   const t = parseTile(name);
@@ -51,19 +52,30 @@ export async function fetchTile(name) {
   throw new Error(`Kachel ${name}: kein Server hat geantwortet`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const name = process.argv[2];
-  parseTile(name);
+async function saveTile(name) {
   const file = `data/osm/raw/${name}.json`;
   if (existsSync(file) && !process.argv.includes('--neu')) {
     console.log(`${file} ist schon da (mit --neu neu laden)`);
+    return false;
+  }
+  console.log(`Lade Kachel ${name} ...`);
+  const data = await fetchTile(name);
+  mkdirSync('data/osm/raw', { recursive: true });
+  // eine Zeile pro Element: kleine Diffs, wenn eine Kachel neu geladen wird
+  const { elements, ...head } = data;
+  writeFileSync(file, `${JSON.stringify(head).slice(0, -1)},"elements":[\n${elements.map((e) => JSON.stringify(e)).join(',\n')}\n]}\n`);
+  console.log(`${file}: ${elements.length} Elemente`);
+  return true;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = process.argv[2];
+  if (arg === '--alle') {
+    for (const name of allTiles()) {
+      if (await saveTile(name)) await new Promise((r) => setTimeout(r, PAUSE_MS));
+    }
   } else {
-    console.log(`Lade Kachel ${name} ...`);
-    const data = await fetchTile(name);
-    mkdirSync('data/osm/raw', { recursive: true });
-    // eine Zeile pro Element: kleine Diffs, wenn eine Kachel neu geladen wird
-    const { elements, ...head } = data;
-    writeFileSync(file, `${JSON.stringify(head).slice(0, -1)},"elements":[\n${elements.map((e) => JSON.stringify(e)).join(',\n')}\n]}\n`);
-    console.log(`${file}: ${elements.length} Elemente`);
+    parseTile(arg);
+    await saveTile(arg);
   }
 }

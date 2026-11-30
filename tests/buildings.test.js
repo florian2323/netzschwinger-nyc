@@ -1,6 +1,6 @@
-// Prueft data/buildings.json mit scripts/check-buildings.mjs und testet, dass die Pruefung Fehler erkennt.
+// Prueft die einfache Teststadt (tests/fixtures/simple-city.json) mit scripts/check-buildings.mjs und testet, dass die Pruefung Fehler erkennt.
 import { describe, it, expect } from 'vitest';
-import buildings from '../data/buildings.json';
+import buildings from './fixtures/simple-city.json';
 import { buildingErrors, groupOf } from '../scripts/check-buildings.mjs';
 
 const broken = (change) => {
@@ -9,7 +9,7 @@ const broken = (change) => {
   return buildingErrors(list);
 };
 
-describe('data/buildings.json', () => {
+describe('tests/fixtures/simple-city.json', () => {
   it('ist in Ordnung', () => {
     expect(buildingErrors(buildings)).toEqual([]);
   });
@@ -33,7 +33,7 @@ describe('Pruefung erkennt kaputte Daten', () => {
   });
 
   it('Gebaeude ausserhalb des Bodens', () => {
-    expect(broken((l) => { l[0].x = 480; })).toContain(`Eintrag 0 (${buildings[0].id}): ragt in x ueber den Boden hinaus`);
+    expect(broken((l) => { l[0].x = 610; })).toContain(`Eintrag 0 (${buildings[0].id}): ragt in x ueber den Boden hinaus`);
   });
 
   it('Ueberschneidung am Boden', () => {

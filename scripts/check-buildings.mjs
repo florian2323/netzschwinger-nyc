@@ -1,5 +1,5 @@
 // Prueft Gebaeudedaten: Schema und Ueberschneidungen am Boden. Format siehe directives/code.md.
-// Aufruf: node scripts/check-buildings.mjs [datei ...]   (Standard: data/buildings.json), Exit 1 bei Fehlern.
+// Aufruf: node scripts/check-buildings.mjs [datei ...]   (Standard: tests/fixtures/simple-city.json), Exit 1 bei Fehlern.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -7,7 +7,7 @@ const NUMBER_KEYS = ['x', 'z', 'width', 'depth', 'height'];
 const POSITIVE_KEYS = ['width', 'depth', 'height'];
 const SOURCES = ['estimate', 'osm'];
 const OVERLAP_TOLERANCE = 1; // m, gemeinsame Waende echter Gebaeude ueberlappen nach dem Runden leicht
-const GROUND_HALF = 500; // Boden ist 1000 x 1000 m um den Ursprung
+const GROUND_HALF = 625; // Boden ist 1250 x 1250 m um den Ursprung (5 x 5 Kacheln zu 250 m)
 
 // Teile eines gestapelten Gebaeudes heissen <gebaeude>-<n>, z. B. esb-1.
 export const groupOf = (id) => id.replace(/-\d+$/, '');
@@ -53,7 +53,7 @@ function overlapErrors(list) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const files = process.argv.length > 2 ? process.argv.slice(2) : ['data/buildings.json'];
+  const files = process.argv.length > 2 ? process.argv.slice(2) : ['tests/fixtures/simple-city.json'];
   for (const file of files) {
     const errors = buildingErrors(JSON.parse(readFileSync(file, 'utf8')));
     if (errors.length) {

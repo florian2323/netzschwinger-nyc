@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import buildings from '../data/buildings.json';
+import buildings from './fixtures/simple-city.json';
 import { findAnchor } from '../src/player/web.js';
 
 const norm = (x, y, z) => { const l = Math.hypot(x, y, z); return { x: x / l, y: y / l, z: z / l }; };

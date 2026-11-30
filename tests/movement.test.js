@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import buildings from '../data/buildings.json';
+import buildings from './fixtures/simple-city.json';
 import { update, supportHeight, blocked, WALK_SPEED, RADIUS } from '../src/player/movement.js';
 
 const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 };

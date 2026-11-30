@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import buildings from '../data/buildings.json';
+import buildings from './fixtures/simple-city.json';
 import { createBuildings } from '../src/world/buildings.js';
 
 describe('createBuildings', () => {

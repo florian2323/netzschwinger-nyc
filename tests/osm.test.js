@@ -7,7 +7,7 @@ import { buildingErrors, groupOf } from '../scripts/check-buildings.mjs';
 
 const tiles = readdirSync('data/osm/raw').filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
 const raw = (t) => JSON.parse(readFileSync(`data/osm/raw/${t}.json`, 'utf8'));
-const converted = (t) => readFileSync(`data/osm/${t}.json`, 'utf8');
+const converted = (t) => readFileSync(`data/osm/${t}.json`, 'utf8').replace(/\r\n/g, '\n'); // Zeilenenden je nach Git-Einstellung
 const top = (b) => (b.base ?? 0) + b.height;
 
 describe('Referenzdateien', () => {

@@ -2,7 +2,7 @@
 // im Fallen einen Faden an die Fassade schiessen, schwingen, loslassen, auf einem anderen Dach landen.
 // Route per Suche gefunden (viele Routen moeglich), hier eine davon fest.
 import { describe, it, expect } from 'vitest';
-import buildings from '../data/buildings.json';
+import buildings from './fixtures/simple-city.json';
 import { update, PHYSICS_DT as DT, top, RADIUS } from '../src/player/movement.js';
 import { findAnchor } from '../src/player/web.js';
 
