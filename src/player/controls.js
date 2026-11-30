@@ -1,18 +1,33 @@
 // Ego-Perspektive: Klick ins Bild sperrt die Maus (Pointer Lock), die Maus dreht den Blick, Esc gibt sie frei.
+// WASD liefert die Laufrichtung, solange die Maus gesperrt ist.
+import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
 export function createControls(camera, canvas) {
   const controls = new PointerLockControls(camera, canvas);
 
   const hint = document.createElement('div');
-  hint.textContent = 'Klicken zum Umsehen – Esc gibt die Maus frei'; // Platzhalter-Text, Gestaltung entscheidet Florian später
+  hint.textContent = 'Klicken zum Umsehen – WASD zum Laufen – Esc gibt die Maus frei'; // Platzhalter-Text, Gestaltung entscheidet Florian später
   hint.style.cssText = 'position:fixed;inset:auto 0 2rem 0;text-align:center;pointer-events:none;'
     + 'font:16px sans-serif;color:#fff;text-shadow:0 0 4px #000;';
   document.body.appendChild(hint);
 
   canvas.addEventListener('click', () => controls.lock());
   controls.addEventListener('lock', () => { hint.hidden = true; });
-  controls.addEventListener('unlock', () => { hint.hidden = false; });
+  controls.addEventListener('unlock', () => { hint.hidden = false; pressed.clear(); });
 
-  return controls;
+  // event.code ist die Tastenposition, WASD liegt so auch auf anderen Tastaturbelegungen richtig
+  const pressed = new Set();
+  window.addEventListener('keydown', (e) => pressed.add(e.code));
+  window.addEventListener('keyup', (e) => pressed.delete(e.code));
+
+  const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+  function readInput() {
+    const active = controls.isLocked;
+    const axis = (plus, minus) => (active ? (pressed.has(plus) ? 1 : 0) - (pressed.has(minus) ? 1 : 0) : 0);
+    euler.setFromQuaternion(camera.quaternion);
+    return { forward: axis('KeyW', 'KeyS'), right: axis('KeyD', 'KeyA'), yaw: euler.y };
+  }
+
+  return { readInput };
 }
