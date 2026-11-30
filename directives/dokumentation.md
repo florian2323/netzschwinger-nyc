@@ -27,4 +27,4 @@ Andere Dokumente wiederholen den Stand nicht, sie verweisen darauf.
 - Ein Commit, der einen Task erledigt, hakt ihn in `TASKS.md` im selben Commit ab.
 
 ## Learnings
-(noch keine)
+- Push mit größeren Datendateien (`data/nyc/raw.json`, mehrere MB) bricht über HTTPS mit „remote end hung up“ ab: `git -c http.postBuffer=157286400 push` (2026-11-30).
