@@ -44,7 +44,7 @@ export function createSky(scene, radius) {
   scene.add(sky);
 
   scene.fog = new THREE.Fog(HORIZON.clone().lerp(MIDDLE, 0.3), radius * 0.15, radius * 0.9);
-  scene.add(new THREE.HemisphereLight(0x8a7ab8, 0x3a2a3a, 1.2)); // kuehles Licht von oben, dunkler Boden
+  scene.add(new THREE.HemisphereLight(0x9a8cc8, 0x4a3a40, 1.8)); // kuehles Licht von oben; hell genug, dass Schattenseiten lesbar bleiben
   const sun = new THREE.DirectionalLight(0xffa860, 3);
   sun.position.copy(SUN_DIRECTION).multiplyScalar(1000);
   scene.add(sun);

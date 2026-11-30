@@ -5,6 +5,8 @@ import { buildings, startPoint, GROUND_SIZE } from './world/city.js';
 import { createSky } from './world/sky.js';
 import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs } from './world/ortho.js';
+import { addWindows } from './world/windows.js';
+import { createLamps } from './world/lamps.js';
 import { createControls } from './player/controls.js';
 import { update, PHYSICS_DT } from './player/movement.js';
 import { findAnchor } from './player/web.js';
@@ -50,7 +52,9 @@ const sky = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerha
 scene.add(texturedGround(GROUND_SIZE, renderer)); // Luftbild: Strassen, Parks, Fluesse
 const city = createBuildings(buildings);
 addRoofs(city.material, renderer); // Daecher aus dem Luftbild
+addWindows(city.material); // Fenster, ein Teil erleuchtet
 scene.add(city);
+scene.add(createLamps(buildings, GROUND_SIZE)); // Strassenlampen
 
 const web = new THREE.Line(
   new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
