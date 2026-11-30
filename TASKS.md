@@ -10,7 +10,7 @@ Ablauf: `directives/task-lauf.md`.
   - Fertig, wenn: Test grün; ein absichtlich kaputter Eintrag (z. B. Höhe fehlt) lässt ihn scheitern.
 - [x] **3. Gebäude zeigen:** (2026-11-30; Lage und Höhe per Test, Bild per Browserprüfung) `src/world/buildings.js` erzeugt aus der JSON-Datei Quader in der Szene.
   - Fertig, wenn: die 3 Quader stehen an den richtigen Stellen und Höhen.
-- [ ] **4. Empire State Building:** im Ursprung als 3–4 gestapelte Quader, Gesamthöhe 381 m (ohne Antenne).
+- [x] **4. Empire State Building:** (2026-11-30; neues Feld `base` nach Florians Wahl; Blockmaße geschätzt, Gesamthöhe 381 m per Test) im Ursprung als 3–4 gestapelte Quader, Gesamthöhe 381 m (ohne Antenne).
   - Fertig, wenn: es ist das höchste Gebäude der Szene und steht bei (0, 0, 0).
 - [ ] **5. Mehr Gebäude:** auf etwa 20 Gebäude rund um das Empire State Building erweitern (Höhen grob geschätzt, als Schätzung markiert).
   - Fertig, wenn: Schema-Test grün, keine Überschneidungen am Boden.

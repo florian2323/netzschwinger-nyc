@@ -15,10 +15,10 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbfd1e5); // Platzhalter, Farbe entscheidet Florian später
 
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 5000);
-camera.position.set(300, 250, 300);
+camera.position.set(600, 350, 600);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0, 0);
+controls.target.set(0, 150, 0);
 controls.update();
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.5));
