@@ -24,9 +24,22 @@ Ablauf: `directives/task-lauf.md`.
 - [x] **8. Laufen und Absturz:** (2026-11-30; Tests für Landen und Neustart, von Florian geprüft; Schwerkraft bleibt echt) WASD auf dem Dach, über die Kante fällt man; unter y = 0 Neustart oben auf dem Empire State Building.
   - Fertig, wenn: von Hand geprüft, Neustart passiert jedes Mal.
 
+## Woche 3: Schwingen von A bis Z
+
+Ziel: einmal komplett belegt, dass der Kern trägt, bevor die Stadt wächst.
+
+- [x] **9. Kollision:** (2026-11-30; Gegenprobe: ohne Kollision fallen 3 Tests durch) Spieler kommt nicht in Gebäude hinein; läuft er schräg gegen eine Wand, gleitet er daran entlang. Zustand bekommt `vx`, `vz` (Schwung in der Luft bleibt erhalten, Landung stoppt ihn).
+  - Fertig, wenn: Tests für Wand stoppt, Entlanggleiten, Fallen dicht an einer Fassade; bisherige Tests grün.
+- [ ] **10. Faden schießen:** `src/player/web.js` findet per Strahl aus der Blickrichtung den ersten Gebäudepunkt (höchstens 300 m weit); Linksklick hängt den Faden dort ein, Rechtsklick löst ihn; der Faden ist als Linie sichtbar.
+  - Fertig, wenn: Tests für Treffer, Fehlschuss (Himmel, zu weit) und verdecktes Ziel; Linie im Screenshot.
+- [ ] **11. Pendel:** `src/physics/rope.js`: Faden hält die Länge (nur Zug, kein Druck), Gebäude bremsen weiter. Nach dem Lösen fliegt man mit dem Schwung weiter.
+  - Fertig, wenn: Tests für Fadenlänge, Energie (höchstens wenige Prozent Verlust) und Schwingungsdauer etwa 2π·√(L/g) bei kleinem Ausschlag.
+- [ ] **12. Durchlauf A bis Z:** Test spielt eine feste Eingabe ab: vom Empire State Building Faden schießen, schwingen, lösen, auf einem anderen Dach landen. Dazu von Hand gespielt.
+  - Fertig, wenn: Test grün, und Florian hat es selbst geschafft.
+
 ## Später (noch nicht zerlegen)
 
-- Faden schießen (Linksklick, Raycast), lösen (Rechtsklick), Pendelphysik
-- Kollision mit Gebäuden: Spieler und Kamera kommen nicht hinein (von innen sieht man sonst die dunkle Unterseite gestapelter Quader als schwarzes Quadrat am Himmel)
+- Kamera kommt nicht in Gebäude (von innen sieht man sonst die dunkle Unterseite gestapelter Quader als schwarzes Quadrat am Himmel)
+- Aussehen: Fenster, Farben, Licht (Geschmack: Florian wählt aus Varianten)
 - OSM-Import als Pilot (`directives/pilot.md`)
 - Deploy auf GitHub Pages, README fürs Portfolio

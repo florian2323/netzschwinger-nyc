@@ -7,7 +7,7 @@ import { update } from './player/movement.js';
 
 const GROUND_SIZE = 1000; // Meter
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
-const START = { x: 0, y: 381, z: 0, vy: 0 }; // Mitte des Dachs des Empire State Building
+const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 }; // Mitte des Dachs des Empire State Building
 const MAX_DT = 0.1; // s, groessere Spruenge (z. B. nach Tab-Wechsel) werden gekappt
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
