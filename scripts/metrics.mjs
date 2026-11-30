@@ -29,37 +29,80 @@ function isHumanPrompt(e) {
   return parts.some((p) => p.type === 'text' && p.text.replace(/<([a-z_-]+)[^>]*>[\s\S]*?<\/\1>/g, '').trim().length > 0);
 }
 
+// Listenpreise in US-Dollar je Million Tokens (Stand 2026-11, aus der claude-api-Referenz).
+// Cache schreiben: 1,25x Eingabe bei 5 Minuten Lebensdauer, 2x bei 1 Stunde (Claude Code nutzt meist 1 Stunde).
+const PRICES = {
+  'claude-opus-5-5': { input: 4, cacheRead: 0.2, output: 20 },
+  'claude-sonnet-5-5': { input: 2, cacheRead: 0.1, output: 10 },
+  'claude-haiku-5-5': { input: 0.1, cacheRead: 0.01, output: 0.5 },
+  'claude-fable-5-1': { input: 10, cacheRead: 0.25, output: 50 },
+  'claude-fable-5-2': { input: 8, cacheRead: 0.2, output: 40 },
+};
+export function cost(model, t) {
+  const p = PRICES[model];
+  if (!p) return null;
+  const w5 = t.cacheWrite5m ?? 0;
+  const w1 = t.cacheWrite1h ?? (t.cacheWrite ?? 0) - w5; // ohne Aufschluesselung: 1 Stunde angenommen
+  return (t.input * p.input + w5 * p.input * 1.25 + w1 * p.input * 2 + t.cacheRead * p.cacheRead + t.output * p.output) / 1e6;
+}
+
+// Pruefung im Werkzeugaufruf erkannt (npm run check, npm test, vitest, Gebaeude- oder Browserpruefung)
+const CHECK = /npm (run )?(check|test)\b|vitest run|check-buildings\.mjs|browser-check\.mjs/;
+const RED = /\b\d+ failed\b|FAIL\b|\d+ Fehler\b|Konsolenfehler \(|Exit code [1-9]/;
+
 function readSession(file, dir) {
   const list = entries(file);
   if (!list.some((e) => typeof e.cwd === 'string' && PROJECT.test(e.cwd))) return null;
   const id = file.slice(-42, -6);
   const answers = new Map();
-  const tools = {};
+  const toolUses = new Map();
+  const results = new Map();
   const count = (l) => {
     for (const e of l) {
-      if (e.type !== 'assistant' || !e.message?.usage) continue;
-      answers.set(e.message.id ?? e.uuid, e.message); // beim Streamen mehrfach im Protokoll, die ID zaehlt einmal
+      for (const c of Array.isArray(e.message?.content) ? e.message.content : []) {
+        if (e.type === 'assistant' && c.type === 'tool_use') toolUses.set(c.id, c); // beim Streamen eine Zeile je Block
+        if (e.type === 'user' && c.type === 'tool_result') results.set(c.tool_use_id, c);
+      }
+      if (e.type === 'assistant' && e.message?.usage) answers.set(e.message.id ?? e.uuid, e.message); // die ID zaehlt einmal
     }
   };
   count(list);
   const subs = jsonl(join(dir, id, 'subagents'));
   for (const sub of subs) count(entries(sub));
-  const tokens = Object.fromEntries(KINDS.map((k) => [k, 0]));
-  const models = new Set();
+
+  const empty = () => ({ answers: 0, input: 0, cacheWrite: 0, cacheWrite5m: 0, cacheWrite1h: 0, cacheRead: 0, output: 0 });
+  const byModel = {};
   for (const m of answers.values()) {
+    if (!m.model || m.model.startsWith('<')) continue;
     const u = m.usage;
-    tokens.input += u.input_tokens ?? 0;
-    tokens.cacheWrite += u.cache_creation_input_tokens ?? 0;
-    tokens.cacheRead += u.cache_read_input_tokens ?? 0;
-    tokens.output += u.output_tokens ?? 0;
-    if (m.model && !m.model.startsWith('<')) models.add(m.model);
-    for (const c of m.content ?? []) if (c.type === 'tool_use') tools[c.name] = (tools[c.name] ?? 0) + 1;
+    const t = (byModel[m.model] ??= empty());
+    t.answers += 1;
+    t.input += u.input_tokens ?? 0;
+    t.cacheWrite += u.cache_creation_input_tokens ?? 0;
+    t.cacheWrite5m += u.cache_creation?.ephemeral_5m_input_tokens ?? 0;
+    t.cacheWrite1h += u.cache_creation?.ephemeral_1h_input_tokens ?? (u.cache_creation ? 0 : u.cache_creation_input_tokens ?? 0);
+    t.cacheRead += u.cache_read_input_tokens ?? 0;
+    t.output += u.output_tokens ?? 0;
   }
+  const tokens = Object.fromEntries(KINDS.map((k) => [k, Object.values(byModel).reduce((a, t) => a + t[k], 0)]));
+
+  const tools = {};
+  const checks = { runs: 0, green: 0 };
+  for (const c of toolUses.values()) {
+    tools[c.name] = (tools[c.name] ?? 0) + 1;
+    if (c.name !== 'Bash' || !CHECK.test(c.input?.command ?? '')) continue;
+    const res = results.get(c.id);
+    if (!res) continue;
+    const text = typeof res.content === 'string' ? res.content : (res.content ?? []).map((x) => x.text ?? '').join('\n');
+    checks.runs += 1;
+    if (!res.is_error && !RED.test(text)) checks.green += 1;
+  }
+  const costs = Object.entries(byModel).map(([model, t]) => cost(model, t));
   const times = list.map((e) => e.timestamp).filter(Boolean).sort();
   return {
-    id, start: times[0], end: times.at(-1), models: [...models], answers: answers.size,
-    toolCalls: Object.values(tools).reduce((a, b) => a + b, 0), tools, prompts: list.filter(isHumanPrompt).length,
-    subagents: subs.length, tokens,
+    id, start: times[0], end: times.at(-1), models: Object.keys(byModel), answers: answers.size,
+    toolCalls: toolUses.size, tools, prompts: list.filter(isHumanPrompt).length, subagents: subs.length,
+    tokens, byModel, checks, costUsd: costs.every((c) => c !== null) ? costs.reduce((a, b) => a + b, 0) : null,
   };
 }
 
@@ -99,10 +142,31 @@ function tasksDone() {
   return [...text.matchAll(/^- \[x\] \*\*(\d+)\. ([^*]+?):?\*\*:? \((\d{4}-\d{2}-\d{2})/gm)].map((m) => ({ nr: Number(m[1]), title: m[2].replace(/:$/, ''), date: m[3] }));
 }
 
+// Probleme je Eintrag: Art (Infra, Regel, Daten, Geschmack), Status, Task. Wiederholt = derselbe Task hatte schon einen Eintrag.
 function problems() {
   const text = readFileSync('PROBLEME.md', 'utf8');
-  const status = [...text.matchAll(/^- \*\*Status:\*\* (\w+)/gm)].map((m) => m[1]);
-  return { total: status.length, open: status.filter((s) => s === 'offen').length };
+  const list = text.split(/^## /m).slice(1).filter((b) => /^\d{4}-\d{2}-\d{2}/.test(b)).map((b) => ({
+    date: b.slice(0, 10),
+    task: /Task (\d+)/.exec(b.split('\n')[0])?.[1] ?? null,
+    kinds: (/\*\*Art:\*\* ([^\n]+)/.exec(b)?.[1] ?? '').match(/Infra|Regel|Daten|Geschmack/g) ?? [],
+    status: /\*\*Status:\*\* (\w+)/.exec(b)?.[1] ?? 'offen',
+  }));
+  const seen = new Set();
+  let repeated = 0;
+  for (const p of list) {
+    if (p.task && seen.has(p.task)) repeated += 1;
+    if (p.task) seen.add(p.task);
+  }
+  return { total: list.length, open: list.filter((p) => p.status === 'offen').length, repeated, list };
+}
+
+// Nacharbeit: Commits, die laut Nachricht etwas reparieren (Heuristik ueber die erste Zeile)
+const FIX = /\b(fix|fixes|behoben|behebt|repariert|korrigiert|Korrektur|Fehler)\b/i;
+function commits() {
+  return git('log', '--reverse', '--format=%h%x09%cI%x09%s').trim().split('\n').map((l) => {
+    const [hash, date, subject] = l.split('\t');
+    return { hash, date, subject, fix: FIX.test(subject) };
+  });
 }
 
 const fmt = (n) => n.toLocaleString('de-DE');
@@ -134,8 +198,9 @@ const merged = new Map(previous.sessions.map((s) => [s.id, s]));
 const local = localSessions();
 for (const s of local) merged.set(s.id, s); // eigene Protokolle sind aktueller als der gespeicherte Stand
 const sessions = [...merged.values()].sort((a, b) => (a.start < b.start ? -1 : 1));
+for (const s of sessions) if (s.costUsd === undefined) s.costUsd = s.models.length === 1 ? cost(s.models[0], s.tokens) : null; // aeltere Eintraege ohne Aufschluesselung
 
-const metrics = { generated: new Date().toISOString(), sessions, history: history(previous.history ?? []), tasks: tasksDone(), problems: problems() };
+const metrics = { generated: new Date().toISOString(), prices: PRICES, sessions, history: history(previous.history ?? []), commits: commits(), tasks: tasksDone(), problems: problems() };
 mkdirSync('public/dashboard', { recursive: true });
 writeFileSync(OUT, `${JSON.stringify(metrics, null, 1)}\n`);
 writeFileSync('docs/tokens.md', tokensMarkdown(sessions));

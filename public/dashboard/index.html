@@ -15,6 +15,7 @@
     --series-1: #257de0;
     --series-2: #f47230;
     --series-3: #00b894;
+    --series-4: #f2a600;
     --muted-bar: #c9c9c4;
   }
   @media (prefers-color-scheme: dark) {
@@ -28,6 +29,7 @@
       --series-1: #338ced;
       --series-2: #e76624;
       --series-3: #00a888;
+      --series-4: #d28e05;
       --muted-bar: #4a4a4a;
     }
   }
@@ -41,6 +43,7 @@
     --series-1: #338ced;
     --series-2: #e76624;
     --series-3: #00a888;
+    --series-4: #d28e05;
     --muted-bar: #4a4a4a;
   }
   * { box-sizing: border-box; }
@@ -82,34 +85,68 @@
 <body>
 <main>
   <h1>Netzschwinger NYC · Agenten-System in Zahlen</h1>
-  <p class="sub">Ein Browser-Spiel, gebaut von einem Menschen und einem KI-Agenten. Der Agent arbeitet nach Directives, Deterministisches erledigen Skripte, jede Entscheidung wird zum Learning. Hier steht, wie viel er selbstständig schafft und was es kostet. <span id="stand"></span></p>
+  <p class="sub">Ein Mensch, ein KI-Agent, ein 3D-Spiel. Das System lernt mit jeder Sitzung dazu: Regeln statt Wiederholung, Skripte statt Handarbeit. Es wird billiger je Aufgabe und braucht den Menschen nur noch für Geschmacksfragen. <span id="stand"></span></p>
 
   <section class="tiles" id="tiles"></section>
 
   <section class="card">
-    <h2>Woher die Eingabe kommt</h2>
+    <h2>Kontext einmal bezahlen, immer wieder nutzen</h2>
     <div class="hero"><span class="big" id="cache-big"></span><span class="what" id="cache-what"></span></div>
+    <div class="hero"><span class="big" id="saved-big"></span><span class="what" id="saved-what"></span></div>
     <div class="legend" id="cache-legend"></div>
     <div id="chart-cache"></div>
-    <p class="note" style="margin:10px 0 0">Bei jeder Antwort liest das Modell den ganzen bisherigen Kontext. Was schon im Cache liegt, kostet nur einen Bruchteil. Stabiler Kontext (CLAUDE.md, Directives, Skripte statt langer Erklärungen) hält den Anteil hoch.</p>
+    <p class="note" style="margin:10px 0 0">Feste Regeln statt immer neuer Erklärungen: Der Agent liest fast seinen ganzen Kontext aus dem Cache, zu einem Bruchteil des Preises. Vergleich: dieselben Tokens ohne Prompt-Cache, zum API-Listenpreis.</p>
   </section>
 
   <div class="grid2">
     <section class="card">
-      <h2>Ausgabe-Tokens je Sitzung</h2>
-      <p class="note">Was das Modell geschrieben hat. Hover zeigt alle vier Token-Arten.</p>
+      <h2>Was der Agent geschrieben hat</h2>
+      <p class="note">Ausgabe-Tokens je Sitzung: Code, Tests, Directives, Antworten.</p>
       <div id="chart-tokens"></div>
     </section>
     <section class="card">
-      <h2>Werkzeugaufrufe je Eingabe von Florian</h2>
-      <p class="note">Wie viele Schritte der Agent pro menschlicher Nachricht allein geht. Höher = autonomer.</p>
+      <h2>Schritte ohne Rückfrage</h2>
+      <p class="note">So viele Aktionen erledigt der Agent pro Nachricht von Florian allein.</p>
       <div id="chart-autonomy"></div>
     </section>
   </div>
 
+  <div class="grid2">
+    <section class="card">
+      <h2>Kosten je Sitzung</h2>
+      <p class="note">Ein ganzer Arbeitstag am Spiel für den Preis eines Mittagessens (API-Listenpreis).</p>
+      <div id="chart-cost"></div>
+    </section>
+    <section class="card">
+      <h2>Der Agent prüft sich selbst</h2>
+      <p class="note">Tests, Daten- und Browserprüfung nach jeder Änderung. Rot gehört dazu: erst der Test, dann der Code.</p>
+      <div id="chart-checks"></div>
+    </section>
+  </div>
+
   <section class="card">
-    <h2>Das System wächst mit</h2>
-    <p class="note">Je Commit: was künftige Läufe absichert (Tests), anleitet (Directives, Learnings) und dem Modell abnimmt (Skripte).</p>
+    <h2>Großes Modell plant, kleine erledigen Routine</h2>
+    <p class="note">Antworten je Modell. Je mehr Routine an kleine Modelle geht, desto günstiger skaliert das System.</p>
+    <div class="legend" id="model-legend"></div>
+    <div id="chart-models"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Nur Geschmack landet beim Menschen</h2>
+      <p class="note">Technische Probleme löst der Agent selbst; Florian entscheidet nur, was Geschmack oder Daten betrifft.</p>
+      <div class="table-wrap"><table id="problems"></table></div>
+    </section>
+    <section class="card">
+      <h2>Was fertig ist, bleibt fertig</h2>
+      <p class="note">Reparatur-Commits nach erledigten Aufgaben. Tests fangen Fehler ab, bevor sie committet werden.</p>
+      <div class="table-wrap"><table id="fixes"></table></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Jede Sitzung macht die nächste leichter</h2>
+    <p class="note">Tests sichern ab, Directives und Learnings leiten an, Skripte nehmen dem Modell Arbeit ab. Alles wächst mit jedem Commit.</p>
     <div class="multiples" id="growth"></div>
   </section>
 
@@ -125,6 +162,12 @@
       <dt>Cache-Anteil</dt><dd>Anteil der gelesenen Eingabe, der aus dem Cache kam. Hoch heißt: stabiler Kontext (CLAUDE.md, Directives) wird wiederverwendet statt neu bezahlt.</dd>
       <dt>Autonomie</dt><dd>Werkzeugaufrufe je Eingabe von Florian. Zählt Nachrichten mit eigenem Text, keine Systemhinweise.</dd>
       <dt>Ausgabe je Task</dt><dd>Ausgabe-Tokens geteilt durch erledigte Tasks. Sinkt, wenn Directives und Skripte mehr Arbeit übernehmen.</dd>
+      <dt>Ersparnis</dt><dd>Dieselben Tokens ohne Prompt-Cache gerechnet: jede Antwort liest den ganzen Kontext zum vollen Eingabepreis, Ausgabe unverändert. Differenz zu den tatsächlichen Kosten.</dd>
+      <dt>Kosten</dt><dd>Tokens je Modell mal Listenpreis (US-Dollar je Million: Opus 5.5 4 / 20, Cache lesen 0,20; Cache schreiben 1,25× bei 5 Minuten, 2× bei 1 Stunde). Ältere Einträge ohne Aufschlüsselung: 1-Stunden-Cache angenommen.</dd>
+      <dt>Prüfläufe grün</dt><dd>Werkzeugaufrufe mit npm run check, npm test, vitest, Gebäude- oder Browserprüfung; rot, wenn die Ausgabe Fehler meldet.</dd>
+      <dt>Modell-Mix</dt><dd>Antworten je Modell, Hilfsagenten eingeschlossen.</dd>
+      <dt>Eskalationen</dt><dd>PROBLEME.md nach Art; wiederholt heißt: derselbe Task landete trotz Learning ein zweites Mal dort.</dd>
+      <dt>Nacharbeit</dt><dd>Anteil der Commits, die etwas reparieren.</dd>
       <dt>Wachstum</dt><dd>Tests, Directives, Learnings und Skripte je Commit, aus der Git-Historie.</dd>
     </dl>
     <p class="note" style="margin-top:12px">Quelle: <code>npm run metrics</code> aus den Claude-Code-Protokollen, Git und TASKS.md. Sitzungen mehrerer Rechner werden zusammengeführt. Chats auf claude.ai fehlen.</p>
@@ -292,7 +335,23 @@ fetch('metrics.json').then((r) => r.json()).then((m) => {
   tile('Ausgabe je Task', compact(sum((s) => s.tokens.output) / Math.max(1, m.tasks.length)), 'Tokens');
   tile('Cache-Anteil', `${de(Math.round(cacheShare * 1000) / 10)} %`, 'der Eingabe aus dem Cache');
   tile('Autonomie', withTools.length ? de(Math.round((sum((s) => s.toolCalls ?? 0) / withTools.reduce((a, s) => a + s.prompts, 0)) * 10) / 10) : '–', 'Werkzeugaufrufe je Eingabe');
-  tile('Offene Probleme', `${de(m.problems.open)} von ${de(m.problems.total)}`, 'PROBLEME.md');
+  const costed = S.filter((s) => s.costUsd !== null && s.costUsd !== undefined);
+  // Ohne Cache: alle Eingabe-Tokens zum vollen Eingabepreis, Ausgabe gleich
+  const noCache = (model, t) => { const p = m.prices[model]; return p ? ((t.input + t.cacheWrite + t.cacheRead) * p.input + t.output * p.output) / 1e6 : null; };
+  const noCacheUsd = (s) => (s.byModel ? Object.entries(s.byModel).reduce((a, [k, t]) => a + (noCache(k, t) ?? 0), 0) : noCache(s.models[0], s.tokens));
+  const usd = (n) => `${n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+  const totalUsd = costed.reduce((a, s) => a + s.costUsd, 0);
+  const checked = S.filter((s) => s.checks?.runs);
+  const runs = checked.reduce((a, s) => a + s.checks.runs, 0), green = checked.reduce((a, s) => a + s.checks.green, 0);
+  const fixes = m.commits.filter((c) => c.fix);
+  const withoutUsd = costed.reduce((a, s) => a + (noCacheUsd(s) ?? 0), 0);
+  const savedUsd = withoutUsd - totalUsd;
+  document.getElementById('saved-big').textContent = `${usd(savedUsd)} gespart`;
+  document.getElementById('saved-what').textContent = `Ohne Cache hätte dieselbe Arbeit ${usd(withoutUsd)} gekostet, tatsächlich waren es ${usd(totalUsd)}: ${de(Math.round((1 - totalUsd / withoutUsd) * 100))} % weniger.`;
+  tile('Kosten (API-Listenpreis)', usd(totalUsd), `${usd(totalUsd / Math.max(1, m.tasks.length))} je Task`);
+  tile('Prüfläufe grün', runs ? `${de(Math.round((green / runs) * 100))} %` : '–', `${de(green)} von ${de(runs)} Läufen`);
+  tile('Nacharbeit', `${de(Math.round((fixes.length / m.commits.length) * 100))} %`, `${de(fixes.length)} von ${de(m.commits.length)} Commits`);
+  tile('Offene Probleme', `${de(m.problems.open)} von ${de(m.problems.total)}`, `${de(m.problems.repeated)} wiederholt`);
 
   const sLabel = (s) => `${day(s.start)} ${time(s.start)}`;
   const all = Object.fromEntries(PARTS.map((p) => [p.key, sum((s) => s.tokens[p.key])]));
@@ -312,6 +371,49 @@ fetch('metrics.json').then((r) => r.json()).then((m) => {
     format: (n) => de(Math.round(n * 10) / 10),
     tipHtml: (s) => (s.toolCalls === null ? `<b>${sLabel(s)}</b><br>keine Angaben (älteres Protokoll)` : `<b>${sLabel(s)}</b><br>${de(s.toolCalls)} Werkzeugaufrufe<br>${de(s.prompts)} Eingaben von Florian<br>${de(s.subagents)} Hilfsagenten`),
   });
+
+  columns(document.getElementById('chart-cost'), S, {
+    value: (s) => s.costUsd ?? 0,
+    empty: (s) => s.costUsd === null || s.costUsd === undefined,
+    label: sLabel,
+    format: (n) => `${n.toLocaleString('de-DE', { maximumFractionDigits: n < 10 ? 2 : 0 })} $`,
+    tipHtml: (s) => `<b>${sLabel(s)}</b><br>${s.costUsd == null ? 'keine Angaben' : usd(s.costUsd)}${s.byModel ? '<br>' + Object.entries(s.byModel).map(([k, t]) => `${k}: ${de(t.answers)} Antworten`).join('<br>') : '<br>geschätzt aus der Summe (ein Modell)'}`,
+  });
+  columns(document.getElementById('chart-checks'), S, {
+    value: (s) => (s.checks.green / s.checks.runs) * 100,
+    empty: (s) => !s.checks?.runs,
+    label: sLabel,
+    format: (n) => `${de(Math.round(n))} %`,
+    tipHtml: (s) => (s.checks?.runs ? `<b>${sLabel(s)}</b><br>${de(s.checks.green)} grün von ${de(s.checks.runs)} Prüfläufen` : `<b>${sLabel(s)}</b><br>keine Angaben (älteres Protokoll)`),
+  });
+
+  // Modell-Mix: feste Farbe je Modellfamilie (Farbe folgt dem Modell, nicht dem Rang)
+  const FAMILY = [['opus', 'Opus', 'var(--series-1)'], ['haiku', 'Haiku', 'var(--series-2)'], ['sonnet', 'Sonnet', 'var(--series-3)'], ['fable', 'Fable', 'var(--series-4)']];
+  const famOf = (model) => FAMILY.find(([k]) => model.includes(k)) ?? ['other', model, 'var(--muted-bar)'];
+  const mixRows = S.filter((s) => s.byModel).map((s) => {
+    const t = {};
+    for (const [model, v] of Object.entries(s.byModel)) t[famOf(model)[0]] = (t[famOf(model)[0]] ?? 0) + v.answers;
+    return { label: sLabel(s), tokens: t };
+  });
+  const usedFams = FAMILY.filter(([k]) => mixRows.some((r) => r.tokens[k]));
+  const answersBy = (k) => mixRows.reduce((a, r) => a + (r.tokens[k] ?? 0), 0);
+  document.getElementById('model-legend').innerHTML = usedFams.map(([k, n, c]) => `<span><i style="background:${c}"></i>${n} · ${de(answersBy(k))} Antworten</span>`).join('');
+  const savedParts = PARTS.splice(0, PARTS.length, ...usedFams.map(([k, n, c]) => ({ key: k, name: n, color: c })));
+  for (const r of mixRows) for (const [k] of usedFams) r.tokens[k] ??= 0;
+  segmented(document.getElementById('chart-models'), mixRows.length ? mixRows : []);
+  PARTS.splice(0, PARTS.length, ...savedParts);
+  if (!mixRows.length) document.getElementById('chart-models').textContent = 'Noch keine Sitzung mit Aufschlüsselung.';
+
+  const KINDS_P = ['Infra', 'Regel', 'Daten', 'Geschmack'];
+  const pt = document.getElementById('problems');
+  pt.innerHTML = `<thead><tr><th>Art</th><th>Wer löst</th><th>Einträge</th><th>offen</th></tr></thead><tbody>${KINDS_P.map((k) => {
+    const l = m.problems.list.filter((p) => p.kinds.includes(k));
+    return `<tr><td>${k}</td><td>${k === 'Infra' || k === 'Regel' ? 'Agent' : 'Florian'}</td><td>${de(l.length)}</td><td>${de(l.filter((p) => p.status === 'offen').length)}</td></tr>`;
+  }).join('')}<tr><td>Wiederholt</td><td></td><td>${de(m.problems.repeated)}</td><td></td></tr></tbody>`;
+  const ft = document.getElementById('fixes');
+  ft.innerHTML = fixes.length
+    ? `<thead><tr><th>Tag</th><th>Commit</th></tr></thead><tbody>${fixes.slice(-8).reverse().map((c) => `<tr><td>${day(c.date)}</td><td style="text-align:left;white-space:normal">${c.subject.replace(/</g, '&lt;')}</td></tr>`).join('')}</tbody>`
+    : `<tbody><tr><td style="text-align:left">Noch kein Reparatur-Commit unter ${de(m.commits.length)} Commits.</td></tr></tbody>`;
 
   const g = document.getElementById('growth');
   for (const [key, title] of [['tests', 'Tests'], ['learnings', 'Learnings'], ['directives', 'Directives'], ['scripts', 'Skripte']]) {
