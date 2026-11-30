@@ -13,6 +13,8 @@
     --text-primary: #191919;
     --text-secondary: #666666;
     --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
     --muted-bar: #c9c9c4;
   }
   @media (prefers-color-scheme: dark) {
@@ -24,6 +26,8 @@
       --text-primary: #efefef;
       --text-secondary: #9c9c9c;
       --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
       --muted-bar: #4a4a4a;
     }
   }
@@ -35,6 +39,8 @@
     --text-primary: #efefef;
     --text-secondary: #9c9c9c;
     --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
     --muted-bar: #4a4a4a;
   }
   * { box-sizing: border-box; }
@@ -62,6 +68,12 @@
   th { color: var(--text-secondary); font-weight: 500; }
   #tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.12); line-height: 1.45; }
   #tip b { font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 14px; font-size: 12.5px; color: var(--text-secondary); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .hero { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 6px 0 2px; }
+  .hero .big { font-size: 44px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .hero .what { color: var(--text-secondary); max-width: 46ch; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 0; }
   dt { font-weight: 600; }
   dd { margin: 0; color: var(--text-secondary); }
@@ -73,6 +85,14 @@
   <p class="sub">Ein Browser-Spiel, gebaut von einem Menschen und einem KI-Agenten. Der Agent arbeitet nach Directives, Deterministisches erledigen Skripte, jede Entscheidung wird zum Learning. Hier steht, wie viel er selbstständig schafft und was es kostet. <span id="stand"></span></p>
 
   <section class="tiles" id="tiles"></section>
+
+  <section class="card">
+    <h2>Woher die Eingabe kommt</h2>
+    <div class="hero"><span class="big" id="cache-big"></span><span class="what" id="cache-what"></span></div>
+    <div class="legend" id="cache-legend"></div>
+    <div id="chart-cache"></div>
+    <p class="note" style="margin:10px 0 0">Bei jeder Antwort liest das Modell den ganzen bisherigen Kontext. Was schon im Cache liegt, kostet nur einen Bruchteil. Stabiler Kontext (CLAUDE.md, Directives, Skripte statt langer Erklärungen) hält den Anteil hoch.</p>
+  </section>
 
   <div class="grid2">
     <section class="card">
@@ -210,6 +230,47 @@ function sparkline(target, title, points) {
   target.appendChild(box);
 }
 
+// Geteilte Balken: je Zeile ein Ganzes aus Teilen, 2px Flaechenluecke zwischen den Teilen, Anteil im Teil wenn er passt
+const PARTS = [
+  { key: 'cacheRead', name: 'Aus dem Cache gelesen', color: 'var(--series-1)' },
+  { key: 'cacheWrite', name: 'In den Cache geschrieben', color: 'var(--series-2)' },
+  { key: 'input', name: 'Neu verarbeitet', color: 'var(--series-3)' },
+];
+function segmented(target, rows) {
+  const W = 1000, L = 150, R = 70, ROW = 34, BAR = 20, GAP = 2;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${rows.length * ROW}`, role: 'img', 'aria-label': 'Anteile der Eingabe je Sitzung' });
+  rows.forEach((row, i) => {
+    const total = PARTS.reduce((a, p) => a + row.tokens[p.key], 0);
+    const y = i * ROW + (ROW - BAR) / 2;
+    const t = el('text', { x: 0, y: y + BAR / 2 + 4 }, svg);
+    t.textContent = row.label;
+    if (row.strong) t.setAttribute('class', 'val');
+    let x = L;
+    const width = W - L - R;
+    PARTS.forEach((p, k) => {
+      const w = (width * row.tokens[p.key]) / total;
+      if (w <= 0) return;
+      const drawn = Math.max(0, w - (k < PARTS.length - 1 ? GAP : 0));
+      const r = 4;
+      const first = k === 0, last = k === PARTS.length - 1 || PARTS.slice(k + 1).every((q) => row.tokens[q.key] === 0);
+      const rl = first ? Math.min(r, drawn / 2) : 0, rr = last ? Math.min(r, drawn / 2) : 0;
+      el('path', { d: `M${x + rl},${y} H${x + drawn - rr} Q${x + drawn},${y} ${x + drawn},${y + rr} V${y + BAR - rr} Q${x + drawn},${y + BAR} ${x + drawn - rr},${y + BAR} H${x + rl} Q${x},${y + BAR} ${x},${y + BAR - rl} V${y + rl} Q${x},${y} ${x + rl},${y} Z`, fill: p.color }, svg);
+      const share = row.tokens[p.key] / total;
+      const label = `${de(Math.round(share * 1000) / 10)} %`;
+      if (k === 0 && drawn > 70) {
+        const lt = el('text', { x: x + 8, y: y + BAR / 2 + 4, fill: '#ffffff' }, svg);
+        lt.style.fill = '#ffffff'; lt.style.fontWeight = 600; lt.textContent = label;
+      }
+      const hit = el('rect', { x, y: y - 6, width: Math.max(w, 6), height: BAR + 12, fill: 'transparent' }, svg);
+      hit.addEventListener('mousemove', (e) => showTip(e, `<b>${row.label}</b><br>${p.name}: ${de(row.tokens[p.key])} Tokens (${label})`));
+      hit.addEventListener('mouseleave', hideTip);
+      x += w;
+    });
+    el('text', { x: W - R + 10, y: y + BAR / 2 + 4, class: 'val' }, svg).textContent = compact(total);
+  });
+  target.appendChild(svg);
+}
+
 function tile(label, value, hint) {
   const d = document.createElement('div');
   d.className = 'tile';
@@ -234,6 +295,11 @@ fetch('metrics.json').then((r) => r.json()).then((m) => {
   tile('Offene Probleme', `${de(m.problems.open)} von ${de(m.problems.total)}`, 'PROBLEME.md');
 
   const sLabel = (s) => `${day(s.start)} ${time(s.start)}`;
+  const all = Object.fromEntries(PARTS.map((p) => [p.key, sum((s) => s.tokens[p.key])]));
+  document.getElementById('cache-big').textContent = `${de(Math.round(cacheShare * 1000) / 10)} %`;
+  document.getElementById('cache-what').textContent = `der Eingabe kamen aus dem Cache: ${compact(all.cacheRead)} von ${compact(all.cacheRead + all.cacheWrite + all.input)} Tokens, über ${de(S.length)} Sitzungen.`;
+  document.getElementById('cache-legend').innerHTML = PARTS.map((p) => `<span><i style="background:${p.color}"></i>${p.name} · ${compact(all[p.key])}</span>`).join('');
+  segmented(document.getElementById('chart-cache'), [{ label: 'Alle Sitzungen', tokens: all, strong: true }, ...S.map((s) => ({ label: sLabel(s), tokens: s.tokens }))]);
   columns(document.getElementById('chart-tokens'), S, {
     value: (s) => s.tokens.output,
     label: sLabel,
