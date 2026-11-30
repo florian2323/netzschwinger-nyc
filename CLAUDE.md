@@ -9,7 +9,10 @@ Diese Datei enthält nur Arbeitsanweisungen. Details stehen in den Directives.
 - **Du**: entscheidest die Reihenfolge, rufst Skripte auf, meldest Unklares.
 
 ## Grundregeln
-- Erst verstehen, dann ändern. Annahmen nennen, bei Unklarheit fragen.
+- Erst verstehen, dann ändern. Annahmen nennen.
+- Fortschritt vor Perfektion: Es ist ein Spiel, kein Messinstrument. Gut genug und spielbar schlägt exakt.
+- Technische Entscheidungen (Regeln, Grenzwerte, Quellen, Aufbau) selbst treffen und im Commit kurz begründen.
+- Blockiert (Server, fehlende Daten, offene Frage): Umweg suchen oder am nächsten unabhängigen Task weiterarbeiten, nicht warten.
 - Nur das Verlangte, so einfach wie möglich.
 - Aussagen nur mit Beleg (Code, Test, Git). Geratenes als geraten kennzeichnen.
 - Fehler an der Ursache beheben und als Learning in die passende Directive schreiben.
