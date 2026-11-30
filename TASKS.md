@@ -21,7 +21,7 @@ Ablauf: `directives/task-lauf.md`.
   - Fertig, wenn: Klick ins Bild sperrt die Maus, Esc gibt sie frei.
 - [x] **7. Schwerkraft:** (2026-11-30; dazu Tests für Bildraten-Unabhängigkeit und Wurf; eine vereinfachte Rechnung fällt durch) `src/physics/gravity.js` als reine Funktion `step(state, dt)` und `tests/gravity.test.js`.
   - Fertig, wenn: Test prüft freien Fall (nach 1 s etwa 4,9 m gefallen, Geschwindigkeit etwa 9,81 m/s).
-- [ ] **8. Laufen und Absturz:** WASD auf dem Dach, über die Kante fällt man; unter y = 0 Neustart oben auf dem Empire State Building.
+- [x] **8. Laufen und Absturz:** (2026-11-30; Tests für Landen und Neustart, von Florian geprüft; Schwerkraft bleibt echt) WASD auf dem Dach, über die Kante fällt man; unter y = 0 Neustart oben auf dem Empire State Building.
   - Fertig, wenn: von Hand geprüft, Neustart passiert jedes Mal.
 
 ## Später (noch nicht zerlegen)
