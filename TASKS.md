@@ -27,5 +27,6 @@ Ablauf: `directives/task-lauf.md`.
 ## Später (noch nicht zerlegen)
 
 - Faden schießen (Linksklick, Raycast), lösen (Rechtsklick), Pendelphysik
+- Kollision mit Gebäuden: Spieler und Kamera kommen nicht hinein (von innen sieht man sonst die dunkle Unterseite gestapelter Quader als schwarzes Quadrat am Himmel)
 - OSM-Import als Pilot (`directives/pilot.md`)
 - Deploy auf GitHub Pages, README fürs Portfolio
