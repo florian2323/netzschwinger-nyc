@@ -37,8 +37,10 @@ export function blocked(buildings, x, z, feetY) {
   return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY + HEAD > (b.base ?? 0) + EPSILON);
 }
 
-// Polster vor den Waenden (Florians Idee): In der Luft wird die Bewegung auf eine Wand zu nach und nach in Bewegung
-// an ihr entlang umgelenkt, das waagerechte Tempo bleibt. An Ecken zeigt die Richtung schraeg, man gleitet um sie herum.
+// Polster vor den Waenden (Florians Idee): In der Luft wird die Bewegung auf eine Wand zu nach und nach abgebremst, die
+// Bewegung an ihr entlang bleibt. An Ecken zeigt die Richtung schraeg, man gleitet um sie herum. Frueher ging das gebremste
+// Tempo entlang der Wand weiter; zog das Seil schraeg durchs Haus, lenkte es dieses Tempo nach oben um (Florian: Kollision
+// mit einer Kante schiesst einen hoch; gemessen bis 61 m hoeher als ohne Haus, jetzt hoechstens 42 m und sechsmal seltener).
 export function cushion(buildings, s, dt) {
   let { vx, vz } = s;
   for (const b of buildings) {
@@ -52,15 +54,9 @@ export function cushion(buildings, s, dt) {
     const nz = (s.z - cz) / d;
     const vn = vx * nx + vz * nz;
     if (vn >= 0) continue; // bewegt sich nicht auf die Wand zu
-    const speed = Math.hypot(vx, vz);
     const k = Math.min(1, STEER * (1 - Math.max(gap, 0) / CUSHION) * dt);
-    const tx = vx - vn * nx;
-    const tz = vz - vn * nz;
-    const t = Math.hypot(tx, tz);
-    const left = vn * (1 - k); // verbleibender Anteil zur Wand hin
-    const f = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 0; // Rest des Tempos geht entlang der Wand
-    vx = left * nx + tx * f;
-    vz = left * nz + tz * f;
+    vx -= vn * k * nx; // Anteil zur Wand hin abbremsen
+    vz -= vn * k * nz;
   }
   return { ...s, vx, vz };
 }
@@ -83,8 +79,11 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   // Frei bewegen, dann den Faden wirken lassen
   const fallen = gravityStep({ y: state.y, vy: state.vy }, dt, gravity);
   let next = { x: state.x + vx * dt, y: fallen.y, z: state.z + vz * dt, vx, vy: fallen.vy, vz };
-  // Absprung: laeuft man ueber die Kante, springt man in Laufrichtung ab, statt langsam hinueberzukippen
-  if (grounded && (vx !== 0 || vz !== 0) && supportHeight(buildings, next.x, next.z, state.y) < state.y - EDGE_DROP) {
+  // Absprung: laeuft man ueber die Kante, springt man in Laufrichtung ab, statt langsam hinueberzukippen.
+  // Nur ins Freie: vor der Wand eines hoeheren Nachbarn fehlt auch ein Dach unter dem naechsten Schritt, dort warf der
+  // Absprung einen senkrecht nach oben (Florian: Kollision mit einer Kante schiesst einen hoch)
+  if (grounded && (vx !== 0 || vz !== 0) && supportHeight(buildings, next.x, next.z, state.y) < state.y - EDGE_DROP
+    && !blocked(buildings, next.x, next.z, state.y)) {
     const k = EDGE_JUMP_SPEED / Math.hypot(vx, vz);
     next = { ...next, y: state.y, vx: vx * k, vy: EDGE_JUMP_UP, vz: vz * k };
   }

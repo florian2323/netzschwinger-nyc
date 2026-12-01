@@ -121,13 +121,14 @@ describe('Polster vor Waenden', () => {
   const fly = (s, seconds) => run(s, STILL, seconds).seen;
   const hspeed = (p) => Math.hypot(p.vx, p.vz);
 
-  it('schraeg auf die Wand zu: wird entlang gelenkt, beruehrt sie nicht, Tempo bleibt', () => {
+  it('schraeg auf die Wand zu: beruehrt sie nicht, Bewegung entlang bleibt, zur Wand hin wird gebremst', () => {
     const seen = fly({ x: 0, y: 150, z: -45, vx: 10, vy: 0, vz: -20 }, 0.6);
     expect(seen.every((p) => !blocked(buildings, p.x, p.z, p.y))).toBe(true);
     expect(seen.every((p) => p.z > -55 + RADIUS)).toBe(true);
     const end = seen.at(-1);
-    expect(hspeed(end)).toBeCloseTo(Math.hypot(10, 20), 6);
-    expect(end.vx).toBeGreaterThan(20); // Schwung geht jetzt die Strasse entlang
+    expect(end.vx).toBeCloseTo(10, 6); // entlang der Wand unveraendert, kein zusaetzliches Tempo
+    expect(Math.abs(end.vz)).toBeLessThan(1); // zur Wand hin fast ganz geschluckt
+    expect(hspeed(end)).toBeLessThan(Math.hypot(10, 20));
   });
 
   it('frontal auf die Wand zu: bremst vor ihr ab', () => {
@@ -139,11 +140,26 @@ describe('Polster vor Waenden', () => {
     // Ostkante von m12 bei x = 40; leicht nach innen gerichtet fliegt die Figur an ihr entlang
     const seen = fly({ x: 45, y: 150, z: -45, vx: -4, vy: 0, vz: -20 }, 3.2);
     expect(seen.every((p) => !blocked(buildings, p.x, p.z, p.y))).toBe(true);
-    expect(seen.at(-1).z).toBeLessThan(-105); // ist an der ganzen Fassade vorbeigekommen
+    expect(seen.at(-1).z).toBeLessThan(-85); // gleitet weiter an der Fassade entlang (an der Ecke etwas gebremst)
   });
 
   it('weit weg von Waenden: keine Wirkung', () => {
     const s = { x: 0, y: 150, z: -40, vx: 3, vy: 0, vz: -4 };
     expect(cushion(buildings, s, DT)).toEqual(s);
+  });
+});
+
+describe('Absprung nur ins Freie', () => {
+  it('gegen die Wand eines hoeheren Nachbarn hinter einer schmalen Luecke: kein Sprung nach oben', () => {
+    // Niedriges Haus bis x = 0 (100 m), 0,5 m Luecke, dann ein hohes Haus (200 m); die Figur laeuft nach +x zur Kante
+    const pair = [
+      { id: 'low', x: -10, z: 0, width: 20, depth: 20, height: 100 },
+      { id: 'tall', x: 10.5, z: 0, width: 20, depth: 20, height: 200 },
+    ];
+    let s = { x: -1, y: 100, z: 0, vx: 0, vy: 0, vz: 0 };
+    for (let i = 0; i < 60; i++) {
+      s = update(s, { forward: 0, right: 1, yaw: 0 }, DT, pair, START);
+      expect(s.vy).toBeLessThanOrEqual(0); // nie nach oben
+    }
   });
 });
