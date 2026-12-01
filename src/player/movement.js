@@ -8,7 +8,8 @@ import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, swingPush } from '../physics/rope.js';
 
 export const WALK_SPEED = 10; // m/s (Florian: 6 war zu langsam)
-export const AIR_CONTROL = 20; // m/s^2 (Florian: 8 war zu traege): in der Luft schiebt WASD sanft in Tastenrichtung (Florian: einer Kante ausweichen, wie beim Schaukeln)
+export const AIR_SHIFT = 6; // m/s: in der Luft verschiebt WASD die Figur, solange die Taste gedrueckt ist, ohne Schwung zu erzeugen
+// (Florian: einer Kante ausweichen wie beim Schaukeln; als Schub war es erst zu traege, dann sollte es nur eine Korrektur sein)
 export const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
 export const HEAD = 1.9; // m, Koerperhoehe: das Auge (1,8 m, src/main.js) liegt darunter, so bleibt die Kamera draussen
 const EPSILON = 0.01; // m, Toleranz beim Stehen auf einem Dach
@@ -105,17 +106,19 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   const cos = Math.cos(input.yaw);
   const ix = -sin * f + cos * r;
   const iz = -cos * f - sin * r;
+  let shiftX = 0;
+  let shiftZ = 0;
   if (grounded) {
     vx = ix * WALK_SPEED; // auf dem Dach bestimmt die Eingabe die Geschwindigkeit
     vz = iz * WALK_SPEED;
   } else {
-    vx += ix * AIR_CONTROL * dt; // in der Luft nur ein sanfter Schub
-    vz += iz * AIR_CONTROL * dt;
+    shiftX = ix * AIR_SHIFT * dt; // in der Luft nur verschieben, die Geschwindigkeit bleibt
+    shiftZ = iz * AIR_SHIFT * dt;
   }
 
   // Frei bewegen, dann den Faden wirken lassen
   const fallen = gravityStep({ y: state.y, vy: state.vy }, dt, gravity);
-  let next = { x: state.x + vx * dt, y: fallen.y, z: state.z + vz * dt, vx, vy: fallen.vy, vz };
+  let next = { x: state.x + vx * dt + shiftX, y: fallen.y, z: state.z + vz * dt + shiftZ, vx, vy: fallen.vy, vz };
   // Absprung: laeuft man ueber die Kante, springt man in Laufrichtung ab, statt langsam hinueberzukippen.
   // Nur ins Freie: vor der Wand eines hoeheren Nachbarn fehlt auch ein Dach unter dem naechsten Schritt, dort warf der
   // Absprung einen senkrecht nach oben (Florian: Kollision mit einer Kante schiesst einen hoch)

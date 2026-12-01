@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
-import { update, supportHeight, blocked, cushion, WALK_SPEED, AIR_CONTROL, RADIUS, PUSH_OFF, EDGE_JUMP_UP, EDGE_JUMP_SPEED } from '../src/player/movement.js';
+import { update, supportHeight, blocked, cushion, WALK_SPEED, AIR_SHIFT, RADIUS, PUSH_OFF, EDGE_JUMP_UP, EDGE_JUMP_SPEED } from '../src/player/movement.js';
 
 const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 };
 const STILL = { forward: 0, right: 0, yaw: 0 };
@@ -48,9 +48,9 @@ describe('Absturz und Neustart', () => {
     expect(jump.vx).toBeCloseTo(EDGE_JUMP_SPEED, 6);
     expect(jump.vy).toBe(EDGE_JUMP_UP);
     expect(jump.y).toBe(381); // abgesprungen wird auf Dachhoehe
-    expect(off.vx).toBeGreaterThan(EDGE_JUMP_SPEED); // D bleibt gedrueckt: in der Luft schiebt es weiter
+    expect(off.vx).toBeCloseTo(EDGE_JUMP_SPEED, 6); // D bleibt gedrueckt: verschiebt nur, aendert den Schwung nicht
     const { seen: flight } = run(off, STILL, 1);
-    expect(flight.every((p) => p.vx === off.vx)).toBe(true); // ohne Taste bleibt der Schwung
+    expect(flight.every((p) => p.vx === off.vx)).toBe(true);
     // Landung: aus der Luft ueber dem Dach von esb-3 (320 m)
     const { s, seen } = run({ x: 20, y: 330, z: 0, vx: 6, vy: 0, vz: 0 }, STILL, 3);
     expect(seen.some((p) => p.y < 330 && p.y > 320 && p.vx === 6)).toBe(true);
@@ -173,11 +173,12 @@ describe('Absprung nur ins Freie', () => {
 });
 
 describe('Steuern in der Luft', () => {
-  it('D in der Luft schiebt sanft nach rechts (yaw 0 = +x), ohne Taste nichts', () => {
+  it('D in der Luft verschiebt nach rechts (yaw 0 = +x), ohne Schwung zu erzeugen; ohne Taste nichts', () => {
     const air = { x: 0, y: 150, z: -40, vx: 0, vy: 0, vz: 0 }; // frei zwischen esb und m12
-    const pushed = run(air, { forward: 0, right: 1, yaw: 0 }, 0.25).s;
-    expect(pushed.vx).toBeCloseTo(AIR_CONTROL * 0.25, 6);
-    expect(pushed.vx).toBeLessThan(WALK_SPEED); // nur ein Schub, kein Laufen in der Luft
-    expect(run(air, STILL, 0.5).s.vx).toBe(0);
+    const moved = run(air, { forward: 0, right: 1, yaw: 0 }, 0.5).s;
+    expect(moved.x).toBeCloseTo(AIR_SHIFT * 0.5, 6);
+    expect(moved.vx).toBe(0); // keine Geschwindigkeit: loslassen beendet die Verschiebung sofort
+    expect(run(moved, STILL, 0.5).s.x).toBeCloseTo(moved.x, 9);
+    expect(run(air, STILL, 0.5).s.x).toBe(0);
   });
 });
