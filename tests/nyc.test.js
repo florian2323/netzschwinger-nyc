@@ -53,9 +53,14 @@ describe('NYC Open Data', () => {
   });
 
   it('kaputte Eintraege werden gemeldet, nicht uebernommen', () => {
-    const broken = [{ bin: '1', height_roof: '50' }, { bin: '2', height_roof: '', the_geom: raw[0].the_geom }];
+    const broken = [{ bin: '1000001', height_roof: '50' }, { bin: '1000002', height_roof: '', the_geom: raw[0].the_geom }];
     const { buildings: out, problems } = convert(broken);
     expect(out).toEqual([]);
-    expect(problems).toEqual(['bin 1: kein Grundriss', 'bin 2: ohne Hoehe']);
+    expect(problems).toEqual(['bin 1000001: kein Grundriss', 'bin 1000002: ohne Hoehe']);
+  });
+
+  it('nur Manhattan: Gebaeude anderer Bezirke (BIN 2... bis 5...) bleiben draussen', () => {
+    const brooklyn = { ...raw.find((f) => f.bin !== ESB_BIN), bin: '3000001' };
+    expect(convert([brooklyn]).buildings).toEqual([]);
   });
 });

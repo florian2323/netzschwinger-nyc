@@ -33,4 +33,6 @@ Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das 
 - Das Straßenraster von Manhattan steht 29° östlich von Nord; an den Gebäudekanten der Kachel 0_0 nachgemessen (mittlere Abweichung −0,15°).
 - Südlich der 14th Street liegen die Straßen nicht im Raster von Midtown: schräge Grundrisse zerfielen auf dem 1-m-Raster in Treppen (10,5 Quader je Gebäude, 152 000 Quader, 20 MB). Abhilfe: Spielraum `SLACK` (3 m) in `rectangles`, Zeilen mit fast gleicher Spanne werden zum gemeinsamen Kern zusammengelegt: 71 000 Quader, 5,5 % weniger Grundfläche, nie größer, also keine neuen Überschneidungen (2026-12-01).
 - Randzone um die Mitte reicht nicht: Ein großes Gebäude am Battery Park ragte trotz 75 m Rand über den Boden. Regel jetzt: ganzer Umriss auf dem Boden (2026-12-01).
-- Ein Luftbild hat höchstens 4096 Pixel je Seite; für ein größeres Feld in Streifen teilen (`ORTHO_TILES`), sonst wird es gröber als etwa 1,5 m je Pixel.
+- Ein Luftbild hat höchstens 4096 Pixel je Seite; für ein größeres Feld in Kacheln teilen (`ORTHO_TILES`), sonst wird es gröber als etwa 1,5 m je Pixel.
+- Der Luftbild-Dienst passt den angefragten Ausschnitt still an das Seitenverhältnis des Bildes an (in Grad, nicht in Metern): Gebäude standen am Rand bis einige hundert Meter neben ihrem Bild, am East River im Wasser. Darum mit `f=json` abrufen und den gelieferten Ausschnitt speichern (2026-12-01).
+- Nur Manhattan (BIN 1...): Brooklyn, Queens und New Jersey bleiben flach im Luftbild, die Flüsse wirken breit, die Datenmenge bleibt klein.

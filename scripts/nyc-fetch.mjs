@@ -23,7 +23,7 @@ async function fetchAll() {
   const b = bounds();
   const params = new URLSearchParams({
     $select: 'bin,name,height_roof,construction_year,mappluto_bbl,the_geom',
-    $where: `within_box(the_geom, ${b.north}, ${b.west}, ${b.south}, ${b.east})`,
+    $where: `bin between 1000000 and 1999999 AND within_box(the_geom, ${b.north}, ${b.west}, ${b.south}, ${b.east})`, // nur Manhattan (BIN 1...)
     $order: 'bin',
     $limit: '50000',
   });

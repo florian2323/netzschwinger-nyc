@@ -7,6 +7,7 @@
 // - Ueberlagern sich zwei Umrisse schon in den Quelldaten, behaelt das hoehere Gebaeude die Flaeche;
 //   die ueberlappenden Stuecke des niedrigeren fallen weg und werden gemeldet.
 // - Dazu je Gebaeude: year (Baujahr), use (Nutzung aus der PLUTO-Gebaeudeklasse), floors (Stockwerke) fuer die Fassaden.
+// - Nur Manhattan (BIN beginnt mit 1): Brooklyn, Queens und New Jersey bleiben flach im Luftbild.
 // - Das Empire State Building fehlt hier: es kommt mit Stufen und Antenne aus OSM (data/osm/0_0.json).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -28,7 +29,7 @@ export function convert(raw, pluto = [], slack = SLACK) {
   const problems = [];
   const result = [];
   for (const f of raw) {
-    if (f.bin === ESB_BIN) continue;
+    if (f.bin === ESB_BIN || !String(f.bin).startsWith('1')) continue; // nur Manhattan (BIN 1...)
     const label = `bin ${f.bin}`;
     const ring = f.the_geom?.coordinates?.[0]?.[0];
     if (!ring || ring.length < 4) { problems.push(`${label}: kein Grundriss`); continue; }

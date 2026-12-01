@@ -26,11 +26,11 @@ function uvOf(meta) {
 }
 export const TILES = ORTHO_TILES.map((t) => ({ ...t, url: image(t.name)[1], uv: uvOf(image(t.name)[0]) }));
 
-// Streifen, in dem z liegt (ausserhalb: der naechste)
-export const tileAt = (z) => TILES.find((t) => z < t.maxZ) ?? TILES.at(-1);
+// Kachel, in der (x, z) liegt; Kacheln liegen zeilenweise (osm-geo.mjs). Genau so waehlt auch der Shader in addRoofs.
+export const tileAt = (x, z) => TILES.find((t) => x < t.maxX && z < t.maxZ) ?? TILES.at(-1);
 
-// Bildkoordinaten (0..1, v = 0 unten = Sueden) fuer einen Punkt im Spiel, im Bild seines Streifens (oder in tile)
-export function orthoUv(x, z, tile = tileAt(z)) {
+// Bildkoordinaten (0..1, v = 0 unten = Sueden) fuer einen Punkt im Spiel, im Bild seiner Kachel (oder in tile)
+export function orthoUv(x, z, tile = tileAt(x, z)) {
   const { uv } = tile;
   return [uv.u0 + uv.ux * x + uv.uz * z, uv.v0 + uv.vx * x + uv.vz * z];
 }
@@ -45,14 +45,14 @@ function orthoTexture(tile, renderer) {
   return texture;
 }
 
-// Boden: je Streifen eine Ebene mit Bildkoordinaten an den Ecken (linear, also exakt)
+// Boden: je Kachel eine Ebene mit Bildkoordinaten an den Ecken (linear, also exakt)
 export function texturedGround(g, renderer) {
   const ground = new THREE.Group();
   for (const tile of TILES) {
-    const minZ = Math.max(g.minZ, tile.minZ);
-    const maxZ = Math.min(g.maxZ, tile.maxZ);
-    const geometry = new THREE.PlaneGeometry(g.maxX - g.minX, maxZ - minZ);
-    geometry.translate((g.minX + g.maxX) / 2, -(minZ + maxZ) / 2, 0); // nach dem Drehen: z = -y
+    const [minX, maxX] = [Math.max(g.minX, tile.minX), Math.min(g.maxX, tile.maxX)];
+    const [minZ, maxZ] = [Math.max(g.minZ, tile.minZ), Math.min(g.maxZ, tile.maxZ)];
+    const geometry = new THREE.PlaneGeometry(maxX - minX, maxZ - minZ);
+    geometry.translate((minX + maxX) / 2, -(minZ + maxZ) / 2, 0); // nach dem Drehen: z = -y
     const pos = geometry.attributes.position;
     const uv = geometry.attributes.uv;
     for (let i = 0; i < pos.count; i++) uv.setXY(i, ...orthoUv(pos.getX(i), -pos.getY(i), tile));
@@ -68,28 +68,28 @@ export function texturedGround(g, renderer) {
 // Daecher: nach oben zeigende Flaechen der Gebaeude bekommen ihr Stueck Luftbild, Waende behalten die Farbe
 export function addRoofs(material, renderer) {
   const before = material.onBeforeCompile;
-  // je Streifen ein Bild; das Dach nimmt das Bild des Streifens, in dem es liegt
+  // je Kachel ein Bild; das Dach nimmt das Bild der Kachel, in der es liegt (Reihenfolge wie tileAt)
   const uvLines = TILES.map((t, i) => `vOrthoUv${i} = vec2(${t.uv.u0}, ${t.uv.v0}) + vec2(${t.uv.ux}, ${t.uv.vx}) * orthoWorld.x + vec2(${t.uv.uz}, ${t.uv.vz}) * orthoWorld.z;`).join('\n');
   const varyings = TILES.map((_, i) => `varying vec2 vOrthoUv${i};`).join('\n');
-  const pick = TILES.map((t, i) => (i < TILES.length - 1 ? `vOrthoZ < ${t.maxZ.toFixed(1)} ? texture2D(orthoMap${i}, vOrthoUv${i}).rgb : ` : `texture2D(orthoMap${i}, vOrthoUv${i}).rgb`)).join('');
+  const pick = TILES.map((t, i) => (i < TILES.length - 1 ? `vOrthoXZ.x < ${t.maxX.toFixed(1)} && vOrthoXZ.y < ${t.maxZ.toFixed(1)} ? texture2D(orthoMap${i}, vOrthoUv${i}).rgb : ` : `texture2D(orthoMap${i}, vOrthoUv${i}).rgb`)).join('');
   material.onBeforeCompile = (shader, r) => {
     before?.(shader, r);
     TILES.forEach((t, i) => { shader.uniforms[`orthoMap${i}`] = { value: orthoTexture(t, renderer) }; });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 ${varyings}
-varying float vOrthoZ;
+varying vec2 vOrthoXZ;
 varying float vUp;`)
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
         vec4 orthoWorld = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
         ${uvLines}
-        vOrthoZ = orthoWorld.z;
+        vOrthoXZ = orthoWorld.xz;
         vUp = normal.y;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
 ${TILES.map((_, i) => `uniform sampler2D orthoMap${i};`).join('\n')}
 ${varyings}
-varying float vOrthoZ;
+varying vec2 vOrthoXZ;
 varying float vUp;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 orthoColor = ${pick};
