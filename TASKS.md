@@ -91,6 +91,23 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 - [ ] **27. Mehr lernende Bots mit Dashboard:** (Florians Idee, 2026-12-01) Mehrere Bots lernen gleichzeitig; ein Dashboard zeigt, wie lange sie brauchen, bis sie alle Zielpunkte erreichen. Baut auf Task 24 auf.
 - [ ] **28. 🎨 Designs für die Bots:** (Florians Idee, 2026-12-01) Eigene Muster und Farben je Bot (eigene Figur, kein Spider-Man).
 
+## Sightseeing
+
+Florian (2026-12-01): „Die besonderen Aussichtspunkte sollen möglichst gut aussehen, random Häuser sind egal. Man will ja bisschen Sightseeing machen.“ Je Wahrzeichen 2–3 Varianten als Screenshots von derselben Stelle (z. B. schlicht gegen detailreich), 🎨 = Florian wählt. Heute sind Wahrzeichen Quader wie alle Gebäude.
+
+- [ ] **29. 🎨 Brücken hübscher:** Brooklyn Bridge mit den gotischen Doppelbögen in den Steintürmen; Geländer und Fachwerk unter der Fahrbahn; abends Lichter entlang der Tragseile.
+  - Fertig, wenn: Screenshots der Varianten liegen vor, Florian hat gewählt, `npm run check` grün.
+- [ ] **30. 🎨 Chrysler Building:** Krone aus gestaffelten Bögen mit Spitze, silbern glänzend.
+  - Fertig, wenn: wie 29.
+- [ ] **31. 🎨 Empire State Building:** Antenne als echte Spitze, leuchtendes Dach (Stufen sind schon da).
+  - Fertig, wenn: wie 29.
+- [ ] **32. 🎨 One World Trade Center:** sich verjüngende Form mit Spitze bis 541 m (heute ein Quader mit 429 m).
+  - Fertig, wenn: wie 29.
+- [ ] **33. 🎨 Freiheitsstatue:** Sockel und vereinfachte Figur mit Fackel (heute nur flach im Luftbild).
+  - Fertig, wenn: wie 29.
+- [ ] **34. 🎨 Flatiron Building:** keilförmige Grundform.
+  - Fertig, wenn: wie 29.
+
 ## Später (noch nicht zerlegen)
 
 - Speicher, weitere Vorschläge (2026-12-01, gemessen bei 142 000 Quadern): **Gebäudedaten binär statt JSON** (19,6 MB JavaScript, davon fast alles Gebäudedaten; geschätzt etwa 4 MB, schneller eingelesen); **Masten und Lampen vorab im Skript berechnen** (beim Start 0,4 + 0,4 s; Masten gehören zur Gameplay-Sitzung, abstimmen); **komprimierte GPU-Texturen KTX2/Basis** (4- bis 8-mal weniger Grafikspeicher, braucht neue Abhängigkeit, vorher fragen)
