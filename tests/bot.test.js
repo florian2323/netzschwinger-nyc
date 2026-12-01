@@ -1,6 +1,6 @@
 // Bot: schwingt mit fester Zufallsfolge durch die echte Stadt, ohne festzustecken.
 import { describe, it, expect } from 'vitest';
-import { buildings } from '../src/world/city.js';
+import { buildings, startPoint } from '../src/world/city.js';
 import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
 import { createBot } from '../src/game/bot.js';
@@ -8,19 +8,22 @@ import { PHYSICS_DT as DT } from '../src/player/movement.js';
 import { SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
 
 describe('Bot', () => {
-  it('schwingt in 60 s viele Male und kommt weit', { timeout: 60000 }, () => {
+  it('startet auf dem ESB, schwingt und lernt: der beste Weg wird laenger als der erste Versuch', { timeout: 120000 }, () => {
     const near = createGrid(buildings);
     let seed = 5;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const { bot, step } = createBot({ buildings, near, poles: polePositions(buildings, near), tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, rnd });
-    let far = 0;
-    let start = bot.start;
-    for (let i = 0; i < 60 / DT; i++) {
+    const start = startPoint();
+    const { bot, step } = createBot({ start, near, poles: polePositions(buildings, near), tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, rnd });
+    expect(bot.state.x).toBe(start.x);
+    expect(bot.state.y).toBe(start.y);
+    let first = null;
+    for (let i = 0; i < 600 / DT; i++) {
       step(DT);
-      if (bot.start !== start) start = bot.start;
-      far = Math.max(far, Math.hypot(bot.state.x - start.x, bot.state.z - start.z));
+      if (first === null && bot.tries === 2) first = bot.bestScore; // Ergebnis des ersten Versuchs
     }
     expect(bot.swings).toBeGreaterThan(10);
-    expect(far).toBeGreaterThan(300);
+    expect(bot.tries).toBeGreaterThan(5);
+    expect(bot.bestScore).toBeGreaterThan(first);
+    expect(bot.bestScore).toBeGreaterThan(300);
   });
 });

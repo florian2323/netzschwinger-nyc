@@ -14,6 +14,7 @@ import { update, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
+import { createFigure, poseFigure, figureStyleFromUrl } from './world/figure.js';
 import { reel, releaseBoost, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
 
@@ -58,7 +59,7 @@ const poles = polePositions(buildings, near);
 // Bot zum Zuschauen (Florian): schwingt mit derselben Physik durch dieselbe Stadt. Taste B: Kamera folgt ihm / zurueck.
 // ?bot=aus schaltet ihn ab.
 const BOT = params.get('bot') !== 'aus';
-const ghost = BOT ? createBot({ buildings, near, poles, tune: TUNE, jump: JUMP }) : null;
+const ghost = BOT ? createBot({ start: START, near, poles, tune: TUNE, jump: JUMP }) : null; // startet wie man selbst oben auf dem ESB
 let watching = false;
 window.addEventListener('keydown', (e) => { if (e.code === 'KeyB' && ghost && !e.repeat) watching = !watching; });
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
@@ -140,24 +141,35 @@ const HAND_BELOW_EYE = 0.4; // m, der Faden beginnt etwas unter dem Auge, sonst 
 const UP = new THREE.Vector3(0, 1, 0);
 const toHit = new THREE.Vector3();
 
-// Bot: rote Figur mit eigenem Faden (Platzhalter, Aussehen entscheidet Florian)
-const botBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.5, 1, 4, 8), new THREE.MeshStandardMaterial({ color: 0xff3030, emissive: 0x801010 }));
-const botWeb = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1, 6).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffb0b0 }));
+// Bot: Netzschwinger-Figur mit eigenem Faden (Muster zur Wahl: ?figur=a | b | c) und Anzeige, wie weit er gelernt hat
+const botBody = createFigure(figureStyleFromUrl());
+const botHud = document.createElement('div');
+botHud.style.cssText = 'position:fixed;top:8px;right:8px;padding:4px 8px;font:13px monospace;color:#fff;'
+  + 'background:rgba(0,0,0,0.5);border-radius:4px;pointer-events:none;';
+botHud.hidden = !BOT;
+document.body.appendChild(botHud);
+let hudAt = 0;
+const botWeb = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffb0b0 }));
 botBody.visible = botWeb.visible = BOT;
 botWeb.frustumCulled = false;
 scene.add(botBody, botWeb);
 const toBotHit = new THREE.Vector3();
-const FOLLOW_BACK = 14; // m hinter dem Bot
-const FOLLOW_UP = 5; // m ueber ihm
+const FOLLOW_BACK = 8; // m hinter dem Bot
+const FOLLOW_UP = 3; // m ueber ihm
 const followDir = new THREE.Vector3(1, 0, 0);
 
 function drawBot() {
   if (!ghost) return;
   const { state, rope: r } = ghost.bot;
-  botBody.position.set(state.x, state.y + 1, state.z);
+  poseFigure(botBody, state, r && r.hit);
+  const now = performance.now();
+  if (now - hudAt > 250) {
+    hudAt = now;
+    botHud.textContent = `Bot: Versuch ${ghost.bot.tries} · jetzt ${Math.round(ghost.bot.score)} m · bester Weg ${Math.round(ghost.bot.bestScore)} m`;
+  }
   botWeb.visible = r !== null;
   if (r) {
-    botWeb.position.set(state.x, state.y + 1.5, state.z);
+    botWeb.position.set(state.x, state.y + 1.4, state.z);
     toBotHit.set(r.hit.x, r.hit.y, r.hit.z).sub(botWeb.position);
     botWeb.scale.set(1, toBotHit.length(), 1);
     botWeb.quaternion.setFromUnitVectors(UP, toBotHit.normalize());
