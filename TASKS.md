@@ -79,7 +79,18 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 - [x] **23. Seil einholen:** (2026-11-30; Florians Idee) Leertaste holt das Seil um 10 % ein (erst 5 %, Florian: „war schon eine Verbesserung“, nun 10 % zum Ausprobieren; über 0,2 s verteilt, mindestens 3 m). Der Drehimpuls bleibt erhalten: man wird schneller und kommt höher.
   - Fertig, wenn: Tests für Länge, Tempo, Energie und „mit Einholen höher als ohne“ grün; Florian hat es gespielt.
 
+- [ ] **24. Ziele:** (Florians Idee, 2026-12-01) Rote Kreise oben auf markanten Stellen: einer auf der Spitze des ESB (man muss hinschwingen, nicht einfach hinlaufen), einige nahe am Start, weitere auf bekannten Gebäuden. Gibt dem lernenden Bot ein echtes Ziel.
+  - Fertig, wenn: Ziele sichtbar, Erreichen wird erkannt (Test), Bot nutzt sie als Bewertung.
+- [ ] **25. Seil im Flug verkürzen:** (Florians Idee, 2026-12-01) Fliegt man schnell waagerecht und trifft einen Mast vor sich, wird das Seil immer lockerer, und man fällt herunter, obwohl der Mast gut war. Wie mit der anderen Hand nachgreifen: lockeres Seil zieht sich selbst ein, sodass es gespannt bleibt.
+  - Fertig, wenn: Test „schneller Flug auf einen Mast zu“: Seil bleibt gespannt, man fällt nicht mehr durch; bisherige Tests grün.
+- [ ] **26. Abprallen lenkt die Straße entlang:** (Florian, 2026-12-01) Das Polster führt manchmal noch zu komischen Aufwärtsbewegungen. Es soll vor allem in Straßenrichtung lenken.
+  - Fertig, wenn: Messung mit Bot/Eckversuch zeigt weniger Aufwärtsbewegung, ohne Tempo in Häuserreihen zu kosten; Florian hat es gespielt.
+- [ ] **27. Mehr lernende Bots mit Dashboard:** (Florians Idee, 2026-12-01) Mehrere Bots lernen gleichzeitig; ein Dashboard zeigt, wie lange sie brauchen, bis sie alle Zielpunkte erreichen. Baut auf Task 24 auf.
+- [ ] **28. 🎨 Designs für die Bots:** (Florians Idee, 2026-12-01) Eigene Muster und Farben je Bot (eigene Figur, kein Spider-Man).
+
 ## Später (noch nicht zerlegen)
+
+- Lernende Charaktere auf dem Spielfeld als größeres Projekt (Florian, 2026-12-01): Grundlage ist der Bot (`src/game/bot.js`, Taste B, lernt durch Ausprobieren)
 
 - Spielziel (z. B. Punkte, Zeitrennen von Dach zu Dach)
 - Ton
