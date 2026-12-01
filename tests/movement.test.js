@@ -121,14 +121,22 @@ describe('Polster vor Waenden', () => {
   const fly = (s, seconds) => run(s, STILL, seconds).seen;
   const hspeed = (p) => Math.hypot(p.vx, p.vz);
 
-  it('schraeg auf die Wand zu: beruehrt sie nicht, Bewegung entlang bleibt, zur Wand hin wird gebremst', () => {
+  it('schraeg auf die Wand zu: wird entlang gelenkt, beruehrt sie nicht, Tempo bleibt', () => {
     const seen = fly({ x: 0, y: 150, z: -45, vx: 10, vy: 0, vz: -20 }, 0.6);
     expect(seen.every((p) => !blocked(buildings, p.x, p.z, p.y))).toBe(true);
     expect(seen.every((p) => p.z > -55 + RADIUS)).toBe(true);
     const end = seen.at(-1);
-    expect(end.vx).toBeCloseTo(10, 6); // entlang der Wand unveraendert, kein zusaetzliches Tempo
-    expect(Math.abs(end.vz)).toBeLessThan(1); // zur Wand hin fast ganz geschluckt
-    expect(hspeed(end)).toBeLessThan(Math.hypot(10, 20));
+    expect(hspeed(end)).toBeCloseTo(Math.hypot(10, 20), 6);
+    expect(end.vx).toBeGreaterThan(20); // Schwung geht jetzt die Strasse entlang
+  });
+
+  it('Seil laeuft durch das Haus: das Polster bremst nur, statt umzulenken', () => {
+    const s = { x: 0, y: 150, z: -52, vx: 10, vy: 0, vz: -20 }; // 3 m vor der Suedwand von m12 (z = -55)
+    const behind = { x: 0, y: 180, z: -120, length: 70 }; // Anker hinter m12
+    const over = { x: 0, y: 180, z: -40, length: 30 }; // Anker ueber der Strasse
+    expect(Math.hypot(cushion(buildings, s, DT, behind).vx, cushion(buildings, s, DT, behind).vz)).toBeLessThan(Math.hypot(10, 20) - 0.5);
+    expect(cushion(buildings, s, DT, behind).vx).toBe(10);
+    expect(Math.hypot(cushion(buildings, s, DT, over).vx, cushion(buildings, s, DT, over).vz)).toBeCloseTo(Math.hypot(10, 20), 6);
   });
 
   it('frontal auf die Wand zu: bremst vor ihr ab', () => {
@@ -140,7 +148,7 @@ describe('Polster vor Waenden', () => {
     // Ostkante von m12 bei x = 40; leicht nach innen gerichtet fliegt die Figur an ihr entlang
     const seen = fly({ x: 45, y: 150, z: -45, vx: -4, vy: 0, vz: -20 }, 3.2);
     expect(seen.every((p) => !blocked(buildings, p.x, p.z, p.y))).toBe(true);
-    expect(seen.at(-1).z).toBeLessThan(-85); // gleitet weiter an der Fassade entlang (an der Ecke etwas gebremst)
+    expect(seen.at(-1).z).toBeLessThan(-105); // ist an der ganzen Fassade vorbeigekommen
   });
 
   it('weit weg von Waenden: keine Wirkung', () => {

@@ -37,11 +37,12 @@ export function blocked(buildings, x, z, feetY) {
   return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY + HEAD > (b.base ?? 0) + EPSILON);
 }
 
-// Polster vor den Waenden (Florians Idee): In der Luft wird die Bewegung auf eine Wand zu nach und nach abgebremst, die
-// Bewegung an ihr entlang bleibt. An Ecken zeigt die Richtung schraeg, man gleitet um sie herum. Frueher ging das gebremste
-// Tempo entlang der Wand weiter; zog das Seil schraeg durchs Haus, lenkte es dieses Tempo nach oben um (Florian: Kollision
-// mit einer Kante schiesst einen hoch; gemessen bis 61 m hoeher als ohne Haus, jetzt hoechstens 42 m und sechsmal seltener).
-export function cushion(buildings, s, dt) {
+// Polster vor den Waenden (Florians Idee): In der Luft wird die Bewegung auf eine Wand zu nach und nach in Bewegung
+// an ihr entlang umgelenkt, das waagerechte Tempo bleibt. An Ecken zeigt die Richtung schraeg, man gleitet um sie herum.
+// Ausnahme: Laeuft das Seil durch genau dieses Haus, wird nur gebremst. Sonst hielt das Seil einen an der Wand und lenkte
+// das umgelenkte Tempo nach oben (Florian: Kollision mit einer Kante schiesst einen hoch; gemessen bis 61 m hoeher als ohne
+// Haus). Immer nur zu bremsen kostete beim Schwingen in Haeuserreihen zu viel Tempo (Florian).
+export function cushion(buildings, s, dt, rope = null) {
   let { vx, vz } = s;
   for (const b of buildings) {
     if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue; // Koerper nicht auf Hoehe dieses Quaders
@@ -55,10 +56,40 @@ export function cushion(buildings, s, dt) {
     const vn = vx * nx + vz * nz;
     if (vn >= 0) continue; // bewegt sich nicht auf die Wand zu
     const k = Math.min(1, STEER * (1 - Math.max(gap, 0) / CUSHION) * dt);
-    vx -= vn * k * nx; // Anteil zur Wand hin abbremsen
-    vz -= vn * k * nz;
+    const speed = Math.hypot(vx, vz);
+    const tx = vx - vn * nx;
+    const tz = vz - vn * nz;
+    const t = Math.hypot(tx, tz);
+    const left = vn * (1 - k); // verbleibender Anteil zur Wand hin
+    const through = rope !== null && segmentHitsBox(s, rope, b); // Seil laeuft durch dieses Haus: nur bremsen
+    const f = through || t <= 1e-6 ? 1 : Math.sqrt(Math.max(speed * speed - left * left, 0)) / t; // Rest geht entlang der Wand
+    vx = left * nx + tx * f;
+    vz = left * nz + tz * f;
   }
   return { ...s, vx, vz };
+}
+
+// Schneidet die Strecke p -> q das Innere des Quaders (etwas verkleinert, Streifen an der Kante zaehlt nicht)?
+function segmentHitsBox(p, q, b) {
+  const m = 0.05;
+  const lo = [b.x - b.width / 2 + m, (b.base ?? 0) + m, b.z - b.depth / 2 + m];
+  const hi = [b.x + b.width / 2 - m, top(b) - m, b.z + b.depth / 2 - m];
+  const o = [p.x, p.y, p.z];
+  const d = [q.x - p.x, q.y - p.y, q.z - p.z];
+  let t0 = 0;
+  let t1 = 1;
+  for (let k = 0; k < 3; k++) {
+    if (d[k] === 0) {
+      if (o[k] <= lo[k] || o[k] >= hi[k]) return false;
+      continue;
+    }
+    const a = (lo[k] - o[k]) / d[k];
+    const c = (hi[k] - o[k]) / d[k];
+    t0 = Math.max(t0, Math.min(a, c));
+    t1 = Math.min(t1, Math.max(a, c));
+    if (t0 >= t1) return false;
+  }
+  return true;
 }
 
 export function update(state, input, dt, buildings, start, rope = null, tune = {}) {
@@ -89,7 +120,7 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   }
   if (rope) next = constrain(next, rope);
   if (rope && swing > 0) next = swingPush(next, rope, dt, swing, undefined, gravity); // Schwung-Zug in m/s^2, 0 = aus
-  if (!grounded) next = cushion(buildings, next, dt);
+  if (!grounded) next = cushion(buildings, next, dt, rope);
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
   if (next.y > state.y && blocked(buildings, state.x, state.z, next.y) && !blocked(buildings, state.x, state.z, state.y)) {
