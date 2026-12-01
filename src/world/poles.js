@@ -55,7 +55,8 @@ export function createPoles(poles) {
     matrix.setPosition(p.x - (p.dx * POLE_LENGTH) / 2, p.y, p.z - (p.dz * POLE_LENGTH) / 2);
     mesh.setMatrixAt(i, matrix);
   });
-  mesh.castShadow = true;
+  // Kein Schattenwurf: 30 000 Masten in der Schattenkarte machten jedes Neuzeichnen der Schatten (alle 25 m Bewegung)
+  // etwa 70-mal so teuer, das Bild ruckelte beim Schwingen ab und zu (Florian; gemessen 96 statt 1,4 ms je Bild)
   mesh.computeBoundingSphere();
   return mesh;
 }
