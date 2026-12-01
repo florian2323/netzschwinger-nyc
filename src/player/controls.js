@@ -7,7 +7,7 @@ export function createControls(camera, canvas, { onShoot, onRelease, onReel }) {
   const controls = new PointerLockControls(camera, canvas);
 
   const hint = document.createElement('div');
-  hint.textContent = 'Klicken zum Umsehen – WASD laufen – Linksklick Faden, Leertaste einholen, Rechtsklick lösen – Esc gibt die Maus frei'; // Platzhalter-Text, Gestaltung entscheidet Florian später
+  hint.textContent = 'Klicken zum Umsehen – WASD laufen – Linksklick Faden, Leertaste einholen, Rechtsklick lösen – B Bot zuschauen – Esc gibt die Maus frei'; // Platzhalter-Text, Gestaltung entscheidet Florian später
   hint.style.cssText = 'position:fixed;inset:auto 0 2rem 0;text-align:center;pointer-events:none;'
     + 'font:16px sans-serif;color:#fff;text-shadow:0 0 4px #000;';
   document.body.appendChild(hint);

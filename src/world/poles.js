@@ -9,7 +9,10 @@ const SPACING = 30; // m, Abstand entlang der Fassade
 const MIN_WIDTH = 8; // m, schmalere Fassaden bekommen keinen Mast
 const ROW = 30; // m, Abstand der Reihen uebereinander
 const FIRST_ROW = 45; // m ueber dem Boden (15 m war zu tief: der Bogen reichte bis auf die Strasse)
-const TOP_GAP = 5; // m, so weit bleibt die oberste Reihe unter der Dachkante
+const TOP_GAP = 5; // m, so weit bleibt die oberste regelmaessige Reihe unter der Dachkante
+const ROOF_GAP = 2; // m: Dachreihe so weit unter der Dachkante (Florian: zwischen niedrigen Haeusern fehlten hohe Anker)
+const ROOF_MIN = 30; // m, niedrigere Haeuser bekommen keine Dachreihe (der Bogen reichte sonst auf die Strasse)
+const ROOF_SPACING = 10; // m, so nah ueber der obersten Reihe ist eine Dachreihe ueberfluessig
 const SIDES = [{ dx: 0, dz: -1 }, { dx: 0, dz: 1 }, { dx: -1, dz: 0 }, { dx: 1, dz: 0 }]; // Fassaden nach -z, +z, -x, +x
 
 const inside = (b, x, y, z) => Math.abs(x - b.x) < b.width / 2 && Math.abs(z - b.z) < b.depth / 2
@@ -23,8 +26,11 @@ export function polePositions(buildings, near) {
     for (const { dx, dz } of SIDES) {
       const along = dx === 0 ? b.width : b.depth; // Laenge der Fassade
       const count = along < MIN_WIDTH ? 0 : Math.max(1, Math.round(along / SPACING));
-      for (let y = FIRST_ROW; y <= top(b) - TOP_GAP; y += ROW) {
-        if (y < (b.base ?? 0)) continue;
+      const rows = [];
+      for (let y = FIRST_ROW; y <= top(b) - TOP_GAP; y += ROW) if (y >= (b.base ?? 0)) rows.push(y);
+      const roof = top(b) - ROOF_GAP;
+      if (top(b) >= ROOF_MIN && (rows.length === 0 || roof - rows.at(-1) >= ROOF_SPACING)) rows.push(roof);
+      for (const y of rows) {
         for (let i = 0; i < count; i++) {
           const s = -along / 2 + (i + 0.5) * (along / count); // Stelle entlang der Fassade
           const fx = b.x + (dx === 0 ? s : (dx * b.width) / 2); // Fusspunkt an der Fassade

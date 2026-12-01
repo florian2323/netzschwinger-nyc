@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { createBuildings, updateDetail, detailDistance } from './world/buildings.js';
 import { buildings, startPoint, GROUND } from './world/city.js';
-import { createSky, followSun, hazeFromUrl } from './world/sky.js';
+import { createSky, followSun } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs } from './world/ortho.js';
@@ -13,6 +13,7 @@ import { createControls } from './player/controls.js';
 import { update, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
+import { createBot } from './game/bot.js';
 import { reel, releaseBoost, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
 
@@ -53,6 +54,13 @@ let player = { ...START };
 let rope = null; // haengender Faden { x, y, z, length } oder null; length gemessen ab den Fuessen
 
 const poles = polePositions(buildings, near);
+
+// Bot zum Zuschauen (Florian): schwingt mit derselben Physik durch dieselbe Stadt. Taste B: Kamera folgt ihm / zurueck.
+// ?bot=aus schaltet ihn ab.
+const BOT = params.get('bot') !== 'aus';
+const ghost = BOT ? createBot({ buildings, near, poles, tune: TUNE, jump: JUMP }) : null;
+let watching = false;
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyB' && ghost && !e.repeat) watching = !watching; });
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
   const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles, AUTO_ANCHOR);
@@ -79,10 +87,11 @@ window.netzschwinger = {
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
+  watch: () => { watching = !!ghost; return watching; },
   release: () => release(),
 };
 
-const { sky, sun } = createSky(scene, 4000, hazeFromUrl()); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
+const { sky, sun } = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
 
 const ground = texturedGround(GROUND, renderer); // Luftbild: Strassen, Parks, Fluesse
 ground.receiveShadow = true;
@@ -131,6 +140,38 @@ const HAND_BELOW_EYE = 0.4; // m, der Faden beginnt etwas unter dem Auge, sonst 
 const UP = new THREE.Vector3(0, 1, 0);
 const toHit = new THREE.Vector3();
 
+// Bot: rote Figur mit eigenem Faden (Platzhalter, Aussehen entscheidet Florian)
+const botBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.5, 1, 4, 8), new THREE.MeshStandardMaterial({ color: 0xff3030, emissive: 0x801010 }));
+const botWeb = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1, 6).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffb0b0 }));
+botBody.visible = botWeb.visible = BOT;
+botWeb.frustumCulled = false;
+scene.add(botBody, botWeb);
+const toBotHit = new THREE.Vector3();
+const FOLLOW_BACK = 14; // m hinter dem Bot
+const FOLLOW_UP = 5; // m ueber ihm
+const followDir = new THREE.Vector3(1, 0, 0);
+
+function drawBot() {
+  if (!ghost) return;
+  const { state, rope: r } = ghost.bot;
+  botBody.position.set(state.x, state.y + 1, state.z);
+  botWeb.visible = r !== null;
+  if (r) {
+    botWeb.position.set(state.x, state.y + 1.5, state.z);
+    toBotHit.set(r.hit.x, r.hit.y, r.hit.z).sub(botWeb.position);
+    botWeb.scale.set(1, toBotHit.length(), 1);
+    botWeb.quaternion.setFromUnitVectors(UP, toBotHit.normalize());
+  }
+  if (!watching) return;
+  // Kamera hinter dem Bot in seiner Flugrichtung, sanft nachgefuehrt
+  const h = Math.hypot(state.vx, state.vz);
+  if (h > 1) followDir.set(state.vx / h, 0, state.vz / h);
+  const want = new THREE.Vector3(state.x, state.y + FOLLOW_UP, state.z).addScaledVector(followDir, -FOLLOW_BACK);
+  if (camera.position.distanceTo(want) > 60) camera.position.copy(want); // beim Umschalten direkt hin
+  else camera.position.lerp(want, 0.15);
+  camera.lookAt(state.x, state.y + 1, state.z);
+}
+
 function drawWeb() {
   web.visible = rope !== null;
   if (!rope) return;
@@ -166,11 +207,15 @@ function frame() {
       ({ state: player, rope } = reel(player, rope, f));
       reelLeft /= f;
     }
-    player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
-    if (player.restarted) release(false);
+    if (ghost) ghost.step(PHYSICS_DT);
+    if (!watching) { // beim Zuschauen wartet die eigene Figur
+      player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
+      if (player.restarted) release(false);
+    }
     pending -= PHYSICS_DT;
   }
-  camera.position.set(player.x, player.y + EYE_HEIGHT, player.z);
+  if (!watching) camera.position.set(player.x, player.y + EYE_HEIGHT, player.z);
+  drawBot();
   sky.position.copy(camera.position);
   if (followSun(sun, camera.position)) renderer.shadowMap.needsUpdate = true;
   const pixelAngle = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / renderer.domElement.height;

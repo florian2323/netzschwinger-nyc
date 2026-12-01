@@ -1,5 +1,5 @@
 // Tageslicht: Himmel mit Farbverlauf und Sonne, Dunst in der Ferne, Sonnenlicht.
-// Varianten zum Vergleichen ueber die Adresse (?licht=abend|morgen|mittag); Geschmack entscheidet Florian.
+// Varianten ueber die Adresse (?licht=morgen|abend|mittag); Standard Morgen (Florians Wahl 2026-12-01), Abend bleibt zur Abwechslung.
 import * as THREE from 'three';
 
 export const LIGHTS = {
@@ -15,7 +15,7 @@ export const LIGHTS = {
 };
 export function lightFromUrl() {
   const key = new URLSearchParams(globalThis.location?.search ?? '').get('licht');
-  return LIGHTS[key] ? key : 'abend';
+  return LIGHTS[key] ? key : 'morgen';
 }
 export const LIGHT = LIGHTS[lightFromUrl()];
 
@@ -25,19 +25,7 @@ export const MIDDLE = new THREE.Color(LIGHT.middle); // darueber
 export const ZENITH = new THREE.Color(LIGHT.zenith); // oben
 export const SUN_COLOR = new THREE.Color(LIGHT.sunColor);
 
-// Dunst in der Ferne, Varianten zum Vergleichen ueber die Adresse (?dunst=a|b|c); Geschmack entscheidet Florian.
-const FOG_COLOR = HORIZON.clone().lerp(MIDDLE, 0.3);
-export const HAZES = {
-  a: { name: 'wie bisher', fog: (r) => new THREE.Fog(FOG_COLOR, r * 0.15, r * 0.9) }, // 600 bis 3600 m
-  b: { name: 'frueher Dunst', fog: () => new THREE.Fog(FOG_COLOR, 200, 2400) },
-  c: { name: 'warmer Abenddunst', fog: () => new THREE.FogExp2(HORIZON.clone().lerp(MIDDLE, 0.15), 0.0006) }, // 1 km: 30 %, 2 km: 76 %
-};
-export function hazeFromUrl() {
-  const key = new URLSearchParams(globalThis.location?.search ?? '').get('dunst');
-  return HAZES[key] ? key : 'a';
-}
-
-export function createSky(scene, radius, haze = 'a') {
+export function createSky(scene, radius) {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -73,7 +61,7 @@ export function createSky(scene, radius, haze = 'a') {
   sky.renderOrder = -1;
   scene.add(sky);
 
-  scene.fog = HAZES[haze].fog(radius);
+  scene.fog = new THREE.Fog(HORIZON.clone().lerp(MIDDLE, 0.3), radius * 0.15, radius * 0.9); // Dunst in der Ferne
   scene.add(new THREE.HemisphereLight(...LIGHT.sky)); // Licht vom Himmel; hell genug, dass Schattenseiten lesbar bleiben
   const sun = new THREE.DirectionalLight(...LIGHT.light);
   sun.position.copy(SUN_DIRECTION).multiplyScalar(1000);

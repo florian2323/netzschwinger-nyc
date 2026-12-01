@@ -37,3 +37,15 @@ describe('polePositions', () => {
     expect(polePositions([], () => [])).toEqual([]);
   });
 });
+
+describe('Dachreihe', () => {
+  it('jedes Haus ab 30 m hat Masten 2 m unter der Dachkante, niedrigere nicht', () => {
+    const near = createGrid(buildings);
+    const poles = polePositions(buildings, near);
+    const high = buildings.find((b) => b.id === 'm07'); // 60 m hoch
+    expect(poles.some((p) => Math.abs(p.y - 58) < 1e-9 && Math.abs(p.x - p.dx * POLE_LENGTH - high.x) <= high.width / 2 + 1e-6
+      && Math.abs(p.z - p.dz * POLE_LENGTH - high.z) <= high.depth / 2 + 1e-6)).toBe(true);
+    const low = [{ id: 'low', x: 0, z: 0, width: 20, depth: 20, height: 25 }];
+    expect(polePositions(low, createGrid(low))).toEqual([]);
+  });
+});
