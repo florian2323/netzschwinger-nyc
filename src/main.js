@@ -78,21 +78,26 @@ scene.add(city);
 scene.add(createLamps(buildings, GROUND_SIZE)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
 
-const web = new THREE.Line(
-  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
-  new THREE.LineBasicMaterial({ color: 0xffffff }), // Platzhalter, Aussehen entscheidet Florian spaeter
+// Faden als duenner Zylinder (Linien lassen sich in WebGL nicht dicker zeichnen): Hoehe 1 entlang y, je Bild gestreckt und gedreht
+const WEB_RADIUS = 0.06; // m am Ziel (Florian: besser sichtbar)
+const WEB_RADIUS_HAND = 0.008; // m an der Hand: dicht vor dem Auge waere er sonst ein riesiger Keil
+const web = new THREE.Mesh(
+  new THREE.CylinderGeometry(WEB_RADIUS, WEB_RADIUS_HAND, 1, 6).translate(0, 0.5, 0), // oben (Ziel) dick, unten (Hand) duenn
+  new THREE.MeshBasicMaterial({ color: 0xffffff }), // Platzhalter, Aussehen entscheidet Florian spaeter
 );
-web.frustumCulled = false; // die Linie aendert sich jedes Bild, ihre Huelle wird nicht nachgefuehrt
+web.frustumCulled = false; // der Faden aendert sich jedes Bild, seine Huelle wird nicht nachgefuehrt
 scene.add(web);
 const HAND_BELOW_EYE = 0.4; // m, der Faden beginnt etwas unter dem Auge, sonst sieht man ihn nicht
+const UP = new THREE.Vector3(0, 1, 0);
+const toHit = new THREE.Vector3();
 
 function drawWeb() {
   web.visible = rope !== null;
   if (!rope) return;
-  const pos = web.geometry.attributes.position;
-  pos.setXYZ(0, camera.position.x, camera.position.y - HAND_BELOW_EYE, camera.position.z);
-  pos.setXYZ(1, rope.hit.x, rope.hit.y, rope.hit.z);
-  pos.needsUpdate = true;
+  web.position.set(camera.position.x, camera.position.y - HAND_BELOW_EYE, camera.position.z);
+  toHit.set(rope.hit.x, rope.hit.y, rope.hit.z).sub(web.position);
+  web.scale.set(1, toHit.length(), 1);
+  web.quaternion.setFromUnitVectors(UP, toHit.normalize());
 }
 
 window.addEventListener('resize', () => {
