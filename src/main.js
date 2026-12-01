@@ -11,7 +11,7 @@ import { addWindows } from './world/windows.js';
 import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
-import { update, PHYSICS_DT } from './player/movement.js';
+import { update, jump, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
@@ -81,7 +81,9 @@ const REEL_STEP = 0.9; // Florian: 5 % war schon besser, 10 % zum Ausprobieren
 const REEL_TIME = 0.2; // s
 let reelLeft = 1; // noch einzuholender Faktor (1 = nichts)
 const reelOnce = () => { if (rope) reelLeft *= REEL_STEP; };
-const { readInput } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: () => release(), onReel: reelOnce });
+let jumpWanted = false; // Leertaste ohne Faden: springen (Florian), ausgefuehrt im naechsten Physikschritt
+const spaceKey = () => { if (rope) reelOnce(); else jumpWanted = true; };
+const { readInput } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: () => release(), onReel: spaceKey });
 
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
 window.netzschwinger = {
@@ -233,6 +235,7 @@ function frame() {
     prevPlayer = player;
     if (ghost) { prevBot = ghost.bot.state; ghost.step(PHYSICS_DT); }
     if (!watching) { // beim Zuschauen wartet die eigene Figur
+      if (jumpWanted) { player = jump(player, near(player.x, player.z, NEAR)); jumpWanted = false; }
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
     }

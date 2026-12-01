@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
-import { update, supportHeight, blocked, cushion, WALK_SPEED, AIR_SHIFT, RADIUS, PUSH_OFF, EDGE_JUMP_UP, EDGE_JUMP_SPEED } from '../src/player/movement.js';
+import { update, jump, JUMP_UP, supportHeight, blocked, cushion, WALK_SPEED, AIR_SHIFT, RADIUS, PUSH_OFF, EDGE_JUMP_UP, EDGE_JUMP_SPEED } from '../src/player/movement.js';
 
 const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 };
 const STILL = { forward: 0, right: 0, yaw: 0 };
@@ -180,5 +180,24 @@ describe('Steuern in der Luft', () => {
     expect(moved.vx).toBe(0); // keine Geschwindigkeit: loslassen beendet die Verschiebung sofort
     expect(run(moved, STILL, 0.5).s.x).toBeCloseTo(moved.x, 9);
     expect(run(air, STILL, 0.5).s.x).toBe(0);
+  });
+});
+
+describe('Springen', () => {
+  it('auf dem Dach: Leertaste springt, Lauftempo bleibt; in der Luft passiert nichts', () => {
+    const roof = { ...START };
+    const up = jump(roof, buildings);
+    expect(up.vy).toBe(JUMP_UP);
+    const walking = run(roof, { forward: 1, right: 0, yaw: 0 }, 0.1).s;
+    const s = update(jump(walking, buildings), { forward: 1, right: 0, yaw: 0 }, DT, buildings, START);
+    expect(s.y).toBeGreaterThan(381);
+    expect(s.vz).toBeCloseTo(-WALK_SPEED, 6);
+    const air = { x: 0, y: 150, z: -40, vx: 0, vy: -3, vz: 0 };
+    expect(jump(air, buildings)).toBe(air);
+  });
+
+  it('der Sprung ist etwa 2,5 m hoch', () => {
+    const seen = run(jump({ ...START }, buildings), STILL, 2).seen;
+    expect(Math.max(...seen.map((p) => p.y)) - 381).toBeCloseTo((JUMP_UP * JUMP_UP) / (2 * 9.81), 1);
   });
 });

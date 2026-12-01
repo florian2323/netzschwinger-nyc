@@ -94,9 +94,18 @@ function segmentHitsBox(p, q, b) {
   return true;
 }
 
+// Steht die Figur auf einem Dach (nicht in der Luft)?
+export const standing = (buildings, s) => s.vy === 0 && Math.abs(s.y - supportHeight(buildings, s.x, s.z, s.y)) <= EPSILON;
+
+// Sprung mit der Leertaste auf dem Dach (Florian); das Lauftempo nimmt man mit. In der Luft: nichts.
+export const JUMP_UP = 7; // m/s, etwa 2,5 m hoch
+export function jump(state, buildings) {
+  return standing(buildings, state) ? { ...state, vy: JUMP_UP } : state;
+}
+
 export function update(state, input, dt, buildings, start, rope = null, tune = {}) {
   const { swing = 0, gravity } = tune;
-  const grounded = state.vy === 0 && Math.abs(state.y - supportHeight(buildings, state.x, state.z, state.y)) <= EPSILON;
+  const grounded = standing(buildings, state);
   let { vx, vz } = state;
   // Eingabe als Richtung in der Ebene, schraeg nicht staerker als geradeaus
   const len = Math.hypot(input.forward, input.right) || 1;
@@ -109,8 +118,8 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   let shiftX = 0;
   let shiftZ = 0;
   if (grounded) {
-    vx = ix * WALK_SPEED; // auf dem Dach bestimmt die Eingabe die Geschwindigkeit
-    vz = iz * WALK_SPEED;
+    vx = ix * WALK_SPEED || 0; // auf dem Dach bestimmt die Eingabe die Geschwindigkeit (|| 0: ohne Taste +0 statt -0)
+    vz = iz * WALK_SPEED || 0;
   } else {
     shiftX = ix * AIR_SHIFT * dt; // in der Luft nur verschieben, die Geschwindigkeit bleibt
     shiftZ = iz * AIR_SHIFT * dt;
@@ -145,7 +154,8 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   const support = supportHeight(buildings, next.x, next.z, state.y);
   if (next.y <= support) {
     if (support <= 0) return { ...start, restarted: true }; // auf der Strasse angekommen: Neustart
-    return { x: next.x, y: support, z: next.z, vx: 0, vy: 0, vz: 0 }; // Landung stoppt den Schwung
+    // Landung aus der Luft stoppt den Schwung; wer auf dem Dach laeuft, behaelt sein Lauftempo (fuer den Sprung)
+    return { x: next.x, y: support, z: next.z, vx: grounded ? vx : 0, vy: 0, vz: grounded ? vz : 0 };
   }
   return next;
 }
