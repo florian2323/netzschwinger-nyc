@@ -6,10 +6,10 @@ export const GRID_ANGLE_DEG = 29;
 export const TILE_SIZE = 250; // m
 export const TILE_RANGE = 4; // Kacheln -4..4 in x und z, also 9 x 9 (2250 m)
 
-// Boden des Spiels (Rechteck in Spielkoordinaten): Midtown, nach Osten bis in den East River,
+// Boden des Spiels (Rechteck in Spielkoordinaten): Midtown, nach Westen bis in den Hudson River, nach Osten bis in den East River,
 // nach Norden bis in den Central Park (Suedrand bei z = -2050, 59th Street). Gebaeude zaehlen, wenn ihre Mitte
 // mindestens BUILDING_MARGIN innerhalb liegt; der Rand bleibt fuer Gebaeude, die ueber ihre Mitte hinausragen.
-export const GROUND = { minX: -1200, maxX: 1700, minZ: -2700, maxZ: 1200 };
+export const GROUND = { minX: -2200, maxX: 1700, minZ: -2700, maxZ: 1200 };
 export const BUILDING_MARGIN = 75; // m
 
 const R = 6371000; // Erdradius in m; fuer wenige Kilometer genau genug

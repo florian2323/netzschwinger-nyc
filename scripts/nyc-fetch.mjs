@@ -27,13 +27,22 @@ async function fetchAll() {
     $order: 'bin',
     $limit: '50000',
   });
-  const res = await fetch(`${URL}?${params}`);
-  if (!res.ok) throw new Error(`NYC Open Data antwortet mit ${res.status}`);
-  return res.json();
+  return (await fetchRetry(`${URL}?${params}`, 'NYC Open Data')).json();
+}
+
+// Der Dienst ist zeitweise ueberlastet (503), darum mit Wiederholung
+async function fetchRetry(url, name) {
+  for (let round = 1; round <= 4; round++) {
+    const res = await fetch(url);
+    if (res.ok) return res;
+    console.log(`${name} antwortet mit ${res.status}, Runde ${round} von 4`);
+    await new Promise((r) => setTimeout(r, 10000));
+  }
+  throw new Error(`${name} nicht erreichbar`);
 }
 
 // PLUTO (Grundstuecksdaten): Nutzung (Gebaeudeklasse), Stockwerke, Baujahr je Grundstueck (bbl).
-// Abfrage ueber Laenge/Breite des Grundstuecks; der Dienst ist zeitweise ueberlastet, darum mit Wiederholung.
+// Abfrage ueber Laenge/Breite des Grundstuecks.
 async function fetchPluto() {
   const b = bounds();
   const params = new URLSearchParams({
@@ -42,13 +51,8 @@ async function fetchPluto() {
     $order: 'bbl',
     $limit: '50000',
   });
-  for (let round = 1; round <= 4; round++) {
-    const res = await fetch(`${PLUTO_URL}?${params}`);
-    if (res.ok) return (await res.json()).map((p) => ({ bbl: String(Math.round(Number(p.bbl))), cls: p.bldgclass ?? null, floors: p.numfloors ? Number(p.numfloors) : null, year: p.yearbuilt ? Number(p.yearbuilt) : null }));
-    console.log(`PLUTO antwortet mit ${res.status}, Runde ${round} von 4`);
-    await new Promise((r) => setTimeout(r, 10000));
-  }
-  throw new Error('PLUTO nicht erreichbar');
+  const res = await fetchRetry(`${PLUTO_URL}?${params}`, 'PLUTO');
+  return (await res.json()).map((p) => ({ bbl: String(Math.round(Number(p.bbl))), cls: p.bldgclass ?? null, floors: p.numfloors ? Number(p.numfloors) : null, year: p.yearbuilt ? Number(p.yearbuilt) : null }));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

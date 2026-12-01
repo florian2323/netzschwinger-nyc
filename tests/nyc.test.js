@@ -31,16 +31,19 @@ describe('NYC Open Data', () => {
     expect(chrysler.year).toBe(1930);
     expect(chrysler.use).toBe('office');
     expect(chrysler.floors).toBeGreaterThan(50);
-    // je Gebaeude, nicht je Quader: grosse Krankenhaeuser am East River (PLUTO-Klasse I, also 'other') zerfallen in Hunderte Quader
-    const useOf = new Map(buildings.filter((b) => b.source === 'nyc').map((b) => [groupOf(b.id), b.use]));
-    expect([...useOf.values()].filter((u) => u !== 'other').length / useOf.size).toBeGreaterThan(0.9);
+    // Verknuepfung mit PLUTO: fast jedes Gebaeude hat Stockwerke von dort. Je Gebaeude, nicht je Quader (Krankenhaeuser zerfallen
+    // in Hunderte Quader). Nicht ueber die Nutzung messen: Garagen, Lager, Schulen, Kirchen am Rand sind zu Recht 'other'.
+    const byBuilding = new Map(buildings.filter((b) => b.source === 'nyc').map((b) => [groupOf(b.id), b]));
+    expect([...byBuilding.values()].filter((b) => b.floors > 0).length / byBuilding.size).toBeGreaterThan(0.95);
   });
 
-  it('Stadt reicht bis East River und Central Park', () => {
+  it('Stadt reicht bis Hudson River, East River und Central Park', () => {
     const inBox = (x0, x1, z0, z1, minHeight = 0) => buildings.filter((b) => b.x > x0 && b.x < x1 && b.z > z0 && b.z < z1 && b.height > minHeight).length;
     expect(inBox(-700, 500, -2050, -1900)).toBeGreaterThan(50); // Haeuser an der 57th bis 59th Street
     expect(inBox(-700, -50, -2600, -2150, 20)).toBe(0); // dahinter der Park zwischen 8th und 5th Avenue: nur flache Bauten (Zoo, Eisbahn)
     expect(inBox(1150, 1500, -900, -600)).toBeGreaterThan(5); // um das UN-Hauptquartier
+    expect(inBox(-1600, -1350, 50, 300, 380)).toBeGreaterThan(0); // 30 Hudson Yards, etwa 386 m
+    expect(inBox(-2000, -1700, -2000, 700)).toBeGreaterThan(50); // bis ans Hudson-Ufer
   });
 
   it('ganze Stadt besteht die Gebaeudepruefung', () => {
