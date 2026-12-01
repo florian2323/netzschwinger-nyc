@@ -5,7 +5,7 @@
 // Ankerpunkt vorbei ist und wieder steigt.
 import { update } from '../player/movement.js';
 import { autoPole, pivot } from '../player/web.js';
-import { releaseBoost } from '../physics/rope.js';
+import { releaseBoost, takeUp } from '../physics/rope.js';
 
 const STILL = { forward: 0, right: 0, yaw: 0 };
 const EYE = 1.8; // m
@@ -90,6 +90,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, rnd = Math.
       const ahead = (s.x - bot.rope.x) * Math.cos(bot.heading) + (s.z - bot.rope.z) * Math.sin(bot.heading);
       if ((bot.held > bot.trial.hold && s.vy > 0 && ahead > 0) || bot.held > MAX_HOLD) release();
     }
+    if (bot.rope) bot.rope = takeUp(bot.state, bot.rope);
     bot.state = update(bot.state, STILL, dt, near(bot.state.x, bot.state.z, 10), bot.start, bot.rope, tune);
     if (bot.state.restarted) { spawn(); return; }
     bot.score = Math.max(bot.score, Math.hypot(bot.state.x - bot.start.x, bot.state.z - bot.start.z));

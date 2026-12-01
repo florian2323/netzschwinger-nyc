@@ -83,7 +83,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 
 - [ ] **24. Ziele:** (Florians Idee, 2026-12-01) Rote Kreise oben auf markanten Stellen: einer auf der Spitze des ESB (man muss hinschwingen, nicht einfach hinlaufen), einige nahe am Start, weitere auf bekannten Gebäuden. Gibt dem lernenden Bot ein echtes Ziel.
   - Fertig, wenn: Ziele sichtbar, Erreichen wird erkannt (Test), Bot nutzt sie als Bewertung.
-- [ ] **25. Seil im Flug verkürzen:** (Florians Idee, 2026-12-01) Fliegt man schnell waagerecht und trifft einen Mast vor sich, wird das Seil immer lockerer, und man fällt herunter, obwohl der Mast gut war. Wie mit der anderen Hand nachgreifen: lockeres Seil zieht sich selbst ein, sodass es gespannt bleibt.
+- [x] **25. Seil im Flug verkürzen:** (Florians Idee, 2026-12-01; erledigt 2026-12-01: unterhalb des Ankers wird lockeres Seil sofort auf den Abstand verkürzt, mindestens 6 m; Bot nutzt es auch) Fliegt man schnell waagerecht und trifft einen Mast vor sich, wird das Seil immer lockerer, und man fällt herunter, obwohl der Mast gut war. Wie mit der anderen Hand nachgreifen: lockeres Seil zieht sich selbst ein, sodass es gespannt bleibt.
   - Fertig, wenn: Test „schneller Flug auf einen Mast zu“: Seil bleibt gespannt, man fällt nicht mehr durch; bisherige Tests grün.
 - [ ] **26. Abprallen lenkt die Straße entlang:** (Florian, 2026-12-01) Das Polster führt manchmal noch zu komischen Aufwärtsbewegungen. Es soll vor allem in Straßenrichtung lenken.
   - Fertig, wenn: Messung mit Bot/Eckversuch zeigt weniger Aufwärtsbewegung, ohne Tempo in Häuserreihen zu kosten; Florian hat es gespielt.

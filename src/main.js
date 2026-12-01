@@ -16,7 +16,7 @@ import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
 import { createFigure, poseFigure, figureStyleFromUrl } from './world/figure.js';
-import { reel, releaseBoost, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
+import { reel, releaseBoost, takeUp, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
 
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
@@ -243,6 +243,7 @@ function frame() {
     if (ghost) { prevBot = ghost.bot.state; ghost.step(PHYSICS_DT); }
     if (!watching) { // beim Zuschauen wartet die eigene Figur
       if (jumpWanted) { player = jump(player, near(player.x, player.z, NEAR)); jumpWanted = false; }
+      if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
     }

@@ -77,3 +77,15 @@ export function releaseBoost(state, boost = RELEASE_BOOST) {
   const fz = h > 0 ? state.vz / h : 0;
   return { ...state, vx: state.vx + fx * boost * 0.6, vy: state.vy + boost * 0.8, vz: state.vz + fz * boost * 0.6 };
 }
+
+// Lockeres Seil nachgreifen (Florian, Task 25): Fliegt man schnell auf den Einhaengepunkt zu, wird das Seil locker, und man
+// fiel durch, obwohl der Mast gut getroffen war. Unterhalb des Punkts wird das Seil deshalb sofort auf den Abstand verkuerzt,
+// wie mit der anderen Hand nachgegriffen; es bleibt gespannt. Ueber dem Punkt darf es locker sein (man fliegt darueber).
+// Nicht kuerzer als TAKE_UP_MIN: sonst schleuderte einen der knappe Vorbeiflug an einem Mast im winzigen Kreis herum.
+export const TAKE_UP_MIN = 6; // m
+export function takeUp(state, rope) {
+  if (state.y >= rope.y) return rope;
+  const dist = Math.hypot(state.x - rope.x, state.y - rope.y, state.z - rope.z);
+  const length = Math.max(TAKE_UP_MIN, dist);
+  return length < rope.length ? { ...rope, length } : rope;
+}

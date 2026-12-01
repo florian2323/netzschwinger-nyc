@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { constrain, reel, MIN_LENGTH, swingPush, releaseBoost, SWING_PUSH, SWING_MAX_SPEED, SWING_HEADROOM, SWING_HEADROOM_SHARE, RELEASE_BOOST } from '../src/physics/rope.js';
+import { constrain, reel, MIN_LENGTH, swingPush, releaseBoost, takeUp, TAKE_UP_MIN, SWING_PUSH, SWING_MAX_SPEED, SWING_HEADROOM, SWING_HEADROOM_SHARE, RELEASE_BOOST } from '../src/physics/rope.js';
 import { update, PHYSICS_DT as DT } from '../src/player/movement.js';
 import { G } from '../src/physics/gravity.js';
 
@@ -186,5 +186,37 @@ describe('Sprung beim Loslassen', () => {
   it('beim Fallen: nichts', () => {
     const s = { x: 0, y: 0, z: 0, vx: 10, vy: -3, vz: 0 };
     expect(releaseBoost(s)).toEqual(s);
+  });
+});
+
+describe('Lockeres Seil nachgreifen', () => {
+  // Schneller waagerechter Flug auf einen Mast vor und ueber einem zu (Florians Fall): Seil wird locker
+  const fly = (withTakeUp) => {
+    let rope = { x: 0, y: 1000, z: 0, length: 0 };
+    let s = { x: -60, y: 990, z: 0, vx: 40, vy: 0, vz: 0 };
+    rope.length = Math.hypot(s.x - rope.x, s.y - rope.y, s.z - rope.z);
+    let lowest = s.y;
+    for (let i = 0; i < 3 / DT; i++) {
+      if (withTakeUp) rope = takeUp(s, rope);
+      s = update(s, STILL, DT, [], START, rope);
+      lowest = Math.min(lowest, s.y);
+    }
+    return { lowest, rope };
+  };
+
+  it('ohne Nachgreifen faellt man tief, mit bleibt das Seil gespannt und man schwingt', () => {
+    const without = fly(false);
+    const withIt = fly(true);
+    expect(990 - without.lowest).toBeGreaterThan(30); // durchgefallen
+    expect(990 - withIt.lowest).toBeLessThan(10); // am kurzen Seil weitergeschwungen
+    expect(withIt.rope.length).toBeGreaterThanOrEqual(TAKE_UP_MIN);
+  });
+
+  it('ueber dem Einhaengepunkt und bei gespanntem Seil: nichts', () => {
+    const rope = { x: 0, y: 100, z: 0, length: 20 };
+    expect(takeUp({ x: 5, y: 105, z: 0 }, rope)).toBe(rope);
+    expect(takeUp({ x: 0, y: 80, z: 0 }, rope)).toBe(rope);
+    expect(takeUp({ x: 0, y: 90, z: 0 }, rope).length).toBe(10);
+    expect(takeUp({ x: 0, y: 98, z: 0 }, rope).length).toBe(TAKE_UP_MIN);
   });
 });
