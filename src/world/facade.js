@@ -29,9 +29,13 @@ export function styleFromUrl() {
   return STYLES[key] ? key : 'a';
 }
 
-// Setzt je Instanz Farbe (instanceColor) und aFacade = (Stockwerkhoehe, Glasanteil); Reihenfolge wie list
-export function applyFacades(mesh, list, key = 'a') {
-  const style = STYLES[key];
+// Setzt je Instanz Farbe (instanceColor) und aFacade = (Stockwerkhoehe, Glasanteil); city aus buildings.js, list wie dort
+export function applyFacades(city, list, key = 'a') {
+  for (const mesh of city.children) applyToMesh(mesh, mesh.userData.indices.map((i) => list[i]), STYLES[key]);
+  return city;
+}
+
+function applyToMesh(mesh, list, style) {
   const facade = new Float32Array(list.length * 2);
   const color = new THREE.Color();
   list.forEach((b, i) => {
@@ -42,5 +46,4 @@ export function applyFacades(mesh, list, key = 'a') {
   });
   mesh.instanceColor.needsUpdate = true;
   mesh.geometry.setAttribute('aFacade', new THREE.InstancedBufferAttribute(facade, 2));
-  return mesh;
 }

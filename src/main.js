@@ -1,8 +1,8 @@
 // Einstieg: Szene mit Boden, Licht und Gebaeuden aus OSM; man startet oben auf dem Empire State Building.
 import * as THREE from 'three';
-import { createBuildings } from './world/buildings.js';
+import { createBuildings, updateDetail, detailDistance } from './world/buildings.js';
 import { buildings, startPoint, GROUND } from './world/city.js';
-import { createSky, followSun } from './world/sky.js';
+import { createSky, followSun, hazeFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs } from './world/ortho.js';
@@ -82,18 +82,19 @@ window.netzschwinger = {
   release: () => release(),
 };
 
-const { sky, sun } = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
+const { sky, sun } = createSky(scene, 4000, hazeFromUrl()); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
 
 const ground = texturedGround(GROUND, renderer); // Luftbild: Strassen, Parks, Fluesse
 ground.receiveShadow = true;
 scene.add(ground);
 const city = createBuildings(buildings);
 applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | b | c
-addRoofs(city.material, renderer); // Daecher aus dem Luftbild
-addWindows(city.material); // Fenster, ein Teil erleuchtet
-city.castShadow = true;
-city.receiveShadow = true;
+for (const m of [city.userData.near, city.userData.far]) addRoofs(m, renderer); // Daecher aus dem Luftbild
+addWindows(city.userData.near); // Fenster, ein Teil erleuchtet
+addWindows(city.userData.far, true); // ferne Gebaeude: nur der Mittelwert der Fenster
+for (const m of city.children) m.castShadow = true; // empfangen: buildings.js
 scene.add(city);
+const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: alles im vollen Material, zum Vergleichen
 scene.add(createLamps(buildings, GROUND)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
 
@@ -172,6 +173,8 @@ function frame() {
   camera.position.set(player.x, player.y + EYE_HEIGHT, player.z);
   sky.position.copy(camera.position);
   if (followSun(sun, camera.position)) renderer.shadowMap.needsUpdate = true;
+  const pixelAngle = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / renderer.domElement.height;
+  updateDetail(city, camera.position, FULL_DETAIL ? Infinity : detailDistance(pixelAngle));
   drawWeb();
   updateMarker(performance.now());
   renderer.render(scene, camera);

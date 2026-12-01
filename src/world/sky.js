@@ -1,13 +1,43 @@
-// Abendrot: Himmel mit Farbverlauf und Sonne, Dunst in der Ferne, tief stehendes Sonnenlicht.
+// Tageslicht: Himmel mit Farbverlauf und Sonne, Dunst in der Ferne, Sonnenlicht.
+// Varianten zum Vergleichen ueber die Adresse (?licht=abend|morgen|mittag); Geschmack entscheidet Florian.
 import * as THREE from 'three';
 
-export const SUN_DIRECTION = new THREE.Vector3(-1, 0.18, -0.6).normalize(); // tief im Westen, etwa 9 Grad hoch (tiefer: fast alles im Schatten)
-export const HORIZON = new THREE.Color(0xf08a5d); // Orange am Horizont
-export const MIDDLE = new THREE.Color(0x9c4f7c); // Rosa-Violett darueber
-export const ZENITH = new THREE.Color(0x1e2457); // Dunkelblau oben
-export const SUN_COLOR = new THREE.Color(0xffd27a);
+export const LIGHTS = {
+  // Abendrot: Sonne tief im Westen, etwa 9 Grad hoch (tiefer: fast alles im Schatten)
+  abend: { sun: [-1, 0.18, -0.6], horizon: 0xf08a5d, middle: 0x9c4f7c, zenith: 0x1e2457, sunColor: 0xffd27a,
+    light: [0xffa860, 3], sky: [0x9a8cc8, 0x4a3a40, 1.8], windows: 1 },
+  // Morgen: Sonne flach im Osten ueber dem East River, kuehler Pfirsich und helles Blau
+  morgen: { sun: [1, 0.22, 0.3], horizon: 0xffc08f, middle: 0xa6b4d6, zenith: 0x3f5f9c, sunColor: 0xfff0c8,
+    light: [0xffd2a0, 2.8], sky: [0xb4c4e4, 0x5a5050, 1.7], windows: 0.35 },
+  // Mittag: Sonne hoch im Sueden, blauer Himmel, kurze Schatten, Fenster kaum erleuchtet
+  mittag: { sun: [-0.3, 1.1, 0.5], horizon: 0xd4e4f0, middle: 0x8fb6e0, zenith: 0x3a6cba, sunColor: 0xfffbea,
+    light: [0xfff4e4, 3], sky: [0xc4dcff, 0x6a625a, 1.4], windows: 0.1 },
+};
+export function lightFromUrl() {
+  const key = new URLSearchParams(globalThis.location?.search ?? '').get('licht');
+  return LIGHTS[key] ? key : 'abend';
+}
+export const LIGHT = LIGHTS[lightFromUrl()];
 
-export function createSky(scene, radius) {
+export const SUN_DIRECTION = new THREE.Vector3(...LIGHT.sun).normalize();
+export const HORIZON = new THREE.Color(LIGHT.horizon); // am Horizont
+export const MIDDLE = new THREE.Color(LIGHT.middle); // darueber
+export const ZENITH = new THREE.Color(LIGHT.zenith); // oben
+export const SUN_COLOR = new THREE.Color(LIGHT.sunColor);
+
+// Dunst in der Ferne, Varianten zum Vergleichen ueber die Adresse (?dunst=a|b|c); Geschmack entscheidet Florian.
+const FOG_COLOR = HORIZON.clone().lerp(MIDDLE, 0.3);
+export const HAZES = {
+  a: { name: 'wie bisher', fog: (r) => new THREE.Fog(FOG_COLOR, r * 0.15, r * 0.9) }, // 600 bis 3600 m
+  b: { name: 'frueher Dunst', fog: () => new THREE.Fog(FOG_COLOR, 200, 2400) },
+  c: { name: 'warmer Abenddunst', fog: () => new THREE.FogExp2(HORIZON.clone().lerp(MIDDLE, 0.15), 0.0006) }, // 1 km: 30 %, 2 km: 76 %
+};
+export function hazeFromUrl() {
+  const key = new URLSearchParams(globalThis.location?.search ?? '').get('dunst');
+  return HAZES[key] ? key : 'a';
+}
+
+export function createSky(scene, radius, haze = 'a') {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -43,9 +73,9 @@ export function createSky(scene, radius) {
   sky.renderOrder = -1;
   scene.add(sky);
 
-  scene.fog = new THREE.Fog(HORIZON.clone().lerp(MIDDLE, 0.3), radius * 0.15, radius * 0.9);
-  scene.add(new THREE.HemisphereLight(0x9a8cc8, 0x4a3a40, 1.8)); // kuehles Licht von oben; hell genug, dass Schattenseiten lesbar bleiben
-  const sun = new THREE.DirectionalLight(0xffa860, 3);
+  scene.fog = HAZES[haze].fog(radius);
+  scene.add(new THREE.HemisphereLight(...LIGHT.sky)); // Licht vom Himmel; hell genug, dass Schattenseiten lesbar bleiben
+  const sun = new THREE.DirectionalLight(...LIGHT.light);
   sun.position.copy(SUN_DIRECTION).multiplyScalar(1000);
   scene.add(sun, sun.target);
   addShadows(sun);
