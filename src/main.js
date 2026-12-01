@@ -1,7 +1,7 @@
 // Einstieg: Szene mit Boden, Licht und Gebaeuden aus OSM; man startet oben auf dem Empire State Building.
 import * as THREE from 'three';
 import { createBuildings } from './world/buildings.js';
-import { buildings, startPoint, GROUND_SIZE } from './world/city.js';
+import { buildings, startPoint, GROUND } from './world/city.js';
 import { createSky, followSun } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
@@ -84,7 +84,7 @@ window.netzschwinger = {
 
 const { sky, sun } = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
 
-const ground = texturedGround(GROUND_SIZE, renderer); // Luftbild: Strassen, Parks, Fluesse
+const ground = texturedGround(GROUND, renderer); // Luftbild: Strassen, Parks, Fluesse
 ground.receiveShadow = true;
 scene.add(ground);
 const city = createBuildings(buildings);
@@ -94,7 +94,7 @@ addWindows(city.material); // Fenster, ein Teil erleuchtet
 city.castShadow = true;
 city.receiveShadow = true;
 scene.add(city);
-scene.add(createLamps(buildings, GROUND_SIZE)); // Strassenlampen
+scene.add(createLamps(buildings, GROUND)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
 
 // Faden als duenner Zylinder (Linien lassen sich in WebGL nicht dicker zeichnen): Hoehe 1 entlang y, je Bild gestreckt und gedreht

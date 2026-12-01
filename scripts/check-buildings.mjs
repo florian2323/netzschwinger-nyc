@@ -3,12 +3,12 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createGrid } from '../src/world/grid.js';
+import { GROUND } from './osm-geo.mjs';
 
 const NUMBER_KEYS = ['x', 'z', 'width', 'depth', 'height'];
 const POSITIVE_KEYS = ['width', 'depth', 'height'];
 const SOURCES = ['estimate', 'osm', 'nyc'];
 const OVERLAP_TOLERANCE = 1; // m, gemeinsame Waende echter Gebaeude ueberlappen nach dem Runden leicht
-const GROUND_HALF = 1200; // Boden ist 2400 x 2400 m um den Ursprung (9 x 9 Kacheln zu 250 m plus Rand), wie GROUND_SIZE in src/world/city.js
 
 // Teile eines gestapelten Gebaeudes heissen <gebaeude>-<n>, z. B. esb-1.
 export const groupOf = (id) => id.replace(/-\d+$/, '');
@@ -30,8 +30,8 @@ export function buildingErrors(list) {
     }
     if (b?.base !== undefined && !(Number.isFinite(b.base) && b.base >= 0)) errors.push(`${where}: base muss eine Zahl >= 0 sein`);
     if (!SOURCES.includes(b?.source)) errors.push(`${where}: source muss einer von ${SOURCES.join(', ')} sein`);
-    if (Number.isFinite(b?.x) && Number.isFinite(b?.width) && Math.abs(b.x) + b.width / 2 > GROUND_HALF) errors.push(`${where}: ragt in x ueber den Boden hinaus`);
-    if (Number.isFinite(b?.z) && Number.isFinite(b?.depth) && Math.abs(b.z) + b.depth / 2 > GROUND_HALF) errors.push(`${where}: ragt in z ueber den Boden hinaus`);
+    if (Number.isFinite(b?.x) && Number.isFinite(b?.width) && (b.x - b.width / 2 < GROUND.minX || b.x + b.width / 2 > GROUND.maxX)) errors.push(`${where}: ragt in x ueber den Boden hinaus`);
+    if (Number.isFinite(b?.z) && Number.isFinite(b?.depth) && (b.z - b.depth / 2 < GROUND.minZ || b.z + b.depth / 2 > GROUND.maxZ)) errors.push(`${where}: ragt in z ueber den Boden hinaus`);
   });
   if (errors.length === 0) errors.push(...overlapErrors(list));
   return errors;

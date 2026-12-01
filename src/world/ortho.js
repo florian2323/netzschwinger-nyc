@@ -33,8 +33,9 @@ export function orthoTexture(renderer) {
 }
 
 // Boden: Ebene mit Bildkoordinaten an den Ecken (linear, also exakt)
-export function texturedGround(size, renderer) {
-  const geometry = new THREE.PlaneGeometry(size, size);
+export function texturedGround(g, renderer) {
+  const geometry = new THREE.PlaneGeometry(g.maxX - g.minX, g.maxZ - g.minZ);
+  geometry.translate((g.minX + g.maxX) / 2, -(g.minZ + g.maxZ) / 2, 0); // nach dem Drehen: z = -y
   const pos = geometry.attributes.position;
   const uv = geometry.attributes.uv;
   for (let i = 0; i < pos.count; i++) uv.setXY(i, ...orthoUv(pos.getX(i), -pos.getY(i))); // nach dem Drehen: z = -y

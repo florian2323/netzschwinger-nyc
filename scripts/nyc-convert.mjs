@@ -3,19 +3,18 @@
 // Regeln:
 // - Aeusserer Ring des Umrisses -> Rechtecke auf dem gemeinsamen 1-m-Raster (rectangles aus osm-convert.mjs); Hoefe werden gefuellt.
 // - Hoehe height_roof (Fuss) in Meter; ein Gebaeude ist ein Block vom Boden bis zum Dach (keine Stufen).
-// - Es bleibt, wessen Mitte im Kachelraster liegt (wie bei den OSM-Kacheln).
+// - Es bleibt, wessen Mitte mindestens BUILDING_MARGIN innerhalb des Bodens (GROUND in osm-geo.mjs) liegt.
 // - Ueberlagern sich zwei Umrisse schon in den Quelldaten, behaelt das hoehere Gebaeude die Flaeche;
 //   die ueberlappenden Stuecke des niedrigeren fallen weg und werden gemeldet.
 // - Dazu je Gebaeude: year (Baujahr), use (Nutzung aus der PLUTO-Gebaeudeklasse), floors (Stockwerke) fuer die Fassaden.
 // - Das Empire State Building fehlt hier: es kommt mit Stufen und Antenne aus OSM (data/osm/0_0.json).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { toLocal, TILE_SIZE, TILE_RANGE } from './osm-geo.mjs';
+import { toLocal, GROUND, BUILDING_MARGIN } from './osm-geo.mjs';
 import { rectangles, formatBuildings } from './osm-convert.mjs';
 
 const FEET = 0.3048;
 export const ESB_BIN = '1015862';
-const GRID_HALF = (TILE_RANGE + 0.5) * TILE_SIZE; // 1125 m
 const round = (v) => Math.round(v * 10) / 10;
 const OVERLAP_TOLERANCE = 1; // m, wie in scripts/check-buildings.mjs
 const ALWAYS_RASTER = 2; // immer aufs 1-m-Raster: ein ganzes Rechteck ragt bei schraegen Gebaeuden bis 6 m in den Nachbarn
@@ -38,7 +37,7 @@ export function convert(raw, pluto = []) {
     const xs = poly.map((p) => p.x);
     const zs = poly.map((p) => p.z);
     const center = { x: xs.reduce((a, b) => a + b) / xs.length, z: zs.reduce((a, b) => a + b) / zs.length };
-    if (Math.abs(center.x) >= GRID_HALF || Math.abs(center.z) >= GRID_HALF) continue;
+    if (center.x <= GROUND.minX + BUILDING_MARGIN || center.x >= GROUND.maxX - BUILDING_MARGIN || center.z <= GROUND.minZ + BUILDING_MARGIN || center.z >= GROUND.maxZ - BUILDING_MARGIN) continue;
     const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
     const lot = lots.get(String(Math.round(Number(f.mappluto_bbl ?? 0))));
     const extra = {};

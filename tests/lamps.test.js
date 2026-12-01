@@ -3,10 +3,12 @@ import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
 import { lampPositions } from '../src/world/lamps.js';
 
+const GROUND = { minX: -700, maxX: 700, minZ: -700, maxZ: 700 };
+
 const inside = (p, b) => Math.abs(p.x - b.x) < b.width / 2 && Math.abs(p.z - b.z) < b.depth / 2;
 
 describe('lampPositions', () => {
-  const lamps = lampPositions(buildings, 1400);
+  const lamps = lampPositions(buildings, GROUND);
 
   it('findet Lampen', () => {
     expect(lamps.length).toBeGreaterThan(10);
@@ -24,6 +26,6 @@ describe('lampPositions', () => {
   });
 
   it('ohne Gebaeude keine Lampen', () => {
-    expect(lampPositions([], 1400)).toEqual([]);
+    expect(lampPositions([], GROUND)).toEqual([]);
   });
 });

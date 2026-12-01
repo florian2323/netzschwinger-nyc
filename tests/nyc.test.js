@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { convert, ESB_BIN } from '../scripts/nyc-convert.mjs';
 import { formatBuildings } from '../scripts/osm-convert.mjs';
-import { buildingErrors } from '../scripts/check-buildings.mjs';
+import { buildingErrors, groupOf } from '../scripts/check-buildings.mjs';
 import { buildings, startPoint } from '../src/world/city.js';
 
 const raw = JSON.parse(readFileSync('data/nyc/raw.json', 'utf8'));
@@ -31,7 +31,16 @@ describe('NYC Open Data', () => {
     expect(chrysler.year).toBe(1930);
     expect(chrysler.use).toBe('office');
     expect(chrysler.floors).toBeGreaterThan(50);
-    expect(buildings.filter((b) => b.source === 'nyc' && b.use !== 'other').length / buildings.filter((b) => b.source === 'nyc').length).toBeGreaterThan(0.9);
+    // je Gebaeude, nicht je Quader: grosse Krankenhaeuser am East River (PLUTO-Klasse I, also 'other') zerfallen in Hunderte Quader
+    const useOf = new Map(buildings.filter((b) => b.source === 'nyc').map((b) => [groupOf(b.id), b.use]));
+    expect([...useOf.values()].filter((u) => u !== 'other').length / useOf.size).toBeGreaterThan(0.9);
+  });
+
+  it('Stadt reicht bis East River und Central Park', () => {
+    const inBox = (x0, x1, z0, z1, minHeight = 0) => buildings.filter((b) => b.x > x0 && b.x < x1 && b.z > z0 && b.z < z1 && b.height > minHeight).length;
+    expect(inBox(-700, 500, -2050, -1900)).toBeGreaterThan(50); // Haeuser an der 57th bis 59th Street
+    expect(inBox(-700, -50, -2600, -2150, 20)).toBe(0); // dahinter der Park zwischen 8th und 5th Avenue: nur flache Bauten (Zoo, Eisbahn)
+    expect(inBox(1150, 1500, -900, -600)).toBeGreaterThan(5); // um das UN-Hauptquartier
   });
 
   it('ganze Stadt besteht die Gebaeudepruefung', () => {

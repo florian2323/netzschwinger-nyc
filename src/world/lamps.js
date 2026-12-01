@@ -8,17 +8,18 @@ const NEAR = 4; // m, so nah muss eine Fassade sein
 const CLEAR = 2; // m, so viel Abstand halten Lampen von Fassaden
 const HEIGHT = 7; // m, Hoehe der Leuchte
 
-// Reine Funktion: Lampenstandorte [{ x, z }] fuer Gebaeude auf einem Boden der Kantenlaenge size
-export function lampPositions(buildings, size) {
-  const n = Math.ceil(size / CELL);
-  const half = size / 2;
-  const occupied = new Uint8Array(n * n);
-  const idx = (x, z) => Math.floor((z + half) / CELL) * n + Math.floor((x + half) / CELL);
+// Reine Funktion: Lampenstandorte [{ x, z }] fuer Gebaeude auf dem Boden g = { minX, maxX, minZ, maxZ }
+export function lampPositions(buildings, g) {
+  const nx = Math.ceil((g.maxX - g.minX) / CELL);
+  const nz = Math.ceil((g.maxZ - g.minZ) / CELL);
+  const occupied = new Uint8Array(nx * nz);
+  const onGround = (x, z) => x >= g.minX && x < g.maxX && z >= g.minZ && z < g.maxZ;
+  const idx = (x, z) => Math.floor((z - g.minZ) / CELL) * nx + Math.floor((x - g.minX) / CELL);
   for (const b of buildings) {
     if ((b.base ?? 0) > 0) continue; // nur was am Boden steht
     for (let x = b.x - b.width / 2; x < b.x + b.width / 2; x += CELL) {
       for (let z = b.z - b.depth / 2; z < b.z + b.depth / 2; z += CELL) {
-        if (Math.abs(x) < half && Math.abs(z) < half) occupied[idx(x, z)] = 1;
+        if (onGround(x, z)) occupied[idx(x, z)] = 1;
       }
     }
   }
@@ -26,14 +27,14 @@ export function lampPositions(buildings, size) {
     for (let dx = -r; dx <= r; dx += CELL) {
       for (let dz = -r; dz <= r; dz += CELL) {
         const px = x + dx, pz = z + dz;
-        if (Math.abs(px) < half && Math.abs(pz) < half && occupied[idx(px, pz)]) return true;
+        if (onGround(px, pz) && occupied[idx(px, pz)]) return true;
       }
     }
     return false;
   };
   const out = [];
-  for (let x = -half + STEP / 2; x < half; x += STEP) {
-    for (let z = -half + STEP / 2; z < half; z += STEP) {
+  for (let x = g.minX + STEP / 2; x < g.maxX; x += STEP) {
+    for (let z = g.minZ + STEP / 2; z < g.maxZ; z += STEP) {
       if (!anyWithin(x, z, CLEAR) && anyWithin(x, z, NEAR + CLEAR)) out.push({ x, z });
     }
   }
@@ -55,8 +56,8 @@ function glowTexture() {
   return t;
 }
 
-export function createLamps(buildings, size) {
-  const list = lampPositions(buildings, size);
+export function createLamps(buildings, g) {
+  const list = lampPositions(buildings, g);
   const pos = new Float32Array(list.length * 3);
   list.forEach((p, i) => pos.set([p.x, HEIGHT, p.z], i * 3));
   const geometry = new THREE.BufferGeometry();

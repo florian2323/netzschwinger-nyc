@@ -14,14 +14,17 @@ if (existsSync(`${FILE}.jpg`) && !process.argv.includes('--neu')) {
   console.log(`${FILE}.jpg ist schon da (--neu laedt neu).`);
 } else {
   const b = bounds();
+  // Seitenverhaeltnis wie der Boden in Metern, laengere Seite SIZE Pixel
+  const ratio = ((b.east - b.west) * Math.cos(((b.north + b.south) / 2) * Math.PI / 180)) / (b.north - b.south);
+  const [w, h] = ratio >= 1 ? [SIZE, Math.round(SIZE / ratio)] : [Math.round(SIZE * ratio), SIZE];
   const params = new URLSearchParams({
     bbox: `${b.west},${b.south},${b.east},${b.north}`, bboxSR: '4326', imageSR: '4326',
-    size: `${SIZE},${SIZE}`, format: 'jpg', f: 'image',
+    size: `${w},${h}`, format: 'jpg', f: 'image',
   });
   const res = await fetch(`${URL}?${params}`);
   if (!res.ok || !res.headers.get('content-type')?.startsWith('image/')) throw new Error(`Luftbild-Dienst antwortet mit ${res.status} ${res.headers.get('content-type')}`);
   mkdirSync('data/ortho', { recursive: true });
   writeFileSync(`${FILE}.jpg`, Buffer.from(await res.arrayBuffer()));
-  writeFileSync(`${FILE}.json`, `${JSON.stringify({ ...b, size: SIZE, source: 'NYS ITS Geospatial Services, Orthoimagery Latest' }, null, 2)}\n`);
-  console.log(`${FILE}.jpg: ${SIZE} x ${SIZE} Pixel`);
+  writeFileSync(`${FILE}.json`, `${JSON.stringify({ ...b, width: w, height: h, source: 'NYS ITS Geospatial Services, Orthoimagery Latest' }, null, 2)}\n`);
+  console.log(`${FILE}.jpg: ${w} x ${h} Pixel`);
 }

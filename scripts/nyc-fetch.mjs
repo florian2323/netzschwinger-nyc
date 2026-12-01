@@ -1,20 +1,19 @@
-// Laedt die Gebaeudeumrisse der Stadt New York (NYC Open Data, "Building Footprints") fuer den ganzen Boden.
+// Laedt die Gebaeudeumrisse der Stadt New York (NYC Open Data, "Building Footprints") fuer den ganzen Boden (GROUND in osm-geo.mjs).
 // Aufruf: node scripts/nyc-fetch.mjs [--neu]   schreibt data/nyc/raw.json; vorhandene Datei bleibt ohne --neu.
-// Eine Abfrage reicht (etwa 10000 Gebaeude, unter einer Minute); Hoehe height_roof in Fuss.
+// Eine Abfrage reicht (einige 10000 Gebaeude, unter einer Minute); Hoehe height_roof in Fuss.
 // Dazu PLUTO (data/nyc/pluto.json): Nutzung und Stockwerke je Grundstueck, verknuepft ueber mappluto_bbl.
 import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { toLatLon } from './osm-geo.mjs';
+import { toLatLon, GROUND } from './osm-geo.mjs';
 
 const URL = 'https://data.cityofnewyork.us/resource/5zhs-2jue.json';
-const HALF = 1200; // m, wie GROUND_HALF in scripts/check-buildings.mjs
 const FILE = 'data/nyc/raw.json';
 const PLUTO_URL = 'https://data.cityofnewyork.us/resource/64uk-42ks.json';
 const PLUTO_FILE = 'data/nyc/pluto.json';
 
 // Umschliessendes Laenge/Breite-Rechteck des (gedrehten) Bodens
-export function bounds(half = HALF) {
-  const corners = [[-half, -half], [half, -half], [half, half], [-half, half]].map(([x, z]) => toLatLon(x, z));
+export function bounds(g = GROUND) {
+  const corners = [[g.minX, g.minZ], [g.maxX, g.minZ], [g.maxX, g.maxZ], [g.minX, g.maxZ]].map(([x, z]) => toLatLon(x, z));
   const lats = corners.map((c) => c.lat);
   const lons = corners.map((c) => c.lon);
   return { north: Math.max(...lats), south: Math.min(...lats), west: Math.min(...lons), east: Math.max(...lons) };
