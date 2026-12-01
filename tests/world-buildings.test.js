@@ -49,7 +49,7 @@ describe('createBuildings', () => {
 
 describe('updateDetail', () => {
   const city = createBuildings(buildings);
-  const { near, far } = city.userData;
+  const { near, far } = city.children[0].userData; // ohne materialsAt teilen sich alle Stuecke ein Paar
 
   it('nahe Stuecke voll, ferne einfach', () => {
     const at = new THREE.Vector3(0, 2, 0);
@@ -60,6 +60,19 @@ describe('updateDetail', () => {
     }
     expect(city.children.some((m) => m.material === far)).toBe(true);
     expect(city.children.some((m) => m.material === near)).toBe(true);
+  });
+
+  it('materialsAt: jedes Stueck bekommt das Paar fuer seine Lage', () => {
+    const seen = [];
+    const own = createBuildings(buildings, (x, z) => { const m = { near: { x, z }, far: { x, z } }; seen.push(m); return m; });
+    expect(seen.length).toBe(own.children.length);
+    for (const m of own.children) {
+      const { x, z } = m.userData.near;
+      for (const i of m.userData.indices) {
+        expect(Math.abs(buildings[i].x - x)).toBeLessThanOrEqual(CHUNK / 2);
+        expect(Math.abs(buildings[i].z - z)).toBeLessThanOrEqual(CHUNK / 2);
+      }
+    }
   });
 
   it('ohne Grenze alles voll', () => {

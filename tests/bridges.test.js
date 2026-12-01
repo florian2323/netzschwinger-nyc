@@ -16,9 +16,11 @@ describe('Bruecken', () => {
     expect(problems).toEqual([]);
   });
 
-  it('vier Bruecken; Haengebruecken mit zwei Tuermen in OSM-Hoehe', () => {
+  it('fuenf Bruecken; Haengebruecken mit zwei Tuermen in OSM-Hoehe', () => {
     const by = Object.fromEntries(data.bridges.map((b) => [b.name, b]));
-    expect(Object.keys(by).sort()).toEqual(['Brooklyn Bridge', 'Manhattan Bridge', 'Queensboro Bridge', 'Williamsburg Bridge']);
+    expect(Object.keys(by).sort()).toEqual(['Brooklyn Bridge', 'George Washington Bridge', 'Manhattan Bridge', 'Queensboro Bridge', 'Williamsburg Bridge']);
+    expect(by['George Washington Bridge'].towers.map((t) => t.top)).toEqual([184, 184]);
+    expect(by['George Washington Bridge'].deck[1].y).toBeCloseTo(64.4); // ohne OSM-Hoehe: 35 % der Turmhoehe
     expect(by['Brooklyn Bridge'].towers.map((t) => t.top)).toEqual([82.9, 82.9]);
     expect(by['Manhattan Bridge'].towers.map((t) => t.top)).toEqual([102, 102]);
     expect(by['Queensboro Bridge'].towers).toEqual([]); // Auslegerbruecke, keine Seile

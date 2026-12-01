@@ -1,4 +1,4 @@
-// Laedt die grossen East-River-Bruecken aus OpenStreetMap: Umriss der Bruecke (man_made=bridge) und ihre Stuetzen
+// Laedt die grossen Bruecken (East River und George Washington Bridge) aus OpenStreetMap: Umriss der Bruecke (man_made=bridge) und ihre Stuetzen
 // (bridge:support: Tuerme/pylon, Widerlager/abutment) nach data/bridges/raw.json.
 // Aufruf: node scripts/bridges-fetch.mjs [--neu]   Vorhandene Datei bleibt ohne --neu.
 // Daten (c) OpenStreetMap-Mitwirkende, Lizenz ODbL.
@@ -6,7 +6,7 @@ import { existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { overpass } from './osm-fetch.mjs';
 
 const FILE = 'data/bridges/raw.json';
-export const NAMES = ['Brooklyn Bridge', 'Manhattan Bridge', 'Williamsburg Bridge', 'Queensboro Bridge'];
+export const NAMES = ['Brooklyn Bridge', 'Manhattan Bridge', 'Williamsburg Bridge', 'Queensboro Bridge', 'George Washington Bridge'];
 
 const names = NAMES.join('|');
 const QUERY = `[out:json][timeout:90];

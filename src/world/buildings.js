@@ -7,28 +7,28 @@ import * as THREE from 'three';
 export const CHUNK = 400; // m
 
 // Gruppe mit einem InstancedMesh je Stueck; userData.indices: welche Eintraege aus list das Stueck in welcher Reihenfolge enthaelt.
-// near und far sind die Materialien fuer nahe und ferne Stuecke (Farbe je Gebaeude kommt aus facade.js, instanceColor).
-export function createBuildings(list) {
-  const near = new THREE.MeshStandardMaterial({ color: 0xffffff });
-  const far = new THREE.MeshStandardMaterial({ color: 0xffffff });
+// materialsAt(x, z) liefert { near, far } fuer das Stueck um (x, z): Materialien fuer nahe und ferne Stuecke (main.js: je
+// Luftbild-Kachel ein Paar). Ohne Angabe teilen sich alle Stuecke ein Paar. Farbe je Gebaeude kommt aus facade.js (instanceColor).
+const pair = () => ({ near: new THREE.MeshStandardMaterial({ color: 0xffffff }), far: new THREE.MeshStandardMaterial({ color: 0xffffff }) });
+export function createBuildings(list, materialsAt = ((shared) => () => shared)(pair())) {
   const cells = new Map();
   list.forEach((b, i) => {
     const key = `${Math.floor(b.x / CHUNK)}_${Math.floor(b.z / CHUNK)}`;
-    if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(i);
+    if (!cells.has(key)) cells.set(key, { i: Math.floor(b.x / CHUNK), k: Math.floor(b.z / CHUNK), indices: [] });
+    cells.get(key).indices.push(i);
   });
   const group = new THREE.Group();
-  group.userData = { near, far };
   const matrix = new THREE.Matrix4();
-  for (const indices of cells.values()) {
-    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), near, indices.length); // eigene Geometrie: Fassadendaten je Stueck
+  for (const { i: ci, k: ck, indices } of cells.values()) {
+    const materials = materialsAt((ci + 0.5) * CHUNK, (ck + 0.5) * CHUNK);
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), materials.near, indices.length); // eigene Geometrie: Fassadendaten je Stueck
     indices.forEach((i, n) => {
       const b = list[i];
       mesh.setMatrixAt(n, matrix.makeScale(b.width, b.height, b.depth).setPosition(b.x, (b.base ?? 0) + b.height / 2, b.z));
     });
     mesh.computeBoundingSphere(); // sonst wird das Stueck nach der Huelle des Einheitswuerfels weggeschnitten
     mesh.computeBoundingBox();
-    mesh.userData.indices = indices;
+    mesh.userData = { indices, ...materials };
     mesh.receiveShadow = true;
     group.add(mesh);
   }
@@ -44,6 +44,6 @@ export const detailDistance = (pixelAngle) => (0.6 * 3.2) / pixelAngle;
 const corner = new THREE.Vector3();
 export function updateDetail(group, at, distance) {
   for (const mesh of group.children) {
-    mesh.material = mesh.boundingBox.clampPoint(at, corner).distanceTo(at) > distance ? group.userData.far : group.userData.near;
+    mesh.material = mesh.boundingBox.clampPoint(at, corner).distanceTo(at) > distance ? mesh.userData.far : mesh.userData.near;
   }
 }

@@ -6,7 +6,7 @@ import { createBridges } from './world/bridges.js';
 import { createSky, followSun } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
-import { texturedGround, addRoofs } from './world/ortho.js';
+import { texturedGround, addRoofs, tileAt } from './world/ortho.js';
 import { addWindows } from './world/windows.js';
 import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
@@ -97,13 +97,20 @@ window.netzschwinger = {
 
 const { sky, sun } = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
 
-const ground = texturedGround(GROUND, renderer); // Luftbild: Strassen, Parks, Fluesse (je Streifen eine Ebene, empfangen Schatten)
+const ground = texturedGround(GROUND, renderer); // Luftbild: Strassen, Parks, Fluesse (je Kachel eine Ebene, empfangen Schatten)
 scene.add(ground);
-const city = createBuildings(buildings);
+// je Luftbild-Kachel ein Materialpaar (nah: volle Fenster, fern: Mittelwert); Daecher aus dem Bild ihrer Kachel
+const tileMaterials = new Map();
+function materialsAt(x, z) {
+  const tile = tileAt(x, z);
+  if (!tileMaterials.has(tile.name)) {
+    const make = (simple) => addWindows(addRoofs(new THREE.MeshStandardMaterial({ color: 0xffffff }), tile, renderer), simple);
+    tileMaterials.set(tile.name, { near: make(false), far: make(true) });
+  }
+  return tileMaterials.get(tile.name);
+}
+const city = createBuildings(buildings, materialsAt);
 applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | b | c
-for (const m of [city.userData.near, city.userData.far]) addRoofs(m, renderer); // Daecher aus dem Luftbild
-addWindows(city.userData.near); // Fenster, ein Teil erleuchtet
-addWindows(city.userData.far, true); // ferne Gebaeude: nur der Mittelwert der Fenster
 for (const m of city.children) m.castShadow = true; // empfangen: buildings.js
 scene.add(city);
 const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: alles im vollen Material, zum Vergleichen

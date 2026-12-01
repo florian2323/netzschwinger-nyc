@@ -1,4 +1,4 @@
-// Luftbilder (data/ortho/<name>.jpg, je ein Streifen entlang z, ORTHO_TILES in osm-geo.mjs) auf Boden und Daechern.
+// Luftbilder (data/ortho/<name>.jpg, je eine Kachel, ORTHO_TILES in osm-geo.mjs) auf Boden und Daechern.
 // Jedes Bild ist nordausgerichtet in Laenge/Breite; Laenge und Breite haengen linear von x und z ab (osm-geo.mjs),
 // also auch die Bildkoordinaten: uv = u0 + ux * x + uz * z. Die Dachflaechen holen sich so im Shader ihr Stueck Bild.
 import * as THREE from 'three';
@@ -26,8 +26,8 @@ function uvOf(meta) {
 }
 export const TILES = ORTHO_TILES.map((t) => ({ ...t, url: image(t.name)[1], uv: uvOf(image(t.name)[0]) }));
 
-// Kachel, in der (x, z) liegt; Kacheln liegen zeilenweise (osm-geo.mjs). Genau so waehlt auch der Shader in addRoofs.
-export const tileAt = (x, z) => TILES.find((t) => x < t.maxX && z < t.maxZ) ?? TILES.at(-1);
+// Kachel, in der (x, z) liegt; ausserhalb des Bodens die naechste
+export const tileAt = (x, z) => TILES.find((t) => x < t.maxX && z < t.maxZ && (x >= t.minX || t.minX === TILES[0].minX)) ?? TILES.at(-1);
 
 // Bildkoordinaten (0..1, v = 0 unten = Sueden) fuer einen Punkt im Spiel, im Bild seiner Kachel (oder in tile)
 export function orthoUv(x, z, tile = tileAt(x, z)) {
@@ -65,34 +65,37 @@ export function texturedGround(g, renderer) {
   return ground;
 }
 
-// Daecher: nach oben zeigende Flaechen der Gebaeude bekommen ihr Stueck Luftbild, Waende behalten die Farbe
-export function addRoofs(material, renderer) {
+// Daecher: nach oben zeigende Flaechen der Gebaeude bekommen ihr Stueck Luftbild, Waende behalten die Farbe.
+// Ein Material je Kachel (das Gebaeudestueck nimmt das Material seiner Kachel, buildings.js): Bild und Bildkoordinaten
+// kommen als Uniforms, der Shader ist fuer alle Kacheln derselbe (sonst je Kachel ein Shader; und mehr als etwa
+// 16 Bilder in einem Shader kann die Grafikkarte nicht).
+export function addRoofs(material, tile, renderer) {
   const before = material.onBeforeCompile;
-  // je Kachel ein Bild; das Dach nimmt das Bild der Kachel, in der es liegt (Reihenfolge wie tileAt)
-  const uvLines = TILES.map((t, i) => `vOrthoUv${i} = vec2(${t.uv.u0}, ${t.uv.v0}) + vec2(${t.uv.ux}, ${t.uv.vx}) * orthoWorld.x + vec2(${t.uv.uz}, ${t.uv.vz}) * orthoWorld.z;`).join('\n');
-  const varyings = TILES.map((_, i) => `varying vec2 vOrthoUv${i};`).join('\n');
-  const pick = TILES.map((t, i) => (i < TILES.length - 1 ? `vOrthoXZ.x < ${t.maxX.toFixed(1)} && vOrthoXZ.y < ${t.maxZ.toFixed(1)} ? texture2D(orthoMap${i}, vOrthoUv${i}).rgb : ` : `texture2D(orthoMap${i}, vOrthoUv${i}).rgb`)).join('');
+  const { uv } = tile;
   material.onBeforeCompile = (shader, r) => {
     before?.(shader, r);
-    TILES.forEach((t, i) => { shader.uniforms[`orthoMap${i}`] = { value: orthoTexture(t, renderer) }; });
+    Object.assign(shader.uniforms, {
+      orthoMap: { value: orthoTexture(tile, renderer) },
+      orthoUv0: { value: new THREE.Vector2(uv.u0, uv.v0) },
+      orthoUvX: { value: new THREE.Vector2(uv.ux, uv.vx) },
+      orthoUvZ: { value: new THREE.Vector2(uv.uz, uv.vz) },
+    });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
-${varyings}
-varying vec2 vOrthoXZ;
+uniform vec2 orthoUv0, orthoUvX, orthoUvZ;
+varying vec2 vOrthoUv;
 varying float vUp;`)
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
         vec4 orthoWorld = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
-        ${uvLines}
-        vOrthoXZ = orthoWorld.xz;
+        vOrthoUv = orthoUv0 + orthoUvX * orthoWorld.x + orthoUvZ * orthoWorld.z;
         vUp = normal.y;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-${TILES.map((_, i) => `uniform sampler2D orthoMap${i};`).join('\n')}
-${varyings}
-varying vec2 vOrthoXZ;
+uniform sampler2D orthoMap;
+varying vec2 vOrthoUv;
 varying float vUp;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 orthoColor = ${pick};
+        vec3 orthoColor = texture2D(orthoMap, vOrthoUv).rgb;
         if (vUp > 0.5) {
           float l = dot(orthoColor, vec3(0.299, 0.587, 0.114));
           orthoColor = mix(orthoColor, diffuseColor.rgb * (0.5 + l), ${ROOF_TINT}); // Helligkeit aus dem Bild, Farbe vom Gebaeude

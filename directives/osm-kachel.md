@@ -38,3 +38,6 @@ Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das 
 - Nur Manhattan (BIN 1...): Brooklyn, Queens und New Jersey bleiben flach im Luftbild, die Flüsse wirken breit, die Datenmenge bleibt klein.
 - Overpass `out tags geom` lässt die Mitglieder von Relationen weg (Manhattan Bridge ist eine Relation): für Umrisse aus Relationen `out geom` (2026-12-01).
 - Brückentürme stehen in OSM als `bridge:support=pylon` mit `height`, Widerlager als `abutment`: so liegen sie genau aufs Luftbild, ohne Schätzung.
+- Platzhalter-BIN: Mehrere Gebäude ohne eigene Nummer tragen BIN 1000000 (im Norden Manhattans). Ab dem zweiten bekommen sie eine laufende Nummer (`nyc1000000b2`), sonst doppelte IDs (2026-12-01).
+- Ein Shader kann nur etwa 16 Bilder gleichzeitig nutzen: Bei 36 Luftbild-Kacheln bekommt jedes 400-m-Gebäudestück das Material seiner Kachel (Bild und Bildkoordinaten als Uniforms, ein Shader für alle). Kachelgrenzen und `GROUND` liegen darum auf Vielfachen von 400 m.
+- Ganz Manhattan hat etwa 45 000 Gebäude: Abfragegrenze steht auf 100 000, `nyc-fetch` bricht ab, wenn sie erreicht wird.

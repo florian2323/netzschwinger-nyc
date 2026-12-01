@@ -4,7 +4,7 @@
 // - Stuetzen mit Hoehe (Tuerme, Widerlager) werden Quader im Gebaeudeformat (directives/code.md, source "osm"): man kann
 //   sein Seil daran haengen und darauf landen. Ueberschneiden sie ein NYC-Gebaeude, bleibt das NYC-Gebaeude.
 // - Fahrbahn: Achse und Breite aus dem Umriss (Hauptachse der Umrisspunkte). Auf Hoehe `height` aus OSM (Durchfahrtshoehe,
-//   sonst DECK_HEIGHT) zwischen den aeusseren Tuermen, zu den Enden hin auf den Boden. Nur Grafik: die Physik kennt nur
+//   sonst DECK_SHARE der Turmhoehe, mindestens DECK_HEIGHT) zwischen den aeusseren Tuermen, zu den Enden hin auf den Boden. Nur Grafik: die Physik kennt nur
 //   achsenparallele Quader, die Bruecken liegen schraeg.
 // - Haengebruecken (nicht bridge=cantilever) mit zwei Tuermen bekommen Tragseile von Turmspitze zu Turmspitze.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,8 @@ import { toLocal, GROUND } from './osm-geo.mjs';
 import { rectangles } from './osm-convert.mjs';
 import { createGrid } from '../src/world/grid.js';
 
-const DECK_HEIGHT = 40; // m, wenn OSM keine Hoehe nennt (die vier Bruecken liegen bei 40 bis 41 m)
+const DECK_HEIGHT = 40; // m, mindestens, wenn OSM keine Hoehe nennt (East-River-Bruecken liegen bei 40 bis 41 m)
+const DECK_SHARE = 0.35; // ohne OSM-Hoehe: Fahrbahn bei diesem Anteil der Turmhoehe (George Washington Bridge: 184 m Tuerme, etwa 65 m Fahrbahn)
 const NEAR_AXIS = 30; // m: so weit neben der Fahrbahn zaehlt ein Turm noch zur Bruecke
 const round = (v) => Math.round(v * 10) / 10;
 const OVERLAP_TOLERANCE = 1; // m, wie in scripts/check-buildings.mjs
@@ -76,7 +77,7 @@ export function convert(raw, city = []) {
       .filter((p) => p.off < a.halfWidth + NEAR_AXIS && p.s > a.min - NEAR_AXIS && p.s < a.max + NEAR_AXIS)
       .sort((p, q) => p.s - q.s);
     if (mine.length < 2) problems.push(`${name}: weniger als zwei Tuerme gefunden`);
-    const h = Number.parseFloat(tags.height) || DECK_HEIGHT;
+    const h = Number.parseFloat(tags.height) || Math.max(DECK_HEIGHT, round(DECK_SHARE * Math.max(0, ...mine.map((p) => p.top))));
     const first = mine[0]?.s ?? a.min + (a.max - a.min) / 4;
     const last = mine.at(-1)?.s ?? a.max - (a.max - a.min) / 4;
     const deck = [{ ...at(a.min), y: 0 }, { ...at(first), y: h }, { ...at(last), y: h }, { ...at(a.max), y: 0 }]

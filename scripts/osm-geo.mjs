@@ -6,19 +6,19 @@ export const GRID_ANGLE_DEG = 29;
 export const TILE_SIZE = 250; // m
 export const TILE_RANGE = 4; // Kacheln -4..4 in x und z, also 9 x 9 (2250 m)
 
-// Boden des Spiels (Rechteck in Spielkoordinaten): Midtown, nach Westen ueber den Hudson River (anderes Ufer bei x = -3300 bis -1740), nach Osten ueber den East River (Lower East Side reicht bis x = 2600),
-// nach Norden bis in den Central Park (Suedrand bei z = -2050, 59th Street), nach Sueden in den Hafen (Battery bei z = 5670, Governors Island 6600 bis 7700, Freiheitsstatue bei -1140 / 8160).
-export const GROUND = { minX: -3200, maxX: 3300, minZ: -2700, maxZ: 8600 };
+// Boden des Spiels (Rechteck in Spielkoordinaten): ganz Manhattan von der Nordspitze (Inwood, z = -15160) bis in den Hafen
+// (Battery bei z = 5670, Freiheitsstatue bei -1140 / 8160), mit Hudson und East River in ganzer Breite; im Westen bis zum
+// Turm der George Washington Bridge in New Jersey. Grenzen auf Vielfachen von 400 m (CHUNK in src/world/buildings.js).
+export const GROUND = { minX: -4400, maxX: 3600, minZ: -15600, maxZ: 8800 };
 // Luftbild in Kacheln: data/ortho/<name>.jpg und .json. Aufloesung je Kachel nach Bebauung (scripts/ortho-fetch.mjs):
-// scharf, wo viele Daecher sind, grob ueber Wasser (spart Grafikspeicher)
-const ORTHO_COLS = 3;
-const ORTHO_ROWS = 4;
+// scharf, wo viele Daecher sind, grob ueber Wasser (spart Grafikspeicher). Kachelgrenzen auf dem 400-m-Raster der
+// Gebaeudestuecke: jedes Stueck liegt in genau einer Kachel und nimmt deren Bild fuer seine Daecher.
+const ORTHO_W = 2000; // m
+const ORTHO_D = 2800; // m
 export const ORTHO_TILES = [];
-for (let r = 0; r < ORTHO_ROWS; r++) {
-  for (let c = 0; c < ORTHO_COLS; c++) {
-    const w = (GROUND.maxX - GROUND.minX) / ORTHO_COLS;
-    const d = (GROUND.maxZ - GROUND.minZ) / ORTHO_ROWS;
-    ORTHO_TILES.push({ name: `ortho-${r}-${c}`, minX: GROUND.minX + c * w, maxX: GROUND.minX + (c + 1) * w, minZ: GROUND.minZ + r * d, maxZ: GROUND.minZ + (r + 1) * d });
+for (let r = 0, z = GROUND.minZ; z < GROUND.maxZ; r++, z += ORTHO_D) {
+  for (let c = 0, x = GROUND.minX; x < GROUND.maxX; c++, x += ORTHO_W) {
+    ORTHO_TILES.push({ name: `ortho-${r}-${c}`, minX: x, maxX: Math.min(x + ORTHO_W, GROUND.maxX), minZ: z, maxZ: Math.min(z + ORTHO_D, GROUND.maxZ) });
   }
 }
 

@@ -41,6 +41,46 @@
    ]
   },
   {
+   "name": "George Washington Bridge",
+   "deck": [
+    {
+     "x": -3993.2,
+     "y": 0,
+     "z": -11164.5
+    },
+    {
+     "x": -3648.2,
+     "y": 64.4,
+     "z": -11253.6
+    },
+    {
+     "x": -2616.7,
+     "y": 64.4,
+     "z": -11520
+    },
+    {
+     "x": -2367.2,
+     "y": 0,
+     "z": -11584.4
+    }
+   ],
+   "width": 46.7,
+   "color": "#9a9a9a",
+   "cantilever": false,
+   "towers": [
+    {
+     "x": -3648.2,
+     "z": -11253.9,
+     "top": 184
+    },
+    {
+     "x": -2616.9,
+     "z": -11520.5,
+     "top": 184
+    }
+   ]
+  },
+  {
    "name": "Manhattan Bridge",
    "deck": [
     {
@@ -1292,6 +1332,106 @@
    "use": "bridge"
   },
   {
+   "id": "osm279593081-1",
+   "x": 3328,
+   "z": 2757.5,
+   "width": 4,
+   "depth": 1,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm279593081-10",
+   "x": 3298,
+   "z": 2806.5,
+   "width": 2,
+   "depth": 1,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm279593081-2",
+   "x": 3324,
+   "z": 2759,
+   "width": 12,
+   "depth": 2,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm279593081-3",
+   "x": 3321.5,
+   "z": 2760.5,
+   "width": 19,
+   "depth": 1,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm279593081-4",
+   "x": 3317,
+   "z": 2761.5,
+   "width": 28,
+   "depth": 1,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm279593081-5",
+   "x": 3313.5,
+   "z": 2778,
+   "width": 35,
+   "depth": 32,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm279593081-6",
+   "x": 3316,
+   "z": 2798.5,
+   "width": 38,
+   "depth": 9,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm279593081-7",
+   "x": 3314,
+   "z": 2803.5,
+   "width": 34,
+   "depth": 1,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm279593081-8",
+   "x": 3306.5,
+   "z": 2804.5,
+   "width": 19,
+   "depth": 1,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm279593081-9",
+   "x": 3302,
+   "z": 2805.5,
+   "width": 10,
+   "depth": 1,
+   "height": 24.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
    "id": "osm317352033-1",
    "x": 2064.5,
    "z": 4352.5,
@@ -1588,6 +1728,296 @@
    "width": 12,
    "depth": 4,
    "height": 82.9,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-1",
+   "x": -3644.5,
+   "z": -11292.5,
+   "width": 1,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-10",
+   "x": -3641.5,
+   "z": -11226,
+   "width": 25,
+   "depth": 10,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-11",
+   "x": -3643,
+   "z": -11220.5,
+   "width": 22,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-12",
+   "x": -3645,
+   "z": -11219.5,
+   "width": 18,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-13",
+   "x": -3647,
+   "z": -11218.5,
+   "width": 14,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-14",
+   "x": -3648.5,
+   "z": -11217.5,
+   "width": 9,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-15",
+   "x": -3652,
+   "z": -11216,
+   "width": 2,
+   "depth": 2,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-2",
+   "x": -3646.5,
+   "z": -11291,
+   "width": 5,
+   "depth": 2,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-3",
+   "x": -3649.5,
+   "z": -11289.5,
+   "width": 13,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-4",
+   "x": -3651.5,
+   "z": -11288.5,
+   "width": 17,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-5",
+   "x": -3653,
+   "z": -11287,
+   "width": 22,
+   "depth": 2,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-6",
+   "x": -3655,
+   "z": -11279,
+   "width": 26,
+   "depth": 14,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-7",
+   "x": -3651,
+   "z": -11264.5,
+   "width": 26,
+   "depth": 15,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-8",
+   "x": -3647.5,
+   "z": -11251,
+   "width": 27,
+   "depth": 12,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784699-9",
+   "x": -3644,
+   "z": -11238,
+   "width": 26,
+   "depth": 14,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-1",
+   "x": -2614.5,
+   "z": -11558,
+   "width": 5,
+   "depth": 2,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-10",
+   "x": -2612.5,
+   "z": -11486.5,
+   "width": 19,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-11",
+   "x": -2614.5,
+   "z": -11485.5,
+   "width": 15,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-12",
+   "x": -2616.5,
+   "z": -11484.5,
+   "width": 11,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-13",
+   "x": -2618.5,
+   "z": -11483.5,
+   "width": 7,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-14",
+   "x": -2620,
+   "z": -11482.5,
+   "width": 2,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-2",
+   "x": -2618,
+   "z": -11556.5,
+   "width": 12,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-3",
+   "x": -2620,
+   "z": -11555.5,
+   "width": 16,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-4",
+   "x": -2621.5,
+   "z": -11554.5,
+   "width": 21,
+   "depth": 1,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-5",
+   "x": -2623.5,
+   "z": -11547,
+   "width": 25,
+   "depth": 14,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-6",
+   "x": -2620,
+   "z": -11533,
+   "width": 26,
+   "depth": 14,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-7",
+   "x": -2616.5,
+   "z": -11519,
+   "width": 25,
+   "depth": 14,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-8",
+   "x": -2613,
+   "z": -11505.5,
+   "width": 26,
+   "depth": 13,
+   "height": 184,
+   "source": "osm",
+   "use": "bridge"
+  },
+  {
+   "id": "osm741784700-9",
+   "x": -2611,
+   "z": -11493,
+   "width": 24,
+   "depth": 12,
+   "height": 184,
    "source": "osm",
    "use": "bridge"
   },

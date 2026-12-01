@@ -28,6 +28,7 @@ export function convert(raw, pluto = [], slack = SLACK) {
   const lots = new Map(pluto.map((p) => [p.bbl, p]));
   const problems = [];
   const result = [];
+  const binCount = new Map();
   for (const f of raw) {
     if (f.bin === ESB_BIN || !String(f.bin).startsWith('1')) continue; // nur Manhattan (BIN 1...)
     const label = `bin ${f.bin}`;
@@ -51,7 +52,11 @@ export function convert(raw, pluto = [], slack = SLACK) {
       height: round(height), source: 'nyc', ...extra,
     }));
     if (boxes.length === 0) { problems.push(`${label}: Grundriss kleiner als das 1-m-Raster`); continue; }
-    boxes.forEach((b, n) => result.push({ id: boxes.length === 1 ? `nyc${f.bin}` : `nyc${f.bin}-${n + 1}`, ...b }));
+    // Platzhalter-BIN (z. B. 1000000) tragen mehrere Gebaeude: ab dem zweiten mit laufender Nummer (nyc1000000b2)
+    const seen = (binCount.get(f.bin) ?? 0) + 1;
+    binCount.set(f.bin, seen);
+    const name = seen === 1 ? `nyc${f.bin}` : `nyc${f.bin}b${seen}`;
+    boxes.forEach((b, n) => result.push({ id: boxes.length === 1 ? name : `${name}-${n + 1}`, ...b }));
   }
   const kept = withoutOverlaps(result, problems);
   kept.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
