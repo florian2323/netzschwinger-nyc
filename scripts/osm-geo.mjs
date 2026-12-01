@@ -6,11 +6,15 @@ export const GRID_ANGLE_DEG = 29;
 export const TILE_SIZE = 250; // m
 export const TILE_RANGE = 4; // Kacheln -4..4 in x und z, also 9 x 9 (2250 m)
 
-// Boden des Spiels (Rechteck in Spielkoordinaten): Midtown, nach Westen bis in den Hudson River, nach Osten bis in den East River,
-// nach Norden bis in den Central Park (Suedrand bei z = -2050, 59th Street). Gebaeude zaehlen, wenn ihre Mitte
-// mindestens BUILDING_MARGIN innerhalb liegt; der Rand bleibt fuer Gebaeude, die ueber ihre Mitte hinausragen.
-export const GROUND = { minX: -2200, maxX: 1700, minZ: -2700, maxZ: 1200 };
-export const BUILDING_MARGIN = 75; // m
+// Boden des Spiels (Rechteck in Spielkoordinaten): Midtown, nach Westen ueber den Hudson River (anderes Ufer bei x = -3300 bis -1740), nach Osten bis in den East River,
+// nach Norden bis in den Central Park (Suedrand bei z = -2050, 59th Street), nach Sueden bis zur Suedspitze (Battery bei z = 5670).
+export const GROUND = { minX: -3200, maxX: 1700, minZ: -2700, maxZ: 5800 };
+// Luftbild in Streifen entlang z (je Bild hoechstens 4096 Pixel, sonst wird es zu grob): data/ortho/<name>.jpg und .json
+export const ORTHO_TILES = [
+  { name: 'nord', minX: GROUND.minX, maxX: GROUND.maxX, minZ: GROUND.minZ, maxZ: 0 },
+  { name: 'mitte', minX: GROUND.minX, maxX: GROUND.maxX, minZ: 0, maxZ: 2900 },
+  { name: 'sued', minX: GROUND.minX, maxX: GROUND.maxX, minZ: 2900, maxZ: GROUND.maxZ },
+];
 
 const R = 6371000; // Erdradius in m; fuer wenige Kilometer genau genug
 const RAD = Math.PI / 180;

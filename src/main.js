@@ -94,8 +94,7 @@ window.netzschwinger = {
 
 const { sky, sun } = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
 
-const ground = texturedGround(GROUND, renderer); // Luftbild: Strassen, Parks, Fluesse
-ground.receiveShadow = true;
+const ground = texturedGround(GROUND, renderer); // Luftbild: Strassen, Parks, Fluesse (je Streifen eine Ebene, empfangen Schatten)
 scene.add(ground);
 const city = createBuildings(buildings);
 applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | b | c

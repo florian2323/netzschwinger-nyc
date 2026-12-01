@@ -37,13 +37,15 @@ describe('NYC Open Data', () => {
     expect([...byBuilding.values()].filter((b) => b.floors > 0).length / byBuilding.size).toBeGreaterThan(0.95);
   });
 
-  it('Stadt reicht bis Hudson River, East River und Central Park', () => {
+  it('Stadt reicht bis Hudson River, East River, Central Park und zur Suedspitze', () => {
     const inBox = (x0, x1, z0, z1, minHeight = 0) => buildings.filter((b) => b.x > x0 && b.x < x1 && b.z > z0 && b.z < z1 && b.height > minHeight).length;
     expect(inBox(-700, 500, -2050, -1900)).toBeGreaterThan(50); // Haeuser an der 57th bis 59th Street
     expect(inBox(-700, -50, -2600, -2150, 20)).toBe(0); // dahinter der Park zwischen 8th und 5th Avenue: nur flache Bauten (Zoo, Eisbahn)
     expect(inBox(1150, 1500, -900, -600)).toBeGreaterThan(5); // um das UN-Hauptquartier
     expect(inBox(-1600, -1350, 50, 300, 380)).toBeGreaterThan(0); // 30 Hudson Yards, etwa 386 m
     expect(inBox(-2000, -1700, -2000, 700)).toBeGreaterThan(50); // bis ans Hudson-Ufer
+    expect(inBox(-200, -50, 4500, 4650, 400)).toBeGreaterThan(0); // One World Trade Center, Dach etwa 429 m
+    expect(inBox(-3200, -2300, -2700, 0)).toBe(0); // Hudson und New Jersey: keine Gebaeude (NYC Open Data endet am Fluss)
   });
 
   it('ganze Stadt besteht die Gebaeudepruefung', () => {

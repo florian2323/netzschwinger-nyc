@@ -47,33 +47,40 @@ const area = (poly) => Math.abs(poly.reduce((sum, p, i) => { const q = poly[(i +
 
 // Rechtecke { minX, maxX, minZ, maxZ } fuer einen Grundriss: das umschliessende Rechteck oder eine Zerlegung.
 // minFill > 1 zerlegt immer; dann ueberschneiden sich Nachbarn nie (jede Rasterzelle gehoert hoechstens einem Grundriss).
-export function rectangles(poly, box, minFill = MIN_FILL) {
+// slack (in Rasterfeldern): Zeilen, deren Spanne hoechstens so weit von der ersten Zeile des Rechtecks abweicht, kommen dazu;
+// das Rechteck schrumpft dabei auf den gemeinsamen Kern. Schraege Kanten werden so zu wenigen Stufen statt einer je Rasterzeile,
+// das Gebaeude wird hoechstens slack Felder je Seite kleiner, nie groesser (keine neuen Ueberschneidungen mit Nachbarn).
+export function rectangles(poly, box, minFill = MIN_FILL, cell = CELL, slack = 0) {
   const boxArea = (box.maxX - box.minX) * (box.maxZ - box.minZ);
   if (area(poly) >= minFill * boxArea) return [box];
-  const x0 = Math.floor(box.minX / CELL);
-  const x1 = Math.ceil(box.maxX / CELL);
+  const x0 = Math.floor(box.minX / cell);
+  const x1 = Math.ceil(box.maxX / cell);
   const done = [];
-  let open = new Map(); // "a,b" -> Rechteck, das in der vorigen Zeile dieselbe Spanne hatte
-  for (let cz = Math.floor(box.minZ / CELL); cz < Math.ceil(box.maxZ / CELL); cz++) {
+  let open = []; // Rechtecke, die bis zur vorigen Zeile reichen: { a0, b0 (Spanne der ersten Zeile), a, b (Kern), z0 }
+  let cz = Math.floor(box.minZ / cell);
+  const close = (r, zEnd) => done.push({ minX: r.a * cell, maxX: r.b * cell, minZ: r.z0 * cell, maxZ: zEnd * cell });
+  for (; cz < Math.ceil(box.maxZ / cell); cz++) {
     const runs = [];
     let start = null;
     for (let cx = x0; cx <= x1; cx++) {
-      const isIn = cx < x1 && inside({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }, poly);
+      const isIn = cx < x1 && inside({ x: (cx + 0.5) * cell, z: (cz + 0.5) * cell }, poly);
       if (isIn && start === null) start = cx;
       if (!isIn && start !== null) { runs.push([start, cx]); start = null; }
     }
-    const next = new Map();
+    const next = [];
     for (const [a, b] of runs) {
-      const key = `${a},${b}`;
-      const r = open.get(key) ?? { minX: a * CELL, maxX: b * CELL, minZ: cz * CELL, maxZ: cz * CELL };
-      r.maxZ = (cz + 1) * CELL;
-      open.delete(key);
-      next.set(key, r);
+      const i = open.findIndex((r) => Math.abs(a - r.a0) <= slack && Math.abs(b - r.b0) <= slack && Math.min(b, r.b) > Math.max(a, r.a));
+      if (i >= 0) {
+        const [r] = open.splice(i, 1);
+        r.a = Math.max(r.a, a);
+        r.b = Math.min(r.b, b);
+        next.push(r);
+      } else next.push({ a0: a, b0: b, a, b, z0: cz });
     }
-    done.push(...open.values());
+    for (const r of open) close(r, cz);
     open = next;
   }
-  done.push(...open.values());
+  for (const r of open) close(r, cz);
   return done.sort((p, q) => p.minZ - q.minZ || p.minX - q.minX);
 }
 

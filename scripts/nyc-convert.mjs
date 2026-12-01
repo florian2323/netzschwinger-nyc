@@ -1,28 +1,29 @@
 // Rechnet die NYC-Gebaeudeumrisse in Quader im eigenen Format um (siehe directives/code.md).
 // Aufruf: node scripts/nyc-convert.mjs   liest data/nyc/raw.json, schreibt data/nyc/buildings.json.
 // Regeln:
-// - Aeusserer Ring des Umrisses -> Rechtecke auf dem gemeinsamen 1-m-Raster (rectangles aus osm-convert.mjs); Hoefe werden gefuellt.
+// - Aeusserer Ring des Umrisses -> Rechtecke auf dem gemeinsamen 1-m-Raster (rectangles aus osm-convert.mjs, Spielraum SLACK); Hoefe werden gefuellt.
 // - Hoehe height_roof (Fuss) in Meter; ein Gebaeude ist ein Block vom Boden bis zum Dach (keine Stufen).
-// - Es bleibt, wessen Mitte mindestens BUILDING_MARGIN innerhalb des Bodens (GROUND in osm-geo.mjs) liegt.
+// - Es bleibt, wessen Umriss ganz auf dem Boden (GROUND in osm-geo.mjs) liegt.
 // - Ueberlagern sich zwei Umrisse schon in den Quelldaten, behaelt das hoehere Gebaeude die Flaeche;
 //   die ueberlappenden Stuecke des niedrigeren fallen weg und werden gemeldet.
 // - Dazu je Gebaeude: year (Baujahr), use (Nutzung aus der PLUTO-Gebaeudeklasse), floors (Stockwerke) fuer die Fassaden.
 // - Das Empire State Building fehlt hier: es kommt mit Stufen und Antenne aus OSM (data/osm/0_0.json).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { toLocal, GROUND, BUILDING_MARGIN } from './osm-geo.mjs';
+import { toLocal, GROUND } from './osm-geo.mjs';
 import { rectangles, formatBuildings } from './osm-convert.mjs';
 
 const FEET = 0.3048;
 export const ESB_BIN = '1015862';
 const round = (v) => Math.round(v * 10) / 10;
 const OVERLAP_TOLERANCE = 1; // m, wie in scripts/check-buildings.mjs
+export const SLACK = 3; // m: schraege Kanten in Stufen von hoechstens 3 m statt 1 m (Downtown liegt nicht im Raster von Midtown; halbiert die Quader)
 const ALWAYS_RASTER = 2; // immer aufs 1-m-Raster: ein ganzes Rechteck ragt bei schraegen Gebaeuden bis 6 m in den Nachbarn
 
 // PLUTO-Gebaeudeklasse (erster Buchstabe) -> Nutzung
 const USE = { O: 'office', H: 'hotel', K: 'retail', C: 'residential', D: 'residential', R: 'residential', S: 'residential', A: 'residential', B: 'residential' };
 
-export function convert(raw, pluto = []) {
+export function convert(raw, pluto = [], slack = SLACK) {
   const lots = new Map(pluto.map((p) => [p.bbl, p]));
   const problems = [];
   const result = [];
@@ -36,16 +37,15 @@ export function convert(raw, pluto = []) {
     const poly = ring.slice(0, -1).map(([lon, lat]) => toLocal(lat, lon));
     const xs = poly.map((p) => p.x);
     const zs = poly.map((p) => p.z);
-    const center = { x: xs.reduce((a, b) => a + b) / xs.length, z: zs.reduce((a, b) => a + b) / zs.length };
-    if (center.x <= GROUND.minX + BUILDING_MARGIN || center.x >= GROUND.maxX - BUILDING_MARGIN || center.z <= GROUND.minZ + BUILDING_MARGIN || center.z >= GROUND.maxZ - BUILDING_MARGIN) continue;
     const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+    if (box.minX < GROUND.minX || box.maxX > GROUND.maxX || box.minZ < GROUND.minZ || box.maxZ > GROUND.maxZ) continue;
     const lot = lots.get(String(Math.round(Number(f.mappluto_bbl ?? 0))));
     const extra = {};
     const year = Number(f.construction_year) || lot?.year || 0;
     if (year > 1700) extra.year = year;
     extra.use = USE[lot?.cls?.[0]] ?? 'other';
     if (lot?.floors > 0) extra.floors = lot.floors;
-    const boxes = rectangles(poly, box, ALWAYS_RASTER).map((r) => ({
+    const boxes = rectangles(poly, box, ALWAYS_RASTER, 1, slack).map((r) => ({
       x: round((r.minX + r.maxX) / 2), z: round((r.minZ + r.maxZ) / 2), width: round(r.maxX - r.minX), depth: round(r.maxZ - r.minZ),
       height: round(height), source: 'nyc', ...extra,
     }));

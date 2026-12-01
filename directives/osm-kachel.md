@@ -2,7 +2,7 @@
 
 Gilt, wenn: Gebäude einer Kachel aus OpenStreetMap ins Spiel kommen oder neu geladen werden.
 
-Seit 2026-11-30 ist NYC Open Data die Hauptquelle (`npm run nyc`: holen, umrechnen, prüfen; Regeln oben in `scripts/nyc-convert.mjs`). Aus OSM kommt nur noch das Empire State Building (Kachel 0_0, mit Stufen und Antenne). Dächer und Boden zeigen ein Luftbild (`npm run ortho`, `src/world/ortho.js`). Die Grenzen des Spielfelds stehen nur in `GROUND` in `scripts/osm-geo.mjs`; zum Erweitern dort ändern, dann `npm run nyc` und `npm run ortho`.
+Seit 2026-11-30 ist NYC Open Data die Hauptquelle (`npm run nyc`: holen, umrechnen, prüfen; Regeln oben in `scripts/nyc-convert.mjs`). Aus OSM kommt nur noch das Empire State Building (Kachel 0_0, mit Stufen und Antenne). Dächer und Boden zeigen ein Luftbild (`npm run ortho`, `src/world/ortho.js`). Die Grenzen des Spielfelds stehen nur in `GROUND` in `scripts/osm-geo.mjs`; zum Erweitern dort ändern (und die Luftbild-Streifen `ORTHO_TILES` daneben), dann `npm run nyc` und `npm run ortho`.
 
 ## Eingabe
 Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das Empire State Building). `--alle` für alle fehlenden Kacheln.
@@ -31,3 +31,6 @@ Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das 
 - Die Overpass-Server sind kostenlos und oft ausgelastet (502, Timeout, XML-Fehlerseite statt JSON); das Skript wechselt den Server und wiederholt.
 - Erweitert man das Feld (2026-12-01: nach Norden bis in den Central Park, nach Osten bis in den East River), kommen Krankenhäuser (Bellevue, NYU Langone, PLUTO-Klasse I) und das UN-Gelände hinzu: Nutzung `other`, und sie zerfallen in Hunderte Quader. Quoten darum je Gebäude zählen, nicht je Quader. Im Westen (Hudson, 2026-12-01) kommen Garagen, Lager, Schulen, Kirchen und Theater dazu, ebenfalls `other`: Die PLUTO-Verknüpfung prüft man darum über `floors`, nicht über `use`.
 - Das Straßenraster von Manhattan steht 29° östlich von Nord; an den Gebäudekanten der Kachel 0_0 nachgemessen (mittlere Abweichung −0,15°).
+- Südlich der 14th Street liegen die Straßen nicht im Raster von Midtown: schräge Grundrisse zerfielen auf dem 1-m-Raster in Treppen (10,5 Quader je Gebäude, 152 000 Quader, 20 MB). Abhilfe: Spielraum `SLACK` (3 m) in `rectangles`, Zeilen mit fast gleicher Spanne werden zum gemeinsamen Kern zusammengelegt: 71 000 Quader, 5,5 % weniger Grundfläche, nie größer, also keine neuen Überschneidungen (2026-12-01).
+- Randzone um die Mitte reicht nicht: Ein großes Gebäude am Battery Park ragte trotz 75 m Rand über den Boden. Regel jetzt: ganzer Umriss auf dem Boden (2026-12-01).
+- Ein Luftbild hat höchstens 4096 Pixel je Seite; für ein größeres Feld in Streifen teilen (`ORTHO_TILES`), sonst wird es gröber als etwa 1,5 m je Pixel.
