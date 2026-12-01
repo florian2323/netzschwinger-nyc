@@ -18,6 +18,8 @@ export const EDGE_JUMP_SPEED = 12; // m/s waagerecht beim Absprung, schneller al
 const EDGE_DROP = 1; // m: erst bei so viel Tiefe dahinter ist es eine Kante, kleine Stufen geht man einfach hinunter
 export const PUSH_OFF = 2; // m/s, Notfall: beruehrt man in der Luft doch eine Wand, loest man sich so schnell von ihr
 export const CUSHION = 6; // m, so weit vor einer Wand beginnt das Polster
+const KEEP_FULL = 0.7; // Anteil entlang der Wand am Tempo (etwa 45 Grad), ab dem das Polster das Tempo ganz erhaelt
+const KEEP_FROM = 0.2; // darunter (fast frontal, ab etwa 78 Grad) bremst es nur
 const STEER = 25; // 1/s, wie kraeftig das Polster direkt an der Wand umlenkt (nach aussen hin weniger)
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
@@ -64,7 +66,12 @@ export function cushion(buildings, s, dt, rope = null) {
     const t = Math.hypot(tx, tz);
     const left = vn * (1 - k); // verbleibender Anteil zur Wand hin
     const through = rope !== null && segmentHitsBox(s, rope, b); // Seil laeuft durch dieses Haus: nur bremsen
-    const f = through || t <= 1e-6 ? 1 : Math.sqrt(Math.max(speed * speed - left * left, 0)) / t; // Rest geht entlang der Wand
+    // Tempo nur bei schraegem Anflug erhalten (Haeuserreihe); je frontaler, desto mehr wird nur gebremst. Sonst blies das
+    // Polster einen winzigen Rest entlang der Wand auf volles Tempo auf, und das Seil lenkte es nach oben (Florian: fast
+    // senkrecht auf eine Wand, dann nach oben geflogen; gemessen bis 22 m hoeher als ohne Wand)
+    const keep = through ? 0 : Math.max(0, Math.min(1, (t / speed - KEEP_FROM) / (KEEP_FULL - KEEP_FROM)));
+    const full = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 1;
+    const f = 1 + (full - 1) * keep; // Rest geht entlang der Wand
     vx = left * nx + tx * f;
     vz = left * nz + tz * f;
   }

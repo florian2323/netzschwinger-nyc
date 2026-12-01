@@ -121,22 +121,28 @@ describe('Polster vor Waenden', () => {
   const fly = (s, seconds) => run(s, STILL, seconds).seen;
   const hspeed = (p) => Math.hypot(p.vx, p.vz);
 
-  it('schraeg auf die Wand zu: wird entlang gelenkt, beruehrt sie nicht, Tempo bleibt', () => {
-    const seen = fly({ x: 0, y: 150, z: -45, vx: 10, vy: 0, vz: -20 }, 0.6);
+  it('schraeg (30 Grad, wie in der Haeuserreihe) auf die Wand zu: wird entlang gelenkt, beruehrt sie nicht, Tempo bleibt', () => {
+    const seen = fly({ x: -20, y: 150, z: -45, vx: 20, vy: 0, vz: -11.5 }, 0.6);
     expect(seen.every((p) => !blocked(buildings, p.x, p.z, p.y))).toBe(true);
     expect(seen.every((p) => p.z > -55 + RADIUS)).toBe(true);
     const end = seen.at(-1);
-    expect(hspeed(end)).toBeCloseTo(Math.hypot(10, 20), 6);
-    expect(end.vx).toBeGreaterThan(20); // Schwung geht jetzt die Strasse entlang
+    expect(hspeed(end)).toBeCloseTo(Math.hypot(20, 11.5), 6);
+    expect(end.vx).toBeGreaterThan(22); // Schwung geht jetzt die Strasse entlang
+  });
+
+  it('fast frontal auf die Wand zu: bremst, statt den kleinen Rest zur Seite auf volles Tempo aufzublasen', () => {
+    const seen = fly({ x: 0, y: 150, z: -45, vx: 1, vy: 0, vz: -20 }, 0.6);
+    expect(seen.every((p) => p.z > -55 + RADIUS)).toBe(true);
+    expect(Math.abs(seen.at(-1).vx)).toBeLessThan(3);
   });
 
   it('Seil laeuft durch das Haus: das Polster bremst nur, statt umzulenken', () => {
-    const s = { x: 0, y: 150, z: -52, vx: 10, vy: 0, vz: -20 }; // 3 m vor der Suedwand von m12 (z = -55)
+    const s = { x: 0, y: 150, z: -52, vx: 20, vy: 0, vz: -11.5 }; // 3 m vor der Suedwand von m12 (z = -55), 30 Grad
     const behind = { x: 0, y: 180, z: -120, length: 70 }; // Anker hinter m12
     const over = { x: 0, y: 180, z: -40, length: 30 }; // Anker ueber der Strasse
-    expect(Math.hypot(cushion(buildings, s, DT, behind).vx, cushion(buildings, s, DT, behind).vz)).toBeLessThan(Math.hypot(10, 20) - 0.5);
-    expect(cushion(buildings, s, DT, behind).vx).toBe(10);
-    expect(Math.hypot(cushion(buildings, s, DT, over).vx, cushion(buildings, s, DT, over).vz)).toBeCloseTo(Math.hypot(10, 20), 6);
+    expect(Math.hypot(cushion(buildings, s, DT, behind).vx, cushion(buildings, s, DT, behind).vz)).toBeLessThan(Math.hypot(20, 11.5) - 0.2);
+    expect(cushion(buildings, s, DT, behind).vx).toBe(20);
+    expect(Math.hypot(cushion(buildings, s, DT, over).vx, cushion(buildings, s, DT, over).vz)).toBeCloseTo(Math.hypot(20, 11.5), 6);
   });
 
   it('frontal auf die Wand zu: bremst vor ihr ab', () => {

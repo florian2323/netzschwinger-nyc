@@ -86,7 +86,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
   - Fertig, wenn: Ziele sichtbar, Erreichen wird erkannt (Test), Bot nutzt sie als Bewertung.
 - [x] **25. Seil im Flug verkürzen:** (Florians Idee, 2026-12-01; erledigt 2026-12-01: unterhalb des Ankers wird lockeres Seil sofort auf den Abstand verkürzt, mindestens 6 m; Bot nutzt es auch) Fliegt man schnell waagerecht und trifft einen Mast vor sich, wird das Seil immer lockerer, und man fällt herunter, obwohl der Mast gut war. Wie mit der anderen Hand nachgreifen: lockeres Seil zieht sich selbst ein, sodass es gespannt bleibt.
   - Fertig, wenn: Test „schneller Flug auf einen Mast zu“: Seil bleibt gespannt, man fällt nicht mehr durch; bisherige Tests grün.
-- [ ] **26. Abprallen lenkt die Straße entlang:** (Florian, 2026-12-01) Das Polster führt manchmal noch zu komischen Aufwärtsbewegungen. Es soll vor allem in Straßenrichtung lenken.
+- [ ] **26. Abprallen lenkt die Straße entlang:** (Florian, 2026-12-01; Stand 2026-12-01: fast frontaler Anflug bremst jetzt statt umzulenken, gemessen 877 -> 37 von 3000 Fällen mehr als 3 m zu hoch; wartet auf Florians Spieltest) Das Polster führt manchmal noch zu komischen Aufwärtsbewegungen. Es soll vor allem in Straßenrichtung lenken.
   - Fertig, wenn: Messung mit Bot/Eckversuch zeigt weniger Aufwärtsbewegung, ohne Tempo in Häuserreihen zu kosten; Florian hat es gespielt.
 - [ ] **27. Mehr lernende Bots mit Dashboard:** (Florians Idee, 2026-12-01) Mehrere Bots lernen gleichzeitig; ein Dashboard zeigt, wie lange sie brauchen, bis sie alle Zielpunkte erreichen. Baut auf Task 24 auf.
 - [ ] **28. 🎨 Designs für die Bots:** (Florians Idee, 2026-12-01) Eigene Muster und Farben je Bot (eigene Figur, kein Spider-Man).
