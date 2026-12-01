@@ -8,14 +8,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run --pool=vmThreads --passWithNoTests",
     "check:browser": "node scripts/browser-check.mjs",
     "osm": "node scripts/osm-fetch.mjs --alle && node scripts/osm-convert.mjs --alle && npm run check",
     "ortho": "node scripts/ortho-fetch.mjs --neu",
     "nyc": "node scripts/nyc-fetch.mjs --neu && node scripts/nyc-convert.mjs && npm run check",
     "metrics": "node scripts/metrics.mjs",
     "tokens": "node scripts/metrics.mjs",
-    "check": "vitest run --passWithNoTests && node scripts/check-buildings.mjs && node scripts/browser-check.mjs"
+    "check": "vitest run --pool=vmThreads --passWithNoTests && node scripts/check-buildings.mjs && node scripts/browser-check.mjs"
   },
   "repository": {
     "type": "git",

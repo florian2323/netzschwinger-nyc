@@ -8,7 +8,7 @@ const THICKNESS = 0.7; // m, dick genug, dass man die Masten von weitem sieht
 const SPACING = 30; // m, Abstand entlang der Fassade
 const MIN_WIDTH = 8; // m, schmalere Fassaden bekommen keinen Mast
 const ROW = 30; // m, Abstand der Reihen uebereinander
-const FIRST_ROW = 15; // m ueber dem Boden
+const FIRST_ROW = 45; // m ueber dem Boden (15 m war zu tief: der Bogen reichte bis auf die Strasse)
 const TOP_GAP = 5; // m, so weit bleibt die oberste Reihe unter der Dachkante
 const SIDES = [{ dx: 0, dz: -1 }, { dx: 0, dz: 1 }, { dx: -1, dz: 0 }, { dx: 1, dz: 0 }]; // Fassaden nach -z, +z, -x, +x
 

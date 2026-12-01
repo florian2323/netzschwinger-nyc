@@ -16,4 +16,4 @@ Gilt, wenn: `src/` oder `tests/` geändert wird.
 - Pointer Lock funktioniert erst nach einem Klick in die Seite.
 
 ## Learnings
-(noch keine)
+- Vitest mit Standard-Pool (forks/threads) liess ab 2026-12-01 jede Testdatei mit „Cannot read properties of undefined (reading 'config')“ scheitern, ohne Aenderung an Paketen, Node oder Code; Cache und Sandbox waren es nicht. Behoben mit `--pool=vmThreads` in `package.json`. Ursache unbekannt; taucht es mit anderem Pool wieder auf, dort weitersuchen.
