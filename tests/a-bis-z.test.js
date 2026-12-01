@@ -1,4 +1,4 @@
-// Durchlauf A bis Z mit fester Eingabe: vom Dach des Empire State Building ueber die Kante laufen,
+// Durchlauf A bis Z mit fester Eingabe: vom Dach des Empire State Building ueber die Kante laufen und abspringen,
 // im Fallen einen Faden an die Fassade schiessen, schwingen, loslassen, auf einem anderen Dach landen.
 // Route per Suche gefunden (viele Routen moeglich), hier eine davon fest.
 import { describe, it, expect } from 'vitest';
@@ -10,9 +10,9 @@ const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 };
 const EYE_HEIGHT = 1.8;
 const WALK_LEFT = { forward: 0, right: -1, yaw: 0 }; // nach -x
 const STILL = { forward: 0, right: 0, yaw: 0 };
-const AIM = { yawDeg: 30, pitchDeg: 35 }; // zurueck und hoch zur Fassade des Turms
-const SHOOT_AFTER = 2.25; // s im freien Fall
-const RELEASE_AFTER = 1.2; // s am Faden
+const AIM = { yawDeg: 30, pitchDeg: -30 }; // zurueck und hinunter zur Fassade des Turms
+const SHOOT_AFTER = 1; // s im freien Fall
+const RELEASE_AFTER = 0.8; // s am Faden
 
 const roofUnder = (s) => buildings.find((b) => Math.abs(s.x - b.x) <= b.width / 2 + RADIUS
   && Math.abs(s.z - b.z) <= b.depth / 2 + RADIUS && Math.abs(top(b) - s.y) < 0.02);
@@ -47,9 +47,8 @@ describe('Durchlauf A bis Z', () => {
     expect(s.y).toBe(top(roof));
   });
 
-  it('ohne Faden klappt es nicht: man landet auf einer Stufe des Turms', () => {
-    const { s } = play(false);
-    expect(roofUnder(s).id.startsWith('esb')).toBe(true);
+  it('ohne Faden klappt es nicht: der Absprung traegt ueber die Stufen des Turms hinaus auf die Strasse', () => {
+    expect(() => play(false)).toThrow('Neustart');
   });
 
   it('ist reproduzierbar', () => {

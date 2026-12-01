@@ -140,7 +140,7 @@ describe('Schwung-Zug', () => {
   const swingWith = (state, rope, seconds, accel) => {
     let s = state;
     const seen = [s];
-    for (let i = 0; i < Math.round(seconds / DT); i++) { s = update(s, STILL, DT, [], START, rope, accel); seen.push(s); }
+    for (let i = 0; i < Math.round(seconds / DT); i++) { s = update(s, STILL, DT, [], START, rope, { swing: accel }); seen.push(s); }
     return seen;
   };
 

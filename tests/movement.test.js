@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
-import { update, supportHeight, blocked, cushion, WALK_SPEED, RADIUS, PUSH_OFF } from '../src/player/movement.js';
+import { update, supportHeight, blocked, cushion, WALK_SPEED, RADIUS, PUSH_OFF, EDGE_JUMP_UP, EDGE_JUMP_SPEED } from '../src/player/movement.js';
 
 const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 };
 const STILL = { forward: 0, right: 0, yaw: 0 };
@@ -42,13 +42,20 @@ describe('Absturz und Neustart', () => {
     expect(s.x).toBeCloseTo(10 + RADIUS + 0.1, 6);
   });
 
-  it('Schwung bleibt in der Luft erhalten, Landung stoppt ihn', () => {
-    const off = run({ ...START, x: 9 }, { forward: 0, right: 1, yaw: 0 }, 0.5).s;
-    expect(off.vx).toBeCloseTo(WALK_SPEED, 6);
-    const { s, seen } = run(off, STILL, 10);
-    expect(seen.some((p) => p.y < 381 && p.y > 0 && p.vx === WALK_SPEED)).toBe(true);
+  it('ueber die Kante gelaufen: Absprung, Schwung bleibt in der Luft erhalten, Landung stoppt ihn', () => {
+    const { s: off, seen: walk } = run({ ...START, x: 9 }, { forward: 0, right: 1, yaw: 0 }, 0.5);
+    const jump = walk.find((p) => p.vy !== 0);
+    expect(jump.vx).toBeCloseTo(EDGE_JUMP_SPEED, 6);
+    expect(jump.vy).toBe(EDGE_JUMP_UP);
+    expect(jump.y).toBe(381); // abgesprungen wird auf Dachhoehe
+    expect(off.vx).toBeCloseTo(EDGE_JUMP_SPEED, 6);
+    const { seen: flight } = run(off, STILL, 1);
+    expect(flight.every((p) => p.vx === EDGE_JUMP_SPEED)).toBe(true);
+    // Landung: aus der Luft ueber dem Dach von esb-3 (320 m)
+    const { s, seen } = run({ x: 20, y: 330, z: 0, vx: 6, vy: 0, vz: 0 }, STILL, 3);
+    expect(seen.some((p) => p.y < 330 && p.y > 320 && p.vx === 6)).toBe(true);
     expect(s.vx).toBe(0);
-    expect(s.y).toBeGreaterThan(0);
+    expect(s.y).toBe(320);
   });
 
   it('auf der Strasse: Neustart oben auf dem Empire State Building, jedes Mal', () => {

@@ -14,6 +14,7 @@ import { update, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { reel, releaseBoost, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
+import { G } from './physics/gravity.js';
 
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
 const START = startPoint();
@@ -23,8 +24,17 @@ const near = createGrid(buildings);
 // Hilfen zum Ausprobieren, per Adresse abschaltbar: ?anker=aus, ?schwung=aus, ?sprung=aus (auch kombiniert mit &)
 const params = new URLSearchParams(window.location.search);
 const AUTO_ANCHOR = params.get('anker') !== 'aus'; // Faden sucht sich den besten Mast im Blickfeld
-const SWING = params.get('schwung') === 'aus' ? 0 : SWING_PUSH; // Schwung-Zug am Seil
-const JUMP = params.get('sprung') === 'aus' ? 0 : RELEASE_BOOST; // Sprung beim Loslassen
+// Spielgefuehl zur Wahl (Florian: fuehlt sich etwas wie auf dem Mond an): ?gefuehl=a | b | c
+// a = wie bisher; b = sanftere Hilfen; c = schwerer: staerkere Schwerkraft, schnellere Boegen, etwas mehr Schub zum Ausgleich
+const FEELS = {
+  a: { gravity: G, swing: SWING_PUSH, jump: RELEASE_BOOST },
+  b: { gravity: G, swing: 2.5, jump: 3 },
+  c: { gravity: 16, swing: 5, jump: 6 },
+};
+const FEEL = FEELS[params.get('gefuehl')] ?? FEELS.a;
+const SWING = params.get('schwung') === 'aus' ? 0 : FEEL.swing; // Schwung-Zug am Seil in m/s^2
+const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Loslassen in m/s
+const TUNE = { swing: SWING, gravity: FEEL.gravity };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
@@ -155,7 +165,7 @@ function frame() {
       ({ state: player, rope } = reel(player, rope, f));
       reelLeft /= f;
     }
-    player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, SWING);
+    player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
     if (player.restarted) release(false);
     pending -= PHYSICS_DT;
   }
