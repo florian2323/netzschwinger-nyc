@@ -175,8 +175,8 @@ describe('Absprung nur ins Freie', () => {
 describe('Steuern in der Luft', () => {
   it('D in der Luft schiebt sanft nach rechts (yaw 0 = +x), ohne Taste nichts', () => {
     const air = { x: 0, y: 150, z: -40, vx: 0, vy: 0, vz: 0 }; // frei zwischen esb und m12
-    const pushed = run(air, { forward: 0, right: 1, yaw: 0 }, 0.5).s;
-    expect(pushed.vx).toBeCloseTo(AIR_CONTROL * 0.5, 6);
+    const pushed = run(air, { forward: 0, right: 1, yaw: 0 }, 0.25).s;
+    expect(pushed.vx).toBeCloseTo(AIR_CONTROL * 0.25, 6);
     expect(pushed.vx).toBeLessThan(WALK_SPEED); // nur ein Schub, kein Laufen in der Luft
     expect(run(air, STILL, 0.5).s.vx).toBe(0);
   });

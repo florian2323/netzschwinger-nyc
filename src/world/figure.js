@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 // Varianten: Grundfarbe, Musterfarbe, Musterart, Farbe von Haenden/Fuessen, Visier
 const STYLES = {
-  a: { base: '#1d3fa8', mark: '#ff8a1f', pattern: 'zigzag', ends: '#ff8a1f', visor: 0xffb347 }, // Blau mit orangem Zickzack
+  a: { base: '#1d3fa8', mark: '#d7262e', pattern: 'zigzag', ends: '#d7262e', visor: 0xdff3ff }, // Blau mit rotem Zickzack (Florian: blau-rot statt orange)
   b: { base: '#c8202a', mark: '#f4f4f4', pattern: 'stripes', ends: '#1d3fa8', visor: 0xbfe6ff }, // Rot mit weissen Schraegstreifen, blaue Enden
   c: { base: '#15181d', mark: '#22d3c5', pattern: 'hex', ends: '#22d3c5', visor: 0x22d3c5 }, // Schwarz mit leuchtenden Waben
 };

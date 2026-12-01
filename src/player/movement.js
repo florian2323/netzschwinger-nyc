@@ -8,7 +8,7 @@ import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, swingPush } from '../physics/rope.js';
 
 export const WALK_SPEED = 10; // m/s (Florian: 6 war zu langsam)
-export const AIR_CONTROL = 8; // m/s^2: in der Luft schiebt WASD sanft in Tastenrichtung (Florian: einer Kante ausweichen, wie beim Schaukeln)
+export const AIR_CONTROL = 20; // m/s^2 (Florian: 8 war zu traege): in der Luft schiebt WASD sanft in Tastenrichtung (Florian: einer Kante ausweichen, wie beim Schaukeln)
 export const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
 export const HEAD = 1.9; // m, Koerperhoehe: das Auge (1,8 m, src/main.js) liegt darunter, so bleibt die Kamera draussen
 const EPSILON = 0.01; // m, Toleranz beim Stehen auf einem Dach
