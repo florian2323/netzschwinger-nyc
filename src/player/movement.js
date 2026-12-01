@@ -7,12 +7,13 @@
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, swingPush } from '../physics/rope.js';
 
-export const WALK_SPEED = 6; // m/s, Platzhalter fuers Spielgefuehl
+export const WALK_SPEED = 10; // m/s (Florian: 6 war zu langsam)
+export const AIR_CONTROL = 8; // m/s^2: in der Luft schiebt WASD sanft in Tastenrichtung (Florian: einer Kante ausweichen, wie beim Schaukeln)
 export const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
 export const HEAD = 1.9; // m, Koerperhoehe: das Auge (1,8 m, src/main.js) liegt darunter, so bleibt die Kamera draussen
 const EPSILON = 0.01; // m, Toleranz beim Stehen auf einem Dach
 export const EDGE_JUMP_UP = 6; // m/s: wer ueber eine Dachkante laeuft, springt ab (Florian: langsames Hinueberlaufen sah komisch aus)
-export const EDGE_JUMP_SPEED = 12; // m/s waagerecht beim Absprung, doppeltes Lauftempo: gibt Schwung fuer den ersten Faden
+export const EDGE_JUMP_SPEED = 12; // m/s waagerecht beim Absprung, schneller als Laufen: gibt Schwung fuer den ersten Faden
 const EDGE_DROP = 1; // m: erst bei so viel Tiefe dahinter ist es eine Kante, kleine Stufen geht man einfach hinunter
 export const PUSH_OFF = 2; // m/s, Notfall: beruehrt man in der Luft doch eine Wand, loest man sich so schnell von ihr
 export const CUSHION = 6; // m, so weit vor einer Wand beginnt das Polster
@@ -96,15 +97,20 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   const { swing = 0, gravity } = tune;
   const grounded = state.vy === 0 && Math.abs(state.y - supportHeight(buildings, state.x, state.z, state.y)) <= EPSILON;
   let { vx, vz } = state;
+  // Eingabe als Richtung in der Ebene, schraeg nicht staerker als geradeaus
+  const len = Math.hypot(input.forward, input.right) || 1;
+  const f = input.forward / len;
+  const r = input.right / len;
+  const sin = Math.sin(input.yaw);
+  const cos = Math.cos(input.yaw);
+  const ix = -sin * f + cos * r;
+  const iz = -cos * f - sin * r;
   if (grounded) {
-    // Auf dem Dach bestimmt die Eingabe die Geschwindigkeit, schraeg nicht schneller als geradeaus
-    const len = Math.hypot(input.forward, input.right) || 1;
-    const f = input.forward / len;
-    const r = input.right / len;
-    const sin = Math.sin(input.yaw);
-    const cos = Math.cos(input.yaw);
-    vx = (-sin * f + cos * r) * WALK_SPEED;
-    vz = (-cos * f - sin * r) * WALK_SPEED;
+    vx = ix * WALK_SPEED; // auf dem Dach bestimmt die Eingabe die Geschwindigkeit
+    vz = iz * WALK_SPEED;
+  } else {
+    vx += ix * AIR_CONTROL * dt; // in der Luft nur ein sanfter Schub
+    vz += iz * AIR_CONTROL * dt;
   }
 
   // Frei bewegen, dann den Faden wirken lassen
