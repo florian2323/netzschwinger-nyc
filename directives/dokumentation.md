@@ -29,3 +29,4 @@ Andere Dokumente wiederholen den Stand nicht, sie verweisen darauf.
 
 ## Learnings
 - Push mit größeren Datendateien (`data/nyc/raw.json`, mehrere MB) bricht über HTTPS mit „remote end hung up“ ab: `git -c http.postBuffer=157286400 push` (2026-11-30).
+- Arbeiten zwei Sitzungen im selben Ordner, teilen sie sich den Git-Index: Was eine mit `git add` vormerkt, nimmt der nächste `git commit` der anderen mit (2026-12-01: Morgenlicht landete in „Masten an der Dachkante, Bot“). Vormerken und Committen in einem Befehl: `git commit <dateien>` statt `git add` + `git commit`.
