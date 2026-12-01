@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
-import { update, supportHeight, blocked, WALK_SPEED, RADIUS, PUSH_OFF } from '../src/player/movement.js';
+import { update, supportHeight, blocked, cushion, WALK_SPEED, RADIUS, PUSH_OFF } from '../src/player/movement.js';
 
 const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 };
 const STILL = { forward: 0, right: 0, yaw: 0 };
@@ -106,5 +106,37 @@ describe('Abstossen', () => {
     const s = update({ x: 10 + RADIUS + 0.01, y: 350, z: 0, vx: -8, vy: 0, vz: 0 }, STILL, DT, buildings, START);
     expect(s.vx).toBe(PUSH_OFF);
     expect(s.x).toBeGreaterThanOrEqual(10 + RADIUS);
+  });
+});
+
+describe('Polster vor Waenden', () => {
+  // m12: x -40..40, z -105..-55, 200 m hoch. Die Figur fliegt auf 150 m Hoehe vor seiner Nordfassade (z = -55)
+  const fly = (s, seconds) => run(s, STILL, seconds).seen;
+  const hspeed = (p) => Math.hypot(p.vx, p.vz);
+
+  it('schraeg auf die Wand zu: wird entlang gelenkt, beruehrt sie nicht, Tempo bleibt', () => {
+    const seen = fly({ x: 0, y: 150, z: -45, vx: 10, vy: 0, vz: -20 }, 0.6);
+    expect(seen.every((p) => !blocked(buildings, p.x, p.z, p.y))).toBe(true);
+    expect(seen.every((p) => p.z > -55 + RADIUS)).toBe(true);
+    const end = seen.at(-1);
+    expect(hspeed(end)).toBeCloseTo(Math.hypot(10, 20), 6);
+    expect(end.vx).toBeGreaterThan(20); // Schwung geht jetzt die Strasse entlang
+  });
+
+  it('frontal auf die Wand zu: bremst vor ihr ab', () => {
+    const seen = fly({ x: 0, y: 150, z: -45, vx: 0, vy: 0, vz: -20 }, 0.6);
+    expect(seen.every((p) => p.z > -55 + RADIUS)).toBe(true);
+  });
+
+  it('an einer Ecke vorbei: gleitet herum statt hineinzuknallen', () => {
+    // Ostkante von m12 bei x = 40; leicht nach innen gerichtet fliegt die Figur an ihr entlang
+    const seen = fly({ x: 45, y: 150, z: -45, vx: -4, vy: 0, vz: -20 }, 3.2);
+    expect(seen.every((p) => !blocked(buildings, p.x, p.z, p.y))).toBe(true);
+    expect(seen.at(-1).z).toBeLessThan(-105); // ist an der ganzen Fassade vorbeigekommen
+  });
+
+  it('weit weg von Waenden: keine Wirkung', () => {
+    const s = { x: 0, y: 150, z: -40, vx: 3, vy: 0, vz: -4 };
+    expect(cushion(buildings, s, DT)).toEqual(s);
   });
 });

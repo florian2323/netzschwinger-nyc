@@ -10,7 +10,9 @@ export const WALK_SPEED = 6; // m/s, Platzhalter fuers Spielgefuehl
 export const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
 export const HEAD = 1.9; // m, Koerperhoehe: das Auge (1,8 m, src/main.js) liegt darunter, so bleibt die Kamera draussen
 const EPSILON = 0.01; // m, Toleranz beim Stehen auf einem Dach
-export const PUSH_OFF = 8; // m/s, so schnell stoesst man sich in der Luft von einer Wand ab
+export const PUSH_OFF = 2; // m/s, Notfall: beruehrt man in der Luft doch eine Wand, loest man sich so schnell von ihr
+export const CUSHION = 6; // m, so weit vor einer Wand beginnt das Polster
+const STEER = 25; // 1/s, wie kraeftig das Polster direkt an der Wand umlenkt (nach aussen hin weniger)
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
 export const top = (b) => (b.base ?? 0) + b.height;
@@ -31,6 +33,34 @@ export function blocked(buildings, x, z, feetY) {
   return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY + HEAD > (b.base ?? 0) + EPSILON);
 }
 
+// Polster vor den Waenden (Florians Idee): In der Luft wird die Bewegung auf eine Wand zu nach und nach in Bewegung
+// an ihr entlang umgelenkt, das waagerechte Tempo bleibt. An Ecken zeigt die Richtung schraeg, man gleitet um sie herum.
+export function cushion(buildings, s, dt) {
+  let { vx, vz } = s;
+  for (const b of buildings) {
+    if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue; // Koerper nicht auf Hoehe dieses Quaders
+    const cx = Math.max(b.x - b.width / 2, Math.min(s.x, b.x + b.width / 2)); // naechster Punkt des Quaders
+    const cz = Math.max(b.z - b.depth / 2, Math.min(s.z, b.z + b.depth / 2));
+    const d = Math.hypot(s.x - cx, s.z - cz);
+    const gap = d - RADIUS;
+    if (d === 0 || gap >= CUSHION) continue;
+    const nx = (s.x - cx) / d;
+    const nz = (s.z - cz) / d;
+    const vn = vx * nx + vz * nz;
+    if (vn >= 0) continue; // bewegt sich nicht auf die Wand zu
+    const speed = Math.hypot(vx, vz);
+    const k = Math.min(1, STEER * (1 - Math.max(gap, 0) / CUSHION) * dt);
+    const tx = vx - vn * nx;
+    const tz = vz - vn * nz;
+    const t = Math.hypot(tx, tz);
+    const left = vn * (1 - k); // verbleibender Anteil zur Wand hin
+    const f = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 0; // Rest des Tempos geht entlang der Wand
+    vx = left * nx + tx * f;
+    vz = left * nz + tz * f;
+  }
+  return { ...s, vx, vz };
+}
+
 export function update(state, input, dt, buildings, start, rope = null) {
   const grounded = state.vy === 0 && Math.abs(state.y - supportHeight(buildings, state.x, state.z, state.y)) <= EPSILON;
   let { vx, vz } = state;
@@ -49,6 +79,7 @@ export function update(state, input, dt, buildings, start, rope = null) {
   const fallen = gravityStep({ y: state.y, vy: state.vy }, dt);
   let next = { x: state.x + vx * dt, y: fallen.y, z: state.z + vz * dt, vx, vy: fallen.vy, vz };
   if (rope) next = constrain(next, rope);
+  if (!grounded) next = cushion(buildings, next, dt);
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
   if (next.y > state.y && blocked(buildings, state.x, state.z, next.y) && !blocked(buildings, state.x, state.z, state.y)) {
@@ -56,7 +87,7 @@ export function update(state, input, dt, buildings, start, rope = null) {
   }
 
   // Waende: je Achse einzeln pruefen, so gleitet man an einer Wand entlang, statt haengen zu bleiben.
-  // In der Luft stoesst man sich ab, statt an der Wand zu kleben (wie in Spider-Man 2 von 2004)
+  // In der Luft loest man sich leicht von ihr, statt zu kleben (das Polster oben verhindert die meisten Beruehrungen)
   const away = (v) => (grounded ? 0 : -Math.sign(v) * PUSH_OFF);
   if (blocked(buildings, next.x, state.z, state.y)) next = { ...next, x: state.x, vx: away(next.vx) };
   if (blocked(buildings, next.x, next.z, state.y)) next = { ...next, z: state.z, vz: away(next.vz) };
