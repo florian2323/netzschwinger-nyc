@@ -76,7 +76,7 @@ city.castShadow = true;
 city.receiveShadow = true;
 scene.add(city);
 scene.add(createLamps(buildings, GROUND_SIZE)); // Strassenlampen
-scene.add(createPoles(poles)); // Masten an den Nordfassaden
+scene.add(createPoles(poles)); // Masten an den Fassaden
 
 const web = new THREE.Line(
   new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),

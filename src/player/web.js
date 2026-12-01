@@ -47,7 +47,7 @@ function aimedPole(origin, dir, buildings, maxDistance, poles) {
   const toPole = { x: (p.x - origin.x) / d, y: (p.y - origin.y) / d, z: (p.z - origin.z) / d };
   const blocker = firstHit(origin, toPole, buildings, d);
   if (blocker && blocker.distance < d - 0.5) return null;
-  return { x: p.x, y: p.y, z: p.z, distance: d, normal: { x: 0, y: 0, z: -1 }, pole: true };
+  return { x: p.x, y: p.y, z: p.z, distance: d, normal: { x: p.dx ?? 0, y: 0, z: p.dz ?? 0 }, pole: true };
 }
 
 // Eintritt in den Quader (Slab-Verfahren): { t, normal } oder null bei Fehlschuss oder Start im Quader.
