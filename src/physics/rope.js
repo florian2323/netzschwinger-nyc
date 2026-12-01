@@ -46,3 +46,28 @@ export function reel(state, rope, factor) {
     },
   };
 }
+
+// Schwung-Zug (Spiele-Trick, wie in den grossen Spider-Man-Spielen): Haengt man gespannt unter dem Einhaengepunkt,
+// schiebt eine unsichtbare Kraft entlang der Flugbahn. Sonst gaebe ein Pendel nur die Fallhoehe zurueck, unten wird es
+// immer langsamer. accel in m/s^2, oberhalb von maxSpeed wirkt sie nicht mehr.
+export const SWING_PUSH = 4; // m/s^2
+export const SWING_MAX_SPEED = 40; // m/s
+const TAUT = 0.05; // m: so nah an der Seillaenge gilt das Seil als gespannt
+export function swingPush(state, rope, dt, accel = SWING_PUSH, maxSpeed = SWING_MAX_SPEED) {
+  const dist = Math.hypot(state.x - rope.x, state.y - rope.y, state.z - rope.z);
+  const speed = Math.hypot(state.vx, state.vy, state.vz);
+  if (accel <= 0 || state.y >= rope.y || dist < rope.length - TAUT || speed === 0 || speed >= maxSpeed) return state;
+  const f = Math.min(speed + accel * dt, maxSpeed) / speed;
+  return { ...state, vx: state.vx * f, vy: state.vy * f, vz: state.vz * f };
+}
+
+// Sprung beim Loslassen: wer auf dem Weg nach oben loslaesst, bekommt einen Schub nach oben und in Flugrichtung
+// (wie ein Salto am Ende des Schwungs). boost in m/s, wirkt nur beim Steigen.
+export const RELEASE_BOOST = 5; // m/s
+export function releaseBoost(state, boost = RELEASE_BOOST) {
+  if (boost <= 0 || state.vy <= 0) return state;
+  const h = Math.hypot(state.vx, state.vz);
+  const fx = h > 0 ? state.vx / h : 0;
+  const fz = h > 0 ? state.vz / h : 0;
+  return { ...state, vx: state.vx + fx * boost * 0.6, vy: state.vy + boost * 0.8, vz: state.vz + fz * boost * 0.6 };
+}

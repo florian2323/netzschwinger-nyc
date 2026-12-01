@@ -11,15 +11,20 @@ import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { update, PHYSICS_DT } from './player/movement.js';
-import { findAnchor, pivot, MAX_WEB_DISTANCE } from './player/web.js';
-import { polePositions, createPoles } from './world/poles.js';
-import { reel } from './physics/rope.js';
+import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
+import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
+import { reel, releaseBoost, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
 const START = startPoint();
 const MAX_DT = 0.1; // s, groessere Spruenge (z. B. nach Tab-Wechsel) werden gekappt
 const NEAR = 10; // m, so weit um die Figur sucht die Physik je Schritt nach Gebaeuden (ein Schritt ist hoechstens etwa 1 m)
 const near = createGrid(buildings);
+// Hilfen zum Ausprobieren, per Adresse abschaltbar: ?anker=aus, ?schwung=aus, ?sprung=aus (auch kombiniert mit &)
+const params = new URLSearchParams(window.location.search);
+const AUTO_ANCHOR = params.get('anker') !== 'aus'; // Faden sucht sich den besten Mast im Blickfeld
+const SWING = params.get('schwung') === 'aus' ? 0 : SWING_PUSH; // Schwung-Zug am Seil
+const JUMP = params.get('sprung') === 'aus' ? 0 : RELEASE_BOOST; // Sprung beim Loslassen
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
@@ -40,19 +45,23 @@ let rope = null; // haengender Faden { x, y, z, length } oder null; length gemes
 const poles = polePositions(buildings, near);
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
-  const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles);
+  const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles, AUTO_ANCHOR);
   const p = hit && pivot(hit); // Drehpunkt; gezeichnet wird der Faden bis zum Treffer (hit)
   rope = hit && { ...p, hit, pole: hit.pole, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) };
   reelLeft = 1;
   return rope;
 }
-const release = () => { rope = null; reelLeft = 1; };
+const release = (jump = true) => {
+  if (rope && jump) player = releaseBoost(player, JUMP);
+  rope = null;
+  reelLeft = 1;
+};
 // Einholen: je Leertaste 10 % kuerzer, verteilt ueber REEL_TIME, damit es nicht ruckelt
 const REEL_STEP = 0.9; // Florian: 5 % war schon besser, 10 % zum Ausprobieren
 const REEL_TIME = 0.2; // s
 let reelLeft = 1; // noch einzuholender Faktor (1 = nichts)
 const reelOnce = () => { if (rope) reelLeft *= REEL_STEP; };
-const { readInput } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: release, onReel: reelOnce });
+const { readInput } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: () => release(), onReel: reelOnce });
 
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
 window.netzschwinger = {
@@ -60,7 +69,7 @@ window.netzschwinger = {
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
-  release,
+  release: () => release(),
 };
 
 const { sky, sun } = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
@@ -87,6 +96,26 @@ const web = new THREE.Mesh(
 );
 web.frustumCulled = false; // der Faden aendert sich jedes Bild, seine Huelle wird nicht nachgefuehrt
 scene.add(web);
+// Leuchtender Mast: zeigt vor dem Klick, welchen Mast der automatische Anker nehmen wuerde
+const marker = new THREE.Mesh(
+  new THREE.BoxGeometry(1.2, 1.2, POLE_LENGTH + 0.4),
+  new THREE.MeshBasicMaterial({ color: 0xffd23f }), // Platzhalter, Aussehen entscheidet Florian
+);
+marker.visible = false;
+scene.add(marker);
+const MARKER_EVERY = 100; // ms, die Suche prueft Verdeckung gegen alle Gebaeude, daher nicht jedes Bild
+let markerAt = 0;
+function updateMarker(now) {
+  if (!AUTO_ANCHOR || now - markerAt < MARKER_EVERY) return;
+  markerAt = now;
+  const d = camera.getWorldDirection(new THREE.Vector3());
+  const hit = autoPole({ x: camera.position.x, y: camera.position.y, z: camera.position.z }, { x: d.x, y: d.y, z: d.z }, buildings, poles);
+  marker.visible = hit !== null;
+  if (!hit) return;
+  const p = hit.target;
+  marker.position.set(p.x - (p.dx * POLE_LENGTH) / 2, p.y, p.z - (p.dz * POLE_LENGTH) / 2);
+  marker.rotation.y = p.dx === 0 ? 0 : Math.PI / 2;
+}
 const HAND_BELOW_EYE = 0.4; // m, der Faden beginnt etwas unter dem Auge, sonst sieht man ihn nicht
 const UP = new THREE.Vector3(0, 1, 0);
 const toHit = new THREE.Vector3();
@@ -126,13 +155,14 @@ function frame() {
       ({ state: player, rope } = reel(player, rope, f));
       reelLeft /= f;
     }
-    player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope);
-    if (player.restarted) release();
+    player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, SWING);
+    if (player.restarted) release(false);
     pending -= PHYSICS_DT;
   }
   camera.position.set(player.x, player.y + EYE_HEIGHT, player.z);
   sky.position.copy(camera.position);
   if (followSun(sun, camera.position)) renderer.shadowMap.needsUpdate = true;
   drawWeb();
+  updateMarker(performance.now());
   renderer.render(scene, camera);
 }

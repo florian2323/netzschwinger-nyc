@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { constrain, reel, MIN_LENGTH } from '../src/physics/rope.js';
+import { constrain, reel, MIN_LENGTH, swingPush, releaseBoost, SWING_PUSH, SWING_MAX_SPEED, RELEASE_BOOST } from '../src/physics/rope.js';
 import { update, PHYSICS_DT as DT } from '../src/player/movement.js';
 import { G } from '../src/physics/gravity.js';
 
@@ -133,5 +133,49 @@ describe('Schwingen mit Einholen', () => {
 
   it('wer beim Schwingen einholt, kommt hoeher als ohne', () => {
     expect(highest(0.5)).toBeGreaterThan(highest(null) + 10);
+  });
+});
+
+describe('Schwung-Zug', () => {
+  const swingWith = (state, rope, seconds, accel) => {
+    let s = state;
+    const seen = [s];
+    for (let i = 0; i < Math.round(seconds / DT); i++) { s = update(s, STILL, DT, [], START, rope, accel); seen.push(s); }
+    return seen;
+  };
+
+  it('ohne Zug wird das Pendel nicht hoeher, mit Zug schon', () => {
+    const { rope, state } = pendulum(20, Math.PI / 4);
+    const top = (seen) => Math.max(...seen.slice(400).map((s) => s.y));
+    expect(top(swingWith(state, rope, 10, 0))).toBeLessThanOrEqual(state.y + 1e-6);
+    expect(top(swingWith(state, rope, 10, SWING_PUSH))).toBeGreaterThan(state.y + 2);
+  });
+
+  it('schneller als SWING_MAX_SPEED macht der Zug nicht', () => {
+    const rope = { x: 0, y: 1000, z: 0, length: 20 };
+    const s = swingPush({ x: 0, y: 980, z: 0, vx: SWING_MAX_SPEED, vy: 0, vz: 0 }, rope, DT);
+    expect(s.vx).toBe(SWING_MAX_SPEED);
+  });
+
+  it('wirkt nur gespannt unter dem Einhaengepunkt', () => {
+    const rope = { x: 0, y: 1000, z: 0, length: 20 };
+    const slack = { x: 0, y: 990, z: 0, vx: 5, vy: 0, vz: 0 };
+    expect(swingPush(slack, rope, DT)).toEqual(slack);
+    const above = { x: 0, y: 1020, z: 0, vx: 5, vy: 0, vz: 0 };
+    expect(swingPush(above, { ...rope, y: 1000, length: 20 }, DT)).toEqual(above);
+  });
+});
+
+describe('Sprung beim Loslassen', () => {
+  it('beim Steigen: Schub nach oben und in Flugrichtung', () => {
+    const s = releaseBoost({ x: 0, y: 0, z: 0, vx: 10, vy: 3, vz: 0 });
+    expect(s.vy).toBeCloseTo(3 + RELEASE_BOOST * 0.8, 9);
+    expect(s.vx).toBeCloseTo(10 + RELEASE_BOOST * 0.6, 9);
+    expect(s.vz).toBe(0);
+  });
+
+  it('beim Fallen: nichts', () => {
+    const s = { x: 0, y: 0, z: 0, vx: 10, vy: -3, vz: 0 };
+    expect(releaseBoost(s)).toEqual(s);
   });
 });

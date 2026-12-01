@@ -17,3 +17,4 @@ Gilt, wenn: `src/` oder `tests/` geändert wird.
 
 ## Learnings
 - Vitest mit Standard-Pool (forks/threads) liess ab 2026-12-01 jede Testdatei mit „Cannot read properties of undefined (reading 'config')“ scheitern, ohne Aenderung an Paketen, Node oder Code; Cache und Sandbox waren es nicht. Behoben mit `--pool=vmThreads` in `package.json`. Ursache unbekannt; taucht es mit anderem Pool wieder auf, dort weitersuchen.
+- Strahl gegen alle ~13 500 Gebaeude (`src/player/web.js`) kostete 38 ms: Hilfsobjekte je Quader. Ohne Zuteilungen und mit Vorfilter auf das Rechteck um die Strecke 0,5 ms. Schleifen ueber die ganze Stadt, die oft laufen, ohne Objekte je Durchlauf schreiben und vorher grob aussortieren (2026-12-01).

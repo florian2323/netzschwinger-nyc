@@ -1,10 +1,10 @@
 // Laufen, Fallen, Schwingen, Kollision und Neustart als reine Funktion. Kennt die Szene nicht, nur die Gebaeudedaten.
 // Zustand: { x, y, z, vx, vy, vz } mit y = Hoehe der Fuesse.
 // Eingabe: { forward, right } je -1..1, yaw = Blickrichtung (rad, 0 = Blick nach -z).
-// rope: { x, y, z, length } solange ein Faden haengt, sonst null.
+// rope: { x, y, z, length } solange ein Faden haengt, sonst null. swing: Schwung-Zug in m/s^2 (src/physics/rope.js), 0 = aus.
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
-import { constrain } from '../physics/rope.js';
+import { constrain, swingPush } from '../physics/rope.js';
 
 export const WALK_SPEED = 6; // m/s, Platzhalter fuers Spielgefuehl
 export const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
@@ -61,7 +61,7 @@ export function cushion(buildings, s, dt) {
   return { ...s, vx, vz };
 }
 
-export function update(state, input, dt, buildings, start, rope = null) {
+export function update(state, input, dt, buildings, start, rope = null, swing = 0) {
   const grounded = state.vy === 0 && Math.abs(state.y - supportHeight(buildings, state.x, state.z, state.y)) <= EPSILON;
   let { vx, vz } = state;
   if (grounded) {
@@ -79,6 +79,7 @@ export function update(state, input, dt, buildings, start, rope = null) {
   const fallen = gravityStep({ y: state.y, vy: state.vy }, dt);
   let next = { x: state.x + vx * dt, y: fallen.y, z: state.z + vz * dt, vx, vy: fallen.vy, vz };
   if (rope) next = constrain(next, rope);
+  if (rope && swing > 0) next = swingPush(next, rope, dt, swing); // Schwung-Zug in m/s^2, 0 = aus
   if (!grounded) next = cushion(buildings, next, dt);
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils

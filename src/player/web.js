@@ -7,11 +7,44 @@ export const MAX_WEB_DISTANCE = 300; // m
 export const POLE_SNAP = 0.1; // rad (etwa 6 Grad): so ungenau darf man auf einen Mast zielen
 export const WALL_OFFSET = 6; // m, der Drehpunkt liegt so weit vor einer getroffenen Wand (sonst zieht der Schwung in die Wand)
 
-export function findAnchor(origin, dir, buildings, maxDistance = MAX_WEB_DISTANCE, poles = []) {
+export function findAnchor(origin, dir, buildings, maxDistance = MAX_WEB_DISTANCE, poles = [], auto = false) {
+  if (auto) {
+    const best = autoPole(origin, dir, buildings, poles, maxDistance);
+    if (best) return best;
+  }
   const wall = firstHit(origin, dir, buildings, maxDistance);
   const pole = aimedPole(origin, dir, buildings, maxDistance, poles);
   if (pole && (!wall || pole.distance <= wall.distance + 1)) return pole;
   return wall;
+}
+
+// Automatischer Anker (wie in den grossen Spider-Man-Spielen): bester Mast im Blickkegel, bevorzugt vor einem und
+// deutlich hoeher, damit der Bogen nicht auf der Strasse endet. Man zielt nur grob. Ergebnis wie findAnchor oder null.
+export const AUTO_CONE = (35 * Math.PI) / 180; // rad um die Blickrichtung
+export const AUTO_MIN_RISE = 5; // m, so viel hoeher als das Auge muss der Mast mindestens haengen
+const AUTO_GOOD_RISE = 30; // m, hoeher bringt keinen Vorteil mehr
+const AUTO_FAR = 80; // m, weiter entfernte Masten werden abgewertet
+const AUTO_CHECKS = 5; // so viele beste Kandidaten werden auf Verdeckung geprueft
+export function autoPole(origin, dir, buildings, poles, maxDistance = MAX_WEB_DISTANCE) {
+  const minCos = Math.cos(AUTO_CONE);
+  const found = [];
+  for (const p of poles) {
+    const dx = p.x - origin.x, dy = p.y - origin.y, dz = p.z - origin.z;
+    if (dy < AUTO_MIN_RISE) continue;
+    const d = Math.hypot(dx, dy, dz);
+    if (d > maxDistance) continue;
+    const cos = (dx * dir.x + dy * dir.y + dz * dir.z) / d;
+    if (cos < minCos) continue;
+    const score = cos + 0.5 * Math.min(dy / AUTO_GOOD_RISE, 1) - 0.3 * Math.max(0, (d - AUTO_FAR) / 100);
+    found.push({ p, d, score });
+  }
+  found.sort((a, b) => b.score - a.score);
+  for (const { p, d } of found.slice(0, AUTO_CHECKS)) {
+    const toPole = { x: (p.x - origin.x) / d, y: (p.y - origin.y) / d, z: (p.z - origin.z) / d };
+    const blocker = firstHit(origin, toPole, buildings, d);
+    if (!blocker || blocker.distance >= d - 0.5) return { x: p.x, y: p.y, z: p.z, distance: d, normal: { x: p.dx ?? 0, y: 0, z: p.dz ?? 0 }, pole: true, target: p };
+  }
+  return null;
 }
 
 // Drehpunkt fuers Seil: an Waenden um WALL_OFFSET nach aussen versetzt, an Masten und Daechern der Treffer selbst
@@ -22,7 +55,11 @@ export function pivot(hit) {
 
 function firstHit(origin, dir, buildings, maxDistance) {
   let best = null;
+  // Grob aussortieren: nur Quader, deren Grundflaeche das Rechteck um die Strecke beruehrt (spart die meisten Strahltests)
+  const ex = origin.x + dir.x * maxDistance, ez = origin.z + dir.z * maxDistance;
+  const x0 = Math.min(origin.x, ex), x1 = Math.max(origin.x, ex), z0 = Math.min(origin.z, ez), z1 = Math.max(origin.z, ez);
   for (const b of buildings) {
+    if (b.x + b.width / 2 < x0 || b.x - b.width / 2 > x1 || b.z + b.depth / 2 < z0 || b.z - b.depth / 2 > z1) continue;
     const hit = rayBox(origin, dir, b);
     if (hit !== null && hit.t <= maxDistance && (best === null || hit.t < best.t)) best = hit;
   }
@@ -52,23 +89,28 @@ function aimedPole(origin, dir, buildings, maxDistance, poles) {
 
 // Eintritt in den Quader (Slab-Verfahren): { t, normal } oder null bei Fehlschuss oder Start im Quader.
 function rayBox(o, d, b) {
-  const min = { x: b.x - b.width / 2, y: b.base ?? 0, z: b.z - b.depth / 2 };
-  const max = { x: b.x + b.width / 2, y: top(b), z: b.z + b.depth / 2 };
+  // Ohne Hilfsobjekte je Quader: bei 13 000 Gebaeuden je Strahl zaehlt jede Zuteilung
   let near = -Infinity;
   let far = Infinity;
-  let axis = null;
-  for (const k of ['x', 'y', 'z']) {
-    if (d[k] === 0) {
-      if (o[k] < min[k] || o[k] > max[k]) return null;
+  let axis = 0; // 0 = x, 1 = y, 2 = z
+  for (let k = 0; k < 3; k++) {
+    const ok = k === 0 ? o.x : k === 1 ? o.y : o.z;
+    const dk = k === 0 ? d.x : k === 1 ? d.y : d.z;
+    const lo = k === 0 ? b.x - b.width / 2 : k === 1 ? (b.base ?? 0) : b.z - b.depth / 2;
+    const hi = k === 0 ? b.x + b.width / 2 : k === 1 ? top(b) : b.z + b.depth / 2;
+    if (dk === 0) {
+      if (ok < lo || ok > hi) return null;
       continue;
     }
-    const t1 = (min[k] - o[k]) / d[k];
-    const t2 = (max[k] - o[k]) / d[k];
-    if (Math.min(t1, t2) > near) { near = Math.min(t1, t2); axis = k; }
-    far = Math.min(far, Math.max(t1, t2));
+    const t1 = (lo - ok) / dk;
+    const t2 = (hi - ok) / dk;
+    const enter = t1 < t2 ? t1 : t2;
+    const exit = t1 < t2 ? t2 : t1;
+    if (enter > near) { near = enter; axis = k; }
+    if (exit < far) far = exit;
+    if (near > far || far < 0) return null;
   }
-  if (near > far || far < 0 || near < 0) return null;
-  const normal = { x: 0, y: 0, z: 0 };
-  normal[axis] = d[axis] > 0 ? -1 : 1;
-  return { t: near, normal };
+  if (near < 0) return null;
+  const s = (axis === 0 ? d.x : axis === 1 ? d.y : d.z) > 0 ? -1 : 1;
+  return { t: near, normal: { x: axis === 0 ? s : 0, y: axis === 1 ? s : 0, z: axis === 2 ? s : 0 } };
 }

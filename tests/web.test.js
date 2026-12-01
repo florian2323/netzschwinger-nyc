@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
-import { findAnchor, pivot, WALL_OFFSET } from '../src/player/web.js';
+import { findAnchor, autoPole, pivot, WALL_OFFSET } from '../src/player/web.js';
 
 const norm = (x, y, z) => { const l = Math.hypot(x, y, z); return { x: x / l, y: y / l, z: z / l }; };
 const NORTH = norm(0, 0, -1);
@@ -66,5 +66,35 @@ describe('Masten und Drehpunkt', () => {
     expect(pivot(wall).z).toBeCloseTo(-55 + WALL_OFFSET, 6);
     const roof = findAnchor({ x: 0, y: 300, z: -80 }, norm(0, -1, 0), buildings);
     expect(pivot(roof)).toEqual({ x: roof.x, y: roof.y, z: roof.z });
+  });
+});
+
+describe('Automatischer Anker', () => {
+  // Zwischen esb-3 (Nordseite z = -20) und m12 (Suedseite z = -55) ist frei; Blick nach Osten (+x)
+  const eye = { x: -20, y: 100, z: -37 };
+  const EAST = norm(1, 0, 0);
+
+  it('nimmt den hoeheren Mast im Blickkegel, nicht den genau anvisierten tieferen', () => {
+    const low = { x: 0, y: 103, z: -37, dx: 0, dz: 1 };
+    const high = { x: 30, y: 125, z: -40, dx: 0, dz: 1 }; // 27 Grad ueber dem Blick
+    expect(autoPole(eye, EAST, buildings, [low, high]).target).toBe(high);
+  });
+
+  it('ignoriert Masten hinter einem, unter einem oder zu weit seitlich', () => {
+    const behind = { x: -40, y: 130, z: -37 };
+    const below = { x: 10, y: 90, z: -37 };
+    const side = { x: -15, y: 130, z: -37 }; // fast senkrecht ueber einem: ausserhalb von 35 Grad
+    expect(autoPole(eye, EAST, buildings, [behind, below, side])).toBeNull();
+  });
+
+  it('verdeckter Mast zaehlt nicht', () => {
+    const hidden = { x: 0, y: 130, z: -90 }; // in m12 dahinter
+    expect(autoPole({ x: 0, y: 120, z: -40 }, norm(0, 0.3, -1), buildings, [hidden])).toBeNull();
+  });
+
+  it('findAnchor mit auto: Mast vor Wand, ohne passenden Mast normaler Treffer', () => {
+    const high = { x: 30, y: 125, z: -40, dx: 0, dz: 1 }; // 27 Grad ueber dem Blick
+    expect(findAnchor(eye, EAST, buildings, 300, [high], true).pole).toBe(true);
+    expect(findAnchor({ x: 0, y: 150, z: -40 }, NORTH, buildings, 300, [], true).z).toBeCloseTo(-55, 6);
   });
 });
