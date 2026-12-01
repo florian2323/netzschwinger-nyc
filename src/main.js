@@ -158,9 +158,9 @@ const FOLLOW_BACK = 8; // m hinter dem Bot
 const FOLLOW_UP = 3; // m ueber ihm
 const followDir = new THREE.Vector3(1, 0, 0);
 
-function drawBot() {
+function drawBot(state) {
   if (!ghost) return;
-  const { state, rope: r } = ghost.bot;
+  const r = ghost.bot.rope;
   poseFigure(botBody, state, r && r.hit);
   const now = performance.now();
   if (now - hudAt > 250) {
@@ -210,6 +210,16 @@ renderer.setAnimationLoop((now) => {
   measure(frame);
 });
 
+// Gezeichnet wird zwischen den letzten beiden Physikschritten, passend zum Zeitpunkt des Bildes: Je Bild fallen mal 1, mal 2,
+// mal 3 Schritte an, ohne Zwischenstellung sprang die Figur ungleichmaessig weiter (Florian: das Bild ruckelt)
+let prevPlayer = null;
+let prevBot = null;
+const TELEPORT = 20; // m: weiter auseinander (Neustart) wird nicht dazwischen gezeichnet
+function between(a, b, t) {
+  if (!a || Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) > TELEPORT) return b;
+  return { ...b, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t };
+}
+
 function frame() {
   pending += Math.min(clock.getDelta(), MAX_DT);
   const input = readInput();
@@ -219,15 +229,18 @@ function frame() {
       ({ state: player, rope } = reel(player, rope, f));
       reelLeft /= f;
     }
-    if (ghost) ghost.step(PHYSICS_DT);
+    prevPlayer = player;
+    if (ghost) { prevBot = ghost.bot.state; ghost.step(PHYSICS_DT); }
     if (!watching) { // beim Zuschauen wartet die eigene Figur
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
     }
     pending -= PHYSICS_DT;
   }
-  if (!watching) camera.position.set(player.x, player.y + EYE_HEIGHT, player.z);
-  drawBot();
+  const t = pending / PHYSICS_DT; // Anteil bis zum naechsten Schritt
+  const shown = between(prevPlayer, player, t);
+  if (!watching) camera.position.set(shown.x, shown.y + EYE_HEIGHT, shown.z);
+  drawBot(ghost && between(prevBot, ghost.bot.state, t));
   sky.position.copy(camera.position);
   if (followSun(sun, camera.position)) renderer.shadowMap.needsUpdate = true;
   const pixelAngle = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / renderer.domElement.height;
