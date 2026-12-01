@@ -5,7 +5,7 @@ import { top } from './movement.js';
 
 export const MAX_WEB_DISTANCE = 300; // m
 export const POLE_SNAP = 0.1; // rad (etwa 6 Grad): so ungenau darf man auf einen Mast zielen
-export const WALL_OFFSET = 4; // m, der Drehpunkt liegt so weit vor einer getroffenen Wand (sonst zieht der Schwung in die Wand)
+export const WALL_OFFSET = 6; // m, der Drehpunkt liegt so weit vor einer getroffenen Wand (sonst zieht der Schwung in die Wand)
 
 export function findAnchor(origin, dir, buildings, maxDistance = MAX_WEB_DISTANCE, poles = []) {
   const wall = firstHit(origin, dir, buildings, maxDistance);

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { top } from '../player/movement.js';
 
-export const POLE_LENGTH = 4; // m
+export const POLE_LENGTH = 7; // m
 const THICKNESS = 0.7; // m, dick genug, dass man die Masten von weitem sieht
 const SPACING = 30; // m, Abstand entlang der Fassade
 const MIN_WIDTH = 8; // m, schmalere Fassaden bekommen keinen Mast

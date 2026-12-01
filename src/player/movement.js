@@ -10,7 +10,7 @@ export const WALK_SPEED = 6; // m/s, Platzhalter fuers Spielgefuehl
 export const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
 export const HEAD = 1.9; // m, Koerperhoehe: das Auge (1,8 m, src/main.js) liegt darunter, so bleibt die Kamera draussen
 const EPSILON = 0.01; // m, Toleranz beim Stehen auf einem Dach
-export const PUSH_OFF = 4; // m/s, so schnell stoesst man sich in der Luft von einer Wand ab
+export const PUSH_OFF = 8; // m/s, so schnell stoesst man sich in der Luft von einer Wand ab
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
 export const top = (b) => (b.base ?? 0) + b.height;
