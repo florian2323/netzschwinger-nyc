@@ -18,12 +18,13 @@ export function findAnchor(origin, dir, buildings, maxDistance = MAX_WEB_DISTANC
   return wall;
 }
 
-// Automatischer Anker (wie in den grossen Spider-Man-Spielen): bester Mast im Blickkegel, bevorzugt vor einem und
-// deutlich hoeher, damit der Bogen nicht auf der Strasse endet. Man zielt nur grob. Ergebnis wie findAnchor oder null.
+// Automatischer Anker (wie in den grossen Spider-Man-Spielen): bester Mast im Blickkegel. Genau anvisiert (POLE_SNAP)
+// gewinnt immer; sonst zaehlen Naehe zum Fadenkreuz, Bodenfreiheit (tiefster Punkt des Bogens = Masthoehe - Seillaenge)
+// und Entfernung (Florian: weit entfernte Masten wurden gewaehlt, obwohl ein naeherer anvisiert war; langes Seil = Strasse).
 export const AUTO_CONE = (35 * Math.PI) / 180; // rad um die Blickrichtung
 export const AUTO_MIN_RISE = 5; // m, so viel hoeher als das Auge muss der Mast mindestens haengen
-const AUTO_GOOD_RISE = 30; // m, hoeher bringt keinen Vorteil mehr
-const AUTO_FAR = 80; // m, weiter entfernte Masten werden abgewertet
+export const AUTO_MAX_DISTANCE = 150; // m, weiter weg sucht der automatische Anker nicht
+const AUTO_GOOD_CLEARANCE = 30; // m Bodenfreiheit, mehr bringt keinen Vorteil
 const AUTO_CHECKS = 5; // so viele beste Kandidaten werden auf Verdeckung geprueft
 export function autoPole(origin, dir, buildings, poles, maxDistance = MAX_WEB_DISTANCE) {
   const minCos = Math.cos(AUTO_CONE);
@@ -32,10 +33,12 @@ export function autoPole(origin, dir, buildings, poles, maxDistance = MAX_WEB_DI
     const dx = p.x - origin.x, dy = p.y - origin.y, dz = p.z - origin.z;
     if (dy < AUTO_MIN_RISE) continue;
     const d = Math.hypot(dx, dy, dz);
-    if (d > maxDistance) continue;
+    if (d > Math.min(maxDistance, AUTO_MAX_DISTANCE)) continue;
     const cos = (dx * dir.x + dy * dir.y + dz * dir.z) / d;
     if (cos < minCos) continue;
-    const score = cos + 0.5 * Math.min(dy / AUTO_GOOD_RISE, 1) - 0.3 * Math.max(0, (d - AUTO_FAR) / 100);
+    const angle = Math.acos(Math.min(1, cos));
+    const clearance = Math.max(-1, Math.min((p.y - d) / AUTO_GOOD_CLEARANCE, 1));
+    const score = (angle < POLE_SNAP ? 10 : 0) - angle / AUTO_CONE + 0.6 * clearance - 0.5 * (d / AUTO_MAX_DISTANCE);
     found.push({ p, d, score });
   }
   found.sort((a, b) => b.score - a.score);

@@ -74,10 +74,20 @@ describe('Automatischer Anker', () => {
   const eye = { x: -20, y: 100, z: -37 };
   const EAST = norm(1, 0, 0);
 
-  it('nimmt den hoeheren Mast im Blickkegel, nicht den genau anvisierten tieferen', () => {
-    const low = { x: 0, y: 103, z: -37, dx: 0, dz: 1 };
-    const high = { x: 30, y: 125, z: -40, dx: 0, dz: 1 }; // 27 Grad ueber dem Blick
-    expect(autoPole(eye, EAST, buildings, [low, high]).target).toBe(high);
+  it('genau anvisiert gewinnt, auch wenn ein anderer hoeher haengt', () => {
+    const near = { x: 0, y: 110, z: -37, dx: 0, dz: 1 };
+    const high = { x: 60, y: 140, z: -40, dx: 0, dz: 1 }; // im Kegel, hoeher und weiter weg
+    expect(autoPole(eye, norm(20, 10, 0), buildings, [near, high]).target).toBe(near);
+  });
+
+  it('nichts genau anvisiert: der naehere Mast schlaegt den weit entfernten', () => {
+    const near = { x: 10, y: 118, z: -40, dx: 0, dz: 1 }; // 35 m, 31 Grad
+    const far = { x: 100, y: 160, z: -40, dx: 0, dz: 1 }; // 134 m, 27 Grad: frueher gewaehlt
+    expect(autoPole(eye, EAST, buildings, [near, far]).target).toBe(near);
+  });
+
+  it('weiter als AUTO_MAX_DISTANCE: kein automatischer Anker', () => {
+    expect(autoPole(eye, EAST, buildings, [{ x: 160, y: 140, z: -37, dx: 0, dz: 1 }])).toBeNull();
   });
 
   it('ignoriert Masten hinter einem, unter einem oder zu weit seitlich', () => {
