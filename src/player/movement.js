@@ -89,7 +89,7 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
     next = { ...next, y: state.y, vx: vx * k, vy: EDGE_JUMP_UP, vz: vz * k };
   }
   if (rope) next = constrain(next, rope);
-  if (rope && swing > 0) next = swingPush(next, rope, dt, swing); // Schwung-Zug in m/s^2, 0 = aus
+  if (rope && swing > 0) next = swingPush(next, rope, dt, swing, undefined, gravity); // Schwung-Zug in m/s^2, 0 = aus
   if (!grounded) next = cushion(buildings, next, dt);
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils

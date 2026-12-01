@@ -1,3 +1,4 @@
+import { G } from './gravity.js';
 // Faden als Seil: haelt die Laenge nur auf Zug. Reine Funktion, kennt die Szene nicht.
 // state: { x, y, z, vx, vy, vz }, rope: { x, y, z, length } (Einhaengepunkt und Laenge in m).
 export function constrain(state, rope) {
@@ -49,14 +50,17 @@ export function reel(state, rope, factor) {
 
 // Schwung-Zug (Spiele-Trick, wie in den grossen Spider-Man-Spielen): Haengt man gespannt unter dem Einhaengepunkt,
 // schiebt eine unsichtbare Kraft entlang der Flugbahn. Sonst gaebe ein Pendel nur die Fallhoehe zurueck, unten wird es
-// immer langsamer. accel in m/s^2, oberhalb von maxSpeed wirkt sie nicht mehr.
+// immer langsamer. accel in m/s^2, oberhalb von maxSpeed wirkt sie nicht mehr. Sie fuellt nur auf, bis der Schwung hoechstens
+// SWING_HEADROOM ueber den Einhaengepunkt traegt: sonst schoss man an langen Seilen weit darueber hinaus (Mondspruenge, gemessen bis 83 m).
 export const SWING_PUSH = 4; // m/s^2
 export const SWING_MAX_SPEED = 40; // m/s
+export const SWING_HEADROOM = 5; // m
 const TAUT = 0.05; // m: so nah an der Seillaenge gilt das Seil als gespannt
-export function swingPush(state, rope, dt, accel = SWING_PUSH, maxSpeed = SWING_MAX_SPEED) {
+export function swingPush(state, rope, dt, accel = SWING_PUSH, maxSpeed = SWING_MAX_SPEED, g = G) {
   const dist = Math.hypot(state.x - rope.x, state.y - rope.y, state.z - rope.z);
   const speed = Math.hypot(state.vx, state.vy, state.vz);
   if (accel <= 0 || state.y >= rope.y || dist < rope.length - TAUT || speed === 0 || speed >= maxSpeed) return state;
+  if (state.y + (speed * speed) / (2 * g) >= rope.y + SWING_HEADROOM) return state; // Schwung reicht schon bis ueber den Punkt
   const f = Math.min(speed + accel * dt, maxSpeed) / speed;
   return { ...state, vx: state.vx * f, vy: state.vy * f, vz: state.vz * f };
 }
