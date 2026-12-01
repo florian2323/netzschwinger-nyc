@@ -11,7 +11,8 @@ import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { update, PHYSICS_DT } from './player/movement.js';
-import { findAnchor } from './player/web.js';
+import { findAnchor, pivot, MAX_WEB_DISTANCE } from './player/web.js';
+import { polePositions, createPoles } from './world/poles.js';
 import { reel } from './physics/rope.js';
 
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
@@ -36,10 +37,12 @@ camera.lookAt(250, START.y, 250); // waagerecht Richtung Stadt
 let player = { ...START };
 let rope = null; // haengender Faden { x, y, z, length } oder null; length gemessen ab den Fuessen
 
+const poles = polePositions(buildings, near);
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
-  const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings);
-  rope = hit && { x: hit.x, y: hit.y, z: hit.z, length: Math.hypot(hit.x - player.x, hit.y - player.y, hit.z - player.z) };
+  const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles);
+  const p = hit && pivot(hit); // Drehpunkt; gezeichnet wird der Faden bis zum Treffer (hit)
+  rope = hit && { ...p, hit, pole: hit.pole, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) };
   reelLeft = 1;
   return rope;
 }
@@ -73,6 +76,7 @@ city.castShadow = true;
 city.receiveShadow = true;
 scene.add(city);
 scene.add(createLamps(buildings, GROUND_SIZE)); // Strassenlampen
+scene.add(createPoles(poles)); // Masten an den Nordfassaden
 
 const web = new THREE.Line(
   new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
@@ -87,7 +91,7 @@ function drawWeb() {
   if (!rope) return;
   const pos = web.geometry.attributes.position;
   pos.setXYZ(0, camera.position.x, camera.position.y - HAND_BELOW_EYE, camera.position.z);
-  pos.setXYZ(1, rope.x, rope.y, rope.z);
+  pos.setXYZ(1, rope.hit.x, rope.hit.y, rope.hit.z);
   pos.needsUpdate = true;
 }
 

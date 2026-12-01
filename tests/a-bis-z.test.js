@@ -4,14 +4,14 @@
 import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
 import { update, PHYSICS_DT as DT, top, RADIUS } from '../src/player/movement.js';
-import { findAnchor } from '../src/player/web.js';
+import { findAnchor, pivot } from '../src/player/web.js';
 
 const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 };
 const EYE_HEIGHT = 1.8;
 const WALK_LEFT = { forward: 0, right: -1, yaw: 0 }; // nach -x
 const STILL = { forward: 0, right: 0, yaw: 0 };
-const AIM = { yawDeg: 20, pitchDeg: 25 }; // zurueck und etwas hoch zur Fassade des Turms
-const SHOOT_AFTER = 2.75; // s im freien Fall
+const AIM = { yawDeg: 30, pitchDeg: 35 }; // zurueck und hoch zur Fassade des Turms
+const SHOOT_AFTER = 2.25; // s im freien Fall
 const RELEASE_AFTER = 1.2; // s am Faden
 
 const roofUnder = (s) => buildings.find((b) => Math.abs(s.x - b.x) <= b.width / 2 + RADIUS
@@ -29,7 +29,8 @@ function play(useRope = true) {
   const pitch = (AIM.pitchDeg * Math.PI) / 180;
   const dir = { x: Math.cos(pitch) * Math.cos(yaw), y: Math.sin(pitch), z: Math.cos(pitch) * Math.sin(yaw) };
   const hit = findAnchor({ x: s.x, y: s.y + EYE_HEIGHT, z: s.z }, dir, buildings);
-  const rope = useRope && hit && { ...hit, length: Math.hypot(hit.x - s.x, hit.y - s.y, hit.z - s.z) };
+  const p = hit && pivot(hit); // wie im Spiel: Drehpunkt vor der Wand
+  const rope = useRope && hit && { ...p, length: Math.hypot(p.x - s.x, p.y - s.y, p.z - s.z) };
   for (let i = 0; i < Math.round(RELEASE_AFTER / DT); i++) tick(STILL, rope);
 
   while (s.vy !== 0) tick(STILL); // fliegen bis zur Landung

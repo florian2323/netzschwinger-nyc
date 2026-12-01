@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
-import { update, supportHeight, blocked, WALK_SPEED, RADIUS } from '../src/player/movement.js';
+import { update, supportHeight, blocked, WALK_SPEED, RADIUS, PUSH_OFF } from '../src/player/movement.js';
 
 const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 };
 const STILL = { forward: 0, right: 0, yaw: 0 };
@@ -97,5 +97,14 @@ describe('Kollision', () => {
     expect(blocked(buildings, 0, 0, 350)).toBe(true);
     expect(blocked(buildings, 0, 0, 381)).toBe(false);
     expect(blocked(buildings, 70, 0, 100)).toBe(false);
+  });
+});
+
+describe('Abstossen', () => {
+  it('in der Luft gegen eine Wand: man stoesst sich ab, statt zu kleben', () => {
+    // esb-4 reicht bis x = 10; die Figur fliegt in der Luft mit 8 m/s nach -x darauf zu
+    const s = update({ x: 10 + RADIUS + 0.01, y: 350, z: 0, vx: -8, vy: 0, vz: 0 }, STILL, DT, buildings, START);
+    expect(s.vx).toBe(PUSH_OFF);
+    expect(s.x).toBeGreaterThanOrEqual(10 + RADIUS);
   });
 });

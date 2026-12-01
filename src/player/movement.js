@@ -10,6 +10,7 @@ export const WALK_SPEED = 6; // m/s, Platzhalter fuers Spielgefuehl
 export const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
 export const HEAD = 1.9; // m, Koerperhoehe: das Auge (1,8 m, src/main.js) liegt darunter, so bleibt die Kamera draussen
 const EPSILON = 0.01; // m, Toleranz beim Stehen auf einem Dach
+export const PUSH_OFF = 4; // m/s, so schnell stoesst man sich in der Luft von einer Wand ab
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
 export const top = (b) => (b.base ?? 0) + b.height;
@@ -54,9 +55,11 @@ export function update(state, input, dt, buildings, start, rope = null) {
     next = { ...next, y: state.y, vy: 0 };
   }
 
-  // Waende: je Achse einzeln pruefen, so gleitet man an einer Wand entlang, statt haengen zu bleiben
-  if (blocked(buildings, next.x, state.z, state.y)) next = { ...next, x: state.x, vx: 0 };
-  if (blocked(buildings, next.x, next.z, state.y)) next = { ...next, z: state.z, vz: 0 };
+  // Waende: je Achse einzeln pruefen, so gleitet man an einer Wand entlang, statt haengen zu bleiben.
+  // In der Luft stoesst man sich ab, statt an der Wand zu kleben (wie in Spider-Man 2 von 2004)
+  const away = (v) => (grounded ? 0 : -Math.sign(v) * PUSH_OFF);
+  if (blocked(buildings, next.x, state.z, state.y)) next = { ...next, x: state.x, vx: away(next.vx) };
+  if (blocked(buildings, next.x, next.z, state.y)) next = { ...next, z: state.z, vz: away(next.vz) };
 
   const support = supportHeight(buildings, next.x, next.z, state.y);
   if (next.y <= support) {
