@@ -7,11 +7,12 @@ export const TILE_SIZE = 250; // m
 export const TILE_RANGE = 4; // Kacheln -4..4 in x und z, also 9 x 9 (2250 m)
 
 // Boden des Spiels (Rechteck in Spielkoordinaten): Midtown, nach Westen ueber den Hudson River (anderes Ufer bei x = -3300 bis -1740), nach Osten ueber den East River (Lower East Side reicht bis x = 2600),
-// nach Norden bis in den Central Park (Suedrand bei z = -2050, 59th Street), nach Sueden bis zur Suedspitze (Battery bei z = 5670).
-export const GROUND = { minX: -3200, maxX: 3300, minZ: -2700, maxZ: 5800 };
-// Luftbild in Kacheln (je Bild hoechstens 4096 Pixel, sonst wird es zu grob): data/ortho/<name>.jpg und .json, etwa 1,0 bis 1,4 m je Pixel
-const ORTHO_COLS = 2;
-const ORTHO_ROWS = 3;
+// nach Norden bis in den Central Park (Suedrand bei z = -2050, 59th Street), nach Sueden in den Hafen (Battery bei z = 5670, Governors Island 6600 bis 7700, Freiheitsstatue bei -1140 / 8160).
+export const GROUND = { minX: -3200, maxX: 3300, minZ: -2700, maxZ: 8600 };
+// Luftbild in Kacheln: data/ortho/<name>.jpg und .json. Aufloesung je Kachel nach Bebauung (scripts/ortho-fetch.mjs):
+// scharf, wo viele Daecher sind, grob ueber Wasser (spart Grafikspeicher)
+const ORTHO_COLS = 3;
+const ORTHO_ROWS = 4;
 export const ORTHO_TILES = [];
 for (let r = 0; r < ORTHO_ROWS; r++) {
   for (let c = 0; c < ORTHO_COLS; c++) {

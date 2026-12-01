@@ -37,19 +37,23 @@ async function fetchOnce(url, query) {
 }
 
 export async function fetchTile(name) {
-  const query = tileQuery(name);
+  const { json, server } = await overpass(tileQuery(name), `Kachel ${name}`);
+  return { tile: name, fetched: new Date().toISOString().slice(0, 10), server, osm_base: json.osm3s?.timestamp_osm_base, elements: json.elements };
+}
+
+// Overpass-Abfrage mit Serverwechsel und Wiederholung (auch fuer scripts/bridges-fetch.mjs)
+export async function overpass(query, what) {
   for (let round = 1; round <= ROUNDS; round++) {
-    for (const url of SERVERS) {
+    for (const server of SERVERS) {
       try {
-        const json = await fetchOnce(url, query);
-        return { tile: name, fetched: new Date().toISOString().slice(0, 10), server: url, osm_base: json.osm3s?.timestamp_osm_base, elements: json.elements };
+        return { json: await fetchOnce(server, query), server };
       } catch (e) {
-        console.log(`  ${new URL(url).host}: ${e.message}`);
+        console.log(`  ${new URL(server).host}: ${e.message}`);
       }
     }
     if (round < ROUNDS) await new Promise((r) => setTimeout(r, PAUSE_MS));
   }
-  throw new Error(`Kachel ${name}: kein Server hat geantwortet`);
+  throw new Error(`${what}: kein Server hat geantwortet`);
 }
 
 async function saveTile(name) {

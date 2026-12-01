@@ -2,7 +2,7 @@
 
 Gilt, wenn: Gebäude einer Kachel aus OpenStreetMap ins Spiel kommen oder neu geladen werden.
 
-Seit 2026-11-30 ist NYC Open Data die Hauptquelle (`npm run nyc`: holen, umrechnen, prüfen; Regeln oben in `scripts/nyc-convert.mjs`). Aus OSM kommt nur noch das Empire State Building (Kachel 0_0, mit Stufen und Antenne). Dächer und Boden zeigen ein Luftbild (`npm run ortho`, `src/world/ortho.js`). Die Grenzen des Spielfelds stehen nur in `GROUND` in `scripts/osm-geo.mjs`; zum Erweitern dort ändern (und die Luftbild-Streifen `ORTHO_TILES` daneben), dann `npm run nyc` und `npm run ortho`.
+Seit 2026-11-30 ist NYC Open Data die Hauptquelle (`npm run nyc`: holen, umrechnen, prüfen; Regeln oben in `scripts/nyc-convert.mjs`). Aus OSM kommt nur noch das Empire State Building (Kachel 0_0, mit Stufen und Antenne). Dächer und Boden zeigen ein Luftbild (`npm run ortho`, `src/world/ortho.js`). Brücken: `npm run bridges` (Türme und Widerlager aus OSM als Quader, Fahrbahn und Seile nur Grafik; Regeln oben in `scripts/bridges-convert.mjs`). Die Grenzen des Spielfelds stehen nur in `GROUND` in `scripts/osm-geo.mjs`; zum Erweitern dort ändern (und die Luftbild-Streifen `ORTHO_TILES` daneben), dann `npm run nyc` und `npm run ortho`.
 
 ## Eingabe
 Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das Empire State Building). `--alle` für alle fehlenden Kacheln.
@@ -36,3 +36,5 @@ Kachelname `i_k` mit i, k von -2 bis 2 (Mitte bei i · 250 m, k · 250 m um das 
 - Ein Luftbild hat höchstens 4096 Pixel je Seite; für ein größeres Feld in Kacheln teilen (`ORTHO_TILES`), sonst wird es gröber als etwa 1,5 m je Pixel.
 - Der Luftbild-Dienst passt den angefragten Ausschnitt still an das Seitenverhältnis des Bildes an (in Grad, nicht in Metern): Gebäude standen am Rand bis einige hundert Meter neben ihrem Bild, am East River im Wasser. Darum mit `f=json` abrufen und den gelieferten Ausschnitt speichern (2026-12-01).
 - Nur Manhattan (BIN 1...): Brooklyn, Queens und New Jersey bleiben flach im Luftbild, die Flüsse wirken breit, die Datenmenge bleibt klein.
+- Overpass `out tags geom` lässt die Mitglieder von Relationen weg (Manhattan Bridge ist eine Relation): für Umrisse aus Relationen `out geom` (2026-12-01).
+- Brückentürme stehen in OSM als `bridge:support=pylon` mit `height`, Widerlager als `abutment`: so liegen sie genau aufs Luftbild, ohne Schätzung.

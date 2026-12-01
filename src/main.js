@@ -1,7 +1,8 @@
 // Einstieg: Szene mit Boden, Licht und Gebaeuden aus OSM; man startet oben auf dem Empire State Building.
 import * as THREE from 'three';
 import { createBuildings, updateDetail, detailDistance } from './world/buildings.js';
-import { buildings, startPoint, GROUND } from './world/city.js';
+import { buildings, bridges, startPoint, GROUND } from './world/city.js';
+import { createBridges } from './world/bridges.js';
 import { createSky, followSun } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
@@ -106,6 +107,7 @@ scene.add(city);
 const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: alles im vollen Material, zum Vergleichen
 scene.add(createLamps(buildings, GROUND)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
+scene.add(createBridges(bridges)); // Fahrbahnen und Tragseile der East-River-Bruecken
 
 // Faden als duenner Zylinder (Linien lassen sich in WebGL nicht dicker zeichnen): Hoehe 1 entlang y, je Bild gestreckt und gedreht
 const WEB_RADIUS = 0.06; // m am Ziel (Florian: besser sichtbar)

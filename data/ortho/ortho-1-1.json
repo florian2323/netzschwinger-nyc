@@ -1,9 +1,9 @@
 {
-  "north": 40.74717619225724,
-  "south": 40.71071431918619,
-  "west": -74.00221846539431,
-  "east": -73.95216892380616,
-  "width": 4096,
-  "height": 2984,
+  "north": 40.75196313909608,
+  "south": 40.72029400585021,
+  "west": -74.01337031332706,
+  "east": -73.97461649826519,
+  "width": 2560,
+  "height": 2092,
   "source": "NYS ITS Geospatial Services, Orthoimagery Latest"
 }
