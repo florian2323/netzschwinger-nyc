@@ -6,7 +6,7 @@ import { createBridges } from './world/bridges.js';
 import { createSky, followSun } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
-import { texturedGround, addRoofs, tileAt } from './world/ortho.js';
+import { texturedGround, addRoofs, tileAt, updateOrtho, sharpCount } from './world/ortho.js';
 import { addWindows } from './world/windows.js';
 import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
@@ -93,6 +93,7 @@ window.netzschwinger = {
   reel: reelOnce,
   watch: () => { watching = !!ghost; return watching; },
   release: () => release(),
+  sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
 };
 
 const { sky, sun } = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
@@ -255,6 +256,7 @@ function frame() {
   drawBot(ghost && between(prevBot, ghost.bot.state, t));
   sky.position.copy(camera.position);
   if (followSun(sun, camera.position)) renderer.shadowMap.needsUpdate = true;
+  updateOrtho(camera.position); // scharfe Luftbilder nur in der Naehe
   const pixelAngle = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / renderer.domElement.height;
   updateDetail(city, camera.position, FULL_DETAIL ? Infinity : detailDistance(pixelAngle));
   drawWeb();
