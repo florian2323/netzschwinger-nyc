@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { constrain, reel, MIN_LENGTH, swingPush, releaseBoost, SWING_PUSH, SWING_MAX_SPEED, SWING_HEADROOM, RELEASE_BOOST } from '../src/physics/rope.js';
+import { constrain, reel, MIN_LENGTH, swingPush, releaseBoost, SWING_PUSH, SWING_MAX_SPEED, SWING_HEADROOM, SWING_HEADROOM_SHARE, RELEASE_BOOST } from '../src/physics/rope.js';
 import { update, PHYSICS_DT as DT } from '../src/player/movement.js';
 import { G } from '../src/physics/gravity.js';
 
@@ -157,12 +157,13 @@ describe('Schwung-Zug', () => {
     expect(s.vx).toBe(SWING_MAX_SPEED);
   });
 
-  it('kein Mondsprung: an einem langen Seil traegt der Zug hoechstens SWING_HEADROOM ueber den Einhaengepunkt', () => {
+  it('kein Mondsprung: der Zug traegt hoechstens einen Teil der Seillaenge ueber den Einhaengepunkt', () => {
     // 88 m Seil wie im gemessenen Fall; frueher wuchs das Tempo bis 40 m/s und man flog bis 83 m ueber den Punkt
     const { rope, state } = pendulum(88, Math.PI / 6);
     const seen = swingWith(state, rope, 30, SWING_PUSH);
     const reach = Math.max(...seen.map((s) => s.y + (s.vx ** 2 + s.vy ** 2 + s.vz ** 2) / (2 * G)));
-    expect(reach).toBeLessThan(rope.y + SWING_HEADROOM + 0.5);
+    expect(reach).toBeLessThan(rope.y + SWING_HEADROOM_SHARE * 88 + 0.5); // gut 26 m statt bis zu 83 m
+    expect(reach).toBeGreaterThan(rope.y + SWING_HEADROOM); // relativ: langes Seil, mehr als die Mindesthoehe
   });
 
   it('wirkt nur gespannt unter dem Einhaengepunkt', () => {
