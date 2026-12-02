@@ -1,0 +1,5 @@
+[
+ { "id": "liberty-1", "x": -1144, "z": 8159, "width": 60, "depth": 60, "base": 0, "height": 7, "source": "estimate", "year": 1886, "use": "monument" },
+ { "id": "liberty-2", "x": -1144, "z": 8159, "width": 20, "depth": 20, "base": 7, "height": 40, "source": "estimate", "year": 1886, "use": "monument" },
+ { "id": "liberty-3", "x": -1144, "z": 8159, "width": 9, "depth": 9, "base": 47, "height": 33, "source": "estimate", "year": 1886, "use": "monument" }
+]

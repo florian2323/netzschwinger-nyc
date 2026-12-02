@@ -135,3 +135,49 @@ export function createOneWtc(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// Freiheitsstatue: Sternfort (elf Zacken), verjuengter Granitsockel, Figur aus Kupfer (gruen) mit Krone, erhobener Fackel
+// und Tafel. Die Quader (liberty-*) bleiben fuer die Physik und werden nicht gezeichnet.
+const COPPER = 0x5fa88f;
+const TORCH_TOP = 93; // m ueber dem Boden
+
+function star(points, outer, inner) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < points * 2; i++) {
+    const a = (i * Math.PI) / points;
+    const r = i % 2 ? inner : outer;
+    s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+  }
+  return s;
+}
+
+export function createLiberty(parts) {
+  const group = new THREE.Group();
+  const [fort, pedestal, core] = parts;
+  const stone = new THREE.MeshStandardMaterial({ color: 0xc9bfa8, roughness: 0.9 });
+  const copper = new THREE.MeshStandardMaterial({ color: COPPER, roughness: 0.6, metalness: 0.2 });
+  const flame = new THREE.MeshStandardMaterial({ color: 0xffd56a, emissive: 0xffb02e, emissiveIntensity: 1.2 });
+  const add = (mesh, y) => { mesh.position.set(fort.x, y, fort.z); group.add(mesh); return mesh; };
+  add(new THREE.Mesh(new THREE.ExtrudeGeometry(star(11, fort.width / 2, fort.width / 2.9), { depth: fort.height, bevelEnabled: false }).rotateX(-Math.PI / 2), stone), 0);
+  const ped = add(new THREE.Mesh(new THREE.CylinderGeometry((pedestal.width / Math.SQRT2) * 0.85, pedestal.width / Math.SQRT2, pedestal.height, 4), stone), pedestal.base + pedestal.height / 2);
+  ped.rotation.y = Math.PI / 4; // vier Seiten parallel zu den Quadern
+  const y0 = core.base;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.5, 28, 12), copper), y0 + 14); // Gewand
+  add(new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 12), copper), y0 + 30.5); // Kopf
+  for (let i = 0; i < 7; i++) { // Krone: sieben Strahlen
+    const a = -Math.PI / 2 + ((i - 3) * Math.PI) / 9;
+    const ray = add(new THREE.Mesh(new THREE.ConeGeometry(0.35, 3.2, 6), copper), y0 + 32.5);
+    ray.position.x += Math.cos(a) * 2.2;
+    ray.position.z += Math.sin(a) * 2.2;
+    ray.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9);
+  }
+  const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 14, 8), copper), y0 + 33); // erhobener rechter Arm
+  arm.position.x += 3.2;
+  arm.rotation.z = -0.15;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 0.8, 2.2, 8), copper), TORCH_TOP - 3.5).position.x += 4.3; // Fackel
+  add(new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 8), flame), TORCH_TOP - 1.5).position.x += 4.3; // Flamme
+  const tablet = add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 7, 4.5), copper), y0 + 20); // Tafel im linken Arm
+  tablet.position.x -= 4.2;
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}

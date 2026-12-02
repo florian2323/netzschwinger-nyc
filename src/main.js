@@ -4,7 +4,7 @@ import { createBuildings, updateDetail, detailDistance } from './world/buildings
 import { buildings, bridges, startPoint, GROUND, ESB_ID } from './world/city.js';
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
-import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, landmarkStyleFromUrl } from './world/landmarks.js';
+import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, createLiberty, landmarkStyleFromUrl } from './world/landmarks.js';
 import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
@@ -144,6 +144,9 @@ if (landmarkStyleFromUrl() === 'b') { // Wahrzeichen-Details, ?wahrzeichen=a: sc
   const wtcParts = buildings.filter((b) => b.id.startsWith('one-wtc-'));
   scene.add(createOneWtc(wtcParts));
   hideBlocks(city, buildings, oneWtcIds(wtcParts));
+  const libertyParts = buildings.filter((b) => b.id.startsWith('liberty-'));
+  scene.add(createLiberty(libertyParts));
+  hideBlocks(city, buildings, libertyParts.map((b) => b.id));
 }
 if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, Fachwerk, abends Lichter (?bruecke=a: schlicht)
   const details = createBridgeDetails(bridges, buildings.filter((b) => b.use === 'bridge'), lightFromUrl() === 'abend');

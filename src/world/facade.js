@@ -5,7 +5,8 @@ import * as THREE from 'three';
 
 const DEFAULT_FLOOR = 3.6; // m, wenn die Stockwerkzahl fehlt
 const NO_WINDOWS = 10000; // m Stockwerkhoehe: alles liegt im Erdgeschoss-Sockel, der keine Fenster hat (windows.js)
-const BRIDGE = 0xb8b0a0; // Brueckentuerme: heller Stein
+const BRIDGE = 0xb8b0a0; // Brueckentuerme und Denkmaeler: heller Stein
+const PLAIN = new Set(['bridge', 'monument']); // ohne Fenster, heller Stein
 const hash = (id) => { let h = 0; for (const c of id.replace(/-\d+$/, '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1000) / 1000; };
 const pick = (list, h) => list[Math.floor(h * list.length) % list.length];
 
@@ -51,9 +52,9 @@ function applyToMesh(mesh, list, style) {
   const facade = new Float32Array(list.length * 2);
   const color = new THREE.Color();
   list.forEach((b, i) => {
-    const [c, glass] = b.use === 'bridge' ? [BRIDGE, 0] : style.pick(b, hash(b.id));
+    const [c, glass] = PLAIN.has(b.use) ? [BRIDGE, 0] : style.pick(b, hash(b.id));
     mesh.setColorAt(i, color.set(c));
-    const floor = b.use === 'bridge' ? NO_WINDOWS : b.floors > 0 ? Math.min(6, Math.max(2.8, ((b.base ?? 0) + b.height) / b.floors)) : DEFAULT_FLOOR;
+    const floor = PLAIN.has(b.use) ? NO_WINDOWS : b.floors > 0 ? Math.min(6, Math.max(2.8, ((b.base ?? 0) + b.height) / b.floors)) : DEFAULT_FLOOR;
     facade.set([floor, glass], i * 2);
   });
   mesh.instanceColor.needsUpdate = true;

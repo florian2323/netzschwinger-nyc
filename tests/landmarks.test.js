@@ -50,3 +50,12 @@ describe('One World Trade Center', () => {
     expect(Math.max(...parts.map(top))).toBeCloseTo(429.3, 1);
   });
 });
+
+describe('Freiheitsstatue', () => {
+  it('ersetzt die NYC-Bloecke, Sockel und Figur sind Physik ohne Fenster bis 80 m', () => {
+    expect(buildings.some((b) => b.id.startsWith('nyc1000002'))).toBe(false);
+    const parts = buildings.filter((b) => b.id.startsWith('liberty-'));
+    expect(parts.every((p) => p.use === 'monument')).toBe(true);
+    expect(Math.max(...parts.map(top))).toBe(80);
+  });
+});
