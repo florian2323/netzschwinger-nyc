@@ -1,6 +1,7 @@
 // Figur des Netzschwingers (eigene Figur, keine geschuetzte): Kopf mit Visier, Rumpf, Arme, Beine aus einfachen Koerpern,
 // Muster als Canvas-Texturen. Acht Designs, je Bot eins (BOT_STYLES); ?figur=a..h setzt eins fuer alle.
 import * as THREE from 'three';
+import { normalizeAvatar } from '../game/avatar.js';
 
 // Designs: Grundfarbe, Musterfarbe, Musterart, Farbe von Haenden/Fuessen, Visier, Erkennungsfarbe
 const STYLES = {
@@ -14,6 +15,12 @@ const STYLES = {
   h: { base: '#ffd23f', mark: '#15181d', pattern: 'stripes', ends: '#15181d', visor: 0x15181d, tag: '#ffd23f' }, // Gelb mit schwarzen Streifen
 };
 export const BOT_STYLES = Object.keys(STYLES); // Bot i traegt BOT_STYLES[i % 8]
+// Bot-Design als fertiger Avatar (Task 36): gleicher Anzug, Standard-Gesicht und -Koerper
+export function botAvatar(key) {
+  const st = STYLES[key] ?? STYLES.a;
+  const visor = `#${st.visor.toString(16).padStart(6, '0')}`;
+  return normalizeAvatar({ suit: { base: st.base, mark: st.mark, pattern: st.pattern, ends: st.ends, visor } });
+}
 export const styleMark = (key) => (STYLES[key] ?? STYLES.a).tag; // Erkennungsfarbe (kraeftig, je Design anders): Faden und Zeile auf der Tafel
 
 export function figureStyleFromUrl() {
@@ -37,7 +44,7 @@ function patternTexture({ base, mark, pattern }) {
     }
   } else if (pattern === 'stripes') {
     for (let k = -128; k < 256; k += 44) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 128, 128); g.stroke(); }
-  } else {
+  } else if (pattern === 'hex') {
     g.lineWidth = 3;
     const r = 14;
     for (let row = 0; row < 7; row++) {
@@ -56,8 +63,10 @@ function patternTexture({ base, mark, pattern }) {
 }
 
 // Gruppe mit Fusspunkt im Ursprung, Blick nach +z, etwa 1,8 m gross. Haengt sie am Seil, zeigt der rechte Arm zum Faden.
-export function createFigure(key = 'a') {
-  const st = STYLES[key] ?? STYLES.a;
+// input: Bot-Design ('a' bis 'h') oder Avatar (avatar.js); Groesse und Statur skalieren die ganze Figur.
+export function createFigure(input = 'a') {
+  const avatar = typeof input === 'string' ? botAvatar(input) : normalizeAvatar(input);
+  const st = avatar.suit;
   const suit = new THREE.MeshStandardMaterial({ map: patternTexture(st), roughness: 0.55 });
   const ends = new THREE.MeshStandardMaterial({ color: st.ends, roughness: 0.5 });
   const visor = new THREE.MeshStandardMaterial({ color: st.visor, emissive: st.visor, emissiveIntensity: 0.6, metalness: 0.3, roughness: 0.2 });
@@ -83,6 +92,7 @@ export function createFigure(key = 'a') {
     return l;
   };
   g.userData = { armR: arm(-1), armL: arm(1), legR: leg(-1), legL: leg(1) };
+  g.scale.set(avatar.body.build, avatar.body.height, avatar.body.build);
   return g;
 }
 
