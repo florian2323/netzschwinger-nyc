@@ -27,7 +27,7 @@ describe('NYC Open Data', () => {
   });
 
   it('Fassadendaten: Baujahr, Nutzung und Stockwerke aus Umriss und PLUTO', () => {
-    const chrysler = buildings.find((b) => b.id.startsWith('nyc1036156')); // Chrysler Building (laut raw.json), 1930, Buero
+    const chrysler = JSON.parse(readFileSync('data/nyc/buildings.json', 'utf8')).find((b) => b.id.startsWith('nyc1036156')); // Chrysler Building (laut raw.json), 1930, Buero; im Spiel durch data/landmarks/chrysler.json ersetzt
     expect(chrysler.year).toBe(1930);
     expect(chrysler.use).toBe('office');
     expect(chrysler.floors).toBeGreaterThan(50);

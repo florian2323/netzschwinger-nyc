@@ -1,0 +1,10 @@
+[
+ { "id": "chrysler-1", "x": 583, "z": -731, "width": 50, "depth": 60, "base": 0, "height": 60, "source": "estimate", "year": 1930, "use": "office", "floors": 15 },
+ { "id": "chrysler-2", "x": 583, "z": -731, "width": 44, "depth": 44, "base": 60, "height": 40, "source": "estimate", "year": 1930, "use": "office", "floors": 10 },
+ { "id": "chrysler-3", "x": 583, "z": -731, "width": 32, "depth": 32, "base": 100, "height": 115, "source": "estimate", "year": 1930, "use": "office", "floors": 29 },
+ { "id": "chrysler-4", "x": 583, "z": -731, "width": 26, "depth": 26, "base": 215, "height": 27, "source": "estimate", "year": 1930, "use": "office", "floors": 7 },
+ { "id": "chrysler-5", "x": 583, "z": -731, "width": 22, "depth": 22, "base": 242, "height": 13, "source": "estimate", "year": 1930, "use": "office", "floors": 3 },
+ { "id": "chrysler-6", "x": 583, "z": -731, "width": 17, "depth": 17, "base": 255, "height": 11, "source": "estimate", "year": 1930, "use": "office", "floors": 3 },
+ { "id": "chrysler-7", "x": 583, "z": -731, "width": 12, "depth": 12, "base": 266, "height": 10, "source": "estimate", "year": 1930, "use": "office", "floors": 3 },
+ { "id": "chrysler-8", "x": 583, "z": -731, "width": 7, "depth": 7, "base": 276, "height": 6, "source": "estimate", "year": 1930, "use": "office", "floors": 2 }
+]

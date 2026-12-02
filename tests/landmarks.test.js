@@ -1,0 +1,24 @@
+// Wahrzeichen von Hand: ersetzen die Klotz-Bloecke aus NYC Open Data, Ziel liegt auf der obersten Stufe.
+import { describe, it, expect } from 'vitest';
+import { buildings, startPoint } from '../src/world/city.js';
+import { createGoals } from '../src/game/goals.js';
+import { top } from '../src/player/movement.js';
+
+describe('Chrysler Building', () => {
+  const parts = buildings.filter((b) => b.id.startsWith('chrysler-'));
+
+  it('Stufen statt Klotz: alte Bloecke weg, nach oben schmaler, bis 282 m', () => {
+    expect(buildings.some((b) => b.id.startsWith('nyc1036156'))).toBe(false);
+    expect(parts.length).toBe(8);
+    for (let i = 1; i < parts.length; i++) {
+      expect(parts[i].base).toBe(top(parts[i - 1]));
+      expect(parts[i].width).toBeLessThan(parts[i - 1].width);
+    }
+    expect(top(parts.at(-1))).toBe(282);
+  });
+
+  it('Ziel liegt auf der obersten Stufe', () => {
+    const goal = createGoals(buildings, startPoint()).find((g) => g.name === 'Chrysler Building');
+    expect(goal.y).toBe(282);
+  });
+});

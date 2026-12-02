@@ -4,6 +4,7 @@ import { createBuildings, updateDetail, detailDistance } from './world/buildings
 import { buildings, bridges, startPoint, GROUND } from './world/city.js';
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
+import { createChryslerCrown, landmarkStyleFromUrl } from './world/landmarks.js';
 import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
@@ -135,6 +136,7 @@ const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: 
 scene.add(createLamps(buildings, GROUND)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
 scene.add(createBridges(bridges)); // Fahrbahnen und Tragseile der East-River-Bruecken
+if (landmarkStyleFromUrl() === 'b') scene.add(createChryslerCrown(buildings.filter((b) => b.id.startsWith('chrysler-')))); // ?wahrzeichen=a: schlicht
 if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, Fachwerk, abends Lichter (?bruecke=a: schlicht)
   const details = createBridgeDetails(bridges, buildings.filter((b) => b.use === 'bridge'), lightFromUrl() === 'abend');
   scene.add(details.group);

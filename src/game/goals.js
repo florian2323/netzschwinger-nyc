@@ -13,7 +13,7 @@ const MIN_ROOF = 15; // m: nur Dachteile, auf denen der Kreis Platz hat (viele Q
 // Bekannte Gebaeude: Mitte des hoechsten Teils in Spielmetern (aus OSM-Lage per scripts/osm-geo.mjs toLocal, 2026-12-02)
 const LANDMARKS = [
   { name: 'One Vanderbilt', x: 280, z: -731 },
-  { name: 'Chrysler Building', x: 587, z: -749 },
+  { name: 'Chrysler Building', x: 583, z: -731 },
   { name: 'Bank of America Tower', x: -314, z: -733 },
   { name: 'Rockefeller Center', x: -136, z: -1286 },
   { name: '432 Park Avenue', x: 307, z: -1855 },

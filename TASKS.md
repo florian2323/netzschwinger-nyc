@@ -21,6 +21,8 @@ Letzte Vorlage: 2026-12-01
 
 - **2026-12-02, Task 35 Startmenü:** dunkle Tafel mitten über der laufenden Stadt (Bots schwingen schon im Hintergrund), Titel im Blau-Rot-Verlauf der Figur, roter Knopf „Spielen“, blauer Knopf „Avatar gestalten“. Grundsatz 7 (kräftig) und 11. Ohne Varianten; `?menu=aus` überspringt es. Screenshot: `docs/ansicht/35-menue.png`.
 
+- **2026-12-02, Task 30 Chrysler:** gewählt **b**: silberne Krone aus gestaffelten Bögen (abwechselnd silber und dunkel) mit Spitze bis 319 m, Schaft und Sockel als Stufen. Grundsatz 5 (Wahrzeichen schön) und 7. Schlicht (nur Stufen) über `?wahrzeichen=a`. Maße der Stufen geschätzt. Screenshots: `docs/ansicht/30-chrysler-a.png`, `30-chrysler-b.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -122,7 +124,7 @@ Florian (2026-12-01): „Die besonderen Aussichtspunkte sollen möglichst gut au
 
 - [x] **29. 🎨 Brücken hübscher:** (2026-12-02; Variante b gewählt, siehe Geschmacksentscheidungen; `src/world/bridge-details.js`, Test `tests/bridge-details.test.js`; die Physik der Brooklyn-Türme bleibt bei den alten Quadern, in den Bögen stößt man also unsichtbar an) Brooklyn Bridge mit den gotischen Doppelbögen in den Steintürmen; Geländer und Fachwerk unter der Fahrbahn; abends Lichter entlang der Tragseile.
   - Fertig, wenn: Screenshots der Varianten liegen vor, Florian hat gewählt, `npm run check` grün.
-- [ ] **30. 🎨 Chrysler Building:** Krone aus gestaffelten Bögen mit Spitze, silbern glänzend.
+- [x] **30. 🎨 Chrysler Building:** (2026-12-02; Stufen von Hand in `data/landmarks/chrysler.json` statt des 288-m-Klotzes aus NYC Open Data, auch für die Physik; Krone und Spitze als Grafik in `src/world/landmarks.js`; Ziel jetzt auf der obersten Stufe, 282 m; Test `tests/landmarks.test.js`) Krone aus gestaffelten Bögen mit Spitze, silbern glänzend.
   - Fertig, wenn: wie 29.
 - [ ] **31. 🎨 Empire State Building:** Antenne als echte Spitze, leuchtendes Dach (Stufen sind schon da).
   - Fertig, wenn: wie 29.
