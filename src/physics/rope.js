@@ -25,7 +25,20 @@ export function constrain(state, rope) {
 // Seil einholen (Florians Idee: je Tastendruck 5 % kuerzer). Wie beim Schaukeln mit Schwungholen: Der Drehimpuls um den
 // Einhaengepunkt bleibt erhalten, das Tempo quer zum Seil waechst also mit L_alt / L_neu, und man kommt dem Punkt naeher.
 export const MIN_LENGTH = 3; // m, kuerzer wird das Seil nicht
-export function reel(state, rope, factor) {
+// Obergrenze fuer alle Hilfen (Einholen, Schwung-Zug, Sprung beim Loslassen): Sie heben die erreichbare Hoehe nie ueber
+// HELP_CAP ueber dem Einhaengepunkt. Eigener Schwung bleibt echte Physik (Florian, Task 44: mit langem Seil und viel
+// Anschwung weit ueber das ESB hinaus; gemessen: Einholen brachte bis 190 m ueber den Anker).
+export const HELP_CAP = 20; // m
+const reach = (s, g = G) => s.y + (s.vx * s.vx + s.vy * s.vy + s.vz * s.vz) / (2 * g); // so hoch traegt das Tempo
+// Tempo so weit senken, dass after hoechstens bis limit traegt (aber nie unter das Tempo vor der Hilfe)
+function capReach(after, limit, g = G) {
+  const speed2 = after.vx * after.vx + after.vy * after.vy + after.vz * after.vz;
+  const allowed = 2 * g * (limit - after.y);
+  if (speed2 <= allowed || speed2 === 0) return after;
+  const f = Math.sqrt(Math.max(allowed, 0) / speed2);
+  return { ...after, vx: after.vx * f, vy: after.vy * f, vz: after.vz * f };
+}
+export function reel(state, rope, factor, g = G) {
   const length = Math.max(MIN_LENGTH, rope.length * factor);
   if (length >= rope.length) return { state, rope };
   const dx = state.x - rope.x;
@@ -40,11 +53,12 @@ export function reel(state, rope, factor) {
   const t = { x: state.vx - radial * n.x, y: state.vy - radial * n.y, z: state.vz - radial * n.z };
   return {
     rope: { ...rope, length },
-    state: {
+    // Drehimpuls erhalten, aber nicht hoeher tragen als vorher oder HELP_CAP ueber den Punkt
+    state: capReach({
       ...state,
       x: rope.x + n.x * length, y: rope.y + n.y * length, z: rope.z + n.z * length,
       vx: t.x * scale + keep * n.x, vy: t.y * scale + keep * n.y, vz: t.z * scale + keep * n.z,
-    },
+    }, Math.max(reach(state, g), rope.y + HELP_CAP), g),
   };
 }
 
@@ -61,21 +75,25 @@ export function swingPush(state, rope, dt, accel = SWING_PUSH, maxSpeed = SWING_
   const dist = Math.hypot(state.x - rope.x, state.y - rope.y, state.z - rope.z);
   const speed = Math.hypot(state.vx, state.vy, state.vz);
   if (accel <= 0 || state.y >= rope.y || dist < rope.length - TAUT || speed === 0 || speed >= maxSpeed) return state;
-  const headroom = Math.max(SWING_HEADROOM, SWING_HEADROOM_SHARE * rope.length);
+  const headroom = Math.min(Math.max(SWING_HEADROOM, SWING_HEADROOM_SHARE * rope.length), HELP_CAP);
   if (state.y + (speed * speed) / (2 * g) >= rope.y + headroom) return state; // Schwung reicht schon bis ueber den Punkt
   const f = Math.min(speed + accel * dt, maxSpeed) / speed;
   return { ...state, vx: state.vx * f, vy: state.vy * f, vz: state.vz * f };
 }
 
 // Sprung beim Loslassen: wer auf dem Weg nach oben loslaesst, bekommt einen Schub nach oben und in Flugrichtung
-// (wie ein Salto am Ende des Schwungs). boost in m/s, wirkt nur beim Steigen.
+// (wie ein Salto am Ende des Schwungs). boost in m/s, wirkt nur beim Steigen. Nach oben gibt es eine feste Hoehe
+// (boost in m, bei 5: 5 m) statt fester Geschwindigkeit: +4 m/s trug bei hohem Tempo viel hoeher als bei niedrigem
+// (Florian, Task 44: wirkte prozentual). Mit rope (dem Seil vor dem Loslassen) gilt zusaetzlich HELP_CAP.
 export const RELEASE_BOOST = 5; // m/s
-export function releaseBoost(state, boost = RELEASE_BOOST) {
+export function releaseBoost(state, boost = RELEASE_BOOST, rope = null, g = G) {
   if (boost <= 0 || state.vy <= 0) return state;
   const h = Math.hypot(state.vx, state.vz);
   const fx = h > 0 ? state.vx / h : 0;
   const fz = h > 0 ? state.vz / h : 0;
-  return { ...state, vx: state.vx + fx * boost * 0.6, vy: state.vy + boost * 0.8, vz: state.vz + fz * boost * 0.6 };
+  const vy = Math.sqrt(state.vy * state.vy + 2 * g * boost);
+  const after = { ...state, vx: state.vx + fx * boost * 0.6, vy, vz: state.vz + fz * boost * 0.6 };
+  return rope ? capReach(after, Math.max(reach(state, g), rope.y + HELP_CAP), g) : after;
 }
 
 // Lockeres Seil nachgreifen (Florian, Task 25): Fliegt man schnell auf den Einhaengepunkt zu, wird das Seil locker, und man

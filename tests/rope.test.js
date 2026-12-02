@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { constrain, reel, MIN_LENGTH, swingPush, releaseBoost, takeUp, TAKE_UP_MIN, SWING_PUSH, SWING_MAX_SPEED, SWING_HEADROOM, SWING_HEADROOM_SHARE, RELEASE_BOOST } from '../src/physics/rope.js';
+import { constrain, reel, MIN_LENGTH, swingPush, releaseBoost, takeUp, TAKE_UP_MIN, SWING_PUSH, SWING_MAX_SPEED, SWING_HEADROOM, SWING_HEADROOM_SHARE, RELEASE_BOOST, HELP_CAP } from '../src/physics/rope.js';
 import { update, PHYSICS_DT as DT } from '../src/player/movement.js';
 import { G } from '../src/physics/gravity.js';
 
@@ -176,9 +176,11 @@ describe('Schwung-Zug', () => {
 });
 
 describe('Sprung beim Loslassen', () => {
-  it('beim Steigen: Schub nach oben und in Flugrichtung', () => {
+  it('beim Steigen: feste Hoehe nach oben (RELEASE_BOOST m), Schub in Flugrichtung, langsam wie schnell gleich viel', () => {
+    const up = (vy) => (releaseBoost({ x: 0, y: 0, z: 0, vx: 10, vy, vz: 0 }).vy ** 2 - vy * vy) / (2 * G);
+    expect(up(3)).toBeCloseTo(RELEASE_BOOST, 6);
+    expect(up(40)).toBeCloseTo(RELEASE_BOOST, 6); // frueher +4 m/s: bei 40 m/s gut 17 m statt 2 m
     const s = releaseBoost({ x: 0, y: 0, z: 0, vx: 10, vy: 3, vz: 0 });
-    expect(s.vy).toBeCloseTo(3 + RELEASE_BOOST * 0.8, 9);
     expect(s.vx).toBeCloseTo(10 + RELEASE_BOOST * 0.6, 9);
     expect(s.vz).toBe(0);
   });
@@ -218,5 +220,40 @@ describe('Lockeres Seil nachgreifen', () => {
     expect(takeUp({ x: 0, y: 80, z: 0 }, rope)).toBe(rope);
     expect(takeUp({ x: 0, y: 90, z: 0 }, rope).length).toBe(10);
     expect(takeUp({ x: 0, y: 98, z: 0 }, rope).length).toBe(TAKE_UP_MIN);
+  });
+});
+
+// Florian (Task 44): mit langem Seil, viel Anschwung und Loslassen im besten Moment weit ueber das ESB hinaus.
+// Die Hilfen (Einholen, Schwung-Zug, Sprung) tragen nie hoeher als der eigene Schwung oder HELP_CAP ueber den Anker.
+describe('Hilfen mit Obergrenze', () => {
+  const STILL = { forward: 0, right: 0, yaw: 0 };
+  function apex(length, v0, reels) {
+    const anchor = { x: 0, y: 400, z: 0 };
+    let best = -Infinity;
+    for (let releaseAt = 0.2; releaseAt < 12; releaseAt += 0.25) {
+      let s = { x: 0, y: anchor.y - length, z: 0, vx: v0, vy: 0, vz: 0 };
+      let rope = { ...anchor, length };
+      for (let t = 0; t < releaseAt; t += DT) {
+        if (reels && s.vy > 0 && rope.length > 0.6 * length) ({ state: s, rope } = reel(s, rope, 0.9 ** (DT / 0.2)));
+        s = update(s, STILL, DT, [], { ...s }, rope, { swing: SWING_PUSH });
+      }
+      s = releaseBoost(s, RELEASE_BOOST, rope);
+      let top = s.y;
+      for (let k = 0; k < 20 / DT && s.vy > -1; k++) { s = update(s, STILL, DT, [], { ...s }, null, {}); top = Math.max(top, s.y); }
+      best = Math.max(best, top);
+    }
+    return { best, own: anchor.y - length + (v0 * v0) / (2 * G), cap: anchor.y + HELP_CAP };
+  }
+
+  it('Gipfel hoechstens eigener Schwung oder 20 m ueber dem Anker, mit und ohne Einholen', { timeout: 120000 }, () => {
+    for (const L of [30, 80, 150, 250]) for (const v0 of [20, 40]) for (const reels of [false, true]) {
+      const { best, own, cap } = apex(L, v0, reels);
+      expect(best, `Seil ${L} m, ${v0} m/s, Einholen ${reels}`).toBeLessThanOrEqual(Math.max(own, cap) + 0.5);
+    }
+  });
+
+  it('ein normaler Schwung kommt weiter gut ueber den Anker', () => {
+    const { best } = apex(30, 20, false);
+    expect(best - 400).toBeGreaterThan(10);
   });
 });

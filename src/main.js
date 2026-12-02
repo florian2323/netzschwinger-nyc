@@ -85,7 +85,7 @@ function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   return rope;
 }
 const release = (jump = true) => {
-  if (rope && jump) player = releaseBoost(player, JUMP);
+  if (rope && jump) player = releaseBoost(player, JUMP, rope);
   rope = null;
   reelLeft = 1;
 };

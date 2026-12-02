@@ -107,7 +107,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   }
 
   function release() {
-    bot.state = releaseBoost(bot.state, jump);
+    bot.state = releaseBoost(bot.state, jump, bot.rope);
     bot.rope = null;
     bot.wait = bot.trial.fall;
     bot.heading = (goals.length ? course() : bot.heading) + (rnd() - 0.5) * 2 * bot.trial.drift;
