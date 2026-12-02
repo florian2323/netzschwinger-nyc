@@ -6,8 +6,12 @@
       "Bash(git push --force:*)",
       "Bash(git reset --hard:*)"
     ],
+    "allow": [
+      "Bash(git push)",
+      "Bash(git push origin main)",
+      "Bash(git -c http.postBuffer=157286400 push)"
+    ],
     "ask": [
-      "Bash(git push:*)",
       "Bash(npm install:*)",
       "Edit(./CLAUDE.md)",
       "Write(./CLAUDE.md)",

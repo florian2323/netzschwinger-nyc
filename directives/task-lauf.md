@@ -13,7 +13,7 @@ Gilt, wenn: ein Task aus `TASKS.md` erledigt wird.
 Passt etwas nicht zum Task oder zur Directive: nach `directives/problem-lauf.md` in `PROBLEME.md` eintragen, den Task blockieren und mit dem nächsten unabhängigen Task weitermachen.
 
 ## Autonomie
-Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“). Ein Lauf startet stündlich von selbst, erledigt einen Task, committet lokal und hört auf. Push und Veröffentlichen weiterhin nur nach Rückfrage.
+Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“). Ein Lauf startet stündlich von selbst, erledigt einen Task, committet lokal und hört auf. Gepusht wird nur vom Kontroll-Lauf, nach grüner Prüfung. Veröffentlichen weiterhin nur nach Rückfrage.
 
 ### Geschmacksfragen ohne Florian
 Statt zu warten: selbst wählen nach den Regeln unten, die Varianten per URL-Schalter (`?name=a|b|c`) behalten, die Wahl unter „Zur Ansicht“ in `TASKS.md` eintragen (was, welcher Schalter, warum). Florian sieht gesammelt nach und kann umstellen. Ein 🎨-Task gilt dann als erledigt bis auf Florians Blick.
@@ -39,7 +39,8 @@ Prüft die Arbeit der Task-Läufe seit der letzten Kontrolle (Zeile „Letzte Ko
 2. Jeden neuen Commit gegen die Grundsätze prüfen: Ruckelt etwas, nimmt es dem Spieler Kontrolle, wurde ein Test aufgeweicht, mehr als ein Task gemacht, etwas gebaut, das auf Florian wartet?
 3. Stimmt `TASKS.md` mit dem Code überein (abgehakt = wirklich erledigt, jede eigene Geschmackswahl unter „Zur Ansicht“ mit Grundsatz)?
 4. Kleines selbst richtigstellen; Größeres als ⛔ blockieren und unter „Zur Ansicht“ beschreiben. Wiederkehrende Fehler als Learning in die passende Directive.
-5. „Letzte Kontrolle“ auf den aktuellen Commit setzen, committen, in 2 Sätzen melden.
+5. „Letzte Kontrolle“ auf den aktuellen Commit setzen, committen.
+6. Nur wenn `npm run check` jetzt grün ist: `git push` (bei großen Dateien siehe `directives/dokumentation.md`). Nie Force-Push. In 2 Sätzen melden, was geprüft und gepusht wurde.
 
 ### Taskliste pflegen (alle 6 Stunden)
 Sorgt dafür, dass immer mindestens 5 Tasks bereitliegen, die ohne Florian machbar sind.
@@ -50,7 +51,7 @@ Sorgt dafür, dass immer mindestens 5 Tasks bereitliegen, die ohne Florian machb
 5. Committen, in 2 Sätzen melden, was dazukam.
 
 ### Was weiter auf Florian wartet
-Push, Veröffentlichen (Task 21), neue Abhängigkeiten, neue Directives, `CLAUDE.md`, `.claude/`, Texte unter Florians Namen (README, Task 22: Entwurf schreiben, nicht freigeben). Solche Tasks überspringen und unter „Zur Ansicht“ vermerken.
+Veröffentlichen (Task 21; ab dann veröffentlicht jeder Push, vorher fragen), neue Abhängigkeiten, neue Directives, `CLAUDE.md`, `.claude/`, Texte unter Florians Namen (README, Task 22: Entwurf schreiben, nicht freigeben). Solche Tasks überspringen und unter „Zur Ansicht“ vermerken.
 
 ## Befehle
 - Alle Prüfungen: `npm run check` (Exit 0 = grün)
