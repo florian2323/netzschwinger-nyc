@@ -40,6 +40,7 @@ const RANGES = {
   firstYaw: [-Math.PI, Math.PI], // rad, Richtung des ersten Schusses gegen die Flugrichtung (pi: nach hinten)
   firstFall: [0.05, 4], // s freier Fall vor dem ersten Schuss
   climb: [0, 2], // so viel steiler zielt er, wenn er unter dem naechsten Ziel ist (hangelt sich hoch)
+  letGo: [0, 12], // m/s: laesst im Aufschwung erst los, wenn er nur noch so schnell steigt (0 = ganz oben)
 };
 const clamp = (k, v) => Math.max(RANGES[k][0], Math.min(RANGES[k][1], v));
 
@@ -81,7 +82,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   const over = () => { const g = nextGoal(); return g && flat(g) < APPROACH && bot.state.y > g.y; }; // ueber dem Ziel: fallen lassen
   const fresh = () => ({
     heading: goals.length ? (rnd() - 0.5) * 1.2 : rnd() * Math.PI * 2, aimUp: 0.5 + rnd() * 0.5, fall: 0.1 + rnd() * 0.4,
-    hold: 0.4 + rnd() * 0.6, drift: rnd() * 0.3, firstYaw: (rnd() - 0.5) * 2 * Math.PI, firstFall: 0.1 + rnd() * 3, climb: rnd() * 2,
+    hold: 0.4 + rnd() * 0.6, drift: rnd() * 0.3, firstYaw: (rnd() - 0.5) * 2 * Math.PI, firstFall: 0.1 + rnd() * 3, climb: rnd() * 2, letGo: rnd() * 12,
   });
   function mutate(p) {
     if (rnd() < 0.15) return fresh(); // ab und zu etwas ganz Neues probieren
@@ -94,6 +95,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
       firstYaw: clamp('firstYaw', p.firstYaw + (rnd() - 0.5) * 0.8),
       firstFall: clamp('firstFall', p.firstFall + (rnd() - 0.5) * 0.6),
       climb: clamp('climb', (p.climb ?? 0) + (rnd() - 0.5) * 0.4),
+      letGo: clamp('letGo', (p.letGo ?? 12) + (rnd() - 0.5) * 2),
     };
   }
 
@@ -154,7 +156,8 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     } else {
       bot.held += dt;
       const ahead = (s.x - bot.rope.x) * Math.cos(bot.heading) + (s.z - bot.rope.z) * Math.sin(bot.heading);
-      if ((bot.held > bot.trial.hold && s.vy > 0 && ahead > 0) || bot.held > MAX_HOLD || over()) release();
+      const rising = s.vy > 0 && s.vy <= bot.trial.letGo; // im Aufschwung, oben angekommen
+      if ((bot.held > bot.trial.hold && rising && ahead > 0) || bot.held > MAX_HOLD || over()) release();
     }
     if (bot.rope) bot.rope = takeUp(bot.state, bot.rope);
     bot.state = update(bot.state, steer(), dt, near(bot.state.x, bot.state.z, 10), bot.start, bot.rope, tune);

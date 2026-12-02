@@ -24,11 +24,32 @@ describe('Bot', () => {
     }
     expect(bot.swings).toBeGreaterThan(10);
     expect(bot.tries).toBeGreaterThan(5);
-    expect(bot.bestScore).toBeGreaterThan(first);
     expect(bot.bestScore).toBeGreaterThan(300);
     expect(bot.score).toBe(bot.goals * 1000 + bot.far + bot.cells.size * 3); // Bewertung: Ziele, Weite, Neugier (3 m je Zelle)
     expect(bot.backShots).toBeGreaterThan(0); // nutzt von selbst Anker hinter sich (z. B. das Haus, von dem er springt)
-    // Ziel erreichen: hing an einem einzigen Zufallsstart (alter Stand: 1 von 6 Startwerten); kommt mit Task 46 als
-    // Messung ueber mehrere Startwerte zurueck
+  });
+
+  // Task 46: ueber die vorab gewaehlten Startwerte 5, 11, 23, 37, 41, 59 statt an einem einzelnen (der hing an Glueck).
+  // Stand 2026-12-02: 3 Ziele in je 10 Minuten (vor Task 46: 0), 4 von 6 werden besser als ihr erster Versuch.
+  it('ueber sechs Startwerte: mindestens 2 Ziele in je 10 Minuten, mindestens 3 werden besser als ihr erster Versuch', { timeout: 600000 }, () => {
+    const near = createGrid(buildings);
+    const poles = polePositions(buildings, near);
+    const goals = createGoals(buildings, startPoint());
+    let reached = 0;
+    let improved = 0;
+    for (const s0 of [5, 11, 23, 37, 41, 59]) {
+      let seed = s0;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals, rnd });
+      let first = null;
+      for (let i = 0; i < 600 / DT; i++) {
+        step(DT);
+        if (first === null && bot.tries === 2) first = bot.bestScore; // Ergebnis des ersten Versuchs
+      }
+      reached += bot.reachedAt.length;
+      if (bot.bestScore > first) improved++;
+    }
+    expect(reached).toBeGreaterThanOrEqual(2);
+    expect(improved).toBeGreaterThanOrEqual(3); // lernt: bei mindestens der Haelfte wird der beste Weg besser als der erste
   });
 });
