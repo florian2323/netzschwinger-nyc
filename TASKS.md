@@ -19,6 +19,8 @@ Letzte Vorlage: 2026-12-01
 
 - **2026-12-02, Task 29 Brücken:** gewählt **b „detailreich“**: Brooklyn-Türme als Steintürme mit zwei gotischen Spitzbögen, Geländer an allen Fahrbahnen, Fachwerk unter den Hängebrücken, bei `?licht=abend` Lichterketten an den Tragseilen. Grundsatz 5 (Wahrzeichen schön) und 7 (deutlich sichtbar). Schlicht bleibt über `?bruecke=a`. Screenshots: `docs/ansicht/29-bruecke-a.png`, `29-bruecke-b.png`, `29-bruecke-b-abend.png`.
 
+- **2026-12-02, Task 35 Startmenü:** dunkle Tafel mitten über der laufenden Stadt (Bots schwingen schon im Hintergrund), Titel im Blau-Rot-Verlauf der Figur, roter Knopf „Spielen“, blauer Knopf „Avatar gestalten“. Grundsatz 7 (kräftig) und 11. Ohne Varianten; `?menu=aus` überspringt es. Screenshot: `docs/ansicht/35-menue.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -118,7 +120,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 
 Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei Tomodachi das Gesicht designen, wenn es geht auch den Körper. Dann verletzen wir keine Urheberrechte, und Leute können ihren Lieblingscharakter designen.“ Alle Teile sind eigene einfache Formen; das Spiel liefert keine Vorlagen bekannter Figuren mit (Grundsatz 10).
 
-- [ ] **35. Startmenü:** Vor dem Spiel ein Bildschirm mit „Spielen“ und „Avatar gestalten“ über der Stadt (Stadt lädt im Hintergrund). „Spielen“ startet wie bisher; `?menu=aus` überspringt es für Tests und die Browserprüfung.
+- [x] **35. Startmenü:** (2026-12-02; `src/ui/menu.js`; im Browser geprüft: Menü offen beim Start, Klick auf „Spielen“ schließt es; „Avatar gestalten“ ausgegraut bis Task 37; Testzugang `place`/`watch`/`play` schließt das Menü, damit Prüf-Screenshots frei bleiben) Vor dem Spiel ein Bildschirm mit „Spielen“ und „Avatar gestalten“ über der Stadt (Stadt lädt im Hintergrund). „Spielen“ startet wie bisher; `?menu=aus` überspringt es für Tests und die Browserprüfung.
   - Fertig, wenn: Menü erscheint beim Start, „Spielen“ führt ins Spiel, `npm run check` grün, Screenshot des Menüs.
 - [ ] **36. Avatar-Daten:** Ein Avatar ist ein kleines Objekt (Gesichtsteile, Hautfarbe, Haare, Körpergröße, Statur, Anzugfarben, Muster), gespeichert im Browser (`localStorage`). `createFigure` baut die Figur daraus; die Bot-Designs werden zu fertigen Avataren.
   - Fertig, wenn: Test: Speichern und Laden ergeben denselben Avatar, kaputte oder alte Daten fallen auf einen Standard zurück; Bots sehen aus wie vorher.

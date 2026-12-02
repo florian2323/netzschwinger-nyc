@@ -44,5 +44,6 @@ export function createControls(camera, canvas, { onShoot, onRelease, onReel }) {
     return { forward: axis('KeyW', 'KeyS'), right: axis('KeyD', 'KeyA'), yaw: euler.y };
   }
 
-  return { readInput };
+  // hint: Hinweiszeile zeigen oder verbergen (z. B. solange das Startmenue offen ist); lock: Maus fangen
+  return { readInput, lock: () => controls.lock(), hint };
 }

@@ -12,6 +12,7 @@ import { addWindows } from './world/windows.js';
 import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
+import { createMenu, menuWanted } from './ui/menu.js';
 import { update, jump, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
@@ -94,15 +95,20 @@ let reelLeft = 1; // noch einzuholender Faktor (1 = nichts)
 const reelOnce = () => { if (rope) reelLeft *= REEL_STEP; };
 let jumpWanted = false; // Leertaste ohne Faden: springen (Florian), ausgefuehrt im naechsten Physikschritt
 const spaceKey = () => { if (rope) reelOnce(); else jumpWanted = true; };
-const { readInput } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: () => release(), onReel: spaceKey });
+const { readInput, lock, hint } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: () => release(), onReel: spaceKey });
+
+// Startmenue ueber der laufenden Stadt (?menu=aus ueberspringt es); solange es offen ist, keine Hinweiszeile
+const menu = menuWanted() ? createMenu({ onPlay: () => { hint.hidden = false; lock(); } }) : null;
+if (menu) hint.hidden = true;
 
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
 window.netzschwinger = {
-  place: (x, y, z) => { player = { ...START, x, y, z }; camera.position.set(x, y + EYE_HEIGHT, z); },
+  play: () => menu?.hide(), // Menue schliessen
+  place: (x, y, z) => { menu?.hide(); player = { ...START, x, y, z }; camera.position.set(x, y + EYE_HEIGHT, z); },
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
-  watch: () => { watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
+  watch: () => { menu?.hide(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
 };
