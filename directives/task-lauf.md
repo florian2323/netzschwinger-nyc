@@ -16,7 +16,7 @@ Passt etwas nicht zum Task oder zur Directive: nach `directives/problem-lauf.md`
 Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“). Dauerbetrieb (Florian, 2026-12-02): Ein Lauf folgt ohne Pause auf den nächsten. Jeder Lauf wählt zuerst, was dran ist, macht genau das und hört auf:
 1. **Vorlage für Florian**, wenn es nach 18 Uhr ist und „Letzte Vorlage“ nicht heute ist.
 2. **Kontroll-Lauf**, wenn seit „Letzte Kontrolle“ 5 oder mehr Commits dazugekommen sind (`git rev-list --count <commit>..HEAD`).
-3. **Taskliste pflegen**, wenn weniger als 5 offene Tasks ohne Florian machbar sind.
+3. **Taskliste pflegen**, wenn weniger als 5 offene Tasks ohne Florian machbar sind. Ausnahme: Steht unter „Zur Ansicht“ ein „Stand Version 1“, nach dem der Zielpunkt keine weiteren Tasks hergibt, und ist seitdem kein neuer Wunsch von Florian dazugekommen, dann gleich Task-Lauf (sonst pflegt jeder Lauf erneut, ohne dass etwas vorangeht).
 4. Sonst **Task-Lauf**: ein Task, lokal committen. Gepusht wird nur vom Kontroll-Lauf, nach grüner Prüfung. Veröffentlichen weiterhin nur nach Rückfrage.
 
 ### Geschmacksfragen ohne Florian
@@ -82,4 +82,4 @@ Veröffentlichen (Task 21; ab dann veröffentlicht jeder Push, vorher fragen), n
 - Browserprüfung mit Aktion: `node scripts/browser-check.mjs --eval "window.netzschwinger.place(0, 381, -10.5)"` (Testzugang `window.netzschwinger` in `src/main.js`: `place`, `look`, `shoot`, `release`)
 
 ## Learnings
-(noch keine)
+- Gegen Ende eines Zielpunkts lassen sich nicht immer 5 machbare Tasks schneiden, ohne Arbeit außerhalb des Ziels zu erfinden. Dann einmal den Stand notieren und weiterarbeiten statt jede Runde neu zu pflegen (2026-12-02).
