@@ -6,7 +6,7 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 
 Letzte Kontrolle: 455a2b3
 Letzte Vorlage: 2026-12-01
-Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört. **Neue Tasks 57–62 (2026-12-02, auf Florians Wunsch)** unter „Nach Version 1“; 21, 22, 26 freigegeben und erledigt, Läufe laufen wieder.
+Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört. **Neue Tasks 57–62 (2026-12-02, auf Florians Wunsch)** unter „Nach Version 1“; 21, 22, 26 freigegeben und erledigt, Spiel online. Läufe noch nicht neu gestartet (Zeitplan vom Berechtigungsschutz abgelehnt).
 
 ### Geschmacksentscheidungen
 
