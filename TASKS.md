@@ -1,6 +1,6 @@
 # Tasks
 
-Ablauf: `directives/task-lauf.md`. Stündlicher Lauf seit 2026-12-02 (Stufe 4).
+Ablauf: `directives/task-lauf.md`. Task-Lauf alle 30 Minuten seit 2026-12-02 (Stufe 4).
 
 ## Zur Ansicht für Florian
 

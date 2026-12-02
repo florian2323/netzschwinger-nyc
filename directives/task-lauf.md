@@ -13,7 +13,7 @@ Gilt, wenn: ein Task aus `TASKS.md` erledigt wird.
 Passt etwas nicht zum Task oder zur Directive: nach `directives/problem-lauf.md` in `PROBLEME.md` eintragen, den Task blockieren und mit dem nächsten unabhängigen Task weitermachen.
 
 ## Autonomie
-Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“). Ein Lauf startet stündlich von selbst, erledigt einen Task, committet lokal und hört auf. Gepusht wird nur vom Kontroll-Lauf, nach grüner Prüfung. Veröffentlichen weiterhin nur nach Rückfrage.
+Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“). Ein Lauf startet alle 30 Minuten von selbst, erledigt einen Task, committet lokal und hört auf. Gepusht wird nur vom Kontroll-Lauf, nach grüner Prüfung. Veröffentlichen weiterhin nur nach Rückfrage.
 
 ### Geschmacksfragen ohne Florian
 Nicht warten: selbst wählen nach den Grundsätzen unten, die anderen Varianten per URL-Schalter (`?name=a|b|c`) behalten. Gesondert dokumentieren unter „Geschmacksentscheidungen“ in `TASKS.md`: Datum, was, gewählte Variante, Schalter für die anderen, ausschlaggebender Grundsatz, Screenshot unter `docs/ansicht/<task>-<variante>.png`. Ein 🎨-Task gilt dann als erledigt; Florian kann später umstellen.
