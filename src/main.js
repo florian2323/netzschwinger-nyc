@@ -61,12 +61,18 @@ const poles = polePositions(buildings, near);
 const goals = createGoals(buildings, START); // Ziele (Florian): rote Kreise auf markanten Daechern
 const goalTracker = createTracker(goals);
 
-// Bot zum Zuschauen (Florian): schwingt mit derselben Physik durch dieselbe Stadt. Taste B: Kamera folgt ihm / zurueck.
-// ?bot=aus schaltet ihn ab.
+// Bots zum Zuschauen (Florian): lernen gleichzeitig mit derselben Physik in derselben Stadt, jeder mit eigenem Zufall.
+// Taste B: Kamera folgt dem naechsten Bot, nach dem letzten zurueck zu einem selbst. ?bot=aus schaltet sie ab, ?bots=5 die Anzahl.
 const BOT = params.get('bot') !== 'aus';
-const ghost = BOT ? createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals }) : null; // startet wie man selbst oben auf dem ESB
+const BOT_COUNT = BOT ? Math.max(1, Math.min(8, Number(params.get('bots')) || 3)) : 0;
+const ghosts = Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals })); // starten wie man selbst oben auf dem ESB
+let watched = -1; // Index des Bots, dem die Kamera folgt; -1 = eigene Figur
 let watching = false;
-window.addEventListener('keydown', (e) => { if (e.code === 'KeyB' && ghost && !e.repeat) watching = !watching; });
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyB' || !ghosts.length || e.repeat) return;
+  watched = watched + 1 < ghosts.length ? watched + 1 : -1;
+  watching = watched >= 0;
+});
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
   const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles, AUTO_ANCHOR);
@@ -95,7 +101,7 @@ window.netzschwinger = {
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
-  watch: () => { watching = !!ghost; return watching; },
+  watch: () => { watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
 };
@@ -123,6 +129,7 @@ scene.add(createLamps(buildings, GROUND)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
 scene.add(createBridges(bridges)); // Fahrbahnen und Tragseile der East-River-Bruecken
 const goalMarks = createGoalMarks(goals);
+goalTracker.armed.forEach((a, i) => { goalMarks.children[i].visible = a; });
 scene.add(goalMarks);
 const goalHud = document.createElement('div'); // Anzeige oben in der Mitte: erreichte Ziele
 goalHud.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;font:14px monospace;color:#fff;'
@@ -164,40 +171,48 @@ const HAND_BELOW_EYE = 0.4; // m, der Faden beginnt etwas unter dem Auge, sonst 
 const UP = new THREE.Vector3(0, 1, 0);
 const toHit = new THREE.Vector3();
 
-// Bot: Netzschwinger-Figur mit eigenem Faden (Muster zur Wahl: ?figur=a | b | c) und Anzeige, wie weit er gelernt hat
-const botBody = createFigure(figureStyleFromUrl());
+// Bots: je eine Netzschwinger-Figur mit eigenem Faden (Muster a, b, c reihum; ?figur= setzt eins fuer alle)
+// und eine Tafel oben rechts: Versuche, beste Ziele und wann jeder zum ersten Mal wie viele Ziele geschafft hat
+const FIGURES = ['a', 'b', 'c'];
 const botHud = document.createElement('div');
-botHud.style.cssText = 'position:fixed;top:8px;right:8px;padding:4px 8px;font:13px monospace;color:#fff;'
+botHud.style.cssText = 'position:fixed;top:8px;right:8px;padding:4px 8px;font:13px monospace;color:#fff;white-space:pre;'
   + 'background:rgba(0,0,0,0.5);border-radius:4px;pointer-events:none;';
 botHud.hidden = !BOT;
 document.body.appendChild(botHud);
 let hudAt = 0;
-const botWeb = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffb0b0 }));
-botBody.visible = botWeb.visible = BOT;
-botWeb.frustumCulled = false;
-scene.add(botBody, botWeb);
+const botLooks = ghosts.map((g, i) => {
+  const body = createFigure(params.has('figur') ? figureStyleFromUrl() : FIGURES[i % FIGURES.length]);
+  const line = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffb0b0 }));
+  line.frustumCulled = false;
+  scene.add(body, line);
+  return { body, line };
+});
 const toBotHit = new THREE.Vector3();
 const FOLLOW_BACK = 8; // m hinter dem Bot
 const FOLLOW_UP = 3; // m ueber ihm
 const followDir = new THREE.Vector3(1, 0, 0);
+const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-function drawBot(state) {
-  if (!ghost) return;
-  const r = ghost.bot.rope;
-  poseFigure(botBody, state, r && r.hit);
-  const now = performance.now();
-  if (now - hudAt > 250) {
-    hudAt = now;
-    botHud.textContent = `Bot: Versuch ${ghost.bot.tries} · jetzt ${ghost.bot.goals} Ziele, ${Math.round(ghost.bot.far)} m · bester ${ghost.bot.bestGoals} Ziele`;
-  }
-  botWeb.visible = r !== null;
+function botBoard() {
+  return ghosts.map(({ bot }, i) => {
+    const times = bot.reachedAt.map(clockText).join(' ') || '-';
+    return `${watched === i ? '>' : ' '}Bot ${i + 1}: Versuch ${bot.tries} · bester ${bot.bestGoals}/${goals.length} · Ziele nach ${times}`;
+  }).concat(` B: zuschauen · ${clockText(ghosts[0]?.bot.time ?? 0)} gelernt`).join('\n'); // Zeilen der Tafel (white-space: pre)
+}
+
+function drawBot(i, state) {
+  const { bot } = ghosts[i];
+  const { body, line } = botLooks[i];
+  const r = bot.rope;
+  poseFigure(body, state, r && r.hit);
+  line.visible = r !== null;
   if (r) {
-    botWeb.position.set(state.x, state.y + 1.4, state.z);
-    toBotHit.set(r.hit.x, r.hit.y, r.hit.z).sub(botWeb.position);
-    botWeb.scale.set(1, toBotHit.length(), 1);
-    botWeb.quaternion.setFromUnitVectors(UP, toBotHit.normalize());
+    line.position.set(state.x, state.y + 1.4, state.z);
+    toBotHit.set(r.hit.x, r.hit.y, r.hit.z).sub(line.position);
+    line.scale.set(1, toBotHit.length(), 1);
+    line.quaternion.setFromUnitVectors(UP, toBotHit.normalize());
   }
-  if (!watching) return;
+  if (watched !== i) return;
   // Kamera hinter dem Bot in seiner Flugrichtung, sanft nachgefuehrt
   const h = Math.hypot(state.vx, state.vz);
   if (h > 1) followDir.set(state.vx / h, 0, state.vz / h);
@@ -236,7 +251,7 @@ renderer.setAnimationLoop((now) => {
 // Gezeichnet wird zwischen den letzten beiden Physikschritten, passend zum Zeitpunkt des Bildes: Je Bild fallen mal 1, mal 2,
 // mal 3 Schritte an, ohne Zwischenstellung sprang die Figur ungleichmaessig weiter (Florian: das Bild ruckelt)
 let prevPlayer = null;
-let prevBot = null;
+let prevBots = [];
 const TELEPORT = 20; // m: weiter auseinander (Neustart) wird nicht dazwischen gezeichnet
 function between(a, b, t) {
   if (!a || Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) > TELEPORT) return b;
@@ -253,20 +268,23 @@ function frame() {
       reelLeft /= f;
     }
     prevPlayer = player;
-    if (ghost) { prevBot = ghost.bot.state; ghost.step(PHYSICS_DT); }
+    prevBots = ghosts.map((g) => g.bot.state);
+    for (const g of ghosts) g.step(PHYSICS_DT);
     if (!watching) { // beim Zuschauen wartet die eigene Figur
       if (jumpWanted) { player = jump(player, near(player.x, player.z, NEAR)); jumpWanted = false; }
       if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
       for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); }
+      goalTracker.armed.forEach((a, i) => { goalMarks.children[i].visible = a; }); // Startziel erst nach dem Wegfliegen zeigen
     }
     pending -= PHYSICS_DT;
   }
   const t = pending / PHYSICS_DT; // Anteil bis zum naechsten Schritt
   const shown = between(prevPlayer, player, t);
   if (!watching) camera.position.set(shown.x, shown.y + EYE_HEIGHT, shown.z);
-  drawBot(ghost && between(prevBot, ghost.bot.state, t));
+  ghosts.forEach((g, i) => drawBot(i, between(prevBots[i], g.bot.state, t)));
+  if (BOT && performance.now() - hudAt > 250) { hudAt = performance.now(); botHud.textContent = botBoard(); }
   sky.position.copy(camera.position);
   if (followSun(sun, camera.position)) renderer.shadowMap.needsUpdate = true;
   updateOrtho(camera.position); // scharfe Luftbilder nur in der Naehe

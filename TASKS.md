@@ -13,6 +13,8 @@ Letzte Vorlage: 2026-12-01
 
 - **2026-12-02, Task 24 Ziele:** roter Ring (Radius 6 m) mit schwachem roten Lichtstrahl (120 m) darüber, erreicht wird beides grün; Anzeige „Ziele 2 / 11 · Name“ oben in der Mitte. Grundsatz 2 (der Spieler soll sehen, wohin er kann) und 5 (Ziele auf den bekannten Gebäuden). Ohne Schalter: der Strahl ist die einzige Zutat über Florians „rote Kreise“ hinaus. Screenshot: `docs/ansicht/24-ziele.png`.
 
+- **2026-12-02, Task 27 Bots:** Tafel oben rechts (je Bot: Versuch, bestes Ergebnis, Zeitpunkte der Ziele), Bots tragen reihum die Muster a, b, c (`?figur=` setzt eins für alle; eigene Designs folgen mit Task 28). Das Startziel auf dem ESB wird erst nach dem Wegfliegen eingeblendet, sonst lag am Start ein großer roter Ring im Bild (Grundsatz 1/7). Screenshot: `docs/ansicht/27-bots.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -105,7 +107,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
   - Fertig, wenn: Test „schneller Flug auf einen Mast zu“: Seil bleibt gespannt, man fällt nicht mehr durch; bisherige Tests grün.
 - [ ] **26. Abprallen lenkt die Straße entlang:** (Florian, 2026-12-01; Stand 2026-12-01: fast frontaler Anflug bremst jetzt statt umzulenken, gemessen 877 -> 37 von 3000 Fällen mehr als 3 m zu hoch; wartet auf Florians Spieltest) Das Polster führt manchmal noch zu komischen Aufwärtsbewegungen. Es soll vor allem in Straßenrichtung lenken.
   - Fertig, wenn: Messung mit Bot/Eckversuch zeigt weniger Aufwärtsbewegung, ohne Tempo in Häuserreihen zu kosten; Florian hat es gespielt.
-- [ ] **27. Mehr lernende Bots mit Dashboard:** (Florians Idee, 2026-12-01) Mehrere Bots lernen gleichzeitig; ein Dashboard zeigt, wie lange sie brauchen, bis sie alle Zielpunkte erreichen. Baut auf Task 24 auf.
+- [x] **27. Mehr lernende Bots mit Dashboard:** (2026-12-02; „Fertig, wenn“ selbst gesetzt: mehrere Bots gleichzeitig, Tafel mit Zeiten je Ziel, mindestens ein Bot erreicht ein Ziel im Test. 3 Bots (`?bots=1..8`), Taste B schaltet reihum; Bots fliegen das nächste offene Ziel an, lassen darüber los und laufen auf dem Dach hin; Ziele nahe am Start jetzt auf Dächern 80–160 m statt auf Türmen über 190 m, die kein Bot erreichte (Grundsatz 3); Physik der 3 Bots 1,2 ms je Bild; Florians Idee, 2026-12-01) Mehrere Bots lernen gleichzeitig; ein Dashboard zeigt, wie lange sie brauchen, bis sie alle Zielpunkte erreichen. Baut auf Task 24 auf.
 - [ ] **28. 🎨 Designs für die Bots:** (Florians Idee, 2026-12-01) Eigene Muster und Farben je Bot (eigene Figur, kein Spider-Man).
 
 ## Sightseeing

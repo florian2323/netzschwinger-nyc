@@ -9,7 +9,7 @@ import { PHYSICS_DT as DT } from '../src/player/movement.js';
 import { SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
 
 describe('Bot', () => {
-  it('startet auf dem ESB, schwingt und lernt: der beste Weg wird laenger als der erste Versuch', { timeout: 120000 }, () => {
+  it('startet auf dem ESB, schwingt, lernt und erreicht ein Ziel', { timeout: 120000 }, () => {
     const near = createGrid(buildings);
     let seed = 5;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -27,5 +27,6 @@ describe('Bot', () => {
     expect(bot.bestScore).toBeGreaterThan(first);
     expect(bot.bestScore).toBeGreaterThan(300);
     expect(bot.score).toBe(bot.goals * 1000 + bot.far); // Bewertung: Ziele zuerst, dann Weite
+    expect(bot.reachedAt.length).toBeGreaterThanOrEqual(1); // fliegt Ziele gezielt an und erreicht mindestens eins
   });
 });

@@ -7,6 +7,8 @@ const GOAL_HEIGHT = 3; // m, so weit ueber oder unter dem Dach zaehlt es noch
 const AWAY = 50; // m, so weit muss man vom Startziel weg gewesen sein
 const NEAR_START = [150, 450]; // m, Abstand der Ziele nahe am Start
 const NEAR_COUNT = 3;
+const NEAR_TOP = [80, 160]; // m: Dachhoehe der Ziele nahe am Start, deutlich unter dem ESB, im Abwaertsschwung erreichbar
+const MIN_ROOF = 15; // m: nur Dachteile, auf denen der Kreis Platz hat (viele Quader sind schmale Streifen eines Grundrisses)
 
 // Bekannte Gebaeude: Mitte des hoechsten Teils in Spielmetern (aus OSM-Lage per scripts/osm-geo.mjs toLocal, 2026-12-02)
 const LANDMARKS = [
@@ -28,11 +30,11 @@ function roofAt(buildings, x, z) {
   return best && top(best);
 }
 
-// Ziele aus den Gebaeuden: ESB-Spitze (Start), die hoechsten Daecher nahe am Start, bekannte Gebaeude
+// Ziele aus den Gebaeuden: ESB-Spitze (Start), drei mittelhohe Daecher nahe am Start, bekannte Gebaeude
 export function createGoals(buildings, start) {
   const goals = [{ name: 'Empire State Building', x: start.x, z: start.z, y: start.y, away: true }];
   const nearby = buildings
-    .filter((b) => { const d = Math.hypot(b.x - start.x, b.z - start.z); return d >= NEAR_START[0] && d <= NEAR_START[1]; })
+    .filter((b) => { const d = Math.hypot(b.x - start.x, b.z - start.z); return d >= NEAR_START[0] && d <= NEAR_START[1] && Math.min(b.width, b.depth) >= MIN_ROOF && top(b) >= NEAR_TOP[0] && top(b) <= NEAR_TOP[1]; })
     .sort((a, b) => top(b) - top(a));
   for (const b of nearby) {
     if (goals.length > NEAR_COUNT) break;
@@ -58,5 +60,5 @@ export function createTracker(goals) {
     });
     return fresh;
   }
-  return { reached, check, reset: () => { reached.clear(); goals.forEach((g, i) => { armed[i] = !g.away; }); } };
+  return { reached, armed, check, reset: () => { reached.clear(); goals.forEach((g, i) => { armed[i] = !g.away; }); } };
 }
