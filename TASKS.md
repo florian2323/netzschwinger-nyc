@@ -6,6 +6,7 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 
 Letzte Kontrolle: 1304887
 Letzte Vorlage: 2026-12-01
+Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). Nach den Avatar-Tasks ist Version 1 erreicht, die Läufe hören dann auf.
 
 ### Geschmacksentscheidungen
 
@@ -177,7 +178,9 @@ Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei T
   - Fertig, wenn: Menü erscheint beim Start, „Spielen“ führt ins Spiel, `npm run check` grün, Screenshot des Menüs.
 - [ ] **36. Avatar-Daten:** Ein Avatar ist ein kleines Objekt (Gesichtsteile, Hautfarbe, Haare, Körpergröße, Statur, Anzugfarben, Muster), gespeichert im Browser (`localStorage`). `createFigure` baut die Figur daraus; die Bot-Designs werden zu fertigen Avataren.
   - Fertig, wenn: Test: Speichern und Laden ergeben denselben Avatar, kaputte oder alte Daten fallen auf einen Standard zurück; Bots sehen aus wie vorher.
-- [ ] **37. 🎨 Gesicht gestalten:** Editor mit großem, drehbarem Kopf; je Teil 4–6 eigene Formen zum Durchklicken (Augen, Brauen, Nase, Mund, Haare, Brille/Maske), dazu Haut-, Haar- und Augenfarbe. Gesicht als Zeichnung auf dem Kopf (Canvas), damit es billig bleibt.
+- [ ] **37a. Editor-Grundgerüst:** (Taskliste 2026-12-02: Task 37 geteilt, damit jeder Schritt in einen Lauf passt) „Avatar gestalten“ im Startmenü öffnet einen Bildschirm mit der Figur groß und langsam drehend, Leiste für Teile und Farben (zunächst leer), Knöpfe „Fertig“ (speichert, zurück ins Menü) und „Abbrechen“.
+  - Fertig, wenn: im Browser geprüft: Menü → Editor → Fertig → Menü; Spiel läuft danach normal; `npm run check` grün; Screenshot.
+- [ ] **37. 🎨 Gesicht gestalten:** (baut auf 36 und 37a auf) Editor mit großem, drehbarem Kopf; je Teil 4–6 eigene Formen zum Durchklicken (Augen, Brauen, Nase, Mund, Haare, Brille/Maske), dazu Haut-, Haar- und Augenfarbe. Gesicht als Zeichnung auf dem Kopf (Canvas), damit es billig bleibt.
   - Fertig, wenn: alle Teile wählbar und gespeichert, Screenshot von 3 sehr verschiedenen Gesichtern, `npm run check` grün.
 - [ ] **38. 🎨 Körper gestalten:** Im selben Editor Größe, Statur (schmal bis kräftig), Anzug- und Musterfarben, Muster (Zickzack, Streifen, Waben, uni), Farbe von Händen und Füßen.
   - Fertig, wenn: wie 37, Screenshot von 3 sehr verschiedenen Körpern.
