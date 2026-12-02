@@ -1,13 +1,20 @@
 // Figur des Netzschwingers (eigene Figur, keine geschuetzte): Kopf mit Visier, Rumpf, Arme, Beine aus einfachen Koerpern,
-// Muster als Canvas-Texturen. Drei Varianten zur Wahl (Florian entscheidet): ?figur=a | b | c
+// Muster als Canvas-Texturen. Acht Designs, je Bot eins (BOT_STYLES); ?figur=a..h setzt eins fuer alle.
 import * as THREE from 'three';
 
-// Varianten: Grundfarbe, Musterfarbe, Musterart, Farbe von Haenden/Fuessen, Visier
+// Designs: Grundfarbe, Musterfarbe, Musterart, Farbe von Haenden/Fuessen, Visier, Erkennungsfarbe
 const STYLES = {
-  a: { base: '#1d3fa8', mark: '#d7262e', pattern: 'zigzag', ends: '#d7262e', visor: 0xdff3ff }, // Blau mit rotem Zickzack (Florian: blau-rot statt orange)
-  b: { base: '#c8202a', mark: '#f4f4f4', pattern: 'stripes', ends: '#1d3fa8', visor: 0xbfe6ff }, // Rot mit weissen Schraegstreifen, blaue Enden
-  c: { base: '#15181d', mark: '#22d3c5', pattern: 'hex', ends: '#22d3c5', visor: 0x22d3c5 }, // Schwarz mit leuchtenden Waben
+  a: { base: '#1d3fa8', mark: '#d7262e', pattern: 'zigzag', ends: '#d7262e', visor: 0xdff3ff, tag: '#3d6bff' }, // Blau mit rotem Zickzack (Florian: blau-rot statt orange)
+  b: { base: '#c8202a', mark: '#f4f4f4', pattern: 'stripes', ends: '#1d3fa8', visor: 0xbfe6ff, tag: '#ff3b3b' }, // Rot mit weissen Schraegstreifen, blaue Enden
+  c: { base: '#15181d', mark: '#22d3c5', pattern: 'hex', ends: '#22d3c5', visor: 0x22d3c5, tag: '#22d3c5' }, // Schwarz mit leuchtenden Waben
+  d: { base: '#1f8a3a', mark: '#ffd23f', pattern: 'zigzag', ends: '#ffd23f', visor: 0xfff2b0, tag: '#3ce07a' }, // Gruen mit goldenem Zickzack
+  e: { base: '#f07a1a', mark: '#1d1d1d', pattern: 'hex', ends: '#1d1d1d', visor: 0xffe0c0, tag: '#ff8a1f' }, // Orange mit schwarzen Waben
+  f: { base: '#6a2bb8', mark: '#ff7ad9', pattern: 'stripes', ends: '#ff7ad9', visor: 0xffc8f0, tag: '#ff7ad9' }, // Lila mit pinken Streifen
+  g: { base: '#f2f2f2', mark: '#1d3fa8', pattern: 'hex', ends: '#1d3fa8', visor: 0x6fa8ff, tag: '#ffffff' }, // Weiss mit blauen Waben
+  h: { base: '#ffd23f', mark: '#15181d', pattern: 'stripes', ends: '#15181d', visor: 0x15181d, tag: '#ffd23f' }, // Gelb mit schwarzen Streifen
 };
+export const BOT_STYLES = Object.keys(STYLES); // Bot i traegt BOT_STYLES[i % 8]
+export const styleMark = (key) => (STYLES[key] ?? STYLES.a).tag; // Erkennungsfarbe (kraeftig, je Design anders): Faden und Zeile auf der Tafel
 
 export function figureStyleFromUrl() {
   const key = new URLSearchParams(globalThis.location?.search ?? '').get('figur');

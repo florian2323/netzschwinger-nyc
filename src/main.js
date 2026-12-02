@@ -17,7 +17,7 @@ import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
 import { createGoals, createTracker } from './game/goals.js';
 import { createGoalMarks, markReached } from './world/goal-marks.js';
-import { createFigure, poseFigure, figureStyleFromUrl } from './world/figure.js';
+import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
 import { reel, releaseBoost, takeUp, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
 
@@ -171,9 +171,9 @@ const HAND_BELOW_EYE = 0.4; // m, der Faden beginnt etwas unter dem Auge, sonst 
 const UP = new THREE.Vector3(0, 1, 0);
 const toHit = new THREE.Vector3();
 
-// Bots: je eine Netzschwinger-Figur mit eigenem Faden (Muster a, b, c reihum; ?figur= setzt eins fuer alle)
-// und eine Tafel oben rechts: Versuche, beste Ziele und wann jeder zum ersten Mal wie viele Ziele geschafft hat
-const FIGURES = ['a', 'b', 'c'];
+// Bots: je eine Netzschwinger-Figur mit eigenem Design (?figur= setzt eins fuer alle) und Faden in seiner Erkennungsfarbe,
+// dazu eine Tafel oben rechts: Versuche, beste Ziele und wann jeder zum ersten Mal wie viele Ziele geschafft hat
+const botStyle = (i) => (params.has('figur') ? figureStyleFromUrl() : BOT_STYLES[i % BOT_STYLES.length]);
 const botHud = document.createElement('div');
 botHud.style.cssText = 'position:fixed;top:8px;right:8px;padding:4px 8px;font:13px monospace;color:#fff;white-space:pre;'
   + 'background:rgba(0,0,0,0.5);border-radius:4px;pointer-events:none;';
@@ -181,8 +181,8 @@ botHud.hidden = !BOT;
 document.body.appendChild(botHud);
 let hudAt = 0;
 const botLooks = ghosts.map((g, i) => {
-  const body = createFigure(params.has('figur') ? figureStyleFromUrl() : FIGURES[i % FIGURES.length]);
-  const line = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffb0b0 }));
+  const body = createFigure(botStyle(i));
+  const line = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: styleMark(botStyle(i)) }));
   line.frustumCulled = false;
   scene.add(body, line);
   return { body, line };
@@ -196,7 +196,7 @@ const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).pad
 function botBoard() {
   return ghosts.map(({ bot }, i) => {
     const times = bot.reachedAt.map(clockText).join(' ') || '-';
-    return `${watched === i ? '>' : ' '}Bot ${i + 1}: Versuch ${bot.tries} · bester ${bot.bestGoals}/${goals.length} · Ziele nach ${times}`;
+    return `${watched === i ? '>' : ' '}<span style="color:${styleMark(botStyle(i))}">■</span> Bot ${i + 1}: Versuch ${bot.tries} · bester ${bot.bestGoals}/${goals.length} · Ziele nach ${times}`;
   }).concat(` B: zuschauen · ${clockText(ghosts[0]?.bot.time ?? 0)} gelernt`).join('\n'); // Zeilen der Tafel (white-space: pre)
 }
 
@@ -284,7 +284,7 @@ function frame() {
   const shown = between(prevPlayer, player, t);
   if (!watching) camera.position.set(shown.x, shown.y + EYE_HEIGHT, shown.z);
   ghosts.forEach((g, i) => drawBot(i, between(prevBots[i], g.bot.state, t)));
-  if (BOT && performance.now() - hudAt > 250) { hudAt = performance.now(); botHud.textContent = botBoard(); }
+  if (BOT && performance.now() - hudAt > 250) { hudAt = performance.now(); botHud.innerHTML = botBoard(); } // nur eigene Zahlen und Farben, kein fremder Text
   sky.position.copy(camera.position);
   if (followSun(sun, camera.position)) renderer.shadowMap.needsUpdate = true;
   updateOrtho(camera.position); // scharfe Luftbilder nur in der Naehe
