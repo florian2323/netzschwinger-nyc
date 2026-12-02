@@ -91,3 +91,47 @@ export function createEsbTop(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// One World Trade Center: Sockelwuerfel (bis 57 m), darueber verjuengt sich der Turm vom Quadrat zum um 45 Grad gedrehten
+// Quadrat (acht Dreiecke), Bruestung bis 429 m, Spitze bis 541 m. Die gestuften Quader (one-wtc-*) bleiben fuer die Physik
+// und liegen innen; gezeichnet wird nur diese Form.
+const WTC_SPIRE = 541; // m
+export const oneWtcIds = (parts) => parts.map((p) => p.id);
+
+export function createOneWtc(parts) {
+  const group = new THREE.Group();
+  const glass = new THREE.MeshStandardMaterial({ color: 0x8fb4d8, metalness: 0.3, roughness: 0.15, emissive: 0x16243a, side: THREE.DoubleSide, flatShading: true });
+  const [base] = parts;
+  const { x, z } = base;
+  const half = base.width / 2;
+  const y0 = base.height;
+  const roof = parts.at(-1).base;
+  const top = roof + parts.at(-1).height;
+  const r = half; // Ecken des oberen Quadrats liegen ueber den Kantenmitten des unteren
+  const B = [[half, half], [-half, half], [-half, -half], [half, -half]];
+  const T = [[0, r], [-r, 0], [0, -r], [r, 0]];
+  const v = [];
+  const tri = (a, ya, b, yb, c, yc) => v.push(a[0], ya, a[1], b[0], yb, b[1], c[0], yc, c[1]);
+  for (let i = 0; i < 4; i++) {
+    tri(B[i], y0, B[(i + 1) % 4], y0, T[i], roof); // Dreieck ueber jeder unteren Kante
+    tri(B[(i + 1) % 4], y0, T[(i + 1) % 4], roof, T[i], roof); // Dreieck unter jeder oberen Kante
+  }
+  const hull = new THREE.BufferGeometry();
+  hull.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  hull.computeVertexNormals();
+  const tower = new THREE.Mesh(hull, glass);
+  tower.position.set(x, 0, z);
+  const cube = new THREE.Mesh(new THREE.BoxGeometry(base.width, y0, base.depth), glass);
+  cube.position.set(x, y0 / 2, z);
+  const parapet = new THREE.Mesh(new THREE.BoxGeometry(r * Math.SQRT2, top - roof, r * Math.SQRT2), glass);
+  parapet.position.set(x, (roof + top) / 2, z);
+  parapet.rotation.y = Math.PI / 4;
+  const metal = silver();
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 2, WTC_SPIRE - top, 8), metal);
+  spire.position.set(x, (top + WTC_SPIRE) / 2, z);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.6, 6, 16).rotateX(Math.PI / 2), metal);
+  ring.position.set(x, top + 25, z);
+  group.add(tower, cube, parapet, spire, ring);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}

@@ -25,6 +25,8 @@ Letzte Vorlage: 2026-12-01
 
 - **2026-12-02, Task 31 ESB:** gewählt **b**: silberner Ankermast (330–390 m) mit Nadel bis 443 m, oberste Stockwerke (ab 290 m) leuchten warm gelb. Grundsatz 5 und 7. Farbe des Leuchtens frei gewählt (das echte ESB wechselt die Farben). Schlicht über `?wahrzeichen=a` (Kalkstein gilt für beide). Screenshots: `docs/ansicht/31-esb-a.png`, `31-esb-b.png`.
 
+- **2026-12-02, Task 32 One WTC:** gewählt **b**: Sockelwürfel, darüber acht Glasdreiecke vom Quadrat zum gedrehten Quadrat, hellblaues Glas ohne Fensterraster, silberne Spitze mit Ring. Grundsatz 5 (erkennbare Silhouette). Schlicht über `?wahrzeichen=a`. Screenshots: `docs/ansicht/32-wtc-a.png`, `32-wtc-b.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -130,7 +132,7 @@ Florian (2026-12-01): „Die besonderen Aussichtspunkte sollen möglichst gut au
   - Fertig, wenn: wie 29.
 - [x] **31. 🎨 Empire State Building:** (2026-12-02; Fassade jetzt Kalkstein: OSM-Teile bekommen Baujahr 1931 und Nutzung Büro in `city.js`; Ankermast und Nadel als Grafik statt gestapelter Kästen, Physik und Start unverändert; leuchtende oberste Stockwerke; Test `tests/landmarks.test.js`) Antenne als echte Spitze, leuchtendes Dach (Stufen sind schon da).
   - Fertig, wenn: wie 29.
-- [ ] **32. 🎨 One World Trade Center:** sich verjüngende Form mit Spitze bis 541 m (heute ein Quader mit 429 m).
+- [x] **32. 🎨 One World Trade Center:** (2026-12-02; Form gezeichnet in `src/world/landmarks.js`, Physik als Stufen aus Kreuz und innerem Quadrat in `data/landmarks/one-wtc.json`, immer innerhalb der Glasform, damit die Masten außen sitzen; Brüstung 429 m, Spitze 541 m; Test `tests/landmarks.test.js`; im nyc-Test zählt jetzt die Oberkante statt der Höhe des einzelnen Quaders) sich verjüngende Form mit Spitze bis 541 m (heute ein Quader mit 429 m).
   - Fertig, wenn: wie 29.
 - [ ] **33. 🎨 Freiheitsstatue:** Sockel und vereinfachte Figur mit Fackel (heute nur flach im Luftbild).
   - Fertig, wenn: wie 29.

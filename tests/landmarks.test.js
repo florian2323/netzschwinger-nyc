@@ -37,3 +37,16 @@ describe('Empire State Building', () => {
     expect(startPoint().y).toBeCloseTo(443.2, 1);
   });
 });
+
+describe('One World Trade Center', () => {
+  const parts = buildings.filter((b) => b.id.startsWith('one-wtc-'));
+
+  it('ersetzt den Quader, bleibt in der gezeichneten Form (|x| + |z| hoechstens 62 - 31 * Anteil der Hoehe)', () => {
+    expect(buildings.some((b) => b.id.startsWith('nyc1088469'))).toBe(false);
+    for (const p of parts.filter((q) => q.base >= 57 && q.base < 417)) {
+      const f = (top(p) - 57) / 360; // oberes Ende der Stufe, dort ist die Form am schmalsten
+      expect(p.width / 2 + p.depth / 2).toBeLessThanOrEqual(62 - 31 * f + 0.1);
+    }
+    expect(Math.max(...parts.map(top))).toBeCloseTo(429.3, 1);
+  });
+});

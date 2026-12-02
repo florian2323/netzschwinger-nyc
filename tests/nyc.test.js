@@ -38,7 +38,7 @@ describe('NYC Open Data', () => {
   });
 
   it('ganz Manhattan: Nordspitze bis Suedspitze, beide Fluesse, ganzer Central Park', () => {
-    const inBox = (x0, x1, z0, z1, minHeight = 0) => buildings.filter((b) => b.x > x0 && b.x < x1 && b.z > z0 && b.z < z1 && b.height > minHeight).length;
+    const inBox = (x0, x1, z0, z1, minHeight = 0) => buildings.filter((b) => b.x > x0 && b.x < x1 && b.z > z0 && b.z < z1 && (b.base ?? 0) + b.height > minHeight).length;
     expect(inBox(-700, 500, -2050, -1900)).toBeGreaterThan(50); // Haeuser an der 57th bis 59th Street
     expect(inBox(-700, -50, -2600, -2150, 20)).toBe(0); // dahinter der Park zwischen 8th und 5th Avenue: nur flache Bauten (Zoo, Eisbahn)
     expect(inBox(1150, 1500, -900, -600)).toBeGreaterThan(5); // um das UN-Hauptquartier
