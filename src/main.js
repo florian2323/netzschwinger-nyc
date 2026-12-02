@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { createBuildings, updateDetail, detailDistance } from './world/buildings.js';
 import { buildings, bridges, startPoint, GROUND } from './world/city.js';
 import { createBridges } from './world/bridges.js';
-import { createSky, followSun } from './world/sky.js';
+import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
+import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs, tileAt, updateOrtho, sharpCount } from './world/ortho.js';
@@ -128,6 +129,11 @@ const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: 
 scene.add(createLamps(buildings, GROUND)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
 scene.add(createBridges(bridges)); // Fahrbahnen und Tragseile der East-River-Bruecken
+if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, Fachwerk, abends Lichter (?bruecke=a: schlicht)
+  const details = createBridgeDetails(bridges, buildings.filter((b) => b.use === 'bridge'), lightFromUrl() === 'abend');
+  scene.add(details.group);
+  hideBlocks(city, buildings, details.hidden);
+}
 const goalMarks = createGoalMarks(goals);
 goalTracker.armed.forEach((a, i) => { goalMarks.children[i].visible = a; });
 scene.add(goalMarks);

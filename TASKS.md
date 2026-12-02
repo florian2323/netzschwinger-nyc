@@ -17,6 +17,8 @@ Letzte Vorlage: 2026-12-01
 
 - **2026-12-02, Task 28 Bot-Designs:** zu den drei bisherigen Mustern fünf neue: Grün/Gold-Zickzack, Orange/schwarze Waben, Lila/pinke Streifen, Weiß/blaue Waben, Gelb/schwarze Streifen. Jeder Bot hat eine eigene kräftige Erkennungsfarbe für Faden und Tafel. Grundsatz 7 (auf den ersten Blick unterscheidbar, kräftig) und 10 (eigene Figuren). `?figur=a..h` setzt ein Design für alle. Screenshot mit 8 Bots: `docs/ansicht/28-bots.png` (`?bots=8`).
 
+- **2026-12-02, Task 29 Brücken:** gewählt **b „detailreich“**: Brooklyn-Türme als Steintürme mit zwei gotischen Spitzbögen, Geländer an allen Fahrbahnen, Fachwerk unter den Hängebrücken, bei `?licht=abend` Lichterketten an den Tragseilen. Grundsatz 5 (Wahrzeichen schön) und 7 (deutlich sichtbar). Schlicht bleibt über `?bruecke=a`. Screenshots: `docs/ansicht/29-bruecke-a.png`, `29-bruecke-b.png`, `29-bruecke-b-abend.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -116,7 +118,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 
 Florian (2026-12-01): „Die besonderen Aussichtspunkte sollen möglichst gut aussehen, random Häuser sind egal. Man will ja bisschen Sightseeing machen.“ Je Wahrzeichen 2–3 Varianten als Screenshots von derselben Stelle (z. B. schlicht gegen detailreich), 🎨 = Florian wählt. Heute sind Wahrzeichen Quader wie alle Gebäude.
 
-- [ ] **29. 🎨 Brücken hübscher:** Brooklyn Bridge mit den gotischen Doppelbögen in den Steintürmen; Geländer und Fachwerk unter der Fahrbahn; abends Lichter entlang der Tragseile.
+- [x] **29. 🎨 Brücken hübscher:** (2026-12-02; Variante b gewählt, siehe Geschmacksentscheidungen; `src/world/bridge-details.js`, Test `tests/bridge-details.test.js`; die Physik der Brooklyn-Türme bleibt bei den alten Quadern, in den Bögen stößt man also unsichtbar an) Brooklyn Bridge mit den gotischen Doppelbögen in den Steintürmen; Geländer und Fachwerk unter der Fahrbahn; abends Lichter entlang der Tragseile.
   - Fertig, wenn: Screenshots der Varianten liegen vor, Florian hat gewählt, `npm run check` grün.
 - [ ] **30. 🎨 Chrysler Building:** Krone aus gestaffelten Bögen mit Spitze, silbern glänzend.
   - Fertig, wenn: wie 29.
