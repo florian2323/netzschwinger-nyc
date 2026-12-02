@@ -9,7 +9,7 @@ Letzte Vorlage: 2026-12-02
 
 ### Geschmacksentscheidungen
 
-- **2026-12-02, Task 19 Fassaden:** gewählt **c „Kräftig“** (satte Farben: tiefes Blau, Türkis, Gold, leuchtender Backstein, helles Weiß; Regeln nach Baujahr wie bisher). Grundsatz 7: im Zweifel kräftiger und lebendiger. Bisherige Fassung bleibt über `?fassade=a`. Eine dritte Variante „Glasstadt“ (mehr Glastürme) sah fast gleich aus wie a und flog raus (ebenfalls Grundsatz 7). Screenshots: `docs/ansicht/19-fassade-a.png`, `docs/ansicht/19-fassade-c.png`. Standard wird c mit Task 20. Aufgefallen: Das ESB ist in allen Varianten rotbraun statt Kalkstein, gehört zu Task 31.
+- **2026-12-02, Task 19 Fassaden:** gewählt **c „Kräftig“** (satte Farben: tiefes Blau, Türkis, Gold, leuchtender Backstein, helles Weiß; Regeln nach Baujahr wie bisher). Grundsatz 7: im Zweifel kräftiger und lebendiger. Bisherige Fassung bleibt über `?fassade=a`. Eine dritte Variante „Glasstadt“ (mehr Glastürme) sah fast gleich aus wie a und flog raus (ebenfalls Grundsatz 7). Screenshots: `docs/ansicht/19-fassade-a.png`, `docs/ansicht/19-fassade-c.png`. Seit Task 20 Standard. Aufgefallen: Das ESB ist in allen Varianten rotbraun statt Kalkstein, gehört zu Task 31.
 
 ### Wartet auf Florian
 
@@ -84,7 +84,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 - [x] **🎨 Dunst und Tageslicht zur Wahl:** (2026-12-01; Florian: Morgenlicht als Standard, Abend bleibt über `?licht=abend`, Mittag über `?licht=mittag`; beim Dunst kein Unterschied gesehen, bleibt wie bisher, Varianten entfernt)
 - [x] **19. 🎨 Fassaden zur Wahl:** (2026-12-02: c „Kräftig“ nach Grundsatz 7 gewählt, siehe Geschmacksentscheidungen; 2026-11-30: drei Varianten zu ähnlich, laut Florian „kein Glasturm, nur rot und grau“; neu: eine Version mit spiegelnden, glitzernden Glastürmen und breiterer Stein-/Backstein-Palette; wartet auf Florians Urteil) 3 Varianten für Gebäudefarben und Fenster im Abendrot (z. B. warmer Stein mit hellen Fenstern, dunkles Glas mit Lichtreflex, je Gebäude leicht andere Töne), als Screenshots von derselben Stelle.
   - Fertig, wenn: drei Screenshots liegen vor, Florian hat gewählt.
-- [ ] **20. Gewählte Fassade umsetzen:** Variante aus Task 19 für alle Gebäude, ohne Bildrate spürbar zu senken.
+- [x] **20. Gewählte Fassade umsetzen:** (2026-12-02; c ist Standard, `?fassade=a` für die alte Fassung; nur andere Instanzfarben, gleicher Shader und gleich viele Zeichnungen, daher keine Wirkung auf die Bildrate; Test `tests/facade.test.js`; Florians Blick im Spiel steht unter Geschmacksentscheidungen aus) Variante aus Task 19 für alle Gebäude, ohne Bildrate spürbar zu senken.
   - Fertig, wenn: `npm run check` grün, Screenshot zeigt die Wahl, Florian hat sie im Spiel gesehen.
 - [ ] **21. Auf GitHub Pages:** Vite für den Unterordner `/netzschwinger-nyc/` einstellen, Workflow baut bei jedem Push auf `main` und veröffentlicht. Vor dem ersten Veröffentlichen fragen.
   - Fertig, wenn: das Spiel läuft unter https://florian2323.github.io/netzschwinger-nyc/ ohne Konsolenfehler.

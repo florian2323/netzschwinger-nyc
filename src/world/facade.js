@@ -38,11 +38,11 @@ export const STYLES = {
 
 export function styleFromUrl() {
   const key = new URLSearchParams(globalThis.location?.search ?? '').get('fassade');
-  return STYLES[key] ? key : 'a';
+  return STYLES[key] ? key : 'c'; // Standard: Task 19 (Kraeftig)
 }
 
 // Setzt je Instanz Farbe (instanceColor) und aFacade = (Stockwerkhoehe, Glasanteil); city aus buildings.js, list wie dort
-export function applyFacades(city, list, key = 'a') {
+export function applyFacades(city, list, key = 'c') {
   for (const mesh of city.children) applyToMesh(mesh, mesh.userData.indices.map((i) => list[i]), STYLES[key]);
   return city;
 }
