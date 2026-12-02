@@ -25,6 +25,11 @@ export function constrain(state, rope) {
 // Seil einholen (Florians Idee: je Tastendruck 5 % kuerzer). Wie beim Schaukeln mit Schwungholen: Der Drehimpuls um den
 // Einhaengepunkt bleibt erhalten, das Tempo quer zum Seil waechst also mit L_alt / L_neu, und man kommt dem Punkt naeher.
 export const MIN_LENGTH = 3; // m, kuerzer wird das Seil nicht
+// Ein Druck auf die Leertaste kuerzt um REEL_STEP (10 %), aber hoechstens um REEL_MAX: an langen Seilen fuehlten sich
+// 10 % an wie 10 m auf einmal (Florian, Task 53). Ergebnis: Faktor fuer die neue Laenge.
+export const REEL_STEP = 0.9;
+export const REEL_MAX = 4; // m je Druck
+export const reelPress = (length) => (length > 0 ? Math.max(REEL_STEP, (length - REEL_MAX) / length) : 1);
 // Obergrenze fuer alle Hilfen (Einholen, Schwung-Zug, Sprung beim Loslassen): Sie heben die erreichbare Hoehe nie ueber
 // HELP_CAP ueber dem Einhaengepunkt. Eigener Schwung bleibt echte Physik (Florian, Task 44: mit langem Seil und viel
 // Anschwung weit ueber das ESB hinaus; gemessen: Einholen brachte bis 190 m ueber den Anker).

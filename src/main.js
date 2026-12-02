@@ -23,7 +23,7 @@ import { createBot } from './game/bot.js';
 import { createGoals, createTracker } from './game/goals.js';
 import { createGoalMarks, markReached } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
-import { reel, releaseBoost, takeUp, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
+import { reel, releaseBoost, takeUp, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
 
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
@@ -94,11 +94,10 @@ const release = (jump = true) => {
   rope = null;
   reelLeft = 1;
 };
-// Einholen: je Leertaste 10 % kuerzer, verteilt ueber REEL_TIME, damit es nicht ruckelt
-const REEL_STEP = 0.9; // Florian: 5 % war schon besser, 10 % zum Ausprobieren
+// Einholen: je Leertaste 10 % kuerzer, hoechstens 4 m (rope.js reelPress), verteilt ueber REEL_TIME, damit es nicht ruckelt
 const REEL_TIME = 0.2; // s
 let reelLeft = 1; // noch einzuholender Faktor (1 = nichts)
-const reelOnce = () => { if (rope) reelLeft *= REEL_STEP; };
+const reelOnce = () => { if (rope) reelLeft *= reelPress(rope.length * reelLeft); }; // 10 %, hoechstens 4 m je Druck (rope.js)
 let jumpWanted = false; // Leertaste ohne Faden: springen (Florian), ausgefuehrt im naechsten Physikschritt
 const spaceKey = () => { if (rope) reelOnce(); else jumpWanted = true; };
 const { readInput, lock, hint } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: () => release(), onReel: spaceKey });

@@ -257,3 +257,13 @@ describe('Hilfen mit Obergrenze', () => {
     expect(best - 400).toBeGreaterThan(10);
   });
 });
+
+describe('Einholen je Druck (Task 53)', () => {
+  it('kurze Seile 10 %, lange hoechstens 4 m', async () => {
+    const { reelPress, REEL_MAX } = await import('../src/physics/rope.js');
+    expect(20 * (1 - reelPress(20))).toBeCloseTo(2, 6); // 10 % von 20 m
+    expect(100 * (1 - reelPress(100))).toBeCloseTo(REEL_MAX, 6); // statt 10 m
+    expect(250 * (1 - reelPress(250))).toBeCloseTo(REEL_MAX, 6);
+    expect(reelPress(0)).toBe(1);
+  });
+});
