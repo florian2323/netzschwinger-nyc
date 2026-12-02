@@ -19,6 +19,7 @@ const EYE = 1.8; // m
 const RETRY = 0.15; // s bis zum naechsten Versuch, wenn kein Mast passt
 const MAX_HOLD = 4; // s, spaetestens dann laesst er los
 const MAX_LANDINGS = 3; // so oft hintereinander ohne Schwung gelandet: Versuch zu Ende
+const STUCK = 3; // s fast regungslos (unter 1 m/s): neuer Versuch (haengt z. B. nach einem Wandtreffer still am Seil)
 const MAX_WALK = 8; // s, laenger laeuft er auf einem Zieldach nicht (40 m bei Laufgeschwindigkeit dauern deutlich weniger)
 const JUMP_UP = 6; // m/s beim Absprung, wie an der Dachkante
 const JUMP_SPEED = 12; // m/s
@@ -111,6 +112,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     if (bot.stale >= STALE) { bot.trial = fresh(); bot.stale = 0; } // festgefahren: etwas ganz Neues
     else bot.trial = other ? mutate(other.trial) : bot.best ? mutate(bot.best) : fresh();
     bot.cells.clear();
+    bot.still = 0;
     bot.score = 0;
     bot.far = 0;
     bot.goals = 0;
@@ -166,6 +168,9 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     if (bot.rope) bot.rope = takeUp(bot.state, bot.rope);
     bot.state = update(bot.state, steer(), dt, near(bot.state.x, bot.state.z, 10), bot.start, bot.rope, tune);
     if (bot.state.restarted) { spawn(); return; }
+    const moving = Math.hypot(bot.state.vx, bot.state.vy, bot.state.vz) > 1;
+    bot.still = moving || (bot.state.vy === 0 && !bot.rope) ? 0 : (bot.still ?? 0) + dt; // auf dem Dach regeln Landung und Laufen
+    if (bot.still > STUCK) { spawn(); return; }
     bot.far = Math.max(bot.far, Math.hypot(bot.state.x - bot.start.x, bot.state.z - bot.start.z));
     tracker.check(bot.state);
     bot.goals = tracker.reached.size;

@@ -49,3 +49,25 @@ describe('Dachreihe', () => {
     expect(polePositions(low, createGrid(low))).toEqual([]);
   });
 });
+
+describe('Mastverteilung (Task 56)', async () => {
+  const { polePositions } = await import('../src/world/poles.js');
+  const { createGrid } = await import('../src/world/grid.js');
+  const tower = { id: 't', x: 0, z: 0, width: 40, depth: 40, height: 200 };
+  const facing = (list, dz) => list.filter((p) => p.dz === dz && p.dx === 0);
+
+  it('frei stehend: oben eine Reihe, darunter nur alle 60 m', () => {
+    const poles = facing(polePositions([tower], createGrid([tower])), 1);
+    const heights = [...new Set(poles.map((p) => p.y))].sort((a, b) => a - b);
+    expect(heights).toEqual([45, 105, 165, 198]);
+  });
+
+  it('Strassenschlucht: zur engen Strasse hin nur die Dachreihe, zur freien Seite auch Zwischenreihen', () => {
+    const neighbor = { id: 'n', x: 0, z: 55, width: 40, depth: 40, height: 200 }; // 15 m Strasse vor der +z-Fassade
+    const all = polePositions([tower, neighbor], createGrid([tower, neighbor]));
+    const ownSouth = facing(all, 1).filter((p) => p.z < 30);
+    const ownNorth = facing(all, -1).filter((p) => p.z < 0);
+    expect([...new Set(ownSouth.map((p) => p.y))]).toEqual([198]);
+    expect(new Set(ownNorth.map((p) => p.y)).size).toBe(4);
+  });
+});

@@ -5,9 +5,11 @@ import { top } from '../player/movement.js';
 
 export const POLE_LENGTH = 7; // m
 const THICKNESS = 0.7; // m, dick genug, dass man die Masten von weitem sieht
-const SPACING = 30; // m, Abstand entlang der Fassade
+const SPACING = 30; // m, Abstand entlang der Fassade in der Dachreihe
+const MID_SPACING = 60; // m, Abstand entlang der Fassade in den Zwischenreihen (Florian, Task 56: dazwischen zu viele)
+const CANYON = 25; // m: steht gegenueber naeher ein Haus (Strassenschlucht), entfallen die Zwischenreihen
 const MIN_WIDTH = 8; // m, schmalere Fassaden bekommen keinen Mast
-const ROW = 30; // m, Abstand der Reihen uebereinander
+const ROW = 60; // m, Abstand der Zwischenreihen uebereinander (vorher 30, Task 56)
 const FIRST_ROW = 45; // m ueber dem Boden (15 m war zu tief: der Bogen reichte bis auf die Strasse)
 const TOP_GAP = 5; // m, so weit bleibt die oberste regelmaessige Reihe unter der Dachkante
 const ROOF_GAP = 2; // m: Dachreihe so weit unter der Dachkante (Florian: zwischen niedrigen Haeusern fehlten hohe Anker)
@@ -25,12 +27,18 @@ export function polePositions(buildings, near) {
   for (const b of buildings) {
     for (const { dx, dz } of SIDES) {
       const along = dx === 0 ? b.width : b.depth; // Laenge der Fassade
-      const count = along < MIN_WIDTH ? 0 : Math.max(1, Math.round(along / SPACING));
-      const rows = [];
-      for (let y = FIRST_ROW; y <= top(b) - TOP_GAP; y += ROW) if (y >= (b.base ?? 0)) rows.push(y);
+      if (along < MIN_WIDTH) continue;
+      const rows = []; // [Hoehe, Abstand entlang]
       const roof = top(b) - ROOF_GAP;
-      if (top(b) >= ROOF_MIN && (rows.length === 0 || roof - rows.at(-1) >= ROOF_SPACING)) rows.push(roof);
-      for (const y of rows) {
+      // Zwischenreihen nicht in Strassenschluchten: gegenueber steht ein Haus naeher als CANYON
+      const mid = { x: b.x + (dx * b.width) / 2, z: b.z + (dz * b.depth) / 2 };
+      const canyon = (y) => near(mid.x + dx * CANYON / 2, mid.z + dz * CANYON / 2, CANYON / 2).some((o) => o !== b
+        && [4, CANYON / 2, CANYON].some((d) => inside(o, mid.x + dx * d, y, mid.z + dz * d)));
+      for (let y = FIRST_ROW; y <= top(b) - TOP_GAP; y += ROW) if (y >= (b.base ?? 0) && roof - y >= ROOF_SPACING && !canyon(y)) rows.push([y, MID_SPACING]);
+      if (top(b) >= ROOF_MIN) rows.push([roof, SPACING]); // oben immer eine Reihe (Florian)
+      else if (rows.length === 0 && top(b) - TOP_GAP >= FIRST_ROW) rows.push([FIRST_ROW, SPACING]);
+      for (const [y, spacing] of rows) {
+        const count = Math.max(1, Math.round(along / spacing));
         for (let i = 0; i < count; i++) {
           const s = -along / 2 + (i + 0.5) * (along / count); // Stelle entlang der Fassade
           const fx = b.x + (dx === 0 ? s : (dx * b.width) / 2); // Fusspunkt an der Fassade
