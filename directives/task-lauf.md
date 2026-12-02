@@ -78,6 +78,7 @@ Veröffentlichen (Task 21; ab dann veröffentlicht jeder Push, vorher fragen), n
 - Entwicklungsserver: `npm run dev` (http://localhost:5173)
 - Bauen: `npm run build`
 - Browserprüfung: `npm run check:browser` (baut, öffnet Chrome ohne Fenster, Exit 1 bei Konsolenfehlern, Screenshot nach `dist/screenshot.png`)
+- Leistung (Zeichenaufrufe, Dreiecke an drei Stellen, mit und ohne Details): `node scripts/perf.mjs`
 - Browserprüfung mit Aktion: `node scripts/browser-check.mjs --eval "window.netzschwinger.place(0, 381, -10.5)"` (Testzugang `window.netzschwinger` in `src/main.js`: `place`, `look`, `shoot`, `release`)
 
 ## Learnings

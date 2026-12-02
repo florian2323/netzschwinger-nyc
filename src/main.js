@@ -4,6 +4,7 @@ import { createBuildings, updateDetail, detailDistance } from './world/buildings
 import { buildings, bridges, startPoint, GROUND, ESB_ID, towerPoles } from './world/city.js';
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
+import { mergeByMaterial } from './world/merge.js';
 import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, createLiberty, createFlatiron, FLATIRON, landmarkStyleFromUrl } from './world/landmarks.js';
 import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
@@ -113,6 +114,20 @@ window.netzschwinger = {
   watch: () => { menu?.hide(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
+  // Kennzahlen eines Bildes von (x, y, z) mit Blick auf (lx, ly, lz): Zeichenaufrufe, Dreiecke, Renderzeit (scripts/perf.mjs)
+  stats: (x, y, z, lx, ly, lz) => {
+    menu?.hide();
+    player = { ...START, x, y, z };
+    camera.position.set(x, y + EYE_HEIGHT, z);
+    camera.lookAt(lx, ly, lz);
+    updateOrtho(camera.position);
+    updateDetail(city, camera.position, FULL_DETAIL ? Infinity : detailDistance((2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / renderer.domElement.height));
+    renderer.render(scene, camera); // einmal zum Aufwaermen (Shader uebersetzen)
+    const t0 = performance.now();
+    renderer.render(scene, camera);
+    const ms = performance.now() - t0;
+    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ms: Math.round(ms * 10) / 10 };
+  },
 };
 
 const { sky, sun } = createSky(scene, 4000); // wandert mit der Kamera, bleibt so innerhalb ihrer Sichtweite (5000 m)
@@ -138,23 +153,23 @@ scene.add(createLamps(buildings, GROUND)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
 scene.add(createBridges(bridges)); // Fahrbahnen und Tragseile der East-River-Bruecken
 if (landmarkStyleFromUrl() === 'b') { // Wahrzeichen-Details, ?wahrzeichen=a: schlicht
-  scene.add(createChryslerCrown(buildings.filter((b) => b.id.startsWith('chrysler-'))));
+  scene.add(mergeByMaterial(createChryslerCrown(buildings.filter((b) => b.id.startsWith('chrysler-')))));
   const esbParts = buildings.filter((b) => b.id.startsWith(`${ESB_ID}-`));
-  scene.add(createEsbTop(esbParts));
+  scene.add(mergeByMaterial(createEsbTop(esbParts)));
   hideBlocks(city, buildings, esbAntennaIds(esbParts));
   const wtcParts = buildings.filter((b) => b.id.startsWith('one-wtc-'));
-  scene.add(createOneWtc(wtcParts));
+  scene.add(mergeByMaterial(createOneWtc(wtcParts)));
   hideBlocks(city, buildings, oneWtcIds(wtcParts));
   const libertyParts = buildings.filter((b) => b.id.startsWith('liberty-'));
-  scene.add(createLiberty(libertyParts));
+  scene.add(mergeByMaterial(createLiberty(libertyParts)));
   hideBlocks(city, buildings, libertyParts.map((b) => b.id));
   const flatironParts = buildings.filter((b) => b.id.startsWith(`${FLATIRON}-`));
-  scene.add(createFlatiron(flatironParts));
+  scene.add(mergeByMaterial(createFlatiron(flatironParts)));
   hideBlocks(city, buildings, flatironParts.map((b) => b.id));
 }
 if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, Fachwerk, abends Lichter (?bruecke=a: schlicht)
   const details = createBridgeDetails(bridges, buildings.filter((b) => b.use === 'bridge'), lightFromUrl() === 'abend');
-  scene.add(details.group);
+  scene.add(mergeByMaterial(details.group)); // ein Zeichenaufruf je Material statt je Geländerstück (Task 47)
   hideBlocks(city, buildings, details.hidden);
 }
 const goalMarks = createGoalMarks(goals);
