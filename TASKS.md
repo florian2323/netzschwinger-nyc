@@ -6,7 +6,7 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 
 Letzte Kontrolle: 455a2b3
 Letzte Vorlage: 2026-12-01
-Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört.
+Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört. **Neue Tasks 57–62 (2026-12-02, auf Florians Wunsch)** unter „Nach Version 1“.
 
 ### Geschmacksentscheidungen
 
@@ -207,11 +207,27 @@ Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei T
 - [x] **39. Eigenen Avatar sehen:** (2026-12-02; Taste V schaltet die Hinter-Sicht, Kamera 5 m hinter und 2,2 m über der Figur, rückt vor Häusern heran (`src/player/follow.js`, Test `tests/follow.test.js`); Figur trägt den gespeicherten Avatar und wird nach „Fertig“ im Editor neu gebaut; Faden beginnt an der Hand; in der Ego-Sicht unsichtbar, Bildrate dort unverändert; Bild `docs/ansicht/39-hinter-sicht.png`) Heute sieht man sich nicht (Ego-Sicht). Taste V schaltet auf eine Kamera schräg hinter der eigenen Figur und zurück; in der Hinter-Sicht hängt der Faden an der Hand der Figur.
   - Fertig, wenn: Umschalten per Test, Screenshot der eigenen Figur beim Schwingen, Bildrate unverändert.
 
+## Nach Version 1
+
+Florian (2026-12-02): „mach noch ein paar tasks“. Geschnitten aus „Später“ (Spielziel, Ton, Speicher); Reihenfolge nach den Grundsätzen.
+
+- [ ] **57. Pause mit Esc:** Esc hält das Spiel an (Physik, Bots, Uhr stehen) und zeigt das Startmenü mit „Weiter“ statt „Spielen“; von dort auch „Avatar gestalten“ und zurück ins laufende Spiel an derselben Stelle. Grundsatz 2.
+  - Fertig, wenn: im Browser geprüft: Esc → Menü, Figur bewegt sich nicht; „Weiter“ → gleiche Stelle und gleiches Tempo wie vorher; Editor aus der Pause heraus und zurück; `npm run check` grün; Screenshot.
+- [ ] **58. Zeitrennen:** Erstes echtes Spielziel. Eine Strecke = feste Reihenfolge aus vorhandenen Zielen (erste Strecke: ESB-Ring → Chrysler → One Vanderbilt → Rockefeller). Uhr läuft ab dem Loslassen vom ESB-Start, nur das jeweils nächste Ziel leuchtet, am Ende Zeit und Bestzeit (gespeichert wie der Avatar). Neustart (bisherige Taste) setzt die Uhr zurück. Grundsatz 2 und 11.
+  - Fertig, wenn: Test für Uhr, Reihenfolge (falsches Ziel zählt nicht) und Bestzeit (nur bessere Zeit wird gespeichert, kaputte Daten fallen auf „keine“ zurück); Anzeige im Browser geprüft; Screenshot.
+- [ ] **59. 🎨 Mehr Strecken und Auswahl:** Zwei weitere Strecken (eine kurze in Midtown für Einsteiger, eine lange bis One WTC oder über die Brooklyn Bridge); Auswahl im Menü unter „Spielen“, freies Schwingen bleibt die Standardwahl. Hängt an 58.
+  - Fertig, wenn: jede Strecke hat der Bot oder ein Testlauf mit fester Eingabe mindestens bis zum zweiten Ziel geschafft (zeigt, dass sie machbar ist); Auswahl und Bestzeit je Strecke getestet; Screenshot des Menüs.
+- [ ] **60. 🎨 Ton: Seil und Wind:** Mit Web Audio erzeugt, ohne Dateien und neue Abhängigkeiten: kurzes „Zisch“ beim Seil-Schuss, „Tock“ beim Festmachen, Wind, der mit dem Tempo lauter und heller wird. Taste M schaltet stumm (gespeichert). Startet erst nach dem ersten Klick (Browser-Regel). Grundsatz 1: kein Knacken, nichts Lautes.
+  - Fertig, wenn: Test für die Abbildung Tempo → Lautstärke/Tonhöhe (stetig, bei 0 still, nach oben begrenzt) und für Stumm; Browserprüfung ohne Konsolenfehler; Bildrate an den drei Messstellen (`scripts/perf.mjs`) nicht schlechter.
+- [ ] **61. 🎨 Ton: Aufprall und Ziele:** Dumpfer Schlag beim Polster und bei harter Landung (lauter nach Aufprall-Tempo), heller Klang beim Erreichen eines Ziels, eigener Klang am Ende eines Zeitrennens. Gleiche Technik wie 60, hängt daran.
+  - Fertig, wenn: Test: Ereignisse lösen genau einen Klang aus (kein Dauerfeuer, wenn man an einer Wand entlangschrammt: höchstens einer je 0,3 s); Browserprüfung grün.
+- [ ] **62. Masten vorab berechnen:** Masten heute beim Start berechnet (gemessen 0,4 s). Ein Skript schreibt sie neben `public/buildings.bin` in ein Binärformat, das Spiel lädt sie nur noch; `npm run nyc` erzeugt sie mit. Grundsatz 6.
+  - Fertig, wenn: Test: geladene Masten identisch mit den berechneten (Anzahl und Lage); Startzeit bis zum ersten Bild vorher/nachher gemessen und eingetragen; Bot-Test grün.
+
 ## Später (noch nicht zerlegen)
 
-- Speicher, weitere Vorschläge (2026-12-01, gemessen bei 142 000 Quadern): **Gebäudedaten binär statt JSON** (19,6 MB JavaScript, davon fast alles Gebäudedaten; geschätzt etwa 4 MB, schneller eingelesen); **Masten und Lampen vorab im Skript berechnen** (beim Start 0,4 + 0,4 s; Masten gehören zur Gameplay-Sitzung, abstimmen); **komprimierte GPU-Texturen KTX2/Basis** (4- bis 8-mal weniger Grafikspeicher, braucht neue Abhängigkeit, vorher fragen)
+- Speicher, weitere Vorschläge (2026-12-01, gemessen bei 142 000 Quadern): **Gebäudedaten binär statt JSON** (19,6 MB JavaScript, davon fast alles Gebäudedaten; geschätzt etwa 4 MB, schneller eingelesen); **Lampen vorab im Skript berechnen** (beim Start 0,4 s; Masten: Task 62); **komprimierte GPU-Texturen KTX2/Basis** (4- bis 8-mal weniger Grafikspeicher, braucht neue Abhängigkeit, vorher fragen)
 
 - Lernende Charaktere auf dem Spielfeld als größeres Projekt (Florian, 2026-12-01): Grundlage ist der Bot (`src/game/bot.js`, Taste B, lernt durch Ausprobieren)
 
-- Spielziel (z. B. Punkte, Zeitrennen von Dach zu Dach)
-- Ton
+- Spielziel, weitere Formen (z. B. Punkte für Tricks) nach dem Zeitrennen (Tasks 58–59)
