@@ -46,9 +46,8 @@ export function createEditor({ onClose }) {
   root.append(view, side);
   document.body.appendChild(root);
 
-  // Eigene kleine Szene fuer die Vorschau
-  const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true, alpha: true });
-  renderer.setPixelRatio(1);
+  // Eigene kleine Szene fuer die Vorschau; der zweite WebGL-Kontext entsteht erst beim ersten Oeffnen (Kontrolle 2026-12-02)
+  let renderer = null;
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x334466, 1.4));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -141,6 +140,7 @@ export function createEditor({ onClose }) {
 
   return {
     open() {
+      if (!renderer) { renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true, alpha: true }); renderer.setPixelRatio(1); }
       avatar = loadAvatar();
       rebuild();
       update();
