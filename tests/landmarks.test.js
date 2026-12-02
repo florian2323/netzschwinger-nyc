@@ -80,3 +80,22 @@ describe('Flatiron Building', () => {
     expect(parts[0].width).toBeLessThan(parts.at(-1).width);
   });
 });
+
+describe('ESB-Leuchtband ohne Flackern (Task 51)', () => {
+  it('keine Ober- oder Unterseite einer Leuchthuelle liegt auf einer Dachflaeche oder einer anderen Huelle', async () => {
+    const { createEsbTop } = await import('../src/world/landmarks.js');
+    const parts = buildings.filter((b) => b.id.startsWith('osm34633854-'));
+    const glow = createEsbTop(parts).children.filter((m) => m.material?.polygonOffset); // nur die Leuchthuellen
+    expect(glow.length).toBeGreaterThan(1);
+    const levels = [];
+    for (const m of glow) {
+      m.geometry.computeBoundingBox();
+      levels.push(m.position.y + m.geometry.boundingBox.min.y, m.position.y + m.geometry.boundingBox.max.y);
+    }
+    const roofs = parts.map((p) => (p.base ?? 0) + p.height);
+    for (const [i, y] of levels.entries()) {
+      for (const r of roofs) expect(Math.abs(y - r), `Huelle ${y} auf Dach ${r}`).toBeGreaterThan(0.02);
+      for (const [j, z] of levels.entries()) if (i !== j) expect(Math.abs(y - z), `${y} und ${z}`).toBeGreaterThan(0.02);
+    }
+  });
+});

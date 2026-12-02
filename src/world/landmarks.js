@@ -66,6 +66,7 @@ export function createChryslerCrown(parts) {
 const ANTENNA_FROM = 330; // m
 const MAST_TOP = 390; // m
 const GLOW_FROM = 290; // m: ab hier leuchten die obersten Stockwerke
+const GLOW_GAP = 0.06; // m Versatz je Huelle (keine deckungsgleichen Flaechen)
 export const esbAntennaIds = (parts) => parts.filter((p) => (p.base ?? 0) >= ANTENNA_FROM).map((p) => p.id);
 
 export function createEsbTop(parts) {
@@ -79,15 +80,20 @@ export function createEsbTop(parts) {
   const needle = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.5, tip - MAST_TOP, 8), metal);
   needle.position.set(c.x, (MAST_TOP + tip) / 2, c.z);
   group.add(mast, needle);
-  // Leuchtband: die Stufen ab 290 m als warm leuchtende Huelle, etwas groesser als die Quader
-  const glow = new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffd27a, emissiveIntensity: 0.9, roughness: 0.5 });
-  for (const p of parts.filter((q) => (q.base ?? 0) < ANTENNA_FROM && (q.base ?? 0) + q.height > GLOW_FROM)) {
-    const from = Math.max(GLOW_FROM, p.base ?? 0);
-    const to = (p.base ?? 0) + p.height;
+  // Leuchtband: die Stufen ab 290 m als warm leuchtende Huelle, etwas groesser als die Quader. Ober- und Unterseiten je
+  // Huelle um einige Zentimeter versetzt und mit Tiefenversatz nach vorn: deckungsgleich mit den Dachflaechen der Quader
+  // und untereinander flackerten sie (Florian, Task 51)
+  const glow = new THREE.MeshStandardMaterial({
+    color: 0xfff1c8, emissive: 0xffd27a, emissiveIntensity: 0.9, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+  });
+  const lit = parts.filter((q) => (q.base ?? 0) < ANTENNA_FROM && (q.base ?? 0) + q.height > GLOW_FROM);
+  lit.forEach((p, i) => {
+    const from = Math.max(GLOW_FROM, p.base ?? 0) + GLOW_GAP * (i + 1);
+    const to = (p.base ?? 0) + p.height + GLOW_GAP * (i + 1);
     const shell = new THREE.Mesh(new THREE.BoxGeometry(p.width + 0.4, to - from, p.depth + 0.4), glow);
     shell.position.set(p.x, (from + to) / 2, p.z);
     group.add(shell);
-  }
+  });
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
