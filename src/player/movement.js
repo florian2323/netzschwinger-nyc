@@ -51,10 +51,14 @@ export function blocked(buildings, x, z, feetY) {
 // Der Anflugwinkel (keep) wird beim Eintritt ins Polster festgehalten (s.cushionKeep) und gilt, bis man es verlaesst: neu
 // je Schritt berechnet, machte jedes bisschen Umlenkung den Anflug schraeger, bis aus frontal ein voller Seitwaertsflug
 // wurde (Florian, Task 54: „bleibt kurz stehen und bewegt sich dann zur Seite nach oben“; gemessen 5 -> 15 m/s quer).
+// Ein Gebaeude aus vielen Quadern (schraege Fassaden sind Treppen) zaehlt als eine Wand: Richtung gemittelt ueber seine
+// nahen Quader, das Polster wirkt je Gebaeude einmal. An jeder Treppenstufe einzeln traf man frontal auf und wurde
+// gebremst (Florian, Task 55; gemessen 30 Grad an einer 45-Grad-Treppe: 25 -> 17 m/s).
 export function cushion(buildings, s, dt, rope = null) {
   let { vx, vz } = s;
   let acted = false;
   let entryKeep = Infinity;
+  const walls = new Map(); // Gebaeude -> { sx, sz (gewichtete Richtung), gap (kleinster Abstand), boxes }
   for (const b of buildings) {
     if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue; // Koerper nicht auf Hoehe dieses Quaders
     const cx = Math.max(b.x - b.width / 2, Math.min(s.x, b.x + b.width / 2)); // naechster Punkt des Quaders
@@ -62,21 +66,34 @@ export function cushion(buildings, s, dt, rope = null) {
     const d = Math.hypot(s.x - cx, s.z - cz);
     const gap = d - RADIUS;
     if (d === 0 || gap >= CUSHION) continue;
-    const nx = (s.x - cx) / d;
-    const nz = (s.z - cz) / d;
+    const key = b.id.replace(/-\d+$/, '');
+    const w = (1 - Math.max(gap, 0) / CUSHION) ** 2; // nahe Quader zaehlen mehr
+    const wall = walls.get(key) ?? { sx: 0, sz: 0, gap: Infinity, boxes: [] };
+    wall.sx += ((s.x - cx) / d) * w;
+    wall.sz += ((s.z - cz) / d) * w;
+    wall.gap = Math.min(wall.gap, gap);
+    wall.boxes.push(b);
+    walls.set(key, wall);
+  }
+  for (const wall of walls.values()) {
+    const len = Math.hypot(wall.sx, wall.sz);
+    if (len === 0) continue;
+    const nx = wall.sx / len;
+    const nz = wall.sz / len;
+    const { gap } = wall;
     const vn = vx * nx + vz * nz;
     if (vn >= 0) continue; // bewegt sich nicht auf die Wand zu
-    // Nur wenn die Flugbahn den Quader auch trifft: Wer parallel an einer Hausreihe entlangfliegt, kommt der naechsten
+    // Nur wenn die Flugbahn das Gebaeude auch trifft: Wer parallel an einer Hausreihe entlangfliegt, kommt der naechsten
     // Blockecke nahe, ohne sie zu beruehren. Das Polster lenkte dort ueber die schraege Eckrichtung quer ueber die Strasse
     // (Florian, Task 43: man wechselt aus Versehen die Richtung; gemessen 8,5 m/s quer bei 3,6 m Abstand zur Wandflucht)
-    if (gap > 0 && !pathHits(s.x, s.z, vx, vz, b)) continue;
+    if (gap > 0 && !wall.boxes.some((b) => pathHits(s.x, s.z, vx, vz, b))) continue;
     const k = Math.min(1, STEER * (1 - Math.max(gap, 0) / CUSHION) * dt);
     const speed = Math.hypot(vx, vz);
     const tx = vx - vn * nx;
     const tz = vz - vn * nz;
     const t = Math.hypot(tx, tz);
     const left = vn * (1 - k); // verbleibender Anteil zur Wand hin
-    const through = rope !== null && segmentHitsBox(s, rope, b); // Seil laeuft durch dieses Haus: nur bremsen
+    const through = rope !== null && wall.boxes.some((b) => segmentHitsBox(s, rope, b)); // Seil laeuft durch dieses Haus: nur bremsen
     // Tempo nur bei schraegem Anflug erhalten (Haeuserreihe); je frontaler, desto mehr wird nur gebremst. Sonst blies das
     // Polster einen winzigen Rest entlang der Wand auf volles Tempo auf, und das Seil lenkte es nach oben (Florian: fast
     // senkrecht auf eine Wand, dann nach oben geflogen; gemessen bis 22 m hoeher als ohne Wand)
