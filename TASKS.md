@@ -4,7 +4,7 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 
 ## Zur Ansicht für Florian
 
-Letzte Kontrolle: 865f3b4
+Letzte Kontrolle: 315c93e
 Letzte Vorlage: 2026-12-01
 
 ### Geschmacksentscheidungen
