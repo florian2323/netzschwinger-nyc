@@ -111,6 +111,8 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
   - Fertig, wenn: das Spiel läuft unter https://florian2323.github.io/netzschwinger-nyc/ ohne Konsolenfehler.
 - [ ] **22. 🎨 README fürs Portfolio:** (2026-12-02: Entwurf fertig, wartet auf Florians Freigabe) Screenshot, Steuerung, Link zum Spiel, kurz wie es entstand (Directives, Skripte, Agenten-Läufe). Text als Entwurf an Florian.
   - Fertig, wenn: Florian hat den Text freigegeben.
+- [ ] **40. Schneller laden: Gebäudedaten binär:** (aus „Später“, 2026-12-02 von der Taskliste geschnitten; Grundsatz 1) Heute ist das Spiel eine JavaScript-Datei von 19,7 MB, fast alles Gebäudedaten als JSON. Ein Skript schreibt sie als kompaktes Binärformat (z. B. Int16/Float32-Felder, Texte wie `use` als Nummer), das Spiel lädt es per `fetch`. Keine neue Abhängigkeit.
+  - Fertig, wenn: Test: Binär hin und zurück ergibt dieselben Gebäude; Bündel deutlich unter 5 MB; Ladezeit vorher/nachher gemessen; `npm run check` grün.
 
 ## Gameplay
 
@@ -123,6 +125,10 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
   - Fertig, wenn: Test „schneller Flug auf einen Mast zu“: Seil bleibt gespannt, man fällt nicht mehr durch; bisherige Tests grün.
 - [ ] **26. Abprallen lenkt die Straße entlang:** (Florian, 2026-12-01; Stand 2026-12-01: fast frontaler Anflug bremst jetzt statt umzulenken, gemessen 877 -> 37 von 3000 Fällen mehr als 3 m zu hoch; wartet auf Florians Spieltest) Das Polster führt manchmal noch zu komischen Aufwärtsbewegungen. Es soll vor allem in Straßenrichtung lenken.
   - Fertig, wenn: Messung mit Bot/Eckversuch zeigt weniger Aufwärtsbewegung, ohne Tempo in Häuserreihen zu kosten; Florian hat es gespielt.
+- [ ] **41. Durch die Brooklyn-Bögen schwingen:** (Fund aus Task 29; Grundsatz 2) Die Bögen sind gezeichnet, die Physik der Türme sind aber volle Quader: Man stößt in den Bögen unsichtbar an. Turm-Physik so ersetzen, dass die Bögen frei sind (Pfeiler links, Mitte, rechts und Querriegel oben, aus der Turmform in `bridge-details.js` abgeleitet).
+  - Fertig, wenn: Test: ein Punkt in jedem Bogen liegt in keinem Quader, ein Punkt im Pfeiler schon; Masten sitzen an den neuen Pfeilern; `npm run check` grün.
+- [ ] **42. Bots nicht vor der eigenen Nase:** (Fund aus der Kontrolle 2026-12-02; Grundsatz 2) Am Start stehen die Bots in der ersten Sekunde dicht vor der Kamera und verdecken die Aussicht. Bots starten erst, wenn man „Spielen“ drückt, und einige Meter versetzt hinter dem Spieler.
+  - Fertig, wenn: Screenshot am Start ohne Bot im Blickfeld; Bot-Test grün.
 - [x] **27. Mehr lernende Bots mit Dashboard:** (2026-12-02; „Fertig, wenn“ selbst gesetzt: mehrere Bots gleichzeitig, Tafel mit Zeiten je Ziel, mindestens ein Bot erreicht ein Ziel im Test. 3 Bots (`?bots=1..8`), Taste B schaltet reihum; Bots fliegen das nächste offene Ziel an, lassen darüber los und laufen auf dem Dach hin; Ziele nahe am Start jetzt auf Dächern 80–160 m statt auf Türmen über 190 m, die kein Bot erreichte (Grundsatz 3); Physik der 3 Bots 1,2 ms je Bild; Florians Idee, 2026-12-01) Mehrere Bots lernen gleichzeitig; ein Dashboard zeigt, wie lange sie brauchen, bis sie alle Zielpunkte erreichen. Baut auf Task 24 auf.
 - [x] **28. 🎨 Designs für die Bots:** (2026-12-02; „Fertig, wenn“ selbst gesetzt: jeder von bis zu 8 Bots unterscheidbar, Test `tests/figure.test.js`; 8 Designs, Faden und Tafelzeile in der Erkennungsfarbe des Bots; Florians Idee, 2026-12-01) Eigene Muster und Farben je Bot (eigene Figur, kein Spider-Man).
 
