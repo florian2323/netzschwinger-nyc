@@ -4,9 +4,14 @@ Ablauf: `directives/task-lauf.md`. Stündlicher Lauf seit 2026-12-02 (Stufe 4).
 
 ## Zur Ansicht für Florian
 
-Hier trägt jeder Lauf ein, was er für Florian selbst gewählt oder übersprungen hat. Florian schaut gesammelt nach.
-
 Letzte Kontrolle: b55f1a9
+Letzte Vorlage: 2026-12-02
+
+### Geschmacksentscheidungen
+
+(noch keine)
+
+### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
 - **Task 21 GitHub Pages:** wartet auf Freigabe zum Veröffentlichen.

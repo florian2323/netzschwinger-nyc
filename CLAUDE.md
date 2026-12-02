@@ -16,7 +16,7 @@ Diese Datei enthält nur Arbeitsanweisungen. Details stehen in den Directives.
 - Nur das Verlangte, so einfach wie möglich.
 - Aussagen nur mit Beleg (Code, Test, Git). Geratenes als geraten kennzeichnen.
 - Fehler an der Ursache beheben und als Learning in die passende Directive schreiben.
-- Geschmacksfragen (Aussehen, Farben, Namen, Spielgefühl, Texte) entscheidet Florian: 2–3 Varianten zur Wahl vorlegen. Ausdauerarbeit (Tests, Wiederholen, Durchsuchen, Nachziehen) selbstständig erledigen.
+- Geschmacksfragen (Aussehen, Farben, Namen, Spielgefühl, Texte) nach den Grundsätzen in `directives/task-lauf.md` entscheiden, gesondert dokumentieren und Florian regelmäßig zur Kontrolle vorlegen; die Arbeit pausiert dafür nicht. Ausdauerarbeit (Tests, Wiederholen, Durchsuchen, Nachziehen) selbstständig erledigen.
 
 ## Grenzen
 - Ohne Rückfrage: Code und Tests ändern, Tests ausführen, lokal committen, Directives ergänzen, Datenformat ändern (Entscheidung kurz begründet melden), auf `main` pushen, wenn `npm run check` grün ist (der Kontroll-Lauf, siehe `directives/task-lauf.md`).

@@ -16,7 +16,19 @@ Passt etwas nicht zum Task oder zur Directive: nach `directives/problem-lauf.md`
 Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“). Ein Lauf startet stündlich von selbst, erledigt einen Task, committet lokal und hört auf. Gepusht wird nur vom Kontroll-Lauf, nach grüner Prüfung. Veröffentlichen weiterhin nur nach Rückfrage.
 
 ### Geschmacksfragen ohne Florian
-Statt zu warten: selbst wählen nach den Regeln unten, die Varianten per URL-Schalter (`?name=a|b|c`) behalten, die Wahl unter „Zur Ansicht“ in `TASKS.md` eintragen (was, welcher Schalter, warum). Florian sieht gesammelt nach und kann umstellen. Ein 🎨-Task gilt dann als erledigt bis auf Florians Blick.
+Nicht warten: selbst wählen nach den Grundsätzen unten, die anderen Varianten per URL-Schalter (`?name=a|b|c`) behalten. Gesondert dokumentieren unter „Geschmacksentscheidungen“ in `TASKS.md`: Datum, was, gewählte Variante, Schalter für die anderen, ausschlaggebender Grundsatz, Screenshot unter `docs/ansicht/<task>-<variante>.png`. Ein 🎨-Task gilt dann als erledigt; Florian kann später umstellen.
+
+### Vorlage für Florian (täglich gegen 18 Uhr)
+Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage: <Datum>“) als kurze Liste melden: was, warum, wie umstellen, Screenshot-Pfad. Dazu, was sonst auf Florian wartet. Nichts bauen. Was Florian umstellt, wird zum Task; wiederholt sich ein Widerspruch zu einem Grundsatz, den Grundsatz nachschärfen (Florian fragen).
+
+### Zielpunkt: Version 1
+Version 1 ist erreicht, wenn alle Tasks in den Abschnitten „Woche 5“, „Gameplay“ und „Sightseeing“ erledigt sind oder nur noch auf Florian warten (Veröffentlichen, Freigaben, Spieltests), `npm run check` grün ist und alles gepusht ist. Die Taskliste-Pflege schneidet nur Tasks, die diesem Ziel dienen; neue Ideen kommen nach „Später“, nicht in die Abschnitte von Version 1.
+
+### Aufhören
+Alle Läufe beenden (die Zeitpläne löschen) und Florian Bescheid geben, wenn:
+- Version 1 erreicht ist, oder
+- drei Task-Läufe hintereinander nichts erledigt haben, oder
+- `npm run check` in zwei Kontroll-Läufen hintereinander rot bleibt.
 
 ### Grundsätze für künftige Entscheidungen
 Abgeleitet aus Florians bisherigen Entscheidungen (in Klammern Beispiele, nicht die Regel). Widersprechen sich zwei, gewinnt die kleinere Nummer.
