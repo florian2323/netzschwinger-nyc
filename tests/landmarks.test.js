@@ -58,6 +58,18 @@ describe('Freiheitsstatue', () => {
     expect(parts.every((p) => p.use === 'monument')).toBe(true);
     expect(Math.max(...parts.map(top))).toBe(80);
   });
+
+  it('Sternfort fuer die Physik: Punkte in den Zacken fest, zwischen den Zacken frei (Task 49)', () => {
+    const parts = buildings.filter((b) => b.id.startsWith('liberty-'));
+    const c = parts.find((p) => p.id === 'liberty-2');
+    const solid = (x, z) => parts.some((b) => Math.abs(x - b.x) <= b.width / 2 && Math.abs(z - b.z) <= b.depth / 2 && 3 < top(b));
+    for (let k = 0; k < 11; k++) {
+      const tip = (2 * k * Math.PI) / 11; // Zacken (wie star() in landmarks.js; Form-y zeigt nach -z)
+      const gap = tip + Math.PI / 11; // Einbuchtung dazwischen
+      expect(solid(c.x + Math.cos(tip) * 20, c.z - Math.sin(tip) * 20), `Zacke ${k}`).toBe(true);
+      expect(solid(c.x + Math.cos(gap) * 26, c.z - Math.sin(gap) * 26), `Einbuchtung ${k}`).toBe(false); // Raster 3 m: nahe an den Kanten ungenau
+    }
+  });
 });
 
 describe('Flatiron Building', () => {

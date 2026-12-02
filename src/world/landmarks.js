@@ -153,7 +153,12 @@ function star(points, outer, inner) {
 
 export function createLiberty(parts) {
   const group = new THREE.Group();
-  const [fort, pedestal, core] = parts;
+  const pedestal = parts.find((p) => p.id === 'liberty-2');
+  const core = parts.find((p) => p.id === 'liberty-3');
+  // Sternfort: Streifen liberty-101 ... (Physik, Task 49); fuer die Zeichnung zaehlt die groesste Ausdehnung um die Mitte
+  const strips = parts.filter((p) => p !== pedestal && p !== core);
+  const reach = Math.max(...strips.map((p) => Math.max(Math.abs(p.x - pedestal.x) + p.width / 2, Math.abs(p.z - pedestal.z) + p.depth / 2)));
+  const fort = { x: pedestal.x, z: pedestal.z, width: 2 * reach, height: strips[0].height };
   const stone = new THREE.MeshStandardMaterial({ color: 0xc9bfa8, roughness: 0.9 });
   const copper = new THREE.MeshStandardMaterial({ color: COPPER, roughness: 0.6, metalness: 0.2 });
   const flame = new THREE.MeshStandardMaterial({ color: 0xffd56a, emissive: 0xffb02e, emissiveIntensity: 1.2 });
