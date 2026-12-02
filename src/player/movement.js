@@ -59,6 +59,10 @@ export function cushion(buildings, s, dt, rope = null) {
     const nz = (s.z - cz) / d;
     const vn = vx * nx + vz * nz;
     if (vn >= 0) continue; // bewegt sich nicht auf die Wand zu
+    // Nur wenn die Flugbahn den Quader auch trifft: Wer parallel an einer Hausreihe entlangfliegt, kommt der naechsten
+    // Blockecke nahe, ohne sie zu beruehren. Das Polster lenkte dort ueber die schraege Eckrichtung quer ueber die Strasse
+    // (Florian, Task 43: man wechselt aus Versehen die Richtung; gemessen 8,5 m/s quer bei 3,6 m Abstand zur Wandflucht)
+    if (gap > 0 && !pathHits(s.x, s.z, vx, vz, b)) continue;
     const k = Math.min(1, STEER * (1 - Math.max(gap, 0) / CUSHION) * dt);
     const speed = Math.hypot(vx, vz);
     const tx = vx - vn * nx;
@@ -76,6 +80,25 @@ export function cushion(buildings, s, dt, rope = null) {
     vz = left * nz + tz * f;
   }
   return { ...s, vx, vz };
+}
+
+// Trifft der Strahl ab (x, z) in Richtung (vx, vz) den um RADIUS vergroesserten Grundriss innerhalb von LOOK_AHEAD?
+// (lang genug fuer flache Anfluege: bei 30 Grad liegt die Wand in 6 m Abstand 12 m voraus)
+const LOOK_AHEAD = 30; // m
+function pathHits(x, z, vx, vz, b) {
+  const speed = Math.hypot(vx, vz);
+  if (speed === 0) return false;
+  let t0 = 0;
+  let t1 = LOOK_AHEAD / speed;
+  for (const [p, v, lo, hi] of [[x, vx, b.x - b.width / 2 - RADIUS, b.x + b.width / 2 + RADIUS], [z, vz, b.z - b.depth / 2 - RADIUS, b.z + b.depth / 2 + RADIUS]]) {
+    if (v === 0) { if (p < lo || p > hi) return false; continue; }
+    const a = (lo - p) / v;
+    const c = (hi - p) / v;
+    t0 = Math.max(t0, Math.min(a, c));
+    t1 = Math.min(t1, Math.max(a, c));
+    if (t0 > t1) return false;
+  }
+  return true;
 }
 
 // Schneidet die Strecke p -> q das Innere des Quaders (etwas verkleinert, Streifen an der Kante zaehlt nicht)?
