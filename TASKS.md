@@ -40,6 +40,8 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 - **2026-12-02, Task 38 Körper:** Regler für Größe 0,85–1,15 und Statur 0,8–1,3; Kamera springt je nach bedientem Abschnitt zwischen Kopf und ganzer Figur. Grundsatz 2 (man sieht, was man ändert) und 7. Bilder: `docs/ansicht/38-koerper-1.png` bis `-3.png`.
 
+- **2026-12-02, Task 39 Hinter-Sicht:** Kamera 5 m hinter und 2,2 m über der Figur, Taste V; Hinweiszeile ergänzt („V eigene Figur sehen“). Grundsatz 2. Bild: `docs/ansicht/39-hinter-sicht.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -202,7 +204,7 @@ Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei T
   - Fertig, wenn: alle Teile wählbar und gespeichert, Screenshot von 3 sehr verschiedenen Gesichtern, `npm run check` grün.
 - [x] **38. 🎨 Körper gestalten:** (2026-12-02; Editor-Abschnitt „Körper“: Größe, Statur (Schieberegler), Muster Zickzack/Streifen/Waben/Uni, Farben für Anzug, Muster, Hände und Füße, Visier; Kamera zeigt beim Körper die ganze Figur, beim Gesicht den Kopf; der Kopf bleibt bei jeder Statur rund; Bilder `docs/ansicht/38-koerper-1.png` bis `-3.png`) Im selben Editor Größe, Statur (schmal bis kräftig), Anzug- und Musterfarben, Muster (Zickzack, Streifen, Waben, uni), Farbe von Händen und Füßen.
   - Fertig, wenn: wie 37, Screenshot von 3 sehr verschiedenen Körpern.
-- [ ] **39. Eigenen Avatar sehen:** Heute sieht man sich nicht (Ego-Sicht). Taste V schaltet auf eine Kamera schräg hinter der eigenen Figur und zurück; in der Hinter-Sicht hängt der Faden an der Hand der Figur.
+- [x] **39. Eigenen Avatar sehen:** (2026-12-02; Taste V schaltet die Hinter-Sicht, Kamera 5 m hinter und 2,2 m über der Figur, rückt vor Häusern heran (`src/player/follow.js`, Test `tests/follow.test.js`); Figur trägt den gespeicherten Avatar und wird nach „Fertig“ im Editor neu gebaut; Faden beginnt an der Hand; in der Ego-Sicht unsichtbar, Bildrate dort unverändert; Bild `docs/ansicht/39-hinter-sicht.png`) Heute sieht man sich nicht (Ego-Sicht). Taste V schaltet auf eine Kamera schräg hinter der eigenen Figur und zurück; in der Hinter-Sicht hängt der Faden an der Hand der Figur.
   - Fertig, wenn: Umschalten per Test, Screenshot der eigenen Figur beim Schwingen, Bildrate unverändert.
 
 ## Später (noch nicht zerlegen)

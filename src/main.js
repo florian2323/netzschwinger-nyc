@@ -16,6 +16,8 @@ import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { createMenu, menuWanted } from './ui/menu.js';
 import { createEditor } from './ui/editor.js';
+import { followCamera } from './player/follow.js';
+import { loadAvatar } from './game/avatar.js';
 import { update, jump, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
@@ -104,7 +106,7 @@ const { readInput, lock, hint } = createControls(camera, renderer.domElement, { 
 
 // Startmenue ueber der laufenden Stadt (?menu=aus ueberspringt es); solange es offen ist, keine Hinweiszeile
 // „Avatar gestalten“ oeffnet den Editor; nach Fertig oder Abbrechen zurueck ins Menue
-const editor = createEditor({ onClose: () => menu?.show() });
+const editor = createEditor({ onClose: (saved) => { if (saved) rebuildOwnBody(); menu?.show(); } });
 const menu = menuWanted() ? createMenu({ onPlay: () => { hint.hidden = false; lock(); }, onAvatar: () => editor.open() }) : null;
 if (menu) hint.hidden = true;
 
@@ -115,6 +117,7 @@ window.netzschwinger = {
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
+  behind: (on = !behind) => { behind = on; return behind; }, // Hinter-Sicht (Taste V)
   watch: () => { menu?.hide(); addPolesAndLamps(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
@@ -282,10 +285,32 @@ function drawBot(i, state) {
   camera.lookAt(state.x, state.y + 1, state.z);
 }
 
+// Eigene Figur (Task 39): sichtbar in der Hinter-Sicht (Taste V), traegt den gespeicherten Avatar
+let ownBody = null;
+function rebuildOwnBody() {
+  if (ownBody) scene.remove(ownBody);
+  ownBody = createFigure(loadAvatar());
+  ownBody.visible = false;
+  scene.add(ownBody);
+}
+rebuildOwnBody();
+let behind = false; // Hinter-Sicht an?
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyV' && !e.repeat) behind = !behind; });
+const lookDir = new THREE.Vector3();
+function drawOwnBody(shown) {
+  ownBody.visible = behind && !watching;
+  if (!ownBody.visible) return;
+  poseFigure(ownBody, shown, rope && rope.hit);
+  camera.getWorldDirection(lookDir);
+  const c = followCamera(shown, lookDir, near(shown.x, shown.z, 12));
+  camera.position.set(c.x, c.y, c.z);
+}
+
 function drawWeb() {
   web.visible = rope !== null;
   if (!rope) return;
-  web.position.set(camera.position.x, camera.position.y - HAND_BELOW_EYE, camera.position.z);
+  if (behind && !watching) web.position.set(player.x, player.y + 1.4, player.z); // an der Hand der Figur
+  else web.position.set(camera.position.x, camera.position.y - HAND_BELOW_EYE, camera.position.z);
   toHit.set(rope.hit.x, rope.hit.y, rope.hit.z).sub(web.position);
   web.scale.set(1, toHit.length(), 1);
   web.quaternion.setFromUnitVectors(UP, toHit.normalize());
@@ -343,6 +368,7 @@ function frame() {
   const t = pending / PHYSICS_DT; // Anteil bis zum naechsten Schritt
   const shown = between(prevPlayer, player, t);
   if (!watching) camera.position.set(shown.x, shown.y + EYE_HEIGHT, shown.z);
+  drawOwnBody(shown); // Hinter-Sicht: Kamera hinter die Figur
   ghosts.forEach((g, i) => drawBot(i, between(prevBots[i], g.bot.state, t)));
   if (BOT && performance.now() - hudAt > 250) { hudAt = performance.now(); botHud.innerHTML = botBoard(); } // nur eigene Zahlen und Farben, kein fremder Text
   sky.position.copy(camera.position);
