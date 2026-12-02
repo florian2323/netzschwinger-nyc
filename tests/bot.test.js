@@ -1,6 +1,6 @@
 // Bot: schwingt mit fester Zufallsfolge durch die echte Stadt, ohne festzustecken.
 import { describe, it, expect } from 'vitest';
-import { buildings, startPoint } from '../src/world/city.js';
+import { buildings, startPoint, towerPoles } from '../src/world/city.js';
 import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
 import { createBot } from '../src/game/bot.js';
@@ -14,7 +14,7 @@ describe('Bot', () => {
     let seed = 5;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const start = startPoint();
-    const { bot, step } = createBot({ start, near, poles: polePositions(buildings, near), tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals: createGoals(buildings, startPoint()), rnd });
+    const { bot, step } = createBot({ start, near, poles: [...polePositions(buildings, near), ...towerPoles], tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals: createGoals(buildings, startPoint()), rnd });
     expect(bot.state.x).toBe(start.x);
     expect(bot.state.y).toBe(start.y);
     let first = null;
@@ -30,10 +30,10 @@ describe('Bot', () => {
   });
 
   // Task 46: ueber die vorab gewaehlten Startwerte 5, 11, 23, 37, 41, 59 statt an einem einzelnen (der hing an Glueck).
-  // Stand 2026-12-02: 3 Ziele in je 10 Minuten (vor Task 46: 0), 4 von 6 werden besser als ihr erster Versuch.
+  // Stand 2026-12-02 (Task 50): 3 Ziele in je 10 Minuten (vor Task 46: 0), 5 von 6 werden besser als ihr erster Versuch.
   it('ueber sechs Startwerte: mindestens 2 Ziele in je 10 Minuten, mindestens 3 werden besser als ihr erster Versuch', { timeout: 600000 }, () => {
     const near = createGrid(buildings);
-    const poles = polePositions(buildings, near);
+    const poles = [...polePositions(buildings, near), ...towerPoles]; // wie im Spiel, mit den Brooklyn-Turmmasten
     const goals = createGoals(buildings, startPoint());
     let reached = 0;
     let improved = 0;

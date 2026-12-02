@@ -63,7 +63,9 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   const flat = (g) => { const s = bot.state ?? bot.start; return Math.hypot(g.x - s.x, g.z - s.z); };
   const nextGoal = () => { // naechstes offenes Ziel, null ohne Ziele
     let best = null;
-    goals.forEach((g, i) => { if (!g.through && !tracker.reached.has(i) && (!best || flat(g) < flat(best))) best = g; });
+    // Ring zum Durchfliegen nur, wenn er darunter ist (hinaufschwingen); von oben faellt man nur vorbei
+    const open = (g) => !g.through || (bot.state ?? bot.start).y < g.y;
+    goals.forEach((g, i) => { if (open(g) && !tracker.reached.has(i) && (!best || flat(g) < flat(best))) best = g; });
     return best;
   };
   const course = () => {
@@ -75,11 +77,11 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   // Im Anflug steuert er wie ein Spieler mit WASD aufs Ziel zu (in der Luft verschieben, auf dem Dach laufen)
   function steer() {
     const g = nextGoal();
-    if (!g || flat(g) >= APPROACH || flat(g) < 1 || bot.state.y < g.y - 3) return STILL;
+    if (!g || flat(g) >= APPROACH || flat(g) < 1 || bot.state.y < g.y - (g.through ? 10 : 3)) return STILL;
     return { forward: 1, right: 0, yaw: Math.atan2(-(g.x - bot.state.x), -(g.z - bot.state.z)) };
   }
-  const onGoalRoof = () => { const g = nextGoal(); return g && flat(g) < APPROACH && Math.abs(bot.state.y - g.y) < 3; };
-  const over = () => { const g = nextGoal(); return g && flat(g) < APPROACH && bot.state.y > g.y; }; // ueber dem Ziel: fallen lassen
+  const onGoalRoof = () => { const g = nextGoal(); return g && !g.through && flat(g) < APPROACH && Math.abs(bot.state.y - g.y) < 3; };
+  const over = () => { const g = nextGoal(); return g && !g.through && flat(g) < APPROACH && bot.state.y > g.y; }; // ueber dem Ziel: fallen lassen
   const fresh = () => ({
     heading: goals.length ? (rnd() - 0.5) * 1.2 : rnd() * Math.PI * 2, aimUp: 0.5 + rnd() * 0.5, fall: 0.1 + rnd() * 0.4,
     hold: 0.4 + rnd() * 0.6, drift: rnd() * 0.3, firstYaw: (rnd() - 0.5) * 2 * Math.PI, firstFall: 0.1 + rnd() * 3, climb: rnd() * 2, letGo: rnd() * 12,
@@ -136,6 +138,8 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.held = 0;
     bot.swings++;
     if (bot.first && Math.cos(bot.trial.firstYaw) < 0) bot.backShots++;
+    const g = nextGoal();
+    if (g?.through && flat(g) < APPROACH) bot.ringTries = (bot.ringTries ?? 0) + 1; // Schwung zum Ring hin
     bot.first = false;
     bot.landings = 0;
   }
