@@ -4,7 +4,7 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 
 ## Zur Ansicht für Florian
 
-Letzte Kontrolle: f225bed
+Letzte Kontrolle: 6ac4ae4
 Letzte Vorlage: 2026-12-01
 
 ### Geschmacksentscheidungen
@@ -101,7 +101,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 - [x] **23. Seil einholen:** (2026-11-30; Florians Idee) Leertaste holt das Seil um 10 % ein (erst 5 %, Florian: „war schon eine Verbesserung“, nun 10 % zum Ausprobieren; über 0,2 s verteilt, mindestens 3 m). Der Drehimpuls bleibt erhalten: man wird schneller und kommt höher.
   - Fertig, wenn: Tests für Länge, Tempo, Energie und „mit Einholen höher als ohne“ grün; Florian hat es gespielt.
 
-- [x] **24. Ziele:** (2026-12-02; 11 Ziele: ESB-Spitze zählt erst nach dem Wegfliegen, 3 hohe Dächer 300–400 m vom Start, One Vanderbilt, Chrysler, Bank of America, Rockefeller, 432 Park, Flatiron, One WTC; `src/game/goals.js`, Tests `tests/goals.test.js`; Bot bewertet jedes Ziel wie 1000 m Weite, erreicht in 10 Minuten Probelauf aber noch keins: er fliegt in zufällige Richtungen, gezielt anfliegen gehört zu Task 27; Florians Idee, 2026-12-01) Rote Kreise oben auf markanten Stellen: einer auf der Spitze des ESB (man muss hinschwingen, nicht einfach hinlaufen), einige nahe am Start, weitere auf bekannten Gebäuden. Gibt dem lernenden Bot ein echtes Ziel.
+- [x] **24. Ziele:** (2026-12-02; 11 Ziele: ESB-Spitze zählt erst nach dem Wegfliegen, 3 Dächer 80–160 m hoch, 150–450 m vom Start (seit Task 27), One Vanderbilt, Chrysler, Bank of America, Rockefeller, 432 Park, Flatiron, One WTC; `src/game/goals.js`, Tests `tests/goals.test.js`; Bot bewertet jedes Ziel wie 1000 m Weite, erreicht in 10 Minuten Probelauf aber noch keins: er fliegt in zufällige Richtungen, gezielt anfliegen gehört zu Task 27; Florians Idee, 2026-12-01) Rote Kreise oben auf markanten Stellen: einer auf der Spitze des ESB (man muss hinschwingen, nicht einfach hinlaufen), einige nahe am Start, weitere auf bekannten Gebäuden. Gibt dem lernenden Bot ein echtes Ziel.
   - Fertig, wenn: Ziele sichtbar, Erreichen wird erkannt (Test), Bot nutzt sie als Bewertung.
 - [x] **25. Seil im Flug verkürzen:** (Florians Idee, 2026-12-01; erledigt 2026-12-01: unterhalb des Ankers wird lockeres Seil sofort auf den Abstand verkürzt, mindestens 6 m; Bot nutzt es auch) Fliegt man schnell waagerecht und trifft einen Mast vor sich, wird das Seil immer lockerer, und man fällt herunter, obwohl der Mast gut war. Wie mit der anderen Hand nachgreifen: lockeres Seil zieht sich selbst ein, sodass es gespannt bleibt.
   - Fertig, wenn: Test „schneller Flug auf einen Mast zu“: Seil bleibt gespannt, man fällt nicht mehr durch; bisherige Tests grün.

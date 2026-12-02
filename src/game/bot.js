@@ -15,6 +15,7 @@ const EYE = 1.8; // m
 const RETRY = 0.15; // s bis zum naechsten Versuch, wenn kein Mast passt
 const MAX_HOLD = 4; // s, spaetestens dann laesst er los
 const MAX_LANDINGS = 3; // so oft hintereinander ohne Schwung gelandet: Versuch zu Ende
+const MAX_WALK = 8; // s, laenger laeuft er auf einem Zieldach nicht (40 m bei Laufgeschwindigkeit dauern deutlich weniger)
 const JUMP_UP = 6; // m/s beim Absprung, wie an der Dachkante
 const JUMP_SPEED = 12; // m/s
 const GOAL_POINTS = 1000; // m Weite je erreichtem Ziel
@@ -131,7 +132,10 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.goals = tracker.reached.size;
     while (bot.reachedAt.length < bot.goals) bot.reachedAt.push(bot.time);
     bot.score = bot.goals * GOAL_POINTS + bot.far;
-    if (bot.state.vy === 0 && !bot.rope && !onGoalRoof()) { // auf einem Dach gelandet: weiter in Flugrichtung abspringen
+    const walking = bot.state.vy === 0 && !bot.rope && onGoalRoof();
+    bot.walked = walking ? (bot.walked ?? 0) + dt : 0;
+    if (bot.walked > MAX_WALK) { spawn(); return; } // laeuft er auf dem Zieldach gegen eine Wand: Versuch zu Ende
+    if (bot.state.vy === 0 && !bot.rope && !walking) { // auf einem Dach gelandet: weiter in Flugrichtung abspringen
       if (++bot.landings > MAX_LANDINGS) { spawn(); return; }
       if (goals.length) bot.heading = course();
       bot.state = { ...bot.state, vx: Math.cos(bot.heading) * JUMP_SPEED, vy: JUMP_UP, vz: Math.sin(bot.heading) * JUMP_SPEED };
