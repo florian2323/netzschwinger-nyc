@@ -15,6 +15,8 @@ import { update, jump, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
+import { createGoals, createTracker } from './game/goals.js';
+import { createGoalMarks, markReached } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl } from './world/figure.js';
 import { reel, releaseBoost, takeUp, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
@@ -56,11 +58,13 @@ let player = { ...START };
 let rope = null; // haengender Faden { x, y, z, length } oder null; length gemessen ab den Fuessen
 
 const poles = polePositions(buildings, near);
+const goals = createGoals(buildings, START); // Ziele (Florian): rote Kreise auf markanten Daechern
+const goalTracker = createTracker(goals);
 
 // Bot zum Zuschauen (Florian): schwingt mit derselben Physik durch dieselbe Stadt. Taste B: Kamera folgt ihm / zurueck.
 // ?bot=aus schaltet ihn ab.
 const BOT = params.get('bot') !== 'aus';
-const ghost = BOT ? createBot({ start: START, near, poles, tune: TUNE, jump: JUMP }) : null; // startet wie man selbst oben auf dem ESB
+const ghost = BOT ? createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals }) : null; // startet wie man selbst oben auf dem ESB
 let watching = false;
 window.addEventListener('keydown', (e) => { if (e.code === 'KeyB' && ghost && !e.repeat) watching = !watching; });
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
@@ -118,6 +122,14 @@ const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: 
 scene.add(createLamps(buildings, GROUND)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
 scene.add(createBridges(bridges)); // Fahrbahnen und Tragseile der East-River-Bruecken
+const goalMarks = createGoalMarks(goals);
+scene.add(goalMarks);
+const goalHud = document.createElement('div'); // Anzeige oben in der Mitte: erreichte Ziele
+goalHud.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;font:14px monospace;color:#fff;'
+  + 'background:rgba(0,0,0,0.5);border-radius:4px;pointer-events:none;';
+document.body.appendChild(goalHud);
+const showGoals = (last) => { goalHud.textContent = `Ziele ${goalTracker.reached.size} / ${goals.length}${last ? ` · ${last}` : ''}`; };
+showGoals();
 
 // Faden als duenner Zylinder (Linien lassen sich in WebGL nicht dicker zeichnen): Hoehe 1 entlang y, je Bild gestreckt und gedreht
 const WEB_RADIUS = 0.06; // m am Ziel (Florian: besser sichtbar)
@@ -176,7 +188,7 @@ function drawBot(state) {
   const now = performance.now();
   if (now - hudAt > 250) {
     hudAt = now;
-    botHud.textContent = `Bot: Versuch ${ghost.bot.tries} · jetzt ${Math.round(ghost.bot.score)} m · bester Weg ${Math.round(ghost.bot.bestScore)} m`;
+    botHud.textContent = `Bot: Versuch ${ghost.bot.tries} · jetzt ${ghost.bot.goals} Ziele, ${Math.round(ghost.bot.far)} m · bester ${ghost.bot.bestGoals} Ziele`;
   }
   botWeb.visible = r !== null;
   if (r) {
@@ -247,6 +259,7 @@ function frame() {
       if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
+      for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); }
     }
     pending -= PHYSICS_DT;
   }

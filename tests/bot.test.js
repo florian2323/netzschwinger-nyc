@@ -4,6 +4,7 @@ import { buildings, startPoint } from '../src/world/city.js';
 import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
 import { createBot } from '../src/game/bot.js';
+import { createGoals } from '../src/game/goals.js';
 import { PHYSICS_DT as DT } from '../src/player/movement.js';
 import { SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
 
@@ -13,7 +14,7 @@ describe('Bot', () => {
     let seed = 5;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const start = startPoint();
-    const { bot, step } = createBot({ start, near, poles: polePositions(buildings, near), tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, rnd });
+    const { bot, step } = createBot({ start, near, poles: polePositions(buildings, near), tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals: createGoals(buildings, startPoint()), rnd });
     expect(bot.state.x).toBe(start.x);
     expect(bot.state.y).toBe(start.y);
     let first = null;
@@ -25,5 +26,6 @@ describe('Bot', () => {
     expect(bot.tries).toBeGreaterThan(5);
     expect(bot.bestScore).toBeGreaterThan(first);
     expect(bot.bestScore).toBeGreaterThan(300);
+    expect(bot.score).toBe(bot.goals * 1000 + bot.far); // Bewertung: Ziele zuerst, dann Weite
   });
 });
