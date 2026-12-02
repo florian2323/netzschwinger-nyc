@@ -36,6 +36,8 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 - **2026-12-02, Task 37a Editor:** links die Figur groß und langsam drehend auf dunklem Blau-Lila-Verlauf, rechts eine dunkle Leiste mit Titel, darunter „Abbrechen“ (grau) und „Fertig“ (rot, wie „Spielen“). Grundsatz 7 und 11. Screenshot: `docs/ansicht/37a-editor.png`.
 
+- **2026-12-02, Task 37 Gesicht:** Comic-Gesicht mit kräftigen Linien, Teile und Namen frei gewählt (z. B. Augen Punkte/Rund/Mandel/Müde/Groß/Sterne, Haare Kurz/Glatze/Pony/Lang/Iro/Locken). „Maske“ bleibt Standard, damit Bots und bisherige Figur gleich aussehen. Vorschau schwenkt ±35° statt sich ganz zu drehen, damit das Gesicht sichtbar bleibt. Grundsatz 7 und 10. Bilder: `docs/ansicht/37-gesicht-1.png` bis `-3.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -182,7 +184,7 @@ Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei T
   - Fertig, wenn: Test: Speichern und Laden ergeben denselben Avatar, kaputte oder alte Daten fallen auf einen Standard zurück; Bots sehen aus wie vorher.
 - [x] **37a. Editor-Grundgerüst:** (2026-12-02; `src/ui/editor.js`, eigene kleine 3D-Ansicht mit drehender Figur; im Browser geprüft: Menü → Editor → Fertig → Menü, Avatar gespeichert; „Avatar gestalten“ im Menü nicht mehr ausgegraut) (Taskliste 2026-12-02: Task 37 geteilt, damit jeder Schritt in einen Lauf passt) „Avatar gestalten“ im Startmenü öffnet einen Bildschirm mit der Figur groß und langsam drehend, Leiste für Teile und Farben (zunächst leer), Knöpfe „Fertig“ (speichert, zurück ins Menü) und „Abbrechen“.
   - Fertig, wenn: im Browser geprüft: Menü → Editor → Fertig → Menü; Spiel läuft danach normal; `npm run check` grün; Screenshot.
-- [ ] **37. 🎨 Gesicht gestalten:** (baut auf 36 und 37a auf) Editor mit großem, drehbarem Kopf; je Teil 4–6 eigene Formen zum Durchklicken (Augen, Brauen, Nase, Mund, Haare, Brille/Maske), dazu Haut-, Haar- und Augenfarbe. Gesicht als Zeichnung auf dem Kopf (Canvas), damit es billig bleibt.
+- [x] **37. 🎨 Gesicht gestalten:** (2026-12-02; `src/world/face.js` zeichnet das Gesicht auf den Kopf; Kopf: Maske (wie bisher, Bots), ohne, Brille, Sonnenbrille, Augenbinde; je 4–6 Formen für Augen, Brauen, Nase, Mund, Haare; Farben für Haut, Haare, Augen; Editor zeigt den Kopf groß und schwenkt um die Vorderseite; Test `tests/face.test.js`. Offen für 38: Größe und Statur strecken auch den Kopf) (baut auf 36 und 37a auf) Editor mit großem, drehbarem Kopf; je Teil 4–6 eigene Formen zum Durchklicken (Augen, Brauen, Nase, Mund, Haare, Brille/Maske), dazu Haut-, Haar- und Augenfarbe. Gesicht als Zeichnung auf dem Kopf (Canvas), damit es billig bleibt.
   - Fertig, wenn: alle Teile wählbar und gespeichert, Screenshot von 3 sehr verschiedenen Gesichtern, `npm run check` grün.
 - [ ] **38. 🎨 Körper gestalten:** Im selben Editor Größe, Statur (schmal bis kräftig), Anzug- und Musterfarben, Muster (Zickzack, Streifen, Waben, uni), Farbe von Händen und Füßen.
   - Fertig, wenn: wie 37, Screenshot von 3 sehr verschiedenen Körpern.

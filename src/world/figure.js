@@ -2,6 +2,7 @@
 // Muster als Canvas-Texturen. Acht Designs, je Bot eins (BOT_STYLES); ?figur=a..h setzt eins fuer alle.
 import * as THREE from 'three';
 import { normalizeAvatar } from '../game/avatar.js';
+import { faceCanvas, masked } from './face.js';
 
 // Designs: Grundfarbe, Musterfarbe, Musterart, Farbe von Haenden/Fuessen, Visier, Erkennungsfarbe
 const STYLES = {
@@ -74,8 +75,14 @@ export function createFigure(input = 'a') {
   const part = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
 
   part(new THREE.CapsuleGeometry(0.2, 0.45, 4, 10), suit, 0, 1.15, 0); // Rumpf
-  part(new THREE.SphereGeometry(0.15, 16, 12), suit, 0, 1.62, 0); // Kopf
-  part(new THREE.BoxGeometry(0.22, 0.07, 0.06), visor, 0, 1.64, 0.13); // Visier
+  if (masked(avatar)) { // Maske: Kopf im Anzug mit Visier (Bots, Standard)
+    part(new THREE.SphereGeometry(0.15, 16, 12), suit, 0, 1.62, 0); // Kopf
+    part(new THREE.BoxGeometry(0.22, 0.07, 0.06), visor, 0, 1.64, 0.13); // Visier
+  } else { // Gesicht als Zeichnung auf dem Kopf (face.js)
+    const map = new THREE.CanvasTexture(faceCanvas(avatar));
+    map.colorSpace = THREE.SRGBColorSpace;
+    part(new THREE.SphereGeometry(0.15, 32, 24), new THREE.MeshStandardMaterial({ map, roughness: 0.7 }), 0, 1.62, 0);
+  }
   const limb = (len) => new THREE.CapsuleGeometry(0.07, len, 4, 8).translate(0, -len / 2 - 0.07, 0); // haengt am oberen Ende
   const arm = (side) => {
     const a = part(limb(0.5), suit, side * 0.27, 1.42, 0);
