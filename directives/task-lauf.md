@@ -33,6 +33,22 @@ Abgeleitet aus Florians bisherigen Entscheidungen (in Klammern Beispiele, nicht 
 10. **Eigenständig.** Eigene Figur, eigener Stil; nichts Geschütztes nachbauen.
 11. **Fortschritt vor Perfektion.** Spielbar und gut genug jetzt, besser später.
 
+### Kontroll-Lauf (alle 3 Stunden)
+Prüft die Arbeit der Task-Läufe seit der letzten Kontrolle (Zeile „Letzte Kontrolle: <Commit>“ unter „Zur Ansicht“ in `TASKS.md`). Baut selbst nichts Neues.
+1. `npm run check` auf dem aktuellen Stand, Screenshot ansehen. Rot: Ursache beheben oder den schuldigen Commit mit `git revert` zurücknehmen.
+2. Jeden neuen Commit gegen die Grundsätze prüfen: Ruckelt etwas, nimmt es dem Spieler Kontrolle, wurde ein Test aufgeweicht, mehr als ein Task gemacht, etwas gebaut, das auf Florian wartet?
+3. Stimmt `TASKS.md` mit dem Code überein (abgehakt = wirklich erledigt, jede eigene Geschmackswahl unter „Zur Ansicht“ mit Grundsatz)?
+4. Kleines selbst richtigstellen; Größeres als ⛔ blockieren und unter „Zur Ansicht“ beschreiben. Wiederkehrende Fehler als Learning in die passende Directive.
+5. „Letzte Kontrolle“ auf den aktuellen Commit setzen, committen, in 2 Sätzen melden.
+
+### Taskliste pflegen (alle 6 Stunden)
+Sorgt dafür, dass immer mindestens 5 Tasks bereitliegen, die ohne Florian machbar sind.
+1. Erledigtes und Überholtes prüfen; nichts von Florians Ideen löschen, nur einordnen.
+2. Aus den Zielen (Abschnitte in `TASKS.md`, „Später“) neue Tasks schneiden: je einer pro Lauf machbar, mit prüfbarem „Fertig, wenn“.
+3. Reihenfolge nach den Grundsätzen (kleinere Nummer zuerst), Abhängigkeiten beachten.
+4. Fragen, die nur Florian beantworten kann, unter „Zur Ansicht“ sammeln statt Tasks zu blockieren.
+5. Committen, in 2 Sätzen melden, was dazukam.
+
 ### Was weiter auf Florian wartet
 Push, Veröffentlichen (Task 21), neue Abhängigkeiten, neue Directives, `CLAUDE.md`, `.claude/`, Texte unter Florians Namen (README, Task 22: Entwurf schreiben, nicht freigeben). Solche Tasks überspringen und unter „Zur Ansicht“ vermerken.
 
