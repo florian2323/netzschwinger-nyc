@@ -4,7 +4,7 @@ Ablauf: `directives/task-lauf.md`. Task-Lauf alle 30 Minuten seit 2026-12-02 (St
 
 ## Zur Ansicht für Florian
 
-Letzte Kontrolle: b55f1a9
+Letzte Kontrolle: f225bed
 Letzte Vorlage: 2026-12-02
 
 ### Geschmacksentscheidungen
