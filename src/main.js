@@ -61,7 +61,9 @@ camera.lookAt(250, START.y, 250); // waagerecht Richtung Stadt
 let player = { ...START };
 let rope = null; // haengender Faden { x, y, z, length } oder null; length gemessen ab den Fuessen
 
-const poles = [...polePositions(buildings, near), ...towerPoles]; // dazu die Masten der Brooklyn-Tuerme (tower-shape.js)
+// Masten (und unten Lampen) rechnet das Spiel erst nach dem ersten Bild, waehrend das Startmenue zu sehen ist: zusammen
+// etwa 0,7 s, rund 40 % der Startzeit (Task 48). Das Feld wird spaeter gefuellt; Bots und Anker halten dieselbe Referenz.
+const poles = [];
 const goals = createGoals(buildings, START); // Ziele (Florian): rote Kreise auf markanten Daechern
 const goalTracker = createTracker(goals);
 
@@ -106,17 +108,18 @@ if (menu) hint.hidden = true;
 
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
 window.netzschwinger = {
-  play: () => menu?.hide(), // Menue schliessen
-  place: (x, y, z) => { menu?.hide(); player = { ...START, x, y, z }; camera.position.set(x, y + EYE_HEIGHT, z); },
+  play: () => { menu?.hide(); addPolesAndLamps(); }, // Menue schliessen
+  place: (x, y, z) => { menu?.hide(); addPolesAndLamps(); player = { ...START, x, y, z }; camera.position.set(x, y + EYE_HEIGHT, z); },
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
-  watch: () => { menu?.hide(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
+  watch: () => { menu?.hide(); addPolesAndLamps(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
   // Kennzahlen eines Bildes von (x, y, z) mit Blick auf (lx, ly, lz): Zeichenaufrufe, Dreiecke, Renderzeit (scripts/perf.mjs)
   stats: (x, y, z, lx, ly, lz) => {
     menu?.hide();
+    addPolesAndLamps();
     player = { ...START, x, y, z };
     camera.position.set(x, y + EYE_HEIGHT, z);
     camera.lookAt(lx, ly, lz);
@@ -149,8 +152,17 @@ applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a 
 for (const m of city.children) m.castShadow = true; // empfangen: buildings.js
 scene.add(city);
 const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: alles im vollen Material, zum Vergleichen
-scene.add(createLamps(buildings, GROUND)); // Strassenlampen
-scene.add(createPoles(poles)); // Masten an den Fassaden
+let polesAdded = false;
+function addPolesAndLamps() {
+  if (polesAdded) return;
+  polesAdded = true;
+  poles.push(...polePositions(buildings, near), ...towerPoles); // dazu die Masten der Brooklyn-Tuerme (tower-shape.js)
+  scene.add(createPoles(poles)); // Masten an den Fassaden
+  scene.add(createLamps(buildings, GROUND)); // Strassenlampen
+  renderer.shadowMap.needsUpdate = true;
+  window.netzschwinger.polesReadyMs = Math.round(performance.now());
+}
+requestAnimationFrame(() => setTimeout(addPolesAndLamps, 0)); // nach dem ersten Bild
 scene.add(createBridges(bridges)); // Fahrbahnen und Tragseile der East-River-Bruecken
 if (landmarkStyleFromUrl() === 'b') { // Wahrzeichen-Details, ?wahrzeichen=a: schlicht
   scene.add(mergeByMaterial(createChryslerCrown(buildings.filter((b) => b.id.startsWith('chrysler-')))));
@@ -283,6 +295,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+window.netzschwinger.readyMs = Math.round(performance.now()); // Startzeit bis hier, ab Seitenaufruf (scripts/perf.mjs)
 const clock = new THREE.Clock();
 let pending = 0; // noch nicht gerechnete Zeit in s
 const MIN_FRAME = 1000 / 60 - 1; // ms: hoechstens 60 Bilder je Sekunde, auch auf 120-Hz-Bildschirmen
