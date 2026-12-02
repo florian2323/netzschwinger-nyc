@@ -29,7 +29,11 @@ describe('Bruecken', () => {
 
   it('Tuerme und Widerlager sind Teil der Stadt (Seil einhaengen, landen)', () => {
     const ids = new Set(buildings.map((b) => b.id));
-    for (const s of data.supports) expect(ids.has(s.id)).toBe(true);
+    // Brooklyn-Tuerme sind durch Sockel, Pfeiler und Riegel mit freien Boegen ersetzt (tower-shape.js, Task 41)
+    const brooklyn = data.bridges.find((x) => x.name === 'Brooklyn Bridge');
+    const replaced = (s) => brooklyn.towers.some((t) => Math.hypot(s.x - t.x, s.z - t.z) < 30);
+    for (const s of data.supports) expect(ids.has(s.id) || replaced(s)).toBe(true);
+    expect(buildings.filter((b) => b.id.startsWith('brooklyn-tower')).length).toBeGreaterThan(100);
     expect(data.supports.every((s) => s.use === 'bridge')).toBe(true);
   });
 

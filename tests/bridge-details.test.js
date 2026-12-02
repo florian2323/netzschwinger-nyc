@@ -20,3 +20,34 @@ describe('Brueckendetails', () => {
     expect(count(createBridgeDetails(bridges, supports, true).group)).toBe(1);
   });
 });
+
+describe('Brooklyn-Boegen fuer die Physik', async () => {
+  const { axisOf, arches, extent } = await import('../src/world/tower-shape.js');
+  const inBox = (p) => buildings.some((b) => Math.abs(p.x - b.x) <= b.width / 2 && Math.abs(p.z - b.z) <= b.depth / 2
+    && p.y >= (b.base ?? 0) && p.y <= (b.base ?? 0) + b.height);
+
+  it('Mitte jedes Bogens ist frei, Pfeiler und Riegel sind fest; keine alten OSM-Quader mehr im Turm', () => {
+    const { ax, az } = axisOf(brooklyn);
+    for (const tower of brooklyn.towers) {
+      const own = supports.filter((s) => Math.hypot(s.x - tower.x, s.z - tower.z) < 30);
+      expect(own.every((b) => b.id.startsWith('brooklyn-tower'))).toBe(true);
+      const width = extent(own, tower, { ax, az }).cross - 1; // Stuecke stehen etwas ueber
+      const a = arches(width, tower.top, brooklyn.deck[1].y);
+      const at = (u, y) => ({ x: tower.x - az * u, y, z: tower.z + ax * u });
+      const mid = (a.bottom + a.spring) / 2;
+      for (const c of a.centers) expect(inBox(at(c, mid)), `Bogen bei u ${c.toFixed(1)}`).toBe(false);
+      expect(inBox(at(0, mid))).toBe(true); // mittlerer Pfeiler
+      expect(inBox(at(0, tower.top - 2))).toBe(true); // Riegel oben
+      expect(inBox(at(0, 5))).toBe(true); // Sockel
+    }
+  });
+
+  it('jeder Turm hat Masten, ihre Spitzen stecken in keinem Quader', async () => {
+    const { towerPoles } = await import('../src/world/city.js');
+    for (const tower of brooklyn.towers) {
+      const own = towerPoles.filter((p) => Math.hypot(p.x - tower.x, p.z - tower.z) < 40);
+      expect(own.length).toBeGreaterThanOrEqual(10);
+      expect(own.some((p) => inBox(p))).toBe(false);
+    }
+  });
+});

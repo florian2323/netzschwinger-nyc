@@ -3,6 +3,7 @@
 import { top } from '../player/movement.js';
 import osmCenter from '../../data/osm/0_0.json';
 import { decodeBuildings } from './buildings-bin.js';
+import { GOTHIC, towerBlocks, towerBoxes, towerPoles as polesOfTower } from './tower-shape.js';
 import bridgeData from '../../data/bridges/bridges.json';
 import chrysler from '../../data/landmarks/chrysler.json';
 import oneWtc from '../../data/landmarks/one-wtc.json';
@@ -30,7 +31,21 @@ const REPLACED = ['nyc1036156', 'nyc1088469', 'nyc1000002', 'nyc1087229']; // Ch
 const replaced = (b) => REPLACED.some((id) => b.id === id || b.id.startsWith(`${id}-`));
 // ESB: OSM kennt Baujahr und Nutzung nicht, ohne sie waere die Fassade Backstein statt Kalkstein (facade.js)
 const esb = osmCenter.filter(isEsb).map((b) => ({ ...b, year: 1931, use: 'office' }));
-export const buildings = [...esb, ...nyc.filter((b) => !replaced(b)), ...chrysler, ...oneWtc, ...liberty, ...bridgeData.supports];
+// Tuerme mit Spitzboegen (Brooklyn Bridge): die OSM-Quader fuellten die Boegen, man stiess unsichtbar an (Task 41).
+// Ersetzt durch Sockel, Pfeiler und Riegel aus tower-shape.js, die Boegen bleiben frei.
+const towerSupports = [];
+const gothicTowers = [];
+export const towerPoles = []; // Masten der Tuerme mit Spitzboegen (zu poles.js dazu)
+for (const bridge of bridgeData.bridges.filter((b) => GOTHIC.includes(b.name))) {
+  bridge.towers.forEach((tower, i) => {
+    const blocks = towerBlocks(bridgeData.supports, tower);
+    towerSupports.push(...blocks);
+    gothicTowers.push(...towerBoxes(bridge, tower, blocks, `brooklyn-tower${i + 1}`));
+    towerPoles.push(...polesOfTower(bridge, tower, blocks));
+  });
+}
+const supports = bridgeData.supports.filter((b) => !towerSupports.includes(b));
+export const buildings = [...esb, ...nyc.filter((b) => !replaced(b)), ...chrysler, ...oneWtc, ...liberty, ...supports, ...gothicTowers];
 export const bridges = bridgeData.bridges; // Fahrbahnen und Tragseile, nur Grafik (src/world/bridges.js)
 
 // Start: Mitte des hoechsten Stuecks des Empire State Building (die Antennenspitze)

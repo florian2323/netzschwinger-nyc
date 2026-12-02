@@ -4,55 +4,30 @@
 // unsichtbar gezeichnet (hideBlocks), sonst stuenden sie in den Boegen.
 import * as THREE from 'three';
 import { cablePoints } from './bridges.js';
+import { GOTHIC, axisOf, towerBlocks, extent, arches } from './tower-shape.js';
+export { towerBlocks };
 
 export function bridgeStyleFromUrl() {
   return new URLSearchParams(globalThis.location?.search ?? '').get('bruecke') === 'a' ? 'a' : 'b';
 }
 
-const GOTHIC = ['Brooklyn Bridge']; // Tuerme mit Spitzboegen
-const TOWER_REACH = 30; // m: Quader so nah an der Turmmitte gehoeren zum Turm
 const RAIL_HEIGHT = 1.2; // m
 const TRUSS_DEPTH = 6; // m unter der Fahrbahnplatte
 const TRUSS_STEP = 8; // m je Fachwerkfeld
 const LIGHT_STEP = 15; // m zwischen zwei Lichtern am Seil
 const DECK = 4; // m, wie bridges.js
 
-const axisOf = (b) => {
-  const [t1, t2] = b.towers;
-  const len = Math.hypot(t2.x - t1.x, t2.z - t1.z);
-  return { ax: (t2.x - t1.x) / len, az: (t2.z - t1.z) / len };
-};
 
-// Quader eines Turms: alle Stuetzen-Quader nahe der Turmmitte
-export function towerBlocks(supports, tower) {
-  return supports.filter((s) => Math.hypot(s.x - tower.x, s.z - tower.z) < TOWER_REACH);
-}
 
-// Ausdehnung der Quader quer zur und entlang der Achse
-function extent(blocks, tower, { ax, az }) {
-  let cross = 0;
-  let along = 0;
-  for (const s of blocks) {
-    for (const [dx, dz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
-      const x = s.x + (dx * s.width) / 2 - tower.x;
-      const z = s.z + (dz * s.depth) / 2 - tower.z;
-      along = Math.max(along, Math.abs(x * ax + z * az));
-      cross = Math.max(cross, Math.abs(-x * az + z * ax));
-    }
-  }
-  return { cross: cross * 2, along: along * 2 };
-}
 
 // Turmansicht: Rechteck mit zwei Spitzboegen, von der Fahrbahn bis etwa drei Viertel der Hoehe darueber
 function gothicShape(width, height, deck) {
   const shape = new THREE.Shape();
   shape.moveTo(-width / 2, 0).lineTo(width / 2, 0).lineTo(width / 2, height).lineTo(-width / 2, height).closePath();
-  const w = width * 0.27;
-  const top = deck + (height - deck) * 0.72;
-  const spring = top - w * 0.75;
-  for (const c of [-width * 0.22, width * 0.22]) {
+  const { w, top, spring, bottom, centers } = arches(width, height, deck);
+  for (const c of centers) {
     const hole = new THREE.Path();
-    hole.moveTo(c - w / 2, deck - 3).lineTo(c + w / 2, deck - 3).lineTo(c + w / 2, spring)
+    hole.moveTo(c - w / 2, bottom).lineTo(c + w / 2, bottom).lineTo(c + w / 2, spring)
       .quadraticCurveTo(c + w / 2, top - w * 0.15, c, top)
       .quadraticCurveTo(c - w / 2, top - w * 0.15, c - w / 2, spring).closePath();
     shape.holes.push(hole);

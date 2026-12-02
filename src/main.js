@@ -1,7 +1,7 @@
 // Einstieg: Szene mit Boden, Licht und Gebaeuden aus OSM; man startet oben auf dem Empire State Building.
 import * as THREE from 'three';
 import { createBuildings, updateDetail, detailDistance } from './world/buildings.js';
-import { buildings, bridges, startPoint, GROUND, ESB_ID } from './world/city.js';
+import { buildings, bridges, startPoint, GROUND, ESB_ID, towerPoles } from './world/city.js';
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
 import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, createLiberty, createFlatiron, FLATIRON, landmarkStyleFromUrl } from './world/landmarks.js';
@@ -60,7 +60,7 @@ camera.lookAt(250, START.y, 250); // waagerecht Richtung Stadt
 let player = { ...START };
 let rope = null; // haengender Faden { x, y, z, length } oder null; length gemessen ab den Fuessen
 
-const poles = polePositions(buildings, near);
+const poles = [...polePositions(buildings, near), ...towerPoles]; // dazu die Masten der Brooklyn-Tuerme (tower-shape.js)
 const goals = createGoals(buildings, START); // Ziele (Florian): rote Kreise auf markanten Daechern
 const goalTracker = createTracker(goals);
 
