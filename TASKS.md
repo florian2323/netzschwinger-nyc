@@ -15,6 +15,7 @@ Letzte Vorlage: 2026-12-02
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
 - **Task 21 GitHub Pages:** wartet auf Freigabe zum Veröffentlichen.
+- **Task 22 README:** Entwurf liegt in `docs/ansicht/22-readme-entwurf.md`; nach Freigabe ersetzt er `README.md` (Spiel-Link erst nach Task 21).
 
 ## Woche 1: Stadt sichtbar
 
@@ -88,7 +89,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
   - Fertig, wenn: `npm run check` grün, Screenshot zeigt die Wahl, Florian hat sie im Spiel gesehen.
 - [ ] **21. Auf GitHub Pages:** Vite für den Unterordner `/netzschwinger-nyc/` einstellen, Workflow baut bei jedem Push auf `main` und veröffentlicht. Vor dem ersten Veröffentlichen fragen.
   - Fertig, wenn: das Spiel läuft unter https://florian2323.github.io/netzschwinger-nyc/ ohne Konsolenfehler.
-- [ ] **22. 🎨 README fürs Portfolio:** Screenshot, Steuerung, Link zum Spiel, kurz wie es entstand (Directives, Skripte, Agenten-Läufe). Text als Entwurf an Florian.
+- [ ] **22. 🎨 README fürs Portfolio:** (2026-12-02: Entwurf fertig, wartet auf Florians Freigabe) Screenshot, Steuerung, Link zum Spiel, kurz wie es entstand (Directives, Skripte, Agenten-Läufe). Text als Entwurf an Florian.
   - Fertig, wenn: Florian hat den Text freigegeben.
 
 ## Gameplay
