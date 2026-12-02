@@ -26,7 +26,8 @@ describe('Bot', () => {
     expect(bot.tries).toBeGreaterThan(5);
     expect(bot.bestScore).toBeGreaterThan(first);
     expect(bot.bestScore).toBeGreaterThan(300);
-    expect(bot.score).toBe(bot.goals * 1000 + bot.far); // Bewertung: Ziele zuerst, dann Weite
+    expect(bot.score).toBe(bot.goals * 1000 + bot.far + bot.cells.size * 3); // Bewertung: Ziele, Weite, Neugier (3 m je Zelle)
+    expect(bot.backShots).toBeGreaterThan(0); // nutzt von selbst Anker hinter sich (z. B. das Haus, von dem er springt)
     // Ziel erreichen: hing an einem einzigen Zufallsstart (alter Stand: 1 von 6 Startwerten); kommt mit Task 46 als
     // Messung ueber mehrere Startwerte zurueck
   });

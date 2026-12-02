@@ -4,7 +4,11 @@
 // So fliegt er: haelt seine Richtung, zielt im Fallen schraeg nach vorn oben (automatischer Anker), laesst los, wenn er am
 // Ankerpunkt vorbei ist und wieder steigt.
 // Mit Zielen fliegt er auf das naechste noch offene Ziel zu; gelernt wird dann nur die Abweichung davon (heading).
-// Bewertung: jedes erreichte Ziel (goals.js) zaehlt so viel wie GOAL_POINTS Meter Weite, die Weite entscheidet bei Gleichstand.
+// Bewertung: jedes erreichte Ziel (goals.js) zaehlt so viel wie GOAL_POINTS Meter Weite, dazu Weite und Neugier (neu besuchte
+// Zellen). Ideenreicher ohne Vorgaben (Florian, Task 46): Den ersten Schuss nach dem Absprung lernt er eigens (Richtung,
+// auch nach hinten, und wie lange er vorher faellt); so kann er z. B. das Haus nutzen, von dem er springt. Im Stehen auf der
+// Spitze geht kein Schuss: Masten muessen hoeher haengen als das Auge (web.js AUTO_MIN_RISE). Er tauscht beste
+// Einstellungen mit anderen Bots (pool) und probiert nach laengerem Stillstand etwas ganz Neues.
 import { createTracker } from './goals.js';
 import { update } from '../player/movement.js';
 import { autoPole, pivot } from '../player/web.js';
@@ -20,6 +24,10 @@ const JUMP_UP = 6; // m/s beim Absprung, wie an der Dachkante
 const JUMP_SPEED = 12; // m/s
 const GOAL_POINTS = 1000; // m Weite je erreichtem Ziel
 const APPROACH = 40; // m waagerecht: so nah am Ziel und darueber laesst er los und faellt drauf
+const NOVELTY = 3; // m Weite je neu besuchter Zelle
+const CELL = 40; // m Kantenlaenge einer Zelle fuer die Neugier
+const STALE = 6; // Versuche ohne Verbesserung, danach etwas ganz Neues
+const SHARE = 0.1; // Anteil der Versuche, die mit dem Besten eines anderen Bots starten
 const SEARCH = 160; // m, Gebaeude in diesem Umkreis zaehlen fuer die Sicht auf Masten
 
 // Einstellungen, die er lernt, mit ihren Grenzen
@@ -29,12 +37,16 @@ const RANGES = {
   fall: [0.05, 0.8], // s freier Fall nach dem Loslassen, bevor er schiesst
   hold: [0.3, 1.5], // s mindestens am Seil
   drift: [0, 0.5], // rad, so stark darf er seine Richtung je Schwung zufaellig aendern
+  firstYaw: [-Math.PI, Math.PI], // rad, Richtung des ersten Schusses gegen die Flugrichtung (pi: nach hinten)
+  firstFall: [0.05, 4], // s freier Fall vor dem ersten Schuss
+  climb: [0, 2], // so viel steiler zielt er, wenn er unter dem naechsten Ziel ist (hangelt sich hoch)
 };
 const clamp = (k, v) => Math.max(RANGES[k][0], Math.min(RANGES[k][1], v));
 
 // start: Startpunkt { x, y, z } (Fuesse); near(x, z, r): Gebaeude in der Naehe (grid.js); tune wie bei update();
 // jump: Sprung beim Loslassen in m/s; goals: Ziele aus createGoals (optional)
-export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random }) {
+// pool: gemeinsames Objekt mehrerer Bots ({ bests: [] }), um beste Einstellungen zu tauschen (optional)
+export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null }) {
   const tracker = createTracker(goals);
   const bot = {
     state: null, rope: null, heading: 0, wait: 0, held: 0, swings: 0, landings: 0,
@@ -42,7 +54,10 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     tries: 0, trial: null, best: null, bestScore: 0, score: 0, far: 0, // Lernen: Versuche, Einstellungen, Bewertung, Weite in m
     goals: 0, bestGoals: 0, // erreichte Ziele im aktuellen und im besten Versuch
     time: 0, reachedAt: [], // Sekunden seit dem Start; reachedAt[k]: wann er zum ersten Mal k + 1 Ziele in einem Versuch hatte
+    cells: new Set(), stale: 0, backShots: 0, first: true, // Neugier: Zellen im Versuch; Versuche ohne Besserung; Schuesse nach hinten; erster Schuss steht aus
   };
+  const me = { trial: null, score: 0 };
+  pool?.bests.push(me);
 
   const flat = (g) => { const s = bot.state ?? bot.start; return Math.hypot(g.x - s.x, g.z - s.z); };
   const nextGoal = () => { // naechstes offenes Ziel, null ohne Ziele
@@ -64,7 +79,10 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   }
   const onGoalRoof = () => { const g = nextGoal(); return g && flat(g) < APPROACH && Math.abs(bot.state.y - g.y) < 3; };
   const over = () => { const g = nextGoal(); return g && flat(g) < APPROACH && bot.state.y > g.y; }; // ueber dem Ziel: fallen lassen
-  const fresh = () => ({ heading: goals.length ? (rnd() - 0.5) * 1.2 : rnd() * Math.PI * 2, aimUp: 0.5 + rnd() * 0.5, fall: 0.1 + rnd() * 0.4, hold: 0.4 + rnd() * 0.6, drift: rnd() * 0.3 });
+  const fresh = () => ({
+    heading: goals.length ? (rnd() - 0.5) * 1.2 : rnd() * Math.PI * 2, aimUp: 0.5 + rnd() * 0.5, fall: 0.1 + rnd() * 0.4,
+    hold: 0.4 + rnd() * 0.6, drift: rnd() * 0.3, firstYaw: (rnd() - 0.5) * 2 * Math.PI, firstFall: 0.1 + rnd() * 3, climb: rnd() * 2,
+  });
   function mutate(p) {
     if (rnd() < 0.15) return fresh(); // ab und zu etwas ganz Neues probieren
     return {
@@ -73,13 +91,22 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
       fall: clamp('fall', p.fall + (rnd() - 0.5) * 0.15),
       hold: clamp('hold', p.hold + (rnd() - 0.5) * 0.3),
       drift: clamp('drift', p.drift + (rnd() - 0.5) * 0.1),
+      firstYaw: clamp('firstYaw', p.firstYaw + (rnd() - 0.5) * 0.8),
+      firstFall: clamp('firstFall', p.firstFall + (rnd() - 0.5) * 0.6),
+      climb: clamp('climb', (p.climb ?? 0) + (rnd() - 0.5) * 0.4),
     };
   }
 
   function spawn() {
-    if (bot.trial && bot.score > bot.bestScore) { bot.best = bot.trial; bot.bestScore = bot.score; bot.bestGoals = bot.goals; }
+    if (bot.trial && bot.score > bot.bestScore) {
+      bot.best = bot.trial; bot.bestScore = bot.score; bot.bestGoals = bot.goals; bot.stale = 0;
+      me.trial = bot.best; me.score = bot.bestScore;
+    } else if (bot.trial) bot.stale++;
     bot.tries++;
-    bot.trial = bot.best ? mutate(bot.best) : fresh();
+    const other = pool && rnd() < SHARE ? pool.bests.filter((o) => o !== me && o.score > bot.bestScore).sort((a, b) => b.score - a.score)[0] : null;
+    if (bot.stale >= STALE) { bot.trial = fresh(); bot.stale = 0; } // festgefahren: etwas ganz Neues
+    else bot.trial = other ? mutate(other.trial) : bot.best ? mutate(bot.best) : fresh();
+    bot.cells.clear();
     bot.score = 0;
     bot.far = 0;
     bot.goals = 0;
@@ -88,21 +115,26 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.heading = course();
     bot.state = { ...bot.start, vx: Math.cos(bot.heading) * JUMP_SPEED, vy: JUMP_UP, vz: Math.sin(bot.heading) * JUMP_SPEED };
     bot.rope = null;
-    bot.wait = bot.trial.fall;
+    bot.wait = bot.trial.firstFall;
     bot.landings = 0;
+    bot.first = true;
   }
 
   function shoot() {
     const s = bot.state;
-    const up = bot.trial.aimUp;
+    const goal = nextGoal();
+    const up = bot.trial.aimUp + (goal && s.y < goal.y ? bot.trial.climb : 0);
+    const yaw = bot.heading + (bot.first ? bot.trial.firstYaw : 0);
     const h = Math.hypot(1, up);
-    const dir = { x: Math.cos(bot.heading) / h, y: up / h, z: Math.sin(bot.heading) / h };
+    const dir = { x: Math.cos(yaw) / h, y: up / h, z: Math.sin(yaw) / h };
     const hit = autoPole({ x: s.x, y: s.y + EYE, z: s.z }, dir, near(s.x, s.z, SEARCH), poles);
     if (!hit) { bot.wait = RETRY; return; }
     const p = pivot(hit);
     bot.rope = { ...p, hit, length: Math.hypot(p.x - s.x, p.y - s.y, p.z - s.z) };
     bot.held = 0;
     bot.swings++;
+    if (bot.first && Math.cos(bot.trial.firstYaw) < 0) bot.backShots++;
+    bot.first = false;
     bot.landings = 0;
   }
 
@@ -131,7 +163,8 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     tracker.check(bot.state);
     bot.goals = tracker.reached.size;
     while (bot.reachedAt.length < bot.goals) bot.reachedAt.push(bot.time);
-    bot.score = bot.goals * GOAL_POINTS + bot.far;
+    bot.cells.add(`${Math.floor(bot.state.x / CELL)},${Math.floor(bot.state.z / CELL)}`);
+    bot.score = bot.goals * GOAL_POINTS + bot.far + bot.cells.size * NOVELTY;
     const walking = bot.state.vy === 0 && !bot.rope && onGoalRoof();
     bot.walked = walking ? (bot.walked ?? 0) + dt : 0;
     if (bot.walked > MAX_WALK) { spawn(); return; } // laeuft er auf dem Zieldach gegen eine Wand: Versuch zu Ende
