@@ -38,7 +38,9 @@ export function autoPole(origin, dir, buildings, poles, maxDistance = MAX_WEB_DI
     if (cos < minCos) continue;
     const angle = Math.acos(Math.min(1, cos));
     const clearance = Math.max(-1, Math.min((p.y - d) / AUTO_GOOD_CLEARANCE, 1));
-    const score = (angle < POLE_SNAP ? 10 : 0) - angle / AUTO_CONE + 0.6 * clearance - 0.5 * (d / AUTO_MAX_DISTANCE);
+    // Genau angepeilt (im Fangkegel POLE_SNAP) entscheidet allein der Winkel: sonst schlug ein Mast daneben mit mehr
+    // Bodenfreiheit den angepeilten (Florian, Task 52; gemessen 10 von 300 genau angepeilten Masten)
+    const score = angle < POLE_SNAP ? 100 + (POLE_SNAP - angle) * 1000 : -angle / AUTO_CONE + 0.6 * clearance - 0.5 * (d / AUTO_MAX_DISTANCE);
     found.push({ p, d, score });
   }
   found.sort((a, b) => b.score - a.score);
