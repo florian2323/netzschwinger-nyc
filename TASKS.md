@@ -116,21 +116,6 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 - [x] **27. Mehr lernende Bots mit Dashboard:** (2026-12-02; „Fertig, wenn“ selbst gesetzt: mehrere Bots gleichzeitig, Tafel mit Zeiten je Ziel, mindestens ein Bot erreicht ein Ziel im Test. 3 Bots (`?bots=1..8`), Taste B schaltet reihum; Bots fliegen das nächste offene Ziel an, lassen darüber los und laufen auf dem Dach hin; Ziele nahe am Start jetzt auf Dächern 80–160 m statt auf Türmen über 190 m, die kein Bot erreichte (Grundsatz 3); Physik der 3 Bots 1,2 ms je Bild; Florians Idee, 2026-12-01) Mehrere Bots lernen gleichzeitig; ein Dashboard zeigt, wie lange sie brauchen, bis sie alle Zielpunkte erreichen. Baut auf Task 24 auf.
 - [x] **28. 🎨 Designs für die Bots:** (2026-12-02; „Fertig, wenn“ selbst gesetzt: jeder von bis zu 8 Bots unterscheidbar, Test `tests/figure.test.js`; 8 Designs, Faden und Tafelzeile in der Erkennungsfarbe des Bots; Florians Idee, 2026-12-01) Eigene Muster und Farben je Bot (eigene Figur, kein Spider-Man).
 
-### Avatar (Florian, 2026-12-02)
-
-Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei Tomodachi das Gesicht designen, wenn es geht auch den Körper. Dann verletzen wir keine Urheberrechte, und Leute können ihren Lieblingscharakter designen.“ Alle Teile sind eigene einfache Formen; das Spiel liefert keine Vorlagen bekannter Figuren mit (Grundsatz 10).
-
-- [x] **35. Startmenü:** (2026-12-02; `src/ui/menu.js`; im Browser geprüft: Menü offen beim Start, Klick auf „Spielen“ schließt es; „Avatar gestalten“ ausgegraut bis Task 37; Testzugang `place`/`watch`/`play` schließt das Menü, damit Prüf-Screenshots frei bleiben) Vor dem Spiel ein Bildschirm mit „Spielen“ und „Avatar gestalten“ über der Stadt (Stadt lädt im Hintergrund). „Spielen“ startet wie bisher; `?menu=aus` überspringt es für Tests und die Browserprüfung.
-  - Fertig, wenn: Menü erscheint beim Start, „Spielen“ führt ins Spiel, `npm run check` grün, Screenshot des Menüs.
-- [ ] **36. Avatar-Daten:** Ein Avatar ist ein kleines Objekt (Gesichtsteile, Hautfarbe, Haare, Körpergröße, Statur, Anzugfarben, Muster), gespeichert im Browser (`localStorage`). `createFigure` baut die Figur daraus; die Bot-Designs werden zu fertigen Avataren.
-  - Fertig, wenn: Test: Speichern und Laden ergeben denselben Avatar, kaputte oder alte Daten fallen auf einen Standard zurück; Bots sehen aus wie vorher.
-- [ ] **37. 🎨 Gesicht gestalten:** Editor mit großem, drehbarem Kopf; je Teil 4–6 eigene Formen zum Durchklicken (Augen, Brauen, Nase, Mund, Haare, Brille/Maske), dazu Haut-, Haar- und Augenfarbe. Gesicht als Zeichnung auf dem Kopf (Canvas), damit es billig bleibt.
-  - Fertig, wenn: alle Teile wählbar und gespeichert, Screenshot von 3 sehr verschiedenen Gesichtern, `npm run check` grün.
-- [ ] **38. 🎨 Körper gestalten:** Im selben Editor Größe, Statur (schmal bis kräftig), Anzug- und Musterfarben, Muster (Zickzack, Streifen, Waben, uni), Farbe von Händen und Füßen.
-  - Fertig, wenn: wie 37, Screenshot von 3 sehr verschiedenen Körpern.
-- [ ] **39. Eigenen Avatar sehen:** Heute sieht man sich nicht (Ego-Sicht). Taste V schaltet auf eine Kamera schräg hinter der eigenen Figur und zurück; in der Hinter-Sicht hängt der Faden an der Hand der Figur.
-  - Fertig, wenn: Umschalten per Test, Screenshot der eigenen Figur beim Schwingen, Bildrate unverändert.
-
 ## Sightseeing
 
 Florian (2026-12-01): „Die besonderen Aussichtspunkte sollen möglichst gut aussehen, random Häuser sind egal. Man will ja bisschen Sightseeing machen.“ Je Wahrzeichen 2–3 Varianten als Screenshots von derselben Stelle (z. B. schlicht gegen detailreich), 🎨 = Florian wählt. Heute sind Wahrzeichen Quader wie alle Gebäude.
@@ -147,6 +132,23 @@ Florian (2026-12-01): „Die besonderen Aussichtspunkte sollen möglichst gut au
   - Fertig, wenn: wie 29.
 - [ ] **34. 🎨 Flatiron Building:** keilförmige Grundform.
   - Fertig, wenn: wie 29.
+
+## Avatar (Erweiterung, nach den Wahrzeichen)
+
+Florian (2026-12-02): „mach Avatar aber erst nach den Wahrzeichen. Es ist eine Erweiterung des Gameplay, kein Core Gameplay.“
+
+Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei Tomodachi das Gesicht designen, wenn es geht auch den Körper. Dann verletzen wir keine Urheberrechte, und Leute können ihren Lieblingscharakter designen.“ Alle Teile sind eigene einfache Formen; das Spiel liefert keine Vorlagen bekannter Figuren mit (Grundsatz 10).
+
+- [x] **35. Startmenü:** (2026-12-02; `src/ui/menu.js`; im Browser geprüft: Menü offen beim Start, Klick auf „Spielen“ schließt es; „Avatar gestalten“ ausgegraut bis Task 37; Testzugang `place`/`watch`/`play` schließt das Menü, damit Prüf-Screenshots frei bleiben) Vor dem Spiel ein Bildschirm mit „Spielen“ und „Avatar gestalten“ über der Stadt (Stadt lädt im Hintergrund). „Spielen“ startet wie bisher; `?menu=aus` überspringt es für Tests und die Browserprüfung.
+  - Fertig, wenn: Menü erscheint beim Start, „Spielen“ führt ins Spiel, `npm run check` grün, Screenshot des Menüs.
+- [ ] **36. Avatar-Daten:** Ein Avatar ist ein kleines Objekt (Gesichtsteile, Hautfarbe, Haare, Körpergröße, Statur, Anzugfarben, Muster), gespeichert im Browser (`localStorage`). `createFigure` baut die Figur daraus; die Bot-Designs werden zu fertigen Avataren.
+  - Fertig, wenn: Test: Speichern und Laden ergeben denselben Avatar, kaputte oder alte Daten fallen auf einen Standard zurück; Bots sehen aus wie vorher.
+- [ ] **37. 🎨 Gesicht gestalten:** Editor mit großem, drehbarem Kopf; je Teil 4–6 eigene Formen zum Durchklicken (Augen, Brauen, Nase, Mund, Haare, Brille/Maske), dazu Haut-, Haar- und Augenfarbe. Gesicht als Zeichnung auf dem Kopf (Canvas), damit es billig bleibt.
+  - Fertig, wenn: alle Teile wählbar und gespeichert, Screenshot von 3 sehr verschiedenen Gesichtern, `npm run check` grün.
+- [ ] **38. 🎨 Körper gestalten:** Im selben Editor Größe, Statur (schmal bis kräftig), Anzug- und Musterfarben, Muster (Zickzack, Streifen, Waben, uni), Farbe von Händen und Füßen.
+  - Fertig, wenn: wie 37, Screenshot von 3 sehr verschiedenen Körpern.
+- [ ] **39. Eigenen Avatar sehen:** Heute sieht man sich nicht (Ego-Sicht). Taste V schaltet auf eine Kamera schräg hinter der eigenen Figur und zurück; in der Hinter-Sicht hängt der Faden an der Hand der Figur.
+  - Fertig, wenn: Umschalten per Test, Screenshot der eigenen Figur beim Schwingen, Bildrate unverändert.
 
 ## Später (noch nicht zerlegen)
 

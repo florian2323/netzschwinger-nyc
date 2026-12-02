@@ -26,7 +26,7 @@ Nicht warten: selbst wählen nach den Grundsätzen unten, die anderen Varianten 
 Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage: <Datum>“) als kurze Liste melden: was, warum, wie umstellen, Screenshot-Pfad. Dazu, was sonst auf Florian wartet. Nichts bauen. Was Florian umstellt, wird zum Task; wiederholt sich ein Widerspruch zu einem Grundsatz, den Grundsatz nachschärfen (Florian fragen).
 
 ### Zielpunkt: Version 1
-Version 1 ist erreicht, wenn alle Tasks in den Abschnitten „Woche 5“, „Gameplay“ und „Sightseeing“ erledigt sind oder nur noch auf Florian warten (Veröffentlichen, Freigaben, Spieltests), `npm run check` grün ist und alles gepusht ist. Die Taskliste-Pflege schneidet nur Tasks, die diesem Ziel dienen; neue Ideen kommen nach „Später“, nicht in die Abschnitte von Version 1.
+Version 1 ist erreicht, wenn alle Tasks in den Abschnitten „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ (in dieser Reihenfolge; Avatar ist Erweiterung, kein Kern) erledigt sind oder nur noch auf Florian warten (Veröffentlichen, Freigaben, Spieltests), `npm run check` grün ist und alles gepusht ist. Die Taskliste-Pflege schneidet nur Tasks, die diesem Ziel dienen; neue Ideen kommen nach „Später“, nicht in die Abschnitte von Version 1.
 
 ### Aufhören
 Alle Läufe beenden (die Zeitpläne löschen) und Florian Bescheid geben, wenn:
