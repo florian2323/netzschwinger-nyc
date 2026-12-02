@@ -13,12 +13,16 @@ Gilt, wenn: ein Task aus `TASKS.md` erledigt wird.
 Passt etwas nicht zum Task oder zur Directive: nach `directives/problem-lauf.md` in `PROBLEME.md` eintragen, den Task blockieren und mit dem nächsten unabhängigen Task weitermachen.
 
 ## Autonomie
-Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“). Ein Lauf startet alle 30 Minuten von selbst, erledigt einen Task, committet lokal und hört auf. Gepusht wird nur vom Kontroll-Lauf, nach grüner Prüfung. Veröffentlichen weiterhin nur nach Rückfrage.
+Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“). Dauerbetrieb (Florian, 2026-12-02): Ein Lauf folgt ohne Pause auf den nächsten. Jeder Lauf wählt zuerst, was dran ist, macht genau das und hört auf:
+1. **Vorlage für Florian**, wenn es nach 18 Uhr ist und „Letzte Vorlage“ nicht heute ist.
+2. **Kontroll-Lauf**, wenn seit „Letzte Kontrolle“ 5 oder mehr Commits dazugekommen sind (`git rev-list --count <commit>..HEAD`).
+3. **Taskliste pflegen**, wenn weniger als 5 offene Tasks ohne Florian machbar sind.
+4. Sonst **Task-Lauf**: ein Task, lokal committen. Gepusht wird nur vom Kontroll-Lauf, nach grüner Prüfung. Veröffentlichen weiterhin nur nach Rückfrage.
 
 ### Geschmacksfragen ohne Florian
 Nicht warten: selbst wählen nach den Grundsätzen unten, die anderen Varianten per URL-Schalter (`?name=a|b|c`) behalten. Gesondert dokumentieren unter „Geschmacksentscheidungen“ in `TASKS.md`: Datum, was, gewählte Variante, Schalter für die anderen, ausschlaggebender Grundsatz, Screenshot unter `docs/ansicht/<task>-<variante>.png`. Ein 🎨-Task gilt dann als erledigt; Florian kann später umstellen.
 
-### Vorlage für Florian (täglich gegen 18 Uhr)
+### Vorlage für Florian (täglich ab 18 Uhr)
 Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage: <Datum>“) als kurze Liste melden: was, warum, wie umstellen, Screenshot-Pfad. Dazu, was sonst auf Florian wartet. Nichts bauen. Was Florian umstellt, wird zum Task; wiederholt sich ein Widerspruch zu einem Grundsatz, den Grundsatz nachschärfen (Florian fragen).
 
 ### Zielpunkt: Version 1
@@ -45,7 +49,7 @@ Abgeleitet aus Florians bisherigen Entscheidungen (in Klammern Beispiele, nicht 
 10. **Eigenständig.** Eigene Figur, eigener Stil; nichts Geschütztes nachbauen.
 11. **Fortschritt vor Perfektion.** Spielbar und gut genug jetzt, besser später.
 
-### Kontroll-Lauf (alle 3 Stunden)
+### Kontroll-Lauf (alle 5 Commits)
 Prüft die Arbeit der Task-Läufe seit der letzten Kontrolle (Zeile „Letzte Kontrolle: <Commit>“ unter „Zur Ansicht“ in `TASKS.md`). Baut selbst nichts Neues.
 1. `npm run check` auf dem aktuellen Stand, Screenshot ansehen. Rot: Ursache beheben oder den schuldigen Commit mit `git revert` zurücknehmen.
 2. Jeden neuen Commit gegen die Grundsätze prüfen: Ruckelt etwas, nimmt es dem Spieler Kontrolle, wurde ein Test aufgeweicht, mehr als ein Task gemacht, etwas gebaut, das auf Florian wartet?
@@ -54,7 +58,7 @@ Prüft die Arbeit der Task-Läufe seit der letzten Kontrolle (Zeile „Letzte Ko
 5. „Letzte Kontrolle“ auf den aktuellen Commit setzen, committen.
 6. Nur wenn `npm run check` jetzt grün ist: `git push` (bei großen Dateien siehe `directives/dokumentation.md`). Nie Force-Push. In 2 Sätzen melden, was geprüft und gepusht wurde.
 
-### Taskliste pflegen (alle 6 Stunden)
+### Taskliste pflegen (wenn weniger als 5 machbare Tasks)
 Sorgt dafür, dass immer mindestens 5 Tasks bereitliegen, die ohne Florian machbar sind.
 1. Erledigtes und Überholtes prüfen; nichts von Florians Ideen löschen, nur einordnen.
 2. Aus den Zielen (Abschnitte in `TASKS.md`, „Später“) neue Tasks schneiden: je einer pro Lauf machbar, mit prüfbarem „Fertig, wenn“.

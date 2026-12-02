@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T19:35:47.350Z",
+ "generated": "2026-12-02T09:58:28.922Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -50,6 +50,47 @@
    "costUsd": 3.0286182000000004
   },
   {
+   "id": "7429b342-c5b0-4c67-b8e5-16391039c705",
+   "start": "2026-11-30T09:10:50.992Z",
+   "end": "2026-11-30T09:54:11.068Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 49,
+   "toolCalls": 59,
+   "tools": {
+    "Bash": 28,
+    "Skill": 1,
+    "Write": 22,
+    "Edit": 7,
+    "Read": 1
+   },
+   "prompts": 11,
+   "subagents": 0,
+   "tokens": {
+    "input": 118,
+    "cacheWrite": 112268,
+    "cacheRead": 4839311,
+    "output": 58107
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 49,
+     "input": 118,
+     "cacheWrite": 112268,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 112268,
+     "cacheRead": 4839311,
+     "output": 58107
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 1
+   },
+   "costUsd": 3.0286182000000004
+  },
+  {
    "id": "bf33bff9",
    "start": "2026-11-30T10:01:00.000Z",
    "end": "2026-11-30T11:54:00.000Z",
@@ -69,6 +110,50 @@
     "output": 157228
    },
    "costUsd": 9.7296392
+  },
+  {
+   "id": "bf33bff9-e00f-4788-836b-e190b7f31178",
+   "start": "2026-11-30T10:01:50.953Z",
+   "end": "2026-12-01T07:12:04.632Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 191,
+   "toolCalls": 198,
+   "tools": {
+    "Bash": 133,
+    "Edit": 16,
+    "Write": 13,
+    "Read": 28,
+    "PowerShell": 2,
+    "ToolSearch": 1,
+    "TaskStop": 3,
+    "AskUserQuestion": 2
+   },
+   "prompts": 29,
+   "subagents": 0,
+   "tokens": {
+    "input": 442,
+    "cacheWrite": 287193,
+    "cacheRead": 28651824,
+    "output": 168581
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 191,
+     "input": 442,
+     "cacheWrite": 287193,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 287193,
+     "cacheRead": 28651824,
+     "output": 168581
+    }
+   },
+   "checks": {
+    "runs": 68,
+    "green": 52
+   },
+   "costUsd": 11.4012968
   },
   {
    "id": "8f3e40c6-6458-4180-b3bc-2542a549240b",
@@ -126,6 +211,150 @@
     "green": 32
    },
    "costUsd": 9.336088020000002
+  },
+  {
+   "id": "2bf1b3e9-8aee-45f5-88e4-c80d309bdcec",
+   "start": "2026-12-01T07:15:42.119Z",
+   "end": "2026-12-01T12:07:41.044Z",
+   "models": [
+    "claude-opus-5-5",
+    "claude-haiku-5-5"
+   ],
+   "answers": 257,
+   "toolCalls": 236,
+   "tools": {
+    "ToolSearch": 2,
+    "WebSearch": 2,
+    "Agent": 1,
+    "Bash": 188,
+    "Write": 6,
+    "Edit": 15,
+    "Read": 16,
+    "ListAgents": 1,
+    "SendMessage": 1,
+    "WebFetch": 3,
+    "SubagentHandback": 1
+   },
+   "prompts": 35,
+   "subagents": 1,
+   "tokens": {
+    "input": 598,
+    "cacheWrite": 376388,
+    "cacheRead": 57605946,
+    "output": 248275
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 254,
+     "input": 590,
+     "cacheWrite": 347874,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 347874,
+     "cacheRead": 57574642,
+     "output": 245109
+    },
+    "claude-haiku-5-5": {
+     "answers": 3,
+     "input": 8,
+     "cacheWrite": 28514,
+     "cacheWrite5m": 28514,
+     "cacheWrite1h": 0,
+     "cacheRead": 31304,
+     "output": 3166
+    }
+   },
+   "checks": {
+    "runs": 112,
+    "green": 90
+   },
+   "costUsd": 19.20792149
+  },
+  {
+   "id": "505618e8-2859-46bb-9929-bf3f57ad462d",
+   "start": "2026-12-01T08:50:49.268Z",
+   "end": "2026-12-01T12:07:00.410Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 214,
+   "toolCalls": 221,
+   "tools": {
+    "Bash": 171,
+    "AskUserQuestion": 2,
+    "Read": 28,
+    "Write": 11,
+    "Edit": 7,
+    "ToolSearch": 1,
+    "SendMessage": 1
+   },
+   "prompts": 15,
+   "subagents": 0,
+   "tokens": {
+    "input": 472,
+    "cacheWrite": 367122,
+    "cacheRead": 45982898,
+    "output": 214389
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 214,
+     "input": 472,
+     "cacheWrite": 367122,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 367122,
+     "cacheRead": 45982898,
+     "output": 214389
+    }
+   },
+   "checks": {
+    "runs": 54,
+    "green": 37
+   },
+   "costUsd": 16.4232236
+  },
+  {
+   "id": "56570ae4-b694-48e2-92a0-8b59cd5e5ae3",
+   "start": "2026-12-02T07:10:18.542Z",
+   "end": "2026-12-02T09:58:28.008Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 68,
+   "toolCalls": 82,
+   "tools": {
+    "Bash": 38,
+    "ToolSearch": 2,
+    "CronList": 3,
+    "Edit": 15,
+    "CronCreate": 7,
+    "Read": 12,
+    "CronDelete": 3,
+    "Write": 2
+   },
+   "prompts": 9,
+   "subagents": 0,
+   "tokens": {
+    "input": 164,
+    "cacheWrite": 107532,
+    "cacheRead": 6865851,
+    "output": 44597
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 68,
+     "input": 164,
+     "cacheWrite": 107532,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 107532,
+     "cacheRead": 6865851,
+     "output": 44597
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 7
+   },
+   "costUsd": 3.1260222
   }
  ],
  "history": [
@@ -432,6 +661,446 @@
    "directives": 6,
    "learnings": 7,
    "scripts": 8
+  },
+  {
+   "hash": "5b0fa02",
+   "date": "2026-11-30T20:35:47+01:00",
+   "tests": 62,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 8
+  },
+  {
+   "hash": "7101421",
+   "date": "2026-11-30T20:56:19+01:00",
+   "tests": 65,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "be52467",
+   "date": "2026-11-30T21:19:28+01:00",
+   "tests": 69,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "8874234",
+   "date": "2026-11-30T21:22:38+01:00",
+   "tests": 74,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "dc9b76f",
+   "date": "2026-11-30T21:28:45+01:00",
+   "tests": 75,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "605e1eb",
+   "date": "2026-11-30T21:35:07+01:00",
+   "tests": 81,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "04f4074",
+   "date": "2026-11-30T21:41:22+01:00",
+   "tests": 81,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "ac7dd76",
+   "date": "2026-11-30T22:07:37+01:00",
+   "tests": 81,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "6778ca8",
+   "date": "2026-11-30T22:38:34+01:00",
+   "tests": 81,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "390b092",
+   "date": "2026-12-01T08:34:37+01:00",
+   "tests": 90,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "b069e11",
+   "date": "2026-12-01T08:45:44+01:00",
+   "tests": 90,
+   "directives": 6,
+   "learnings": 7,
+   "scripts": 9
+  },
+  {
+   "hash": "fd79e20",
+   "date": "2026-12-01T08:48:16+01:00",
+   "tests": 90,
+   "directives": 6,
+   "learnings": 8,
+   "scripts": 9
+  },
+  {
+   "hash": "650daf7",
+   "date": "2026-12-01T08:58:51+01:00",
+   "tests": 90,
+   "directives": 6,
+   "learnings": 8,
+   "scripts": 9
+  },
+  {
+   "hash": "cd365ba",
+   "date": "2026-12-01T09:05:02+01:00",
+   "tests": 94,
+   "directives": 6,
+   "learnings": 8,
+   "scripts": 9
+  },
+  {
+   "hash": "52d00b6",
+   "date": "2026-12-01T09:12:15+01:00",
+   "tests": 94,
+   "directives": 6,
+   "learnings": 8,
+   "scripts": 9
+  },
+  {
+   "hash": "1a336c2",
+   "date": "2026-12-01T09:26:56+01:00",
+   "tests": 103,
+   "directives": 6,
+   "learnings": 9,
+   "scripts": 9
+  },
+  {
+   "hash": "d7d0c50",
+   "date": "2026-12-01T09:52:06+01:00",
+   "tests": 103,
+   "directives": 6,
+   "learnings": 9,
+   "scripts": 9
+  },
+  {
+   "hash": "143f626",
+   "date": "2026-12-01T10:06:13+01:00",
+   "tests": 104,
+   "directives": 6,
+   "learnings": 10,
+   "scripts": 9
+  },
+  {
+   "hash": "6edf882",
+   "date": "2026-12-01T10:07:06+01:00",
+   "tests": 105,
+   "directives": 6,
+   "learnings": 11,
+   "scripts": 9
+  },
+  {
+   "hash": "91f38ad",
+   "date": "2026-12-01T10:16:28+01:00",
+   "tests": 107,
+   "directives": 6,
+   "learnings": 11,
+   "scripts": 9
+  },
+  {
+   "hash": "a937b76",
+   "date": "2026-12-01T10:16:28+01:00",
+   "tests": 107,
+   "directives": 6,
+   "learnings": 11,
+   "scripts": 9
+  },
+  {
+   "hash": "dde3515",
+   "date": "2026-12-01T10:23:46+01:00",
+   "tests": 107,
+   "directives": 6,
+   "learnings": 11,
+   "scripts": 9
+  },
+  {
+   "hash": "8506327",
+   "date": "2026-12-01T10:30:58+01:00",
+   "tests": 108,
+   "directives": 6,
+   "learnings": 12,
+   "scripts": 9
+  },
+  {
+   "hash": "8a22e7c",
+   "date": "2026-12-01T10:39:20+01:00",
+   "tests": 109,
+   "directives": 6,
+   "learnings": 12,
+   "scripts": 9
+  },
+  {
+   "hash": "e6ba660",
+   "date": "2026-12-01T10:40:52+01:00",
+   "tests": 113,
+   "directives": 6,
+   "learnings": 12,
+   "scripts": 9
+  },
+  {
+   "hash": "6ae93c9",
+   "date": "2026-12-01T10:54:10+01:00",
+   "tests": 115,
+   "directives": 6,
+   "learnings": 12,
+   "scripts": 9
+  },
+  {
+   "hash": "cd7430e",
+   "date": "2026-12-01T10:54:33+01:00",
+   "tests": 115,
+   "directives": 6,
+   "learnings": 13,
+   "scripts": 9
+  },
+  {
+   "hash": "74899f4",
+   "date": "2026-12-01T11:07:13+01:00",
+   "tests": 115,
+   "directives": 6,
+   "learnings": 13,
+   "scripts": 9
+  },
+  {
+   "hash": "031c07f",
+   "date": "2026-12-01T11:08:15+01:00",
+   "tests": 116,
+   "directives": 6,
+   "learnings": 13,
+   "scripts": 9
+  },
+  {
+   "hash": "0b9bac4",
+   "date": "2026-12-01T11:17:43+01:00",
+   "tests": 116,
+   "directives": 6,
+   "learnings": 13,
+   "scripts": 9
+  },
+  {
+   "hash": "5335c97",
+   "date": "2026-12-01T11:19:24+01:00",
+   "tests": 116,
+   "directives": 6,
+   "learnings": 13,
+   "scripts": 9
+  },
+  {
+   "hash": "a3034ee",
+   "date": "2026-12-01T11:21:42+01:00",
+   "tests": 116,
+   "directives": 6,
+   "learnings": 13,
+   "scripts": 9
+  },
+  {
+   "hash": "170f42a",
+   "date": "2026-12-01T11:25:04+01:00",
+   "tests": 116,
+   "directives": 6,
+   "learnings": 13,
+   "scripts": 9
+  },
+  {
+   "hash": "92289dd",
+   "date": "2026-12-01T11:30:07+01:00",
+   "tests": 117,
+   "directives": 6,
+   "learnings": 16,
+   "scripts": 9
+  },
+  {
+   "hash": "818f557",
+   "date": "2026-12-01T11:39:43+01:00",
+   "tests": 118,
+   "directives": 6,
+   "learnings": 18,
+   "scripts": 9
+  },
+  {
+   "hash": "46ff4a6",
+   "date": "2026-12-01T11:44:31+01:00",
+   "tests": 118,
+   "directives": 6,
+   "learnings": 18,
+   "scripts": 9
+  },
+  {
+   "hash": "fd122ff",
+   "date": "2026-12-01T12:04:21+01:00",
+   "tests": 122,
+   "directives": 6,
+   "learnings": 20,
+   "scripts": 11
+  },
+  {
+   "hash": "9bf9ce7",
+   "date": "2026-12-01T12:04:33+01:00",
+   "tests": 122,
+   "directives": 6,
+   "learnings": 20,
+   "scripts": 11
+  },
+  {
+   "hash": "84fb1e8",
+   "date": "2026-12-01T12:22:52+01:00",
+   "tests": 124,
+   "directives": 6,
+   "learnings": 20,
+   "scripts": 11
+  },
+  {
+   "hash": "46d0a10",
+   "date": "2026-12-01T12:25:41+01:00",
+   "tests": 125,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "1bceacd",
+   "date": "2026-12-01T12:27:54+01:00",
+   "tests": 127,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "eccddad",
+   "date": "2026-12-01T12:51:48+01:00",
+   "tests": 130,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "da473f2",
+   "date": "2026-12-01T12:54:48+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "309b042",
+   "date": "2026-12-01T13:06:49+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "f5a89ac",
+   "date": "2026-12-02T08:11:12+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "b55f1a9",
+   "date": "2026-12-02T08:13:23+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "4cf67f6",
+   "date": "2026-12-02T08:15:35+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "56b18aa",
+   "date": "2026-12-02T08:17:55+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "2fd2aa5",
+   "date": "2026-12-02T08:20:06+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "36c53b7",
+   "date": "2026-12-02T08:41:52+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "637a792",
+   "date": "2026-12-02T08:42:06+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "1e35a99",
+   "date": "2026-12-02T09:30:22+01:00",
+   "tests": 131,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "f225bed",
+   "date": "2026-12-02T10:00:02+01:00",
+   "tests": 133,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "fe2d9e4",
+   "date": "2026-12-02T10:18:01+01:00",
+   "tests": 133,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "e8836df",
+   "date": "2026-12-02T10:30:05+01:00",
+   "tests": 133,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
   }
  ],
  "commits": [
@@ -662,6 +1331,336 @@
    "date": "2026-11-30T20:33:00+01:00",
    "subject": "Hook: Kennzahlen am Ende jeder Sitzung aktualisieren (npm run metrics)",
    "fix": false
+  },
+  {
+   "hash": "5b0fa02",
+   "date": "2026-11-30T20:35:47+01:00",
+   "subject": "Dashboard: Kosten, Ersparnis durch Cache, Prüfläufe, Modell-Mix, Eskalationen, Nacharbeit",
+   "fix": false
+  },
+  {
+   "hash": "7101421",
+   "date": "2026-11-30T20:56:19+01:00",
+   "subject": "Echte Dächer und Boden aus dem Luftbild des Bundesstaats New York",
+   "fix": false
+  },
+  {
+   "hash": "be52467",
+   "date": "2026-11-30T21:19:28+01:00",
+   "subject": "Abendlicht: erleuchtete Fenster, Straßenlampen, helleres Umgebungslicht",
+   "fix": false
+  },
+  {
+   "hash": "8874234",
+   "date": "2026-11-30T21:22:38+01:00",
+   "subject": "Task 18: Kamera bleibt draußen",
+   "fix": false
+  },
+  {
+   "hash": "dc9b76f",
+   "date": "2026-11-30T21:28:45+01:00",
+   "subject": "Task 19: drei Fassaden-Varianten zur Wahl (?fassade=a|b|c)",
+   "fix": false
+  },
+  {
+   "hash": "605e1eb",
+   "date": "2026-11-30T21:35:07+01:00",
+   "subject": "Seil einholen mit der Leertaste (Florians Idee)",
+   "fix": false
+  },
+  {
+   "hash": "04f4074",
+   "date": "2026-11-30T21:41:22+01:00",
+   "subject": "Fassaden: spiegelnde, glitzernde Glastürme und kräftigere Palette",
+   "fix": false
+  },
+  {
+   "hash": "ac7dd76",
+   "date": "2026-11-30T22:07:37+01:00",
+   "subject": "Schatten, dunklere Straßenschluchten, Dächer in Gebäudefarbe, Einholen 10 %",
+   "fix": false
+  },
+  {
+   "hash": "6778ca8",
+   "date": "2026-11-30T22:38:34+01:00",
+   "subject": "Leistung: höchstens 60 Bilder je Sekunde, Pixeldichte 1, Anzeige fps/ms",
+   "fix": false
+  },
+  {
+   "hash": "390b092",
+   "date": "2026-12-01T08:34:37+01:00",
+   "subject": "Masten an Nordfassaden, Drehpunkt vor der Wand, Abstoßen in der Luft",
+   "fix": false
+  },
+  {
+   "hash": "b069e11",
+   "date": "2026-12-01T08:45:44+01:00",
+   "subject": "Masten an allen Fassaden, dicker und heller",
+   "fix": false
+  },
+  {
+   "hash": "fd79e20",
+   "date": "2026-12-01T08:48:16+01:00",
+   "subject": "Masten erst ab 45 m, Tests mit vmThreads",
+   "fix": false
+  },
+  {
+   "hash": "650daf7",
+   "date": "2026-12-01T08:58:51+01:00",
+   "subject": "Stärker abprallen, längere Masten, Drehpunkt weiter vor der Wand",
+   "fix": false
+  },
+  {
+   "hash": "cd365ba",
+   "date": "2026-12-01T09:05:02+01:00",
+   "subject": "Polster vor Wänden statt hartem Abstoßen",
+   "fix": false
+  },
+  {
+   "hash": "52d00b6",
+   "date": "2026-12-01T09:12:15+01:00",
+   "subject": "Faden dicker: Zylinder statt Linie",
+   "fix": false
+  },
+  {
+   "hash": "1a336c2",
+   "date": "2026-12-01T09:26:56+01:00",
+   "subject": "Automatischer Anker mit Leuchten, Schwung-Zug, Sprung beim Loslassen",
+   "fix": false
+  },
+  {
+   "hash": "d7d0c50",
+   "date": "2026-12-01T09:52:06+01:00",
+   "subject": "Absprung an der Dachkante, Spielgefühl zur Wahl (?gefuehl=a|b|c)",
+   "fix": false
+  },
+  {
+   "hash": "143f626",
+   "date": "2026-12-01T10:06:13+01:00",
+   "subject": "Stadt wächst nach Norden bis Central Park und nach Osten bis East River",
+   "fix": false
+  },
+  {
+   "hash": "6edf882",
+   "date": "2026-12-01T10:07:06+01:00",
+   "subject": "Kein Mondsprung mehr: Schwung-Zug nur bis knapp über den Ankerpunkt",
+   "fix": false
+  },
+  {
+   "hash": "91f38ad",
+   "date": "2026-12-01T10:16:28+01:00",
+   "subject": "Automatischer Anker: anvisierter Mast gewinnt, weit entfernte abgewertet",
+   "fix": false
+  },
+  {
+   "hash": "a937b76",
+   "date": "2026-12-01T10:16:28+01:00",
+   "subject": "Schwung-Zug: Spielraum über dem Anker relativ zur Seillänge",
+   "fix": false
+  },
+  {
+   "hash": "dde3515",
+   "date": "2026-12-01T10:23:46+01:00",
+   "subject": "Stadt wächst nach Westen bis in den Hudson River",
+   "fix": false
+  },
+  {
+   "hash": "8506327",
+   "date": "2026-12-01T10:30:58+01:00",
+   "subject": "Kein Hochschießen an Kanten: Polster bremst statt umzulenken, Absprung nur ins Freie",
+   "fix": false
+  },
+  {
+   "hash": "8a22e7c",
+   "date": "2026-12-01T10:39:20+01:00",
+   "subject": "Polster lenkt wieder mit vollem Tempo um, bremst nur wenn das Seil durchs Haus läuft",
+   "fix": false
+  },
+  {
+   "hash": "e6ba660",
+   "date": "2026-12-01T10:40:52+01:00",
+   "subject": "Ferne Gebäude einfacher zeichnen; Dunst und Tageslicht zur Wahl",
+   "fix": false
+  },
+  {
+   "hash": "6ae93c9",
+   "date": "2026-12-01T10:54:10+01:00",
+   "subject": "Masten an der Dachkante, Bot zum Zuschauen (Taste B)",
+   "fix": false
+  },
+  {
+   "hash": "cd7430e",
+   "date": "2026-12-01T10:54:33+01:00",
+   "subject": "Learning: parallele Sitzungen teilen den Git-Index",
+   "fix": false
+  },
+  {
+   "hash": "74899f4",
+   "date": "2026-12-01T11:07:13+01:00",
+   "subject": "Bot startet auf dem ESB und lernt; Netzschwinger-Figur in drei Mustern (?figur=a|b|c)",
+   "fix": false
+  },
+  {
+   "hash": "031c07f",
+   "date": "2026-12-01T11:08:15+01:00",
+   "subject": "Schneller laufen, in der Luft mit WASD sanft steuern",
+   "fix": false
+  },
+  {
+   "hash": "0b9bac4",
+   "date": "2026-12-01T11:17:43+01:00",
+   "subject": "Luftsteuerung kräftiger, Figur blau-rot",
+   "fix": false
+  },
+  {
+   "hash": "5335c97",
+   "date": "2026-12-01T11:19:24+01:00",
+   "subject": "WASD in der Luft verschiebt nur, statt Schwung zu erzeugen",
+   "fix": false
+  },
+  {
+   "hash": "a3034ee",
+   "date": "2026-12-01T11:21:42+01:00",
+   "subject": "Flüssigeres Bild: zwischen den Physikschritten zeichnen",
+   "fix": false
+  },
+  {
+   "hash": "170f42a",
+   "date": "2026-12-01T11:25:04+01:00",
+   "subject": "Masten werfen keinen Schatten mehr: Ruckeln beim Schwingen",
+   "fix": false
+  },
+  {
+   "hash": "92289dd",
+   "date": "2026-12-01T11:30:07+01:00",
+   "subject": "Stadt wächst nach Süden bis zur Südspitze, Hudson breiter",
+   "fix": false
+  },
+  {
+   "hash": "818f557",
+   "date": "2026-12-01T11:39:43+01:00",
+   "subject": "Luftbild passt wieder zu den Gebäuden, East River breiter",
+   "fix": false
+  },
+  {
+   "hash": "46ff4a6",
+   "date": "2026-12-01T11:44:31+01:00",
+   "subject": "TASKS: Florians nächste Ideen notiert (Ziele, Seil im Flug verkürzen, Abprallen, mehr Bots, Bot-Designs)",
+   "fix": false
+  },
+  {
+   "hash": "fd122ff",
+   "date": "2026-12-01T12:04:21+01:00",
+   "subject": "Hafen und Brücken: Brooklyn, Manhattan, Williamsburg, Queensboro",
+   "fix": false
+  },
+  {
+   "hash": "9bf9ce7",
+   "date": "2026-12-01T12:04:33+01:00",
+   "subject": "WASD in der Luft doppelt so stark (6 -> 12 m/s)",
+   "fix": false
+  },
+  {
+   "hash": "84fb1e8",
+   "date": "2026-12-01T12:22:52+01:00",
+   "subject": "Leertaste auf dem Dach springt",
+   "fix": false
+  },
+  {
+   "hash": "46d0a10",
+   "date": "2026-12-01T12:25:41+01:00",
+   "subject": "Ganz Manhattan bis zur Nordspitze, George Washington Bridge",
+   "fix": false
+  },
+  {
+   "hash": "1bceacd",
+   "date": "2026-12-01T12:27:54+01:00",
+   "subject": "Task 25: Lockeres Seil zieht sich selbst ein (nachgreifen)",
+   "fix": false
+  },
+  {
+   "hash": "eccddad",
+   "date": "2026-12-01T12:51:48+01:00",
+   "subject": "Luftbild nach Nähe laden: 130 bis 160 MB statt 460 MB Grafikspeicher",
+   "fix": false
+  },
+  {
+   "hash": "da473f2",
+   "date": "2026-12-01T12:54:48+01:00",
+   "subject": "Polster: frontal bremsen, schräg weiter umlenken (kein Hochfliegen an Wänden)",
+   "fix": false
+  },
+  {
+   "hash": "309b042",
+   "date": "2026-12-01T13:06:49+01:00",
+   "subject": "TASKS: Sightseeing (Brücken und Wahrzeichen hübscher, Florian wählt aus Varianten)",
+   "fix": false
+  },
+  {
+   "hash": "f5a89ac",
+   "date": "2026-12-02T08:11:12+01:00",
+   "subject": "Autonomie Stufe 4: stündlicher Lauf, Regeln aus Florians Entscheidungen",
+   "fix": false
+  },
+  {
+   "hash": "b55f1a9",
+   "date": "2026-12-02T08:13:23+01:00",
+   "subject": "Grundsätze statt Einzelregeln für künftige Entscheidungen",
+   "fix": false
+  },
+  {
+   "hash": "4cf67f6",
+   "date": "2026-12-02T08:15:35+01:00",
+   "subject": "Kontroll-Lauf und Taskliste pflegen als wiederkehrende Läufe",
+   "fix": false
+  },
+  {
+   "hash": "56b18aa",
+   "date": "2026-12-02T08:17:55+01:00",
+   "subject": "Push ohne Rückfrage: Kontroll-Lauf pusht nach grüner Prüfung",
+   "fix": false
+  },
+  {
+   "hash": "2fd2aa5",
+   "date": "2026-12-02T08:20:06+01:00",
+   "subject": "Geschmacksfragen selbst entscheiden, gesondert dokumentieren, täglich vorlegen; Zielpunkt Version 1",
+   "fix": false
+  },
+  {
+   "hash": "36c53b7",
+   "date": "2026-12-02T08:41:52+01:00",
+   "subject": "Task 19: Fassade c „Kräftig“ gewählt (Grundsatz 7), Varianten über ?fassade=a|c",
+   "fix": false
+  },
+  {
+   "hash": "637a792",
+   "date": "2026-12-02T08:42:06+01:00",
+   "subject": "Learning: neue Dateien vor git commit <dateien> einzeln vormerken",
+   "fix": false
+  },
+  {
+   "hash": "1e35a99",
+   "date": "2026-12-02T09:30:22+01:00",
+   "subject": "Task-Lauf alle 30 Minuten statt stündlich (Florian)",
+   "fix": false
+  },
+  {
+   "hash": "f225bed",
+   "date": "2026-12-02T10:00:02+01:00",
+   "subject": "Task 20: Fassade c „Kräftig“ ist Standard",
+   "fix": false
+  },
+  {
+   "hash": "fe2d9e4",
+   "date": "2026-12-02T10:18:01+01:00",
+   "subject": "Kontrolle bis f225bed: Tasks 19 und 20 passen zu den Grundsätzen, check grün",
+   "fix": false
+  },
+  {
+   "hash": "e8836df",
+   "date": "2026-12-02T10:30:05+01:00",
+   "subject": "Task 22: README-Entwurf fürs Portfolio (wartet auf Florians Freigabe)",
+   "fix": false
   }
  ],
  "tasks": [
@@ -748,6 +1747,26 @@
   {
    "nr": 17,
    "title": "Eine Zeichnung für alle Gebäude",
+   "date": "2026-11-30"
+  },
+  {
+   "nr": 18,
+   "title": "Kamera bleibt draußen",
+   "date": "2026-11-30"
+  },
+  {
+   "nr": 19,
+   "title": "🎨 Fassaden zur Wahl",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 20,
+   "title": "Gewählte Fassade umsetzen",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 23,
+   "title": "Seil einholen",
    "date": "2026-11-30"
   }
  ],
