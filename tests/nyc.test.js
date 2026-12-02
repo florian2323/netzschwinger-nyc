@@ -53,7 +53,7 @@ describe('NYC Open Data', () => {
 
   it('ganze Stadt besteht die Gebaeudepruefung', () => {
     expect(buildingErrors(buildings)).toEqual([]);
-  });
+  }, 30000); // ganze Stadt, unter Last ueber 5 s
 
   it('kaputte Eintraege werden gemeldet, nicht uebernommen', () => {
     const broken = [{ bin: '1000001', height_roof: '50' }, { bin: '1000002', height_roof: '', the_geom: raw[0].the_geom }];

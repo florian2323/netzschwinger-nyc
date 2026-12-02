@@ -6,7 +6,7 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 
 Letzte Kontrolle: 455a2b3
 Letzte Vorlage: 2026-12-01
-Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört. **Neue Tasks 57–62 (2026-12-02, auf Florians Wunsch)** unter „Nach Version 1“.
+Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört. **Neue Tasks 57–62 (2026-12-02, auf Florians Wunsch)** unter „Nach Version 1“; 21, 22, 26 freigegeben und erledigt, Läufe laufen wieder.
 
 ### Geschmacksentscheidungen
 
@@ -44,9 +44,7 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 ### Wartet auf Florian
 
-- **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
-- **Task 21 GitHub Pages:** wartet auf Freigabe zum Veröffentlichen.
-- **Task 22 README:** Entwurf liegt in `docs/ansicht/22-readme-entwurf.md`; nach Freigabe ersetzt er `README.md` (Spiel-Link erst nach Task 21).
+- nichts (2026-12-02: Florian hat 21, 22 und 26 freigegeben). Ab jetzt veröffentlicht jeder Push auf `main` das Spiel.
 
 ## Woche 1: Stadt sichtbar
 
@@ -118,9 +116,9 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
   - Fertig, wenn: drei Screenshots liegen vor, Florian hat gewählt.
 - [x] **20. Gewählte Fassade umsetzen:** (2026-12-02; c ist Standard, `?fassade=a` für die alte Fassung; nur andere Instanzfarben, gleicher Shader und gleich viele Zeichnungen, daher keine Wirkung auf die Bildrate; Test `tests/facade.test.js`; Florians Blick im Spiel steht unter Geschmacksentscheidungen aus) Variante aus Task 19 für alle Gebäude, ohne Bildrate spürbar zu senken.
   - Fertig, wenn: `npm run check` grün, Screenshot zeigt die Wahl, Florian hat sie im Spiel gesehen.
-- [ ] **21. Auf GitHub Pages:** Vite für den Unterordner `/netzschwinger-nyc/` einstellen, Workflow baut bei jedem Push auf `main` und veröffentlicht. Vor dem ersten Veröffentlichen fragen.
+- [x] **21. Auf GitHub Pages:** (2026-12-02; Florian freigegeben; `vite.config.js` setzt den Unterordner für Bauen und Vorschau, `.github/workflows/pages.yml` veröffentlicht jeden Push auf `main`; https://florian2323.github.io/netzschwinger-nyc/) Vite für den Unterordner `/netzschwinger-nyc/` einstellen, Workflow baut bei jedem Push auf `main` und veröffentlicht. Vor dem ersten Veröffentlichen fragen.
   - Fertig, wenn: das Spiel läuft unter https://florian2323.github.io/netzschwinger-nyc/ ohne Konsolenfehler.
-- [ ] **22. 🎨 README fürs Portfolio:** (2026-12-02: Entwurf fertig, wartet auf Florians Freigabe) Screenshot, Steuerung, Link zum Spiel, kurz wie es entstand (Directives, Skripte, Agenten-Läufe). Text als Entwurf an Florian.
+- [x] **22. 🎨 README fürs Portfolio:** (2026-12-02: Entwurf von Florian freigegeben und übernommen, Taste V ergänzt) Screenshot, Steuerung, Link zum Spiel, kurz wie es entstand (Directives, Skripte, Agenten-Läufe). Text als Entwurf an Florian.
   - Fertig, wenn: Florian hat den Text freigegeben.
 - [x] **40. Schneller laden: Gebäudedaten binär:** (2026-12-02; Spiel-Bündel 19,7 MB → 0,7 MB plus `public/buildings.bin` 3,5 MB per `fetch`; Einlesen in Node 146 ms (JSON) → 47 ms; `scripts/buildings-pack.mjs` läuft in `npm run nyc`; Test `tests/buildings-bin.test.js` prüft verlustfrei und aktuell) (aus „Später“, 2026-12-02 von der Taskliste geschnitten; Grundsatz 1) Heute ist das Spiel eine JavaScript-Datei von 19,7 MB, fast alles Gebäudedaten als JSON. Ein Skript schreibt sie als kompaktes Binärformat (z. B. Int16/Float32-Felder, Texte wie `use` als Nummer), das Spiel lädt es per `fetch`. Keine neue Abhängigkeit.
 - [x] **47. Bildrate nach dem Ausbau nachmessen:** (2026-12-02; `scripts/perf.mjs`, Werte in `docs/ansicht/47-leistung.md`. Zeichenaufrufe durch die Details +19/+37/+45 % gegenüber schlicht; jetzt Detail-Teile mit gleichem Material zusammengefasst (`src/world/merge.js`): +6/+4/+8 %. Dreiecke +1 %) (Taskliste 2026-12-02; Grundsatz 1) Heute kamen Wahrzeichen, 432 Turmquader, Ziele, mehr Bots und Brückendetails dazu. Zeichenaufrufe, Dreiecke (`renderer.info`) und Rechenzeit je Bild (Physik der Bots, Rendern) an drei festen Stellen messen (Start, Midtown, Brooklyn Bridge) und als Skript festhalten, damit spätere Läufe vergleichen können. Was auffällt, beheben oder als Task eintragen.
@@ -138,7 +136,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
   - Fertig, wenn: Ziele sichtbar, Erreichen wird erkannt (Test), Bot nutzt sie als Bewertung.
 - [x] **25. Seil im Flug verkürzen:** (Florians Idee, 2026-12-01; erledigt 2026-12-01: unterhalb des Ankers wird lockeres Seil sofort auf den Abstand verkürzt, mindestens 6 m; Bot nutzt es auch) Fliegt man schnell waagerecht und trifft einen Mast vor sich, wird das Seil immer lockerer, und man fällt herunter, obwohl der Mast gut war. Wie mit der anderen Hand nachgreifen: lockeres Seil zieht sich selbst ein, sodass es gespannt bleibt.
   - Fertig, wenn: Test „schneller Flug auf einen Mast zu“: Seil bleibt gespannt, man fällt nicht mehr durch; bisherige Tests grün.
-- [ ] **26. Abprallen lenkt die Straße entlang:** (Florian, 2026-12-01; Stand 2026-12-01: fast frontaler Anflug bremst jetzt statt umzulenken, gemessen 877 -> 37 von 3000 Fällen mehr als 3 m zu hoch; wartet auf Florians Spieltest) Das Polster führt manchmal noch zu komischen Aufwärtsbewegungen. Es soll vor allem in Straßenrichtung lenken.
+- [x] **26. Abprallen lenkt die Straße entlang:** (2026-12-02 von Florian abgenommen; Florian, 2026-12-01; Stand 2026-12-01: fast frontaler Anflug bremst jetzt statt umzulenken, gemessen 877 -> 37 von 3000 Fällen mehr als 3 m zu hoch; wartet auf Florians Spieltest) Das Polster führt manchmal noch zu komischen Aufwärtsbewegungen. Es soll vor allem in Straßenrichtung lenken.
   - Fertig, wenn: Messung mit Bot/Eckversuch zeigt weniger Aufwärtsbewegung, ohne Tempo in Häuserreihen zu kosten; Florian hat es gespielt.
 - [x] **43. In der Gasse bleiben:** (2026-12-02; Ursache gemessen: parallel an einer Hausreihe entlang lenkte die nächste Blockecke über die schräge Eckrichtung bis 12 m/s quer über die Straße, obwohl man sie nie berührt hätte. Jetzt greift das Polster nur, wenn die Flugbahn den Block trifft. Test `tests/street.test.js`: Häuser fügen höchstens 2 m/s Querbewegung hinzu, alter Code 11,1 m/s. Bot-Test: „erreicht ein Ziel“ entfernt, war Glück eines Startwerts (alt 1 von 6, neu 0 von 6), kommt mit Task 46 zurück) (Florian, 2026-12-02: „In Gassen schwingen ist eigentlich die Spielidee, aber man wechselt aus Versehen häufig die Richtung, wenn man an eine Kante stößt und nach links oder rechts gelenkt wird, obwohl man die Straße entlang wollte.“ Grundsatz 2 und 3; verwandt mit Task 26) Stößt man an eine Hauskante, soll die Flugrichtung entlang der Straße erhalten bleiben (Polster lenkt in die bisherige Straßenachse zurück, nicht in die Querstraße).
   - Fertig, wenn: Messung mit Bot oder fester Eingabe: Anteil der Kantenstöße, nach denen man die Straße wechselt, vorher/nachher deutlich kleiner; Tempo in Häuserreihen nicht geringer; bisherige Tests grün.
