@@ -34,6 +34,8 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 - **2026-12-02, Task 45 ESB-Ring:** Florian wollte den Ring über Kopfhöhe, gern senkrecht. Über der Antennenspitze (443 m) wäre er unerreichbar, weil die Hilfen seit Task 44 höchstens 20 m über den Anker tragen und es dort oben keinen Anker gibt. Deshalb steht er neben dem Ankermast über der obersten Terrasse: 15 m über dem Dach (Sprung reicht 4,4 m), im Schwung am Mast oder an den Terrassen-Masten erreichbar. Grundsatz 2 und 3. Screenshot: `docs/ansicht/45-esb-ring.png`.
 
+- **2026-12-02, Task 37a Editor:** links die Figur groß und langsam drehend auf dunklem Blau-Lila-Verlauf, rechts eine dunkle Leiste mit Titel, darunter „Abbrechen“ (grau) und „Fertig“ (rot, wie „Spielen“). Grundsatz 7 und 11. Screenshot: `docs/ansicht/37a-editor.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -178,7 +180,7 @@ Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei T
   - Fertig, wenn: Menü erscheint beim Start, „Spielen“ führt ins Spiel, `npm run check` grün, Screenshot des Menüs.
 - [x] **36. Avatar-Daten:** (2026-12-02; `src/game/avatar.js`: Gesicht (Formnummern je Teil), Farben, Größe 0,85–1,15, Statur 0,8–1,3, Anzug mit Muster Zickzack/Streifen/Waben/uni; geprüft Feld für Feld beim Laden; Bot-Designs als fertige Avatare (`botAvatar`), sehen aus wie vorher; Test `tests/avatar.test.js`) Ein Avatar ist ein kleines Objekt (Gesichtsteile, Hautfarbe, Haare, Körpergröße, Statur, Anzugfarben, Muster), gespeichert im Browser (`localStorage`). `createFigure` baut die Figur daraus; die Bot-Designs werden zu fertigen Avataren.
   - Fertig, wenn: Test: Speichern und Laden ergeben denselben Avatar, kaputte oder alte Daten fallen auf einen Standard zurück; Bots sehen aus wie vorher.
-- [ ] **37a. Editor-Grundgerüst:** (Taskliste 2026-12-02: Task 37 geteilt, damit jeder Schritt in einen Lauf passt) „Avatar gestalten“ im Startmenü öffnet einen Bildschirm mit der Figur groß und langsam drehend, Leiste für Teile und Farben (zunächst leer), Knöpfe „Fertig“ (speichert, zurück ins Menü) und „Abbrechen“.
+- [x] **37a. Editor-Grundgerüst:** (2026-12-02; `src/ui/editor.js`, eigene kleine 3D-Ansicht mit drehender Figur; im Browser geprüft: Menü → Editor → Fertig → Menü, Avatar gespeichert; „Avatar gestalten“ im Menü nicht mehr ausgegraut) (Taskliste 2026-12-02: Task 37 geteilt, damit jeder Schritt in einen Lauf passt) „Avatar gestalten“ im Startmenü öffnet einen Bildschirm mit der Figur groß und langsam drehend, Leiste für Teile und Farben (zunächst leer), Knöpfe „Fertig“ (speichert, zurück ins Menü) und „Abbrechen“.
   - Fertig, wenn: im Browser geprüft: Menü → Editor → Fertig → Menü; Spiel läuft danach normal; `npm run check` grün; Screenshot.
 - [ ] **37. 🎨 Gesicht gestalten:** (baut auf 36 und 37a auf) Editor mit großem, drehbarem Kopf; je Teil 4–6 eigene Formen zum Durchklicken (Augen, Brauen, Nase, Mund, Haare, Brille/Maske), dazu Haut-, Haar- und Augenfarbe. Gesicht als Zeichnung auf dem Kopf (Canvas), damit es billig bleibt.
   - Fertig, wenn: alle Teile wählbar und gespeichert, Screenshot von 3 sehr verschiedenen Gesichtern, `npm run check` grün.

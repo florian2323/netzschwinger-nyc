@@ -15,6 +15,7 @@ import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { createMenu, menuWanted } from './ui/menu.js';
+import { createEditor } from './ui/editor.js';
 import { update, jump, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
@@ -103,7 +104,9 @@ const spaceKey = () => { if (rope) reelOnce(); else jumpWanted = true; };
 const { readInput, lock, hint } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: () => release(), onReel: spaceKey });
 
 // Startmenue ueber der laufenden Stadt (?menu=aus ueberspringt es); solange es offen ist, keine Hinweiszeile
-const menu = menuWanted() ? createMenu({ onPlay: () => { hint.hidden = false; lock(); } }) : null;
+// „Avatar gestalten“ oeffnet den Editor; nach Fertig oder Abbrechen zurueck ins Menue
+const editor = createEditor({ onClose: () => menu?.show() });
+const menu = menuWanted() ? createMenu({ onPlay: () => { hint.hidden = false; lock(); }, onAvatar: () => editor.open() }) : null;
 if (menu) hint.hidden = true;
 
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
