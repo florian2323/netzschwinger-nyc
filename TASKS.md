@@ -111,7 +111,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
   - Fertig, wenn: das Spiel läuft unter https://florian2323.github.io/netzschwinger-nyc/ ohne Konsolenfehler.
 - [ ] **22. 🎨 README fürs Portfolio:** (2026-12-02: Entwurf fertig, wartet auf Florians Freigabe) Screenshot, Steuerung, Link zum Spiel, kurz wie es entstand (Directives, Skripte, Agenten-Läufe). Text als Entwurf an Florian.
   - Fertig, wenn: Florian hat den Text freigegeben.
-- [ ] **40. Schneller laden: Gebäudedaten binär:** (aus „Später“, 2026-12-02 von der Taskliste geschnitten; Grundsatz 1) Heute ist das Spiel eine JavaScript-Datei von 19,7 MB, fast alles Gebäudedaten als JSON. Ein Skript schreibt sie als kompaktes Binärformat (z. B. Int16/Float32-Felder, Texte wie `use` als Nummer), das Spiel lädt es per `fetch`. Keine neue Abhängigkeit.
+- [x] **40. Schneller laden: Gebäudedaten binär:** (2026-12-02; Spiel-Bündel 19,7 MB → 0,7 MB plus `public/buildings.bin` 3,5 MB per `fetch`; Einlesen in Node 146 ms (JSON) → 47 ms; `scripts/buildings-pack.mjs` läuft in `npm run nyc`; Test `tests/buildings-bin.test.js` prüft verlustfrei und aktuell) (aus „Später“, 2026-12-02 von der Taskliste geschnitten; Grundsatz 1) Heute ist das Spiel eine JavaScript-Datei von 19,7 MB, fast alles Gebäudedaten als JSON. Ein Skript schreibt sie als kompaktes Binärformat (z. B. Int16/Float32-Felder, Texte wie `use` als Nummer), das Spiel lädt es per `fetch`. Keine neue Abhängigkeit.
   - Fertig, wenn: Test: Binär hin und zurück ergibt dieselben Gebäude; Bündel deutlich unter 5 MB; Ladezeit vorher/nachher gemessen; `npm run check` grün.
 
 ## Gameplay

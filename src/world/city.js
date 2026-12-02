@@ -1,12 +1,25 @@
-// Die Stadt: Gebaeude aus NYC Open Data (data/nyc/buildings.json), dazu das Empire State Building mit Stufen
+// Die Stadt: Gebaeude aus NYC Open Data (public/buildings.bin, gepackt aus data/nyc/buildings.json), dazu das Empire State Building mit Stufen
 // und Antenne aus OSM (data/osm/0_0.json), die Tuerme und Widerlager der Bruecken (data/bridges/bridges.json), und der Startpunkt.
 import { top } from '../player/movement.js';
 import osmCenter from '../../data/osm/0_0.json';
-import nyc from '../../data/nyc/buildings.json';
+import { decodeBuildings } from './buildings-bin.js';
 import bridgeData from '../../data/bridges/bridges.json';
 import chrysler from '../../data/landmarks/chrysler.json';
 import oneWtc from '../../data/landmarks/one-wtc.json';
 import liberty from '../../data/landmarks/liberty.json';
+
+// NYC-Gebaeude binaer laden: im Browser per fetch, in Tests und Skripten (Node) von der Platte
+async function loadNyc() {
+  if (typeof window === 'undefined') {
+    const fs = 'node:fs'; // Variable: Vite soll das Node-Modul nicht ins Browser-Buendel ziehen
+    const { readFileSync } = await import(/* @vite-ignore */ fs);
+    const bytes = readFileSync(new URL('../../public/buildings.bin', import.meta.url));
+    return decodeBuildings(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  }
+  const response = await fetch(`${import.meta.env.BASE_URL}buildings.bin`);
+  return decodeBuildings(await response.arrayBuffer());
+}
+const nyc = await loadNyc();
 
 export { GROUND } from '../../scripts/osm-geo.mjs'; // Boden: Manhattan vom Central Park bis in den Hafen, mit beiden Fluessen
 export const ESB_ID = 'osm34633854'; // Empire State Building in OSM
