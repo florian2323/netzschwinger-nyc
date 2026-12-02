@@ -181,3 +181,51 @@ export function createLiberty(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// Flatiron Building: glatter Keil ueber den treppenfoermigen Quadern aus NYC Open Data (nyc1016278-*), Spitze nach Norden,
+// Westseite gerade (Fifth Avenue), Ostseite schraeg (Broadway). Kalkstein mit Fensterraster, oben ein Gesims.
+export const FLATIRON = 'nyc1016278';
+const FLOOR = 4.36; // m je Stockwerk (91,5 m, 21 Stockwerke)
+const WINDOW = 3; // m je Fensterachse
+
+function windowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d');
+  g.fillStyle = '#e3d6bc';
+  g.fillRect(0, 0, 32, 32);
+  g.fillStyle = '#3b4250';
+  g.fillRect(9, 8, 14, 17);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1 / WINDOW, 1 / FLOOR); // Seiten-UVs der Extrusion sind Meter
+  return t;
+}
+
+export function createFlatiron(parts) {
+  const group = new THREE.Group();
+  let x0 = Infinity; let x1 = -Infinity; let z0 = Infinity; let z1 = -Infinity;
+  for (const p of parts) {
+    x0 = Math.min(x0, p.x - p.width / 2); x1 = Math.max(x1, p.x + p.width / 2);
+    z0 = Math.min(z0, p.z - p.depth / 2); z1 = Math.max(z1, p.z + p.depth / 2);
+  }
+  const west = parts.reduce((a, p) => Math.min(a, p.x - p.width / 2), Infinity) + 1; // gerade Westseite
+  const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
+  // Grundriss in (x, -z), damit die Extrusion nach dem Kippen nach oben zeigt
+  const plan = (inset) => {
+    const s = new THREE.Shape();
+    s.moveTo(west - inset, -(z0 - inset)).lineTo(west + 1.5, -(z0 - inset)) // abgerundete Spitze, 1,5 m breit
+      .lineTo(x1 + inset, -(z1 + inset)).lineTo(west - inset, -(z1 + inset)).closePath();
+    return s;
+  };
+  const stone = new THREE.MeshStandardMaterial({ map: windowTexture(), roughness: 0.85 });
+  const plain = new THREE.MeshStandardMaterial({ color: 0xd9ccb2, roughness: 0.85 });
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(plan(0.3), { depth: height, bevelEnabled: false }).rotateX(-Math.PI / 2), [plain, stone]);
+  const cornice = new THREE.Mesh(new THREE.ExtrudeGeometry(plan(1.2), { depth: 2.5, bevelEnabled: false }).rotateX(-Math.PI / 2), plain);
+  cornice.position.y = height - 3;
+  group.add(body, cornice);
+  // empfaengt keine Schatten: die schraege Ostseite steht fast parallel zur Sonne, die Schattenkarte zeichnete dort Treppen
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}

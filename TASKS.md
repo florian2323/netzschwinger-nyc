@@ -29,6 +29,8 @@ Letzte Vorlage: 2026-12-01
 
 - **2026-12-02, Task 33 Freiheitsstatue:** gewählt **b**: Sternfort mit elf Zacken, leicht verjüngter Sockel, grüne Kupferfigur mit Krone aus sieben Strahlen, erhobener Fackel mit leuchtender Flamme und Tafel (bewusst grob, aus einfachen Körpern). Grundsatz 5 und 11. Schlicht (drei Quader) über `?wahrzeichen=a`. Screenshots: `docs/ansicht/33-liberty-a.png`, `33-liberty-b.png`.
 
+- **2026-12-02, Task 34 Flatiron:** gewählt **b**: glatter Keil mit Spitze nach Norden, Kalkstein mit Fensterraster, Gesims oben. Grundsatz 5 und 7. Treppenform über `?wahrzeichen=a`. Screenshots: `docs/ansicht/34-flatiron-a.png`, `34-flatiron-b.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -138,7 +140,7 @@ Florian (2026-12-01): „Die besonderen Aussichtspunkte sollen möglichst gut au
   - Fertig, wenn: wie 29.
 - [x] **33. 🎨 Freiheitsstatue:** (2026-12-02; NYC-Blöcke nyc1000002 und nyc1087229 ersetzt durch `data/landmarks/liberty.json`: Fort, Sockel, Figur als Physik bis 80 m, neue Nutzung `monument` ohne Fenster; gezeichnet in `src/world/landmarks.js`; Test `tests/landmarks.test.js`) Sockel und vereinfachte Figur mit Fackel (heute nur flach im Luftbild).
   - Fertig, wenn: wie 29.
-- [ ] **34. 🎨 Flatiron Building:** keilförmige Grundform.
+- [x] **34. 🎨 Flatiron Building:** (2026-12-02; glatter Keil über den treppenförmigen NYC-Quadern, die für die Physik bleiben; `src/world/landmarks.js`; empfängt keine Schatten, weil die schräge Seite sonst Treppen aus der Schattenkarte zeigte) keilförmige Grundform.
   - Fertig, wenn: wie 29.
 
 ## Avatar (Erweiterung, nach den Wahrzeichen)

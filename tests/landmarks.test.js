@@ -59,3 +59,12 @@ describe('Freiheitsstatue', () => {
     expect(Math.max(...parts.map(top))).toBe(80);
   });
 });
+
+describe('Flatiron Building', () => {
+  it('Physik bleibt bei den treppenfoermigen NYC-Quadern, schmal im Norden, breit im Sueden', async () => {
+    const { FLATIRON } = await import('../src/world/landmarks.js');
+    const parts = buildings.filter((b) => b.id.startsWith(`${FLATIRON}-`)).sort((a, b) => a.z - b.z);
+    expect(parts.length).toBe(7);
+    expect(parts[0].width).toBeLessThan(parts.at(-1).width);
+  });
+});
