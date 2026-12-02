@@ -1,10 +1,10 @@
 // Einstieg: Szene mit Boden, Licht und Gebaeuden aus OSM; man startet oben auf dem Empire State Building.
 import * as THREE from 'three';
 import { createBuildings, updateDetail, detailDistance } from './world/buildings.js';
-import { buildings, bridges, startPoint, GROUND } from './world/city.js';
+import { buildings, bridges, startPoint, GROUND, ESB_ID } from './world/city.js';
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
-import { createChryslerCrown, landmarkStyleFromUrl } from './world/landmarks.js';
+import { createChryslerCrown, createEsbTop, esbAntennaIds, landmarkStyleFromUrl } from './world/landmarks.js';
 import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
@@ -136,7 +136,12 @@ const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: 
 scene.add(createLamps(buildings, GROUND)); // Strassenlampen
 scene.add(createPoles(poles)); // Masten an den Fassaden
 scene.add(createBridges(bridges)); // Fahrbahnen und Tragseile der East-River-Bruecken
-if (landmarkStyleFromUrl() === 'b') scene.add(createChryslerCrown(buildings.filter((b) => b.id.startsWith('chrysler-')))); // ?wahrzeichen=a: schlicht
+if (landmarkStyleFromUrl() === 'b') { // Wahrzeichen-Details, ?wahrzeichen=a: schlicht
+  scene.add(createChryslerCrown(buildings.filter((b) => b.id.startsWith('chrysler-'))));
+  const esbParts = buildings.filter((b) => b.id.startsWith(`${ESB_ID}-`));
+  scene.add(createEsbTop(esbParts));
+  hideBlocks(city, buildings, esbAntennaIds(esbParts));
+}
 if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, Fachwerk, abends Lichter (?bruecke=a: schlicht)
   const details = createBridgeDetails(bridges, buildings.filter((b) => b.use === 'bridge'), lightFromUrl() === 'abend');
   scene.add(details.group);

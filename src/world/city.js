@@ -13,7 +13,9 @@ const isEsb = (b) => b.id === ESB_ID || b.id.startsWith(`${ESB_ID}-`);
 // Wahrzeichen von Hand (data/landmarks/): ersetzen die Bloecke aus NYC Open Data, die dort nur ein Klotz bis zum Dach sind
 const REPLACED = ['nyc1036156']; // Chrysler Building
 const replaced = (b) => REPLACED.some((id) => b.id === id || b.id.startsWith(`${id}-`));
-export const buildings = [...osmCenter.filter(isEsb), ...nyc.filter((b) => !replaced(b)), ...chrysler, ...bridgeData.supports];
+// ESB: OSM kennt Baujahr und Nutzung nicht, ohne sie waere die Fassade Backstein statt Kalkstein (facade.js)
+const esb = osmCenter.filter(isEsb).map((b) => ({ ...b, year: 1931, use: 'office' }));
+export const buildings = [...esb, ...nyc.filter((b) => !replaced(b)), ...chrysler, ...bridgeData.supports];
 export const bridges = bridgeData.bridges; // Fahrbahnen und Tragseile, nur Grafik (src/world/bridges.js)
 
 // Start: Mitte des hoechsten Stuecks des Empire State Building (die Antennenspitze)

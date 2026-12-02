@@ -60,3 +60,34 @@ export function createChryslerCrown(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// Empire State Building: Ankermast (330-390 m) und Nadel (bis 443 m) statt gestapelter Kaesten, leuchtende oberste Stockwerke.
+// parts: Quader des ESB; die Antennen-Quader (ab 330 m) bleiben fuer die Physik und den Start, werden aber nicht gezeichnet.
+const ANTENNA_FROM = 330; // m
+const MAST_TOP = 390; // m
+const GLOW_FROM = 290; // m: ab hier leuchten die obersten Stockwerke
+export const esbAntennaIds = (parts) => parts.filter((p) => (p.base ?? 0) >= ANTENNA_FROM).map((p) => p.id);
+
+export function createEsbTop(parts) {
+  const group = new THREE.Group();
+  const metal = silver();
+  const antenna = parts.filter((p) => (p.base ?? 0) >= ANTENNA_FROM);
+  const tip = Math.max(...antenna.map((p) => p.base + p.height));
+  const c = antenna.find((p) => p.base + p.height === tip) ?? antenna[0];
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 7, MAST_TOP - ANTENNA_FROM, 8), metal);
+  mast.position.set(c.x, (ANTENNA_FROM + MAST_TOP) / 2, c.z);
+  const needle = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.5, tip - MAST_TOP, 8), metal);
+  needle.position.set(c.x, (MAST_TOP + tip) / 2, c.z);
+  group.add(mast, needle);
+  // Leuchtband: die Stufen ab 290 m als warm leuchtende Huelle, etwas groesser als die Quader
+  const glow = new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffd27a, emissiveIntensity: 0.9, roughness: 0.5 });
+  for (const p of parts.filter((q) => (q.base ?? 0) < ANTENNA_FROM && (q.base ?? 0) + q.height > GLOW_FROM)) {
+    const from = Math.max(GLOW_FROM, p.base ?? 0);
+    const to = (p.base ?? 0) + p.height;
+    const shell = new THREE.Mesh(new THREE.BoxGeometry(p.width + 0.4, to - from, p.depth + 0.4), glow);
+    shell.position.set(p.x, (from + to) / 2, p.z);
+    group.add(shell);
+  }
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}

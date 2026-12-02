@@ -9,7 +9,7 @@ Letzte Vorlage: 2026-12-01
 
 ### Geschmacksentscheidungen
 
-- **2026-12-02, Task 19 Fassaden:** gewählt **c „Kräftig“** (satte Farben: tiefes Blau, Türkis, Gold, leuchtender Backstein, helles Weiß; Regeln nach Baujahr wie bisher). Grundsatz 7: im Zweifel kräftiger und lebendiger. Bisherige Fassung bleibt über `?fassade=a`. Eine dritte Variante „Glasstadt“ (mehr Glastürme) sah fast gleich aus wie a und flog raus (ebenfalls Grundsatz 7). Screenshots: `docs/ansicht/19-fassade-a.png`, `docs/ansicht/19-fassade-c.png`. Seit Task 20 Standard. Aufgefallen: Das ESB ist in allen Varianten rotbraun statt Kalkstein, gehört zu Task 31.
+- **2026-12-02, Task 19 Fassaden:** gewählt **c „Kräftig“** (satte Farben: tiefes Blau, Türkis, Gold, leuchtender Backstein, helles Weiß; Regeln nach Baujahr wie bisher). Grundsatz 7: im Zweifel kräftiger und lebendiger. Bisherige Fassung bleibt über `?fassade=a`. Eine dritte Variante „Glasstadt“ (mehr Glastürme) sah fast gleich aus wie a und flog raus (ebenfalls Grundsatz 7). Screenshots: `docs/ansicht/19-fassade-a.png`, `docs/ansicht/19-fassade-c.png`. Seit Task 20 Standard. Das rotbraune ESB ist seit Task 31 behoben.
 
 - **2026-12-02, Task 24 Ziele:** roter Ring (Radius 6 m) mit schwachem roten Lichtstrahl (120 m) darüber, erreicht wird beides grün; Anzeige „Ziele 2 / 11 · Name“ oben in der Mitte. Grundsatz 2 (der Spieler soll sehen, wohin er kann) und 5 (Ziele auf den bekannten Gebäuden). Ohne Schalter: der Strahl ist die einzige Zutat über Florians „rote Kreise“ hinaus. Screenshot: `docs/ansicht/24-ziele.png`.
 
@@ -22,6 +22,8 @@ Letzte Vorlage: 2026-12-01
 - **2026-12-02, Task 35 Startmenü:** dunkle Tafel mitten über der laufenden Stadt (Bots schwingen schon im Hintergrund), Titel im Blau-Rot-Verlauf der Figur, roter Knopf „Spielen“, blauer Knopf „Avatar gestalten“. Grundsatz 7 (kräftig) und 11. Ohne Varianten; `?menu=aus` überspringt es. Screenshot: `docs/ansicht/35-menue.png`.
 
 - **2026-12-02, Task 30 Chrysler:** gewählt **b**: silberne Krone aus gestaffelten Bögen (abwechselnd silber und dunkel) mit Spitze bis 319 m, Schaft und Sockel als Stufen. Grundsatz 5 (Wahrzeichen schön) und 7. Schlicht (nur Stufen) über `?wahrzeichen=a`. Maße der Stufen geschätzt. Screenshots: `docs/ansicht/30-chrysler-a.png`, `30-chrysler-b.png`.
+
+- **2026-12-02, Task 31 ESB:** gewählt **b**: silberner Ankermast (330–390 m) mit Nadel bis 443 m, oberste Stockwerke (ab 290 m) leuchten warm gelb. Grundsatz 5 und 7. Farbe des Leuchtens frei gewählt (das echte ESB wechselt die Farben). Schlicht über `?wahrzeichen=a` (Kalkstein gilt für beide). Screenshots: `docs/ansicht/31-esb-a.png`, `31-esb-b.png`.
 
 ### Wartet auf Florian
 
@@ -126,7 +128,7 @@ Florian (2026-12-01): „Die besonderen Aussichtspunkte sollen möglichst gut au
   - Fertig, wenn: Screenshots der Varianten liegen vor, Florian hat gewählt, `npm run check` grün.
 - [x] **30. 🎨 Chrysler Building:** (2026-12-02; Stufen von Hand in `data/landmarks/chrysler.json` statt des 288-m-Klotzes aus NYC Open Data, auch für die Physik; Krone und Spitze als Grafik in `src/world/landmarks.js`; Ziel jetzt auf der obersten Stufe, 282 m; Test `tests/landmarks.test.js`) Krone aus gestaffelten Bögen mit Spitze, silbern glänzend.
   - Fertig, wenn: wie 29.
-- [ ] **31. 🎨 Empire State Building:** Antenne als echte Spitze, leuchtendes Dach (Stufen sind schon da).
+- [x] **31. 🎨 Empire State Building:** (2026-12-02; Fassade jetzt Kalkstein: OSM-Teile bekommen Baujahr 1931 und Nutzung Büro in `city.js`; Ankermast und Nadel als Grafik statt gestapelter Kästen, Physik und Start unverändert; leuchtende oberste Stockwerke; Test `tests/landmarks.test.js`) Antenne als echte Spitze, leuchtendes Dach (Stufen sind schon da).
   - Fertig, wenn: wie 29.
 - [ ] **32. 🎨 One World Trade Center:** sich verjüngende Form mit Spitze bis 541 m (heute ein Quader mit 429 m).
   - Fertig, wenn: wie 29.

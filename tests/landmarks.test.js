@@ -22,3 +22,18 @@ describe('Chrysler Building', () => {
     expect(goal.y).toBe(282);
   });
 });
+
+describe('Empire State Building', () => {
+  const parts = buildings.filter((b) => b.id.startsWith('osm34633854-'));
+
+  it('Kalkstein statt Backstein: Baujahr und Nutzung gesetzt', () => {
+    expect(parts.every((p) => p.year === 1931 && p.use === 'office')).toBe(true);
+  });
+
+  it('Antennen-Quader werden ersetzt gezeichnet, der Start bleibt auf der Spitze', async () => {
+    const { esbAntennaIds } = await import('../src/world/landmarks.js');
+    const ids = esbAntennaIds(parts);
+    expect(ids.length).toBe(13);
+    expect(startPoint().y).toBeCloseTo(443.2, 1);
+  });
+});
