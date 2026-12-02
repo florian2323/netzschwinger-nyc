@@ -4,7 +4,7 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 
 ## Zur Ansicht für Florian
 
-Letzte Kontrolle: 9670e76
+Letzte Kontrolle: 0597897
 Letzte Vorlage: 2026-12-01
 Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). Seit Florians Rückmeldung (Tasks 51–56) wieder genug machbare Tasks; Version 1 ist erreicht, wenn auch diese und die Avatar-Tasks erledigt sind.
 
