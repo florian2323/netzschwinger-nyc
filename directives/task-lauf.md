@@ -18,17 +18,20 @@ Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“).
 ### Geschmacksfragen ohne Florian
 Statt zu warten: selbst wählen nach den Regeln unten, die Varianten per URL-Schalter (`?name=a|b|c`) behalten, die Wahl unter „Zur Ansicht“ in `TASKS.md` eintragen (was, welcher Schalter, warum). Florian sieht gesammelt nach und kann umstellen. Ein 🎨-Task gilt dann als erledigt bis auf Florians Blick.
 
-### Regeln aus Florians bisherigen Entscheidungen
-1. **Spielgefühl vor Physiktreue:** Die Bewegung soll sich flüssig und kontrollierbar anfühlen. Nie ruckartig nach oben schießen, nie „Mond“, nie auf der Straße festsitzen. Echte Schwerkraft bleibt.
-2. **Steuerung reagiert sofort und kräftig:** Im Zweifel stärker (WASD in der Luft, Laufen, Einholen). Korrektur in der Luft verschiebt, statt Schwung zu erzeugen.
-3. **Wände helfen, statt zu strafen:** Ecken und Fassaden sollen nicht hängen lassen oder hochschleudern; schräg umlenken, frontal bremsen.
-4. **Mehr Stadt, mehr Wasser:** Lieber das ganze Manhattan mit Flüssen und Brücken als eine kleine perfekte Ecke. Größe und Speicher danach optimieren, nicht vorher begrenzen.
-5. **Wahrzeichen schön, Füllhäuser egal:** Aufwand in Sichtbares und Bekanntes (Brücken, ESB, Chrysler, One WTC), nicht in beliebige Häuser.
-6. **Kräftig statt ähnlich:** Varianten müssen sich deutlich unterscheiden. Florian mag Glas, Glanz und kräftige Farben, keine einheitlich roten und grauen Klötze. Figur blau-rot, eigene Figur, kein Spider-Man.
-7. **Morgenlicht** ist Standard; was Florian nicht unterscheiden kann, fliegt raus.
-8. **Leistung zählt:** Höchstens 60 Bilder je Sekunde, kein lauter Lüfter, kein Ruckeln. Was das Bild ruckeln lässt, wird gebaut wie ein Fehler behoben.
-9. **Bots lernen wie der Spieler:** gleicher Start (ESB), gleiche Regeln; Fehler mit Bots messen statt raten.
-10. **Fortschritt vor Perfektion:** spielbar und gut genug, später nachbessern.
+### Grundsätze für künftige Entscheidungen
+Abgeleitet aus Florians bisherigen Entscheidungen (in Klammern Beispiele, nicht die Regel). Widersprechen sich zwei, gewinnt die kleinere Nummer.
+
+1. **Flüssig schlägt schön.** Was ruckelt, laut wird oder hakt, ist ein Fehler, egal wie gut es aussieht. (60 fps, Schatten, Lüfter)
+2. **Der Spieler behält die Kontrolle.** Das Spiel tut nie etwas Überraschendes gegen seinen Willen; jede Eingabe wirkt sofort und spürbar. (Hochschießen, Mond, WASD, Anker-Wahl)
+3. **Helfen statt bestrafen.** Die Welt fängt Fehler ab und hält den Spieler im Fluss, statt ihn ausbremsen oder festsitzen zu lassen. (Polster, Masten, Seil nachgreifen)
+4. **Echt als Ausgangspunkt, Spaß als Maßstab.** Echte Daten und echte Physik zuerst; wo sie das Spielen stören, wird gebogen, nicht die Wirklichkeit nachgebaut. (Schwerkraft echt, Schwung-Zug, Masten erfunden)
+5. **Aufwand dahin, wo der Blick hinfällt.** Was man sieht, kennt und erlebt, wird schön; Unsichtbares und Beliebiges bleibt einfach. (Wahrzeichen, Flüsse, Luftbild über Wasser gröber)
+6. **Erst groß, dann schlank.** Umfang und Erlebnis wachsen zuerst; Kosten werden danach gemessen und gesenkt, nicht vorher begrenzt. (ganz Manhattan, dann Speicher)
+7. **Nur sichtbare Unterschiede zählen.** Varianten müssen sich auf den ersten Blick unterscheiden; was man nicht unterscheiden kann, fliegt raus. Im Zweifel kräftiger und lebendiger statt brav und eintönig. (Fassaden zu ähnlich, Dunst entfernt, Glas und Glanz)
+8. **Lieber deutlich ausprobieren als vorsichtig tasten.** Einen Wert klar verändern, spielen, dann nachjustieren. (WASD verdoppelt, Einholen 5 auf 10 %)
+9. **Messen statt raten.** Gefühlte Fehler mit Bots und Kennzahlen belegen, vorher/nachher vergleichen. Bots spielen nach denselben Regeln wie der Spieler. (Mondsprung, Abprallen)
+10. **Eigenständig.** Eigene Figur, eigener Stil; nichts Geschütztes nachbauen.
+11. **Fortschritt vor Perfektion.** Spielbar und gut genug jetzt, besser später.
 
 ### Was weiter auf Florian wartet
 Push, Veröffentlichen (Task 21), neue Abhängigkeiten, neue Directives, `CLAUDE.md`, `.claude/`, Texte unter Florians Namen (README, Task 22: Entwurf schreiben, nicht freigeben). Solche Tasks überspringen und unter „Zur Ansicht“ vermerken.
