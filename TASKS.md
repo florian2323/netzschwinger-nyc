@@ -38,6 +38,8 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 - **2026-12-02, Task 37 Gesicht:** Comic-Gesicht mit kräftigen Linien, Teile und Namen frei gewählt (z. B. Augen Punkte/Rund/Mandel/Müde/Groß/Sterne, Haare Kurz/Glatze/Pony/Lang/Iro/Locken). „Maske“ bleibt Standard, damit Bots und bisherige Figur gleich aussehen. Vorschau schwenkt ±35° statt sich ganz zu drehen, damit das Gesicht sichtbar bleibt. Grundsatz 7 und 10. Bilder: `docs/ansicht/37-gesicht-1.png` bis `-3.png`.
 
+- **2026-12-02, Task 38 Körper:** Regler für Größe 0,85–1,15 und Statur 0,8–1,3; Kamera springt je nach bedientem Abschnitt zwischen Kopf und ganzer Figur. Grundsatz 2 (man sieht, was man ändert) und 7. Bilder: `docs/ansicht/38-koerper-1.png` bis `-3.png`.
+
 ### Wartet auf Florian
 
 - **Task 26 Abprallen:** gemessen besser (877 -> 37 von 3000 Fällen zu hoch); bitte einmal spielen.
@@ -198,7 +200,7 @@ Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei T
   - Fertig, wenn: im Browser geprüft: Menü → Editor → Fertig → Menü; Spiel läuft danach normal; `npm run check` grün; Screenshot.
 - [x] **37. 🎨 Gesicht gestalten:** (2026-12-02; `src/world/face.js` zeichnet das Gesicht auf den Kopf; Kopf: Maske (wie bisher, Bots), ohne, Brille, Sonnenbrille, Augenbinde; je 4–6 Formen für Augen, Brauen, Nase, Mund, Haare; Farben für Haut, Haare, Augen; Editor zeigt den Kopf groß und schwenkt um die Vorderseite; Test `tests/face.test.js`. Offen für 38: Größe und Statur strecken auch den Kopf) (baut auf 36 und 37a auf) Editor mit großem, drehbarem Kopf; je Teil 4–6 eigene Formen zum Durchklicken (Augen, Brauen, Nase, Mund, Haare, Brille/Maske), dazu Haut-, Haar- und Augenfarbe. Gesicht als Zeichnung auf dem Kopf (Canvas), damit es billig bleibt.
   - Fertig, wenn: alle Teile wählbar und gespeichert, Screenshot von 3 sehr verschiedenen Gesichtern, `npm run check` grün.
-- [ ] **38. 🎨 Körper gestalten:** Im selben Editor Größe, Statur (schmal bis kräftig), Anzug- und Musterfarben, Muster (Zickzack, Streifen, Waben, uni), Farbe von Händen und Füßen.
+- [x] **38. 🎨 Körper gestalten:** (2026-12-02; Editor-Abschnitt „Körper“: Größe, Statur (Schieberegler), Muster Zickzack/Streifen/Waben/Uni, Farben für Anzug, Muster, Hände und Füße, Visier; Kamera zeigt beim Körper die ganze Figur, beim Gesicht den Kopf; der Kopf bleibt bei jeder Statur rund; Bilder `docs/ansicht/38-koerper-1.png` bis `-3.png`) Im selben Editor Größe, Statur (schmal bis kräftig), Anzug- und Musterfarben, Muster (Zickzack, Streifen, Waben, uni), Farbe von Händen und Füßen.
   - Fertig, wenn: wie 37, Screenshot von 3 sehr verschiedenen Körpern.
 - [ ] **39. Eigenen Avatar sehen:** Heute sieht man sich nicht (Ego-Sicht). Taste V schaltet auf eine Kamera schräg hinter der eigenen Figur und zurück; in der Hinter-Sicht hängt der Faden an der Hand der Figur.
   - Fertig, wenn: Umschalten per Test, Screenshot der eigenen Figur beim Schwingen, Bildrate unverändert.

@@ -3,7 +3,7 @@
 // Die Leiste fuellen Task 37 (Gesicht) und 38 (Koerper) ueber addSection.
 import * as THREE from 'three';
 import { createFigure } from '../world/figure.js';
-import { loadAvatar, saveAvatar, FACE_PARTS } from '../game/avatar.js';
+import { loadAvatar, saveAvatar, FACE_PARTS, PATTERNS } from '../game/avatar.js';
 import { PART_NAMES } from '../world/face.js';
 
 const BUTTON = 'flex:1;padding:12px 0;border:0;border-radius:10px;font:bold 18px sans-serif;color:#fff;cursor:pointer;';
@@ -54,9 +54,10 @@ export function createEditor({ onClose }) {
   sun.position.set(2, 4, 3);
   scene.add(sun);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  // Kopf gross (Gesicht, Task 37); den ganzen Koerper zeigt der Koerper-Abschnitt (Task 38)
-  camera.position.set(0, 1.66, 1.15);
-  camera.lookAt(0, 1.6, 0);
+  // Kopf gross beim Gesicht (Task 37), ganze Figur beim Koerper (Task 38)
+  const VIEWS = { face: [[0, 1.66, 1.15], [0, 1.6, 0]], body: [[0, 1.2, 5.2], [0, 0.95, 0]] };
+  const view3d = (name) => { const [p, l] = VIEWS[name]; camera.position.set(...p); camera.lookAt(...l); };
+  view3d('face');
   let avatar = null;
   let figure = null;
   let running = false;
@@ -111,6 +112,7 @@ export function createEditor({ onClose }) {
     const step = (d) => {
       const n = FACE_PARTS[key];
       avatar = { ...avatar, face: { ...avatar.face, [key]: (avatar.face[key] + d + n) % n } };
+      view3d('face');
       rebuild();
       update();
     };
@@ -129,17 +131,67 @@ export function createEditor({ onClose }) {
     const input = document.createElement('input');
     input.type = 'color';
     input.style.cssText = 'flex:1;height:32px;border:0;background:none;cursor:pointer;';
-    input.addEventListener('input', () => { avatar = { ...avatar, colors: { ...avatar.colors, [key]: input.value } }; rebuild(); });
+    input.addEventListener('input', () => { avatar = { ...avatar, colors: { ...avatar.colors, [key]: input.value } }; view3d('face'); rebuild(); });
     refresh.push(() => { input.value = avatar.colors[key]; });
     row.append(label, input);
     faceBox.append(row);
   }
+  // Koerper (Task 38): Groesse, Statur, Muster, Farben des Anzugs
+  const bodyBox = document.createElement('div');
+  bodyBox.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:10px;';
+  const bodyHead = document.createElement('h3');
+  bodyHead.textContent = 'Körper';
+  bodyHead.style.cssText = faceHead.style.cssText;
+  bodyBox.append(bodyHead);
+  const labelled = (text, el) => {
+    const row = document.createElement('label');
+    row.style.cssText = ROW;
+    const label = document.createElement('span');
+    label.textContent = text;
+    label.style.cssText = 'width:80px;opacity:0.8;';
+    row.append(label, el);
+    bodyBox.append(row);
+  };
+  const setBody = (change) => { avatar = { ...avatar, ...change(avatar) }; view3d('body'); rebuild(); };
+  for (const [key, text, lo, hi] of [['height', 'Größe', 0.85, 1.15], ['build', 'Statur', 0.8, 1.3]]) {
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.min = lo; range.max = hi; range.step = 0.01;
+    range.style.cssText = 'flex:1;';
+    range.addEventListener('input', () => setBody((a) => ({ body: { ...a.body, [key]: Number(range.value) } })));
+    refresh.push(() => { range.value = avatar.body[key]; });
+    labelled(text, range);
+  }
+  const patternNames = { zigzag: 'Zickzack', stripes: 'Streifen', hex: 'Waben', plain: 'Uni' };
+  const patternRow = document.createElement('div');
+  patternRow.style.cssText = ROW + 'flex:1;';
+  const pPrev = document.createElement('button'); pPrev.textContent = '‹'; pPrev.style.cssText = ARROW;
+  const pName = document.createElement('span'); pName.style.cssText = 'flex:1;text-align:center;font-weight:bold;';
+  const pNext = document.createElement('button'); pNext.textContent = '›'; pNext.style.cssText = ARROW;
+  const pStep = (d) => setBody((a) => {
+    const i = (PATTERNS.indexOf(a.suit.pattern) + d + PATTERNS.length) % PATTERNS.length;
+    return { suit: { ...a.suit, pattern: PATTERNS[i] } };
+  });
+  pPrev.addEventListener('click', (e) => { e.preventDefault(); pStep(-1); update(); });
+  pNext.addEventListener('click', (e) => { e.preventDefault(); pStep(1); update(); });
+  refresh.push(() => { pName.textContent = patternNames[avatar.suit.pattern]; });
+  patternRow.append(pPrev, pName, pNext);
+  labelled('Muster', patternRow);
+  for (const [key, text] of [['base', 'Anzug'], ['mark', 'Muster­farbe'], ['ends', 'Hände, Füße'], ['visor', 'Visier']]) {
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.style.cssText = 'flex:1;height:32px;border:0;background:none;cursor:pointer;';
+    input.addEventListener('input', () => setBody((a) => ({ suit: { ...a.suit, [key]: input.value } })));
+    refresh.push(() => { input.value = avatar.suit[key]; });
+    labelled(text, input);
+  }
   const update = () => refresh.forEach((f) => f());
   empty.remove();
-  sections.append(faceBox);
+  sections.append(faceBox, bodyBox);
 
   return {
     open() {
+      view3d('face');
       if (!renderer) { renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true, alpha: true }); renderer.setPixelRatio(1); }
       avatar = loadAvatar();
       rebuild();

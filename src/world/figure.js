@@ -72,16 +72,17 @@ export function createFigure(input = 'a') {
   const ends = new THREE.MeshStandardMaterial({ color: st.ends, roughness: 0.5 });
   const visor = new THREE.MeshStandardMaterial({ color: st.visor, emissive: st.visor, emissiveIntensity: 0.6, metalness: 0.3, roughness: 0.2 });
   const g = new THREE.Group();
+  const head = []; // Kopfteile: bleiben rund, wenn die Statur den Koerper verbreitert
   const part = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
 
   part(new THREE.CapsuleGeometry(0.2, 0.45, 4, 10), suit, 0, 1.15, 0); // Rumpf
   if (masked(avatar)) { // Maske: Kopf im Anzug mit Visier (Bots, Standard)
-    part(new THREE.SphereGeometry(0.15, 16, 12), suit, 0, 1.62, 0); // Kopf
-    part(new THREE.BoxGeometry(0.22, 0.07, 0.06), visor, 0, 1.64, 0.13); // Visier
+    head.push(part(new THREE.SphereGeometry(0.15, 16, 12), suit, 0, 1.62, 0)); // Kopf
+    head.push(part(new THREE.BoxGeometry(0.22, 0.07, 0.06), visor, 0, 1.64, 0.13)); // Visier
   } else { // Gesicht als Zeichnung auf dem Kopf (face.js)
     const map = new THREE.CanvasTexture(faceCanvas(avatar));
     map.colorSpace = THREE.SRGBColorSpace;
-    part(new THREE.SphereGeometry(0.15, 32, 24), new THREE.MeshStandardMaterial({ map, roughness: 0.7 }), 0, 1.62, 0);
+    head.push(part(new THREE.SphereGeometry(0.15, 32, 24), new THREE.MeshStandardMaterial({ map, roughness: 0.7 }), 0, 1.62, 0));
   }
   const limb = (len) => new THREE.CapsuleGeometry(0.07, len, 4, 8).translate(0, -len / 2 - 0.07, 0); // haengt am oberen Ende
   const arm = (side) => {
@@ -99,7 +100,10 @@ export function createFigure(input = 'a') {
     return l;
   };
   g.userData = { armR: arm(-1), armL: arm(1), legR: leg(-1), legL: leg(1) };
-  g.scale.set(avatar.body.build, avatar.body.height, avatar.body.build);
+  // Groesse und Statur strecken den Koerper; der Kopf bleibt rund (nur mit der Groesse skaliert, Task 38)
+  const { height, build } = avatar.body;
+  g.scale.set(build, height, build);
+  for (const m of head) { m.scale.set(height / build, 1, height / build); m.position.z *= height / build; }
   return g;
 }
 
