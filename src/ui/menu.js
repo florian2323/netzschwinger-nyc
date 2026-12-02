@@ -39,7 +39,8 @@ export function createMenu({ onPlay, onAvatar = null }) {
   root.append(panel);
   document.body.appendChild(root);
 
-  function hide() { root.hidden = true; }
-  function show() { root.hidden = false; }
-  return { show, hide, get open() { return !root.hidden; } };
+  // style.display statt hidden: das display:flex im Stil wuerde das hidden-Attribut ueberstimmen
+  function hide() { root.style.display = 'none'; }
+  function show() { root.style.display = 'flex'; }
+  return { show, hide, get open() { return root.style.display !== 'none'; } };
 }
