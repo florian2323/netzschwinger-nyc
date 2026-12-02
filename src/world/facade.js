@@ -1,6 +1,6 @@
 // Fassaden je Gebaeude: Wandfarbe, Stockwerkhoehe und Glasanteil aus Baujahr, Nutzung und Stockwerken.
 // Glasanteil ueber 0,8 = Glasfassade: spiegelt den Himmel und glitzert (windows.js).
-// Varianten umschaltbar ueber die Adresse (?fassade=...); Geschmack entscheidet Florian.
+// Varianten umschaltbar ueber die Adresse (?fassade=a|c); Wahl siehe TASKS.md, Geschmacksentscheidungen.
 import * as THREE from 'three';
 
 const DEFAULT_FLOOR = 3.6; // m, wenn die Stockwerkzahl fehlt
@@ -13,6 +13,10 @@ const GLASS = [0x4f6f96, 0x4a7a7a, 0x7a5e44, 0x8a95a3, 0x3d5a80]; // blau, gruen
 const STONE = [0xd8c7a3, 0xe6dcc4, 0xece6da, 0xc9a57a]; // Kalkstein, Creme, weisse Terrakotta, Sandstein
 const BRICK = [0xa0523d, 0x8a4532, 0x6e3b2e, 0xb36a4a, 0x6b4636]; // Backstein hell bis dunkel, Brownstone
 const MODERN = [0x8d8a86, 0xb5b0a6, 0x9c968c]; // Granit, Beton
+const VIVID_GLASS = [0x2f6fc0, 0x1f9a9a, 0xb08a3a, 0xa8b8cc, 0x2a4fa0]; // Variante c
+const VIVID_STONE = [0xf2e2b8, 0xfaf3e0, 0xe8b878, 0xffffff];
+const VIVID_BRICK = [0xc0482e, 0xa83a26, 0xd2703e, 0x8c3a2a, 0xb85a3a];
+const VIVID_MODERN = [0xa0a8b0, 0xd0ccc4, 0x7f8a96];
 
 export const STYLES = {
   // Nach Baujahr und Nutzung: Glastuerme ab 1980 (Bueros ab 1955), Art-Deco-Hochhaeuser in Stein, Wohnhaeuser in Backstein
@@ -23,6 +27,12 @@ export const STYLES = {
     if (y >= 1940) return [pick(MODERN, h), 0.4];
     if (office || b.use === 'retail') return [pick(STONE, h), 0.25];
     return [pick(BRICK, h), 0.18];
+  } },
+  // Kraeftig: Regeln wie a, aber satte Farben (tiefes Blau, Tuerkis, Gold, leuchtender Backstein, helles Weiss)
+  c: { name: 'Kraeftig', pick: (b, h) => {
+    const [, glass] = STYLES.a.pick(b, h);
+    const list = glass > 0.8 ? VIVID_GLASS : glass >= 0.4 ? VIVID_MODERN : glass >= 0.25 ? VIVID_STONE : VIVID_BRICK;
+    return [pick(list, h), glass];
   } },
 };
 

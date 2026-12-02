@@ -111,7 +111,7 @@ function materialsAt(x, z) {
   return tileMaterials.get(tile.name);
 }
 const city = createBuildings(buildings, materialsAt);
-applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | b | c
+applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | c
 for (const m of city.children) m.castShadow = true; // empfangen: buildings.js
 scene.add(city);
 const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: alles im vollen Material, zum Vergleichen

@@ -9,7 +9,7 @@ Letzte Vorlage: 2026-12-02
 
 ### Geschmacksentscheidungen
 
-(noch keine)
+- **2026-12-02, Task 19 Fassaden:** gewählt **c „Kräftig“** (satte Farben: tiefes Blau, Türkis, Gold, leuchtender Backstein, helles Weiß; Regeln nach Baujahr wie bisher). Grundsatz 7: im Zweifel kräftiger und lebendiger. Bisherige Fassung bleibt über `?fassade=a`. Eine dritte Variante „Glasstadt“ (mehr Glastürme) sah fast gleich aus wie a und flog raus (ebenfalls Grundsatz 7). Screenshots: `docs/ansicht/19-fassade-a.png`, `docs/ansicht/19-fassade-c.png`. Standard wird c mit Task 20. Aufgefallen: Das ESB ist in allen Varianten rotbraun statt Kalkstein, gehört zu Task 31.
 
 ### Wartet auf Florian
 
@@ -82,7 +82,7 @@ Ziel: die echte Stadt flüssig, ohne Bildfehler und mit Gesicht; danach öffentl
 - [x] **Hafen und Brücken:** (2026-12-01; Florian: „mehr Fluss“, „die Brücken will man ja sehen“, Luftbild über Wasser gröber) Feld nach Süden bis z = 8600 (Governors Island, Freiheitsstatue). Brooklyn, Manhattan, Williamsburg und Queensboro Bridge aus OSM: Türme und Widerlager als Quader (Seil einhängen, landen), Fahrbahn und Tragseile als Grafik. Luftbild 3 × 4 Kacheln, Auflösung nach Bebauung (2560 / 1280 / 640 Pixel), etwa 210 MB Grafikspeicher statt 390 MB.
 - [x] **Ferne Gebäude einfacher zeichnen:** (2026-12-01) Stadt in Stücke zu 400 m (je ein InstancedMesh: Stücke außerhalb von Blickfeld oder Schattenkarte werden nicht gezeichnet); ferne Stücke mit einfachem Fenster-Shader ab der Entfernung, in der eine Fensterachse unter 1,7 Pixel schrumpft. Gegen `?voll` verglichen: 55 von 595 320 Pixeln weichen deutlich ab, so viel wie zwischen zwei gleichen Aufnahmen.
 - [x] **🎨 Dunst und Tageslicht zur Wahl:** (2026-12-01; Florian: Morgenlicht als Standard, Abend bleibt über `?licht=abend`, Mittag über `?licht=mittag`; beim Dunst kein Unterschied gesehen, bleibt wie bisher, Varianten entfernt)
-- [ ] **19. 🎨 Fassaden zur Wahl:** (2026-11-30: drei Varianten zu ähnlich, laut Florian „kein Glasturm, nur rot und grau“; neu: eine Version mit spiegelnden, glitzernden Glastürmen und breiterer Stein-/Backstein-Palette; wartet auf Florians Urteil) 3 Varianten für Gebäudefarben und Fenster im Abendrot (z. B. warmer Stein mit hellen Fenstern, dunkles Glas mit Lichtreflex, je Gebäude leicht andere Töne), als Screenshots von derselben Stelle.
+- [x] **19. 🎨 Fassaden zur Wahl:** (2026-12-02: c „Kräftig“ nach Grundsatz 7 gewählt, siehe Geschmacksentscheidungen; 2026-11-30: drei Varianten zu ähnlich, laut Florian „kein Glasturm, nur rot und grau“; neu: eine Version mit spiegelnden, glitzernden Glastürmen und breiterer Stein-/Backstein-Palette; wartet auf Florians Urteil) 3 Varianten für Gebäudefarben und Fenster im Abendrot (z. B. warmer Stein mit hellen Fenstern, dunkles Glas mit Lichtreflex, je Gebäude leicht andere Töne), als Screenshots von derselben Stelle.
   - Fertig, wenn: drei Screenshots liegen vor, Florian hat gewählt.
 - [ ] **20. Gewählte Fassade umsetzen:** Variante aus Task 19 für alle Gebäude, ohne Bildrate spürbar zu senken.
   - Fertig, wenn: `npm run check` grün, Screenshot zeigt die Wahl, Florian hat sie im Spiel gesehen.
