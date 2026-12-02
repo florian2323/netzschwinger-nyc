@@ -216,6 +216,7 @@ const botLooks = ghosts.map((g, i) => {
   return { body, line };
 });
 const toBotHit = new THREE.Vector3();
+const BOT_HIDE_NEAR = 8; // m um den Start, in denen Bots unsichtbar bleiben
 const FOLLOW_BACK = 8; // m hinter dem Bot
 const FOLLOW_UP = 3; // m ueber ihm
 const followDir = new THREE.Vector3(1, 0, 0);
@@ -233,6 +234,8 @@ function drawBot(i, state) {
   const { body, line } = botLooks[i];
   const r = bot.rope;
   poseFigure(body, state, r && r.hit);
+  // Am Start nicht vor der eigenen Nase (Task 42): erst zeichnen, wenn der Bot ein Stueck weg ist, ausser man schaut ihm zu
+  body.visible = watched === i || Math.hypot(state.x - START.x, state.y - START.y, state.z - START.z) > BOT_HIDE_NEAR;
   line.visible = r !== null;
   if (r) {
     line.position.set(state.x, state.y + 1.4, state.z);
@@ -297,7 +300,7 @@ function frame() {
     }
     prevPlayer = player;
     prevBots = ghosts.map((g) => g.bot.state);
-    for (const g of ghosts) g.step(PHYSICS_DT);
+    if (!menu?.open) for (const g of ghosts) g.step(PHYSICS_DT); // Bots legen erst nach „Spielen“ los (Task 42)
     if (!watching) { // beim Zuschauen wartet die eigene Figur
       if (jumpWanted) { player = jump(player, near(player.x, player.z, NEAR)); jumpWanted = false; }
       if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen

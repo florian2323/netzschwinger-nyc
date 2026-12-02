@@ -15,7 +15,8 @@ export function createGoalMarks(goals) {
   for (const g of goals) {
     const mark = new THREE.Group();
     mark.add(new THREE.Mesh(g.through ? upright : ring, new THREE.MeshBasicMaterial({ color: RED })));
-    mark.add(new THREE.Mesh(beam, new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.25, depthWrite: false })));
+    // Durchflug-Ring (ESB) ohne Lichtstrahl: der stand direkt neben dem Start als roter Schleier im Bild (Task 42)
+    if (!g.through) mark.add(new THREE.Mesh(beam, new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.25, depthWrite: false })));
     mark.position.set(g.x, g.through ? g.y : g.y + 0.5, g.z);
     group.add(mark);
   }
