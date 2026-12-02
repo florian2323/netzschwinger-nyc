@@ -18,6 +18,8 @@ export const EDGE_JUMP_SPEED = 12; // m/s waagerecht beim Absprung, schneller al
 const EDGE_DROP = 1; // m: erst bei so viel Tiefe dahinter ist es eine Kante, kleine Stufen geht man einfach hinunter
 export const PUSH_OFF = 2; // m/s, Notfall: beruehrt man in der Luft doch eine Wand, loest man sich so schnell von ihr
 export const CUSHION = 6; // m, so weit vor einer Wand beginnt das Polster
+const WALL_STOP = 0.25; // Anteil des Tempos, den Haeuser an einem Seil wegbremsen duerfen, bevor der Schwung-Zug fuer dieses Seil endet
+const WALL_STOP_MIN_SPEED = 5; // m/s: langsamer zaehlt das Bremsen wie bei diesem Tempo (sonst zaehlte jede Beruehrung im Stand voll)
 const KEEP_FULL = 0.7; // Anteil entlang der Wand am Tempo (etwa 45 Grad), ab dem das Polster das Tempo ganz erhaelt
 const KEEP_FROM = 0.2; // darunter (fast frontal, ab etwa 78 Grad) bremst es nur
 const STEER = 25; // 1/s, wie kraeftig das Polster direkt an der Wand umlenkt (nach aussen hin weniger)
@@ -46,8 +48,13 @@ export function blocked(buildings, x, z, feetY) {
 // Ausnahme: Laeuft das Seil durch genau dieses Haus, wird nur gebremst. Sonst hielt das Seil einen an der Wand und lenkte
 // das umgelenkte Tempo nach oben (Florian: Kollision mit einer Kante schiesst einen hoch; gemessen bis 61 m hoeher als ohne
 // Haus). Immer nur zu bremsen kostete beim Schwingen in Haeuserreihen zu viel Tempo (Florian).
+// Der Anflugwinkel (keep) wird beim Eintritt ins Polster festgehalten (s.cushionKeep) und gilt, bis man es verlaesst: neu
+// je Schritt berechnet, machte jedes bisschen Umlenkung den Anflug schraeger, bis aus frontal ein voller Seitwaertsflug
+// wurde (Florian, Task 54: „bleibt kurz stehen und bewegt sich dann zur Seite nach oben“; gemessen 5 -> 15 m/s quer).
 export function cushion(buildings, s, dt, rope = null) {
   let { vx, vz } = s;
+  let acted = false;
+  let entryKeep = Infinity;
   for (const b of buildings) {
     if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue; // Koerper nicht auf Hoehe dieses Quaders
     const cx = Math.max(b.x - b.width / 2, Math.min(s.x, b.x + b.width / 2)); // naechster Punkt des Quaders
@@ -73,13 +80,16 @@ export function cushion(buildings, s, dt, rope = null) {
     // Tempo nur bei schraegem Anflug erhalten (Haeuserreihe); je frontaler, desto mehr wird nur gebremst. Sonst blies das
     // Polster einen winzigen Rest entlang der Wand auf volles Tempo auf, und das Seil lenkte es nach oben (Florian: fast
     // senkrecht auf eine Wand, dann nach oben geflogen; gemessen bis 22 m hoeher als ohne Wand)
-    const keep = through ? 0 : Math.max(0, Math.min(1, (t / speed - KEEP_FROM) / (KEEP_FULL - KEEP_FROM)));
+    const angleKeep = Math.max(0, Math.min(1, (t / speed - KEEP_FROM) / (KEEP_FULL - KEEP_FROM)));
+    entryKeep = Math.min(entryKeep, angleKeep);
+    acted = true;
+    const keep = through ? 0 : (s.cushionKeep ?? angleKeep);
     const full = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 1;
     const f = 1 + (full - 1) * keep; // Rest geht entlang der Wand
     vx = left * nx + tx * f;
     vz = left * nz + tz * f;
   }
-  return { ...s, vx, vz };
+  return { ...s, vx, vz, cushionKeep: acted ? (s.cushionKeep ?? entryKeep) : undefined };
 }
 
 // Trifft der Strahl ab (x, z) in Richtung (vx, vz) den um RADIUS vergroesserten Grundriss innerhalb von LOOK_AHEAD?
@@ -167,8 +177,15 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
     next = { ...next, y: state.y, vx: vx * k, vy: EDGE_JUMP_UP, vz: vz * k };
   }
   if (rope) next = constrain(next, rope);
-  if (rope && swing > 0) next = swingPush(next, rope, dt, swing, undefined, gravity); // Schwung-Zug in m/s^2, 0 = aus
-  if (!grounded) next = cushion(buildings, next, dt, rope);
+  // Schwung-Zug in m/s^2, 0 = aus. Nicht mehr, wenn ein Hauskontakt einen an diesem Seil weitgehend abgebremst hat: sonst
+  // pumpte er die winzige Restbewegung nach dem Stopp auf und hob einen seitlich hoch (Florian, Task 54: „bleibt kurz stehen
+  // und bewegt sich dann unlogisch zur Seite nach oben“; gemessen 17 bis 18 m in 5 s aus dem Stand)
+  // gilt je Seil: neuer Einhaengepunkt, neues Spiel (das Seil-Objekt selbst wird beim Nachgreifen jeden Schritt neu erzeugt)
+  const sameRope = rope && state.ropeAt && state.ropeAt.x === rope.x && state.ropeAt.y === rope.y && state.ropeAt.z === rope.z;
+  const wallStop = sameRope && state.wallStop;
+  if (rope && swing > 0 && !wallStop) next = swingPush(next, rope, dt, swing, undefined, gravity);
+  const hBefore = Math.hypot(next.vx, next.vz);
+  if (!grounded) next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope);
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
   if (next.y > state.y && blocked(buildings, state.x, state.z, next.y) && !blocked(buildings, state.x, state.z, state.y)) {
@@ -180,6 +197,9 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   const away = (v) => (grounded ? 0 : -Math.sign(v) * PUSH_OFF);
   if (blocked(buildings, next.x, state.z, state.y)) next = { ...next, x: state.x, vx: away(next.vx) };
   if (blocked(buildings, next.x, next.z, state.y)) next = { ...next, z: state.z, vz: away(next.vz) };
+  // Abbremsen durch Haeuser am Seil aufsummieren (Anteil des Tempos); ohne Seil vergessen
+  const braked = rope ? (sameRope ? state.braked ?? 0 : 0) + Math.max(0, hBefore - Math.hypot(next.vx, next.vz)) / Math.max(hBefore, WALL_STOP_MIN_SPEED) : 0;
+  next = { ...next, braked, wallStop: rope ? wallStop || braked > WALL_STOP : false, ropeAt: rope ? { x: rope.x, y: rope.y, z: rope.z } : null };
 
   const support = supportHeight(buildings, next.x, next.z, state.y);
   if (next.y <= support) {
