@@ -157,7 +157,6 @@ if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, 
   hideBlocks(city, buildings, details.hidden);
 }
 const goalMarks = createGoalMarks(goals);
-goalTracker.armed.forEach((a, i) => { goalMarks.children[i].visible = a; });
 scene.add(goalMarks);
 const goalHud = document.createElement('div'); // Anzeige oben in der Mitte: erreichte Ziele
 goalHud.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;font:14px monospace;color:#fff;'
@@ -304,7 +303,6 @@ function frame() {
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
       for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); }
-      goalTracker.armed.forEach((a, i) => { goalMarks.children[i].visible = a; }); // Startziel erst nach dem Wegfliegen zeigen
     }
     pending -= PHYSICS_DT;
   }

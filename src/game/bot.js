@@ -47,7 +47,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   const flat = (g) => { const s = bot.state ?? bot.start; return Math.hypot(g.x - s.x, g.z - s.z); };
   const nextGoal = () => { // naechstes offenes Ziel, null ohne Ziele
     let best = null;
-    goals.forEach((g, i) => { if (tracker.armed[i] && !tracker.reached.has(i) && (!best || flat(g) < flat(best))) best = g; });
+    goals.forEach((g, i) => { if (!g.through && !tracker.reached.has(i) && (!best || flat(g) < flat(best))) best = g; });
     return best;
   };
   const course = () => {

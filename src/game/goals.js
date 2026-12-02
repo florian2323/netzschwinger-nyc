@@ -1,10 +1,14 @@
 // Ziele (Florian): rote Kreise oben auf markanten Daechern. Erreicht, wer mit den Fuessen im Kreis steht oder hindurchfliegt.
-// Das Ziel auf dem ESB zaehlt erst, wenn man einmal weg war: man muss hinschwingen, nicht stehen bleiben.
+// Das ESB-Ziel ist ein senkrechter Ring zum Durchfliegen neben der oberen Terrasse, 15 m ueber dem Dach: zu Fuss und mit
+// Sprung nicht zu erreichen, nur im Schwung (Florian, Task 45). Ueber der Antennenspitze waere er unerreichbar: Hilfen
+// tragen hoechstens 20 m ueber den Anker (rope.js HELP_CAP), hoeher als die Spitze gibt es keinen Anker.
 import { top } from '../player/movement.js';
 
 export const GOAL_RADIUS = 6; // m, waagerecht um die Mitte
 const GOAL_HEIGHT = 3; // m, so weit ueber oder unter dem Dach zaehlt es noch
-const AWAY = 50; // m, so weit muss man vom Startziel weg gewesen sein
+export const THROUGH_RADIUS = 5; // m, Innenmass des senkrechten Rings
+const RING_ABOVE = 15; // m ueber der Terrasse: Mitte des Rings (Unterkante 10 m darueber, Sprung reicht 4,4 m)
+const RING_OUT = 4; // m vor der Suedkante der Terrasse, in der Luft
 const NEAR_START = [150, 450]; // m, Abstand der Ziele nahe am Start
 const NEAR_COUNT = 3;
 const NEAR_TOP = [80, 160]; // m: Dachhoehe der Ziele nahe am Start, deutlich unter dem ESB, im Abwaertsschwung erreichbar
@@ -32,7 +36,11 @@ function roofAt(buildings, x, z) {
 
 // Ziele aus den Gebaeuden: ESB-Spitze (Start), drei mittelhohe Daecher nahe am Start, bekannte Gebaeude
 export function createGoals(buildings, start) {
-  const goals = [{ name: 'Empire State Building', x: start.x, z: start.z, y: start.y, away: true }];
+  // Terrasse: hoechster Quader unter dem Start, der deutlich tiefer endet (unterhalb der Antenne)
+  const terrace = buildings
+    .filter((b) => Math.abs(b.x - start.x) <= b.width / 2 && Math.abs(b.z - start.z) <= b.depth / 2 && top(b) < start.y - 60)
+    .reduce((a, b) => (!a || top(b) > top(a) ? b : a), null);
+  const goals = [{ name: 'Empire State Building', x: start.x, y: top(terrace) + RING_ABOVE, z: terrace.z + terrace.depth / 2 + RING_OUT, through: true }];
   const nearby = buildings
     .filter((b) => { const d = Math.hypot(b.x - start.x, b.z - start.z); return d >= NEAR_START[0] && d <= NEAR_START[1] && Math.min(b.width, b.depth) >= MIN_ROOF && top(b) >= NEAR_TOP[0] && top(b) <= NEAR_TOP[1]; })
     .sort((a, b) => top(b) - top(a));
@@ -47,18 +55,24 @@ export function createGoals(buildings, start) {
   return goals;
 }
 
-// Merkt sich, welche Ziele erreicht sind; check(state) gibt neu erreichte Ziele zurueck
+// Merkt sich, welche Ziele erreicht sind; check(state) gibt neu erreichte Ziele zurueck. Ringe zum Durchfliegen (through)
+// stehen senkrecht, quer zur x-Achse: erreicht, wer zwischen zwei Schritten die Ebene x = g.x innerhalb des Rings kreuzt.
+// Ein Neustart (state.restarted) ist kein Flug: er zaehlt nicht und vergisst die letzte Lage.
 export function createTracker(goals) {
   const reached = new Set();
-  const armed = goals.map((g) => !g.away);
+  let prev = null;
   function check(s) {
     const fresh = [];
+    if (s.restarted) { prev = null; return fresh; }
     goals.forEach((g, i) => {
-      const d = Math.hypot(s.x - g.x, s.z - g.z);
-      if (!armed[i]) { if (d > AWAY) armed[i] = true; return; }
-      if (!reached.has(i) && d <= GOAL_RADIUS && Math.abs(s.y - g.y) <= GOAL_HEIGHT) { reached.add(i); fresh.push(i); }
+      if (reached.has(i)) return;
+      const hit = g.through
+        ? prev && Math.sign(prev.x - g.x) !== Math.sign(s.x - g.x) && Math.hypot(s.y - g.y, s.z - g.z) <= THROUGH_RADIUS
+        : Math.hypot(s.x - g.x, s.z - g.z) <= GOAL_RADIUS && Math.abs(s.y - g.y) <= GOAL_HEIGHT;
+      if (hit) { reached.add(i); fresh.push(i); }
     });
+    prev = { x: s.x, y: s.y, z: s.z };
     return fresh;
   }
-  return { reached, armed, check, reset: () => { reached.clear(); goals.forEach((g, i) => { armed[i] = !g.away; }); } };
+  return { reached, check, reset: () => { reached.clear(); prev = null; } };
 }
