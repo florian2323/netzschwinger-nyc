@@ -51,6 +51,8 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 ### Wartet auf Florian
 
 - nichts (2026-12-02: Florian hat 21, 22 und 26 freigegeben). Ab jetzt veröffentlicht jeder Push auf `main` das Spiel.
+- README, Steuerung: bei Esc steht noch „Maus freigeben“; seit Task 57 pausiert Esc. Vorschlag: „Pause“ (Text unter deinem Namen, deshalb nicht geändert).
+- Task 57 einmal mit echter Maus ausprobieren: Esc, dann „Weiter“.
 
 ## Woche 1: Stadt sichtbar
 
@@ -215,7 +217,7 @@ Florian: „Am Anfang des Spiels ein Menü: Avatar designen / spielen. Wie bei T
 
 Florian (2026-12-02): „mach noch ein paar tasks“. Geschnitten aus „Später“ (Spielziel, Ton, Speicher); Reihenfolge nach den Grundsätzen.
 
-- [ ] **57. Pause mit Esc:** Esc hält das Spiel an (Physik, Bots, Uhr stehen) und zeigt das Startmenü mit „Weiter“ statt „Spielen“; von dort auch „Avatar gestalten“ und zurück ins laufende Spiel an derselben Stelle. Grundsatz 2.
+- [x] **57. Pause mit Esc:** (2026-12-04; auch beim Fensterwechsel, der die Maus freigibt; „Weiter“ wirkt erst, wenn die Maus gefangen ist; im Browser mit nachgestellter Maussperre geprüft: Stelle, Tempo und Bot-Uhr stehen und laufen danach weiter, Editor und zurück; echtes Esc mit echter Maus ist ungeprüft, Florians Blick im Spiel steht aus; kein eigener Unit-Test; Bild `docs/ansicht/57-pause.png`) Esc hält das Spiel an (Physik, Bots, Uhr stehen) und zeigt das Startmenü mit „Weiter“ statt „Spielen“; von dort auch „Avatar gestalten“ und zurück ins laufende Spiel an derselben Stelle. Grundsatz 2.
   - Fertig, wenn: im Browser geprüft: Esc → Menü, Figur bewegt sich nicht; „Weiter“ → gleiche Stelle und gleiches Tempo wie vorher; Editor aus der Pause heraus und zurück; `npm run check` grün; Screenshot.
 - [ ] **58. Zeitrennen:** Erstes echtes Spielziel. Eine Strecke = feste Reihenfolge aus vorhandenen Zielen (erste Strecke: ESB-Ring → Chrysler → One Vanderbilt → Rockefeller). Uhr läuft ab dem Loslassen vom ESB-Start, nur das jeweils nächste Ziel leuchtet, am Ende Zeit und Bestzeit (gespeichert wie der Avatar). Neustart (bisherige Taste) setzt die Uhr zurück. Grundsatz 2 und 11.
   - Fertig, wenn: Test für Uhr, Reihenfolge (falsches Ziel zählt nicht) und Bestzeit (nur bessere Zeit wird gespeichert, kaputte Daten fallen auf „keine“ zurück); Anzeige im Browser geprüft; Screenshot.

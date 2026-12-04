@@ -7,7 +7,7 @@ export function menuWanted() {
 const BUTTON = 'display:block;width:100%;margin:12px 0 0;padding:14px 0;border:0;border-radius:10px;'
   + 'font:bold 20px sans-serif;color:#fff;cursor:pointer;';
 
-// onPlay: beim Klick auf Spielen (im selben Klick die Maus fangen: Pointer Lock braucht eine Nutzeraktion);
+// onPlay: beim Klick auf Spielen bzw. Weiter (im selben Klick die Maus fangen: Pointer Lock braucht eine Nutzeraktion);
 // onAvatar: Editor oeffnen oder null, solange es keinen gibt
 export function createMenu({ onPlay, onAvatar = null }) {
   const root = document.createElement('div');
@@ -42,5 +42,6 @@ export function createMenu({ onPlay, onAvatar = null }) {
   // style.display statt hidden: das display:flex im Stil wuerde das hidden-Attribut ueberstimmen
   function hide() { root.style.display = 'none'; }
   function show() { root.style.display = 'flex'; }
-  return { show, hide, get open() { return root.style.display !== 'none'; } };
+  function pause() { play.textContent = 'Weiter'; show(); } // Pause im laufenden Spiel (Task 57)
+  return { show, hide, pause, get open() { return root.style.display !== 'none'; } };
 }

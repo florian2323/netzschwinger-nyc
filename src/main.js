@@ -107,23 +107,43 @@ const { readInput, lock, hint } = createControls(camera, renderer.domElement, { 
 // Startmenue ueber der laufenden Stadt (?menu=aus ueberspringt es); solange es offen ist, keine Hinweiszeile
 // „Avatar gestalten“ oeffnet den Editor; nach Fertig oder Abbrechen zurueck ins Menue
 const editor = createEditor({ onClose: (saved) => { if (saved) rebuildOwnBody(); menu?.show(); } });
-const menu = menuWanted() ? createMenu({ onPlay: () => { hint.hidden = false; lock(); }, onAvatar: () => editor.open() }) : null;
+// Pause (Task 57): Physik, Bots und damit ihre Uhr stehen, bis die Maus wieder gefangen ist. „Weiter“ allein genuegt nicht:
+// kurz nach Esc lehnt der Browser das Fangen ab, dann liefe das Spiel ohne Steuerung weiter; so bleibt das Menue stehen.
+let paused = false;
+const menu = menuWanted() ? createMenu({
+  onPlay: () => { if (paused) menu.show(); else hint.hidden = false; lock(); },
+  onAvatar: () => editor.open(),
+}) : null;
 if (menu) hint.hidden = true;
+function pause() {
+  if (!menu || menu.open || editor.open_) return; // schon im Menue oder Editor
+  paused = true;
+  hint.hidden = true;
+  menu.pause();
+}
+function resume() {
+  paused = false;
+  menu?.hide();
+}
+// Esc bei gefangener Maus sieht die Seite nicht als Taste, nur dass die Maus frei wird (auch beim Fensterwechsel)
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) resume(); else pause(); });
+window.addEventListener('keydown', (e) => { if (e.code === 'Escape') pause(); }); // Maus war schon frei
 
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
 window.netzschwinger = {
-  play: () => { menu?.hide(); addPolesAndLamps(); }, // Menue schliessen
-  place: (x, y, z) => { menu?.hide(); addPolesAndLamps(); player = { ...START, x, y, z }; camera.position.set(x, y + EYE_HEIGHT, z); },
+  play: () => { resume(); addPolesAndLamps(); }, // Menue schliessen
+  state: () => ({ paused, player, botTime: ghosts[0]?.bot.time ?? 0 }),
+  place: (x, y, z) => { resume(); addPolesAndLamps(); player = { ...START, x, y, z }; camera.position.set(x, y + EYE_HEIGHT, z); },
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
   behind: (on = !behind) => { behind = on; return behind; }, // Hinter-Sicht (Taste V)
-  watch: () => { menu?.hide(); addPolesAndLamps(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
+  watch: () => { resume(); addPolesAndLamps(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
   // Kennzahlen eines Bildes von (x, y, z) mit Blick auf (lx, ly, lz): Zeichenaufrufe, Dreiecke, Renderzeit (scripts/perf.mjs)
   stats: (x, y, z, lx, ly, lz) => {
-    menu?.hide();
+    resume();
     addPolesAndLamps();
     player = { ...START, x, y, z };
     camera.position.set(x, y + EYE_HEIGHT, z);
@@ -345,7 +365,8 @@ function between(a, b, t) {
 }
 
 function frame() {
-  pending += Math.min(clock.getDelta(), MAX_DT);
+  const dt = Math.min(clock.getDelta(), MAX_DT); // auch in der Pause abfragen, sonst kaeme sie danach als Sprung nach
+  if (!paused) pending += dt;
   const input = readInput();
   while (pending >= PHYSICS_DT) {
     if (rope && reelLeft < 1) {

@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-04, nach Commit 121eb48.
+Stand: 2026-12-04, mit Task 57 (Pause).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -173,6 +173,8 @@ sequenceDiagram
   M->>W: Sonne/Schatten nachführen, scharfe Luftbilder nur nah, Detailstufen
   M->>R: render(scene, camera)
 ```
+
+**Pause (Esc):** Wird die Maus frei, zeigt `main.js` das Menü mit „Weiter“ und sammelt keine Zeit mehr an: Physik, Bots und ihre Uhr stehen, gezeichnet wird weiter. Weiter geht es erst, wenn die Maus wirklich wieder gefangen ist, weil der Browser das kurz nach Esc ablehnen kann.
 
 Physik und Bild sind entkoppelt: Physik rechnet in festen Schritten, das Bild zeigt eine Zwischenstellung. Das ist der Grund für Grundsatz 1 („flüssig schlägt schön“) im Code.
 

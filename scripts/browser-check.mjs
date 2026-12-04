@@ -61,7 +61,7 @@ try {
   await send('Page.navigate', { url: QUERY ? `${url}?${QUERY}` : url });
   await new Promise((r) => setTimeout(r, WAIT_MS));
   if (EVAL) {
-    const res = await send('Runtime.evaluate', { expression: EVAL, returnByValue: true });
+    const res = await send('Runtime.evaluate', { expression: EVAL, returnByValue: true, awaitPromise: true });
     if (res.exceptionDetails) errors.push(`--eval: ${res.exceptionDetails.exception?.description ?? res.exceptionDetails.text}`);
     else console.log(`--eval: ${JSON.stringify(res.result.value)}`);
     await new Promise((r) => setTimeout(r, 500));
