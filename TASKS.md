@@ -249,19 +249,39 @@ Florian (2026-12-02): „mach noch ein paar tasks“. Geschnitten aus „Später
 
 ## Version 2
 
-Ziel (Florian, 2026-12-04), ausführlich in `directives/task-lauf.md` unter „Zielpunkt: Version 2“. Erst die offenen Tasks aus „Nach Version 1“, dann diese. Die Taskliste-Pflege schneidet die Tasks.
-
-### Bots, die dazulernen
-Die Bots erreichen auf jeder Strecke alle Ziele und bewahren, was sie gelernt haben, über die Sitzung hinaus auf.
-
-### Unverkennbar New York
-Vom Empire State Building aus in jeder Himmelsrichtung mehrere erkennbare Wahrzeichen: Brücken, Türme, berühmte Gebäude.
+Ziel (Florian, 2026-12-04), ausführlich in `directives/task-lauf.md` unter „Zielpunkt: Version 2“. Erst die offenen Tasks aus „Nach Version 1“, dann diese. Die Taskliste-Pflege schneidet die Tasks. Unterabschnitte nach den Grundsätzen geordnet (Taskliste 2026-12-04): Schwingen mit Richtung zuerst (Grundsatz 2), dann Bots (Grundsatz 9, sie messen auch die Inselenden), New York (5), Avatare (7, 10).
 
 ### Schwingen mit Richtung
 Jedes Inselende schwingend erreichbar, machbar, aber nicht geschenkt. Kein überraschendes Abprallen mehr. An Kreuzungen ist Geradeaus leicht und Abbiegen verlangt Absicht.
 
+- [ ] **67. Abprallen vermessen und Ausreißer beheben:** (Taskliste 2026-12-04; Grundsatz 2 und 9; Task 26 hat nur zu hohes Abprallen gemessen) Ein Test fliegt mit der echten Physik eine feste Reihe von Anflügen gegen Wände (Winkel 0–80° zur Wand in 10°-Schritten, drei Tempi) und misst je Fall die Richtungsänderung waagerecht und den Höhengewinn. „Überraschend“ heißt: Die Figur fliegt danach mehr als 30° von der Wandrichtung weg, die dem Anflug näher liegt, oder gewinnt mehr als 3 m Höhe.
+  - Fertig, wenn: Werte vorher/nachher in `docs/ansicht/67-abprallen.md`; der Test prüft die Grenze und ist grün; geänderte Abprallregel als Standard, die alte über `?abprall=a`; `npm run check` grün.
+- [ ] **68. Kreuzungen: Geradeaus leicht, Abbiegen mit Absicht:** (Taskliste 2026-12-04; Grundsatz 2 und 9) Ein Testflug mit fester Eingabe (nur vorwärts, Seil automatisch) über eine Avenue mit mindestens 5 Kreuzungen misst die Abweichung der Flugrichtung. Dann die Anker-Wahl so ändern, dass ohne Seitensteuerung Anker in Flugrichtung bevorzugt werden; mit Seitensteuerung soll ein Abbiegen um 90° innerhalb von zwei Blöcken gelingen.
+  - Fertig, wenn: Test: geradeaus über 5 Kreuzungen höchstens 10° Abweichung, mit Lenkung 90° innerhalb von zwei Blöcken; Werte vorher/nachher in `docs/ansicht/68-kreuzungen.md`; alte Anker-Wahl über `?kreuzung=a`; `npm run check` grün.
+- [ ] **69. Inselenden vermessen:** (Taskliste 2026-12-04; Grundsatz 9) Vier Zielpunkte festlegen: Südspitze (Battery), Nordspitze (Inwood), dazu je ein Ufer im Osten und Westen auf Höhe Midtown. Ein Skript lässt Bots vom ESB je Ende eine feste Zahl Versuche fliegen und gibt aus: erreicht ja/nein, beste Zeit, wo sie hängen bleiben.
+  - Fertig, wenn: Skript läuft in Node, Ergebnis je Ende in `docs/ansicht/69-inselenden.md`; für jedes nicht erreichte Ende steht ein neuer Task mit Ursache unter diesem Abschnitt; `npm run check` grün.
+
+### Bots, die dazulernen
+Die Bots erreichen auf jeder Strecke alle Ziele und bewahren, was sie gelernt haben, über die Sitzung hinaus auf.
+
+- [ ] **70. Bot-Wissen über die Sitzung hinaus:** (Taskliste 2026-12-04; Grundsatz 9) Die besten Einstellungen (Pool in `src/game/bot.js`) werden im Browser gespeichert (`localStorage`, mit Versionsnummer, Größe begrenzt) und beim nächsten Start geladen; die Bots machen dort weiter. Kaputte oder alte Daten ergeben frisches Lernen.
+  - Fertig, wenn: Test: speichern, „Neustart“ (neuer Pool aus gespeicherten Daten), die Bots starten mit den gespeicherten Einstellungen; kaputte Daten fallen auf frisch zurück; ein Node-Testlauf zeigt, dass die zweite Sitzung das erste Ziel in weniger Versuchen erreicht als die erste; `npm run check` grün.
+- [ ] **71. Bots fliegen das Zeitrennen:** (Taskliste 2026-12-04; Grundsatz 9; hängt an 58, nutzt 70) Bots können statt der freien Ziele eine Strecke in fester Reihenfolge fliegen (gleiche Regeln wie das Zeitrennen). Ein Node-Lauf mit fester Zahl Versuche misst je Strecke, wie viele Ziele erreicht werden.
+  - Fertig, wenn: Test: ein Bot auf Strecke 1 erreicht mindestens das zweite Ziel; Ergebnis je Strecke (Ziele erreicht, Versuche, Zeit) in `docs/ansicht/71-bot-strecken.md`; nicht erreichte Ziele als Task notiert; `npm run check` grün.
+
+### Unverkennbar New York
+Vom Empire State Building aus in jeder Himmelsrichtung mehrere erkennbare Wahrzeichen: Brücken, Türme, berühmte Gebäude.
+
+- [ ] **72. Rundblick vom ESB: Bestandsaufnahme:** (Taskliste 2026-12-04; Grundsatz 5) Vier Bilder von der ESB-Spitze nach Nord, Ost, Süd und West (`browser-check.mjs` mit `place`/`look`). Je Richtung auflisten, welche Wahrzeichen schon gebaut und im Bild erkennbar sind und welche fehlen (Vorschläge mit Lage, z. B. Westen: Hudson Yards; Osten: UNO-Hauptquartier, Queensboro Bridge; Norden: Central Park).
+  - Fertig, wenn: Bilder `docs/ansicht/72-rundblick-nord.png`, `-ost.png`, `-sued.png`, `-west.png`; Liste in `docs/ansicht/72-rundblick.md`; je fehlendem Wahrzeichen ein 🎨-Task unter diesem Abschnitt, schwächste Richtung zuerst.
+
 ### Avatare selbst gestalten
 Gesichter und Muster frei von Hand zeichnen, die sich auf Kopf und Körper der Figur legen.
+
+- [ ] **73. Zeichendaten im Avatar:** (Taskliste 2026-12-04; Grundlage für 74) Der Avatar (`src/game/avatar.js`) bekommt zwei optionale Zeichnungen (Gesicht, Anzug) als kleines Bild (z. B. PNG als Data-URL, 256×256, Größe begrenzt). Beim Laden geprüft wie die übrigen Felder; `createFigure` legt eine vorhandene Zeichnung statt des gewählten Gesichts bzw. Musters auf.
+  - Fertig, wenn: Test: gültige Zeichnung bleibt erhalten, zu große oder kaputte ergibt „keine“ (Figur wie bisher); im Browser geprüft: eine per `--eval` gesetzte Zeichnung erscheint auf Kopf und Anzug; `npm run check` grün.
+- [ ] **74. 🎨 Zeichenblatt im Editor:** (Taskliste 2026-12-04; Grundsatz 7 und 10; hängt an 73) Im Editor ein Zeichenblatt mit Maus und Finger: einige kräftige Farben, zwei bis drei Stiftdicken, Radierer, Rückgängig, Leeren; umschaltbar zwischen Gesicht und Anzug; die Figur daneben zeigt die Zeichnung sofort.
+  - Fertig, wenn: im Browser geprüft: per `--eval` nachgestellte Striche erscheinen auf der Figur und bleiben nach Neuladen erhalten; Rückgängig getestet; Bilder weit/mittel/nah des Editors; Geschmackswahl eingetragen; `npm run check` grün.
 
 ## Später (noch nicht zerlegen)
 
