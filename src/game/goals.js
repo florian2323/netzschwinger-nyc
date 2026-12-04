@@ -74,5 +74,6 @@ export function createTracker(goals) {
     prev = { x: s.x, y: s.y, z: s.z };
     return fresh;
   }
-  return { reached, check, reset: () => { reached.clear(); prev = null; } };
+  // forget: letzte Lage vergessen (nach einer Pause im Pruefen, sonst zaehlte der Sprung dazwischen als Flug)
+  return { reached, check, forget: () => { prev = null; }, reset: () => { reached.clear(); prev = null; } };
 }

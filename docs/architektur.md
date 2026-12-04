@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-04, mit Task 57 (Pause).
+Stand: 2026-12-04, mit Task 58 (Zeitrennen).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -104,6 +104,7 @@ flowchart TD
   subgraph game["game/ – Spielregeln"]
     bot[bot.js<br/>lernender Bot]
     goals[goals.js<br/>Ziele + Fortschritt]
+    race[race.js<br/>Zeitrennen, Bestzeit]
     avatar[avatar.js<br/>gespeichertes Aussehen]
   end
 
@@ -124,7 +125,7 @@ flowchart TD
 
   main --> city & buildings & grid & deco & figure & marks
   main --> controls & follow & movement & web
-  main --> bot & goals & avatar
+  main --> bot & goals & race & avatar
   main --> menu & editor
   main --> rope
 
@@ -135,6 +136,7 @@ flowchart TD
   web --> movement
   bot --> movement & web & rope & goals
   goals --> movement
+  race --> goals
   editor --> figure & avatar
   figure --> avatar
   marks --> goals

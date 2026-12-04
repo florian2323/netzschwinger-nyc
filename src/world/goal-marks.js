@@ -23,6 +23,14 @@ export function createGoalMarks(goals) {
   return group;
 }
 
+// Zeitrennen: nur Ziel `only` zeigen, in Rot. only = null: im Ziel, nichts zeigen; mit `reached` zurueck zum freien Spiel.
+export function showMarks(group, only, reached = null) {
+  group.children.forEach((mark, i) => {
+    mark.visible = reached !== null || i === only;
+    for (const m of mark.children) m.material.color.setHex(reached?.has(i) ? GREEN : RED);
+  });
+}
+
 // Ziel i als erreicht faerben
 export function markReached(group, i) {
   for (const m of group.children[i].children) m.material.color.setHex(GREEN);

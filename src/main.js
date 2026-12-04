@@ -23,7 +23,8 @@ import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
 import { createGoals, createTracker } from './game/goals.js';
-import { createGoalMarks, markReached } from './world/goal-marks.js';
+import { createRace, raceTime, ROUTES } from './game/race.js';
+import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
 import { reel, releaseBoost, takeUp, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
@@ -140,6 +141,7 @@ window.netzschwinger = {
   behind: (on = !behind) => { behind = on; return behind; }, // Hinter-Sicht (Taste V)
   watch: () => { resume(); addPolesAndLamps(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
+  race: () => toggleRace(), // Zeitrennen (Taste T)
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
   // Kennzahlen eines Bildes von (x, y, z) mit Blick auf (lx, ly, lz): Zeichenaufrufe, Dreiecke, Renderzeit (scripts/perf.mjs)
   stats: (x, y, z, lx, ly, lz) => {
@@ -213,10 +215,43 @@ const goalMarks = createGoalMarks(goals);
 scene.add(goalMarks);
 const goalHud = document.createElement('div'); // Anzeige oben in der Mitte: erreichte Ziele
 goalHud.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;font:14px monospace;color:#fff;'
-  + 'background:rgba(0,0,0,0.5);border-radius:4px;pointer-events:none;';
+  + 'background:rgba(0,0,0,0.5);border-radius:4px;pointer-events:none;white-space:pre;text-align:center;';
 document.body.appendChild(goalHud);
 const showGoals = (last) => { goalHud.textContent = `Ziele ${goalTracker.reached.size} / ${goals.length}${last ? ` · ${last}` : ''}`; };
 showGoals();
+
+// Zeitrennen (Task 58): Taste T setzt auf den Start und beginnt; nochmal T bricht ab (nach dem Zieleinlauf: neues Rennen).
+// Freies Schwingen bleibt der Standard; waehrend des Rennens leuchtet nur das naechste Ziel.
+const route = createRace(ROUTES[0], goals, START);
+let racing = false;
+function showRace() {
+  const best = route.best === null ? '–' : raceTime(route.best);
+  // zwei kurze Zeilen: eine lange lief in schmalen Fenstern in die Tafel der Bots
+  goalHud.textContent = route.done
+    ? `Im Ziel: ${raceTime(route.time)}\nBeste ${best} · T neu`
+    : `Zeit ${raceTime(route.time)} · Beste ${best}\n${route.passed + 1}/${route.stops.length} ${goals[route.target].name}`;
+}
+function toggleRace() {
+  racing = !racing || route.done;
+  if (racing) {
+    route.reset();
+    release(false);
+    player = { ...START };
+    prevPlayer = null;
+    jumpWanted = false;
+    watched = -1;
+    watching = false;
+    showMarks(goalMarks, route.target);
+    showRace();
+  } else {
+    showMarks(goalMarks, null, goalTracker.reached);
+    goalTracker.forget();
+    showGoals();
+  }
+}
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyT' && !e.repeat && !paused && !menu?.open && !editor.open_) toggleRace();
+});
 
 // Faden als duenner Zylinder (Linien lassen sich in WebGL nicht dicker zeichnen): Hoehe 1 entlang y, je Bild gestreckt und gedreht
 const WEB_RADIUS = 0.06; // m am Ziel (Florian: besser sichtbar)
@@ -382,7 +417,9 @@ function frame() {
       if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
-      for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); }
+      if (racing) {
+        if (route.step(player, PHYSICS_DT)) showMarks(goalMarks, route.target);
+      } else for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); }
     }
     pending -= PHYSICS_DT;
   }
@@ -398,6 +435,7 @@ function frame() {
   const pixelAngle = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / renderer.domElement.height;
   updateDetail(city, camera.position, FULL_DETAIL ? Infinity : detailDistance(pixelAngle));
   drawWeb();
+  if (racing) showRace(); // Uhr
   updateMarker(performance.now());
   renderer.render(scene, camera);
 }

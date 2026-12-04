@@ -42,6 +42,8 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 - **2026-12-02, Task 39 Hinter-Sicht:** Kamera 5 m hinter und 2,2 m über der Figur, Taste V; Hinweiszeile ergänzt („V eigene Figur sehen“). Grundsatz 2. Bild: `docs/ansicht/39-hinter-sicht.png`.
 
+- **2026-12-04, Task 58 Zeitrennen:** Taste **T** startet (Figur auf den ESB-Start), nochmal T bricht ab, nach dem Ziel beginnt T neu; Anzeige oben in zwei Zeilen (Zeit und Bestzeit, darunter nächstes Ziel); nur das nächste Ziel ist sichtbar; die Uhr läuft ab 3 m vom Startplatz. Grundsatz 2 (freies Schwingen bleibt Standard, nichts passiert ungefragt). Verworfen: Knopf im Menü (kommt mit der Auswahl in Task 59). Bild: `docs/ansicht/58-zeitrennen.png`.
+
 ### Modell-Probe
 
 Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives/task-lauf.md`, „Start“). Format: Datum, Läufe je Modell, erledigt, zurückgenommen/nachgebessert, Kosten.
@@ -52,6 +54,8 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 
 - nichts (2026-12-02: Florian hat 21, 22 und 26 freigegeben). Ab jetzt veröffentlicht jeder Push auf `main` das Spiel.
 - README, Steuerung: bei Esc steht noch „Maus freigeben“; seit Task 57 pausiert Esc. Vorschlag: „Pause“ (Text unter deinem Namen, deshalb nicht geändert).
+- README, Steuerung: Taste T (Zeitrennen) fehlt (Text unter deinem Namen).
+- Task 58 nannte eine „bisherige Taste“ für Neustart; es gibt keine, Neustart passiert nur beim Landen auf der Straße (dann Uhr auf 0, zurück zum ersten Ziel). T zweimal startet ebenfalls neu.
 - Task 57 einmal mit echter Maus ausprobieren: Esc, dann „Weiter“.
 
 ## Woche 1: Stadt sichtbar
@@ -219,8 +223,10 @@ Florian (2026-12-02): „mach noch ein paar tasks“. Geschnitten aus „Später
 
 - [x] **57. Pause mit Esc:** (2026-12-04; auch beim Fensterwechsel, der die Maus freigibt; „Weiter“ wirkt erst, wenn die Maus gefangen ist; im Browser mit nachgestellter Maussperre geprüft: Stelle, Tempo und Bot-Uhr stehen und laufen danach weiter, Editor und zurück; echtes Esc mit echter Maus ist ungeprüft, Florians Blick im Spiel steht aus; kein eigener Unit-Test; Bild `docs/ansicht/57-pause.png`) Esc hält das Spiel an (Physik, Bots, Uhr stehen) und zeigt das Startmenü mit „Weiter“ statt „Spielen“; von dort auch „Avatar gestalten“ und zurück ins laufende Spiel an derselben Stelle. Grundsatz 2.
   - Fertig, wenn: im Browser geprüft: Esc → Menü, Figur bewegt sich nicht; „Weiter“ → gleiche Stelle und gleiches Tempo wie vorher; Editor aus der Pause heraus und zurück; `npm run check` grün; Screenshot.
-- [ ] **58. Zeitrennen:** Erstes echtes Spielziel. Eine Strecke = feste Reihenfolge aus vorhandenen Zielen (erste Strecke: ESB-Ring → Chrysler → One Vanderbilt → Rockefeller). Uhr läuft ab dem Loslassen vom ESB-Start, nur das jeweils nächste Ziel leuchtet, am Ende Zeit und Bestzeit (gespeichert wie der Avatar). Neustart (bisherige Taste) setzt die Uhr zurück. Grundsatz 2 und 11.
+- [x] **58. Zeitrennen:** (2026-12-04; Taste T startet auf dem ESB und bricht ab; `src/game/race.js`, Test `tests/race.test.js`; im Browser geprüft: Anzeige, Uhr läuft, T zurück ins freie Spiel; eine ganze Strecke ist noch nicht geflogen worden, siehe 58a; Bild `docs/ansicht/58-zeitrennen.png`) Erstes echtes Spielziel. Eine Strecke = feste Reihenfolge aus vorhandenen Zielen (erste Strecke: ESB-Ring → Chrysler → One Vanderbilt → Rockefeller). Uhr läuft ab dem Loslassen vom ESB-Start, nur das jeweils nächste Ziel leuchtet, am Ende Zeit und Bestzeit (gespeichert wie der Avatar). Neustart (bisherige Taste) setzt die Uhr zurück. Grundsatz 2 und 11.
   - Fertig, wenn: Test für Uhr, Reihenfolge (falsches Ziel zählt nicht) und Bestzeit (nur bessere Zeit wird gespeichert, kaputte Daten fallen auf „keine“ zurück); Anzeige im Browser geprüft; Screenshot.
+- [ ] **58a. Strecke 1 machbar:** One Vanderbilt (Dach 427 m) liegt in der ersten Strecke nach Chrysler (282 m); laut Learning in `directives/code.md` kommt man schwer wieder so hoch. Mit Bot oder Testlauf prüfen. Schafft er es nicht, One Vanderbilt durch ein tieferes Ziel ersetzen (z. B. Bank of America Tower, 271 m).
+  - Fertig, wenn: Ein Testlauf mit der echten Physik fliegt Strecke 1 bis ins Ziel, oder die Strecke ist geändert und der Grund notiert.
 - [ ] **59. 🎨 Mehr Strecken und Auswahl:** Zwei weitere Strecken (eine kurze in Midtown für Einsteiger, eine lange bis One WTC oder über die Brooklyn Bridge); Auswahl im Menü unter „Spielen“, freies Schwingen bleibt die Standardwahl. Hängt an 58.
   - Fertig, wenn: jede Strecke hat der Bot oder ein Testlauf mit fester Eingabe mindestens bis zum zweiten Ziel geschafft (zeigt, dass sie machbar ist); Auswahl und Bestzeit je Strecke getestet; Screenshot des Menüs.
 - [ ] **60. 🎨 Ton: Seil und Wind:** Mit Web Audio erzeugt, ohne Dateien und neue Abhängigkeiten: kurzes „Zisch“ beim Seil-Schuss, „Tock“ beim Festmachen, Wind, der mit dem Tempo lauter und heller wird. Taste M schaltet stumm (gespeichert). Startet erst nach dem ersten Klick (Browser-Regel). Grundsatz 1: kein Knacken, nichts Lautes.
