@@ -274,7 +274,7 @@ Belegt durch `docs/tokens.md`: bis 2026-12-04 nur Opus, Haiku in zwei Sitzungen 
 | Du willst … | Stellschraube |
 |---|---|
 | Reihenfolge oder Inhalt der Arbeit ändern | `TASKS.md`: Task verschieben, ändern, ⛔ setzen |
-| eine Geschmacksentscheidung umstellen | URL-Schalter (`?fassade=a`, `?wahrzeichen=a` …) ausprobieren, dann als Task in `TASKS.md` |
+| eine Geschmacksentscheidung umstellen | Screenshots `docs/ansicht/<task>-<variante>-weit/mittel/nah.png` ansehen, Wunsch als Task in `TASKS.md` (neue Entscheidungen ohne URL-Schalter; ältere wie `?fassade=a` gibt es noch) |
 | wie der Agent Geschmack entscheidet | Grundsätze in `directives/task-lauf.md` |
 | wie viel er allein darf | „Autonomie“ in `directives/task-lauf.md`, Grenzen in `CLAUDE.md`, Rechte in `.claude/settings.json` |
 | ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
