@@ -12,6 +12,8 @@ const memory = () => {
 };
 const at = (g, dx = 0) => ({ x: g.x + dx, y: g.y, z: g.z });
 
+const byId = (id) => ROUTES.find((r) => r.id === id);
+
 // eine ganze Strecke durchfliegen, jeder Schritt zaehlt dt
 function fly(race, dt) {
   while (!race.done) {
@@ -23,12 +25,12 @@ function fly(race, dt) {
 
 describe('Zeitrennen', () => {
   it('Strecke besteht aus vorhandenen Zielen in fester Reihenfolge', () => {
-    const race = createRace(ROUTES[0], goals, start, memory());
+    const race = createRace(byId('midtown'), goals, start, memory());
     expect(race.stops.map((i) => goals[i]?.name)).toEqual(['Empire State Building', 'Chrysler Building', 'One Vanderbilt', 'Rockefeller Center']);
   });
 
   it('Uhr steht auf dem Startplatz und laeuft nach dem Verlassen; Neustart setzt sie zurueck', () => {
-    const race = createRace(ROUTES[0], goals, start, memory());
+    const race = createRace(byId('midtown'), goals, start, memory());
     race.step(start, 1);
     race.step({ ...start, x: start.x + 1 }, 1);
     expect(race.time).toBe(0);
@@ -41,7 +43,7 @@ describe('Zeitrennen', () => {
   });
 
   it('falsches Ziel zaehlt nicht; Neustart beginnt wieder beim ersten', () => {
-    const race = createRace(ROUTES[0], goals, start, memory());
+    const race = createRace(byId('midtown'), goals, start, memory());
     const [esb, chrysler] = race.stops.map((i) => goals[i]);
     race.step(at(chrysler), 1);
     expect(race.passed).toBe(0);
@@ -54,7 +56,7 @@ describe('Zeitrennen', () => {
 
   it('im Ziel bleibt die Zeit stehen; nur eine bessere wird gespeichert', () => {
     const storage = memory();
-    const race = createRace(ROUTES[0], goals, start, storage);
+    const race = createRace(byId('midtown'), goals, start, storage);
     expect(race.best).toBeNull();
     fly(race, 2);
     const first = race.time;
@@ -67,7 +69,7 @@ describe('Zeitrennen', () => {
     race.reset();
     fly(race, 1); // schneller
     expect(race.best).toBeLessThan(first);
-    expect(loadBest(ROUTES[0].id, storage)).toBe(race.best);
+    expect(loadBest('midtown', storage)).toBe(race.best);
   });
 
   it('kaputte Daten gelten als keine Bestzeit und werden ueberschrieben', () => {
@@ -79,6 +81,19 @@ describe('Zeitrennen', () => {
     storage.setItem('netzschwinger.best.midtown', 'kaputt');
     expect(saveBest('midtown', 42, storage)).toBe(42);
     expect(loadBest('midtown', storage)).toBe(42);
+  });
+
+  it('jede Strecke hat nur vorhandene Ziele, eigenen Namen und eigene Bestzeit', () => {
+    expect(new Set(ROUTES.map((r) => r.id)).size).toBe(ROUTES.length);
+    const storage = memory();
+    ROUTES.forEach((r, k) => {
+      expect(r.name).toBeTruthy();
+      const race = createRace(r, goals, start, storage);
+      expect(race.stops.every((i) => i >= 0), r.id).toBe(true);
+      expect(race.best, r.id).toBeNull(); // die Zeiten der anderen Strecken zaehlen hier nicht
+      fly(race, k + 1);
+      expect(loadBest(r.id, storage)).toBe(race.time);
+    });
   });
 
   it('Zeit als Minuten:Sekunden,Zehntel', () => {

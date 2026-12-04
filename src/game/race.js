@@ -3,7 +3,9 @@
 import { createTracker } from './goals.js';
 
 export const ROUTES = [
-  { id: 'midtown', stops: ['Empire State Building', 'Chrysler Building', 'One Vanderbilt', 'Rockefeller Center'] },
+  { id: 'kurz', name: 'Midtown kurz', stops: ['Bank of America Tower', 'Rockefeller Center'] }, // Einsteiger: kein Ring, abwaerts
+  { id: 'midtown', name: 'Midtown', stops: ['Empire State Building', 'Chrysler Building', 'One Vanderbilt', 'Rockefeller Center'] },
+  { id: 'downtown', name: 'Downtown lang', stops: ['Dach nahe am Start', 'Flatiron Building', 'One World Trade Center'] },
 ];
 export const START_RADIUS = 3; // m um den Startpunkt: wer weiter weg ist, ist losgelaufen
 const KEY = 'netzschwinger.best.';

@@ -7,9 +7,26 @@ export function menuWanted() {
 const BUTTON = 'display:block;width:100%;margin:12px 0 0;padding:14px 0;border:0;border-radius:10px;'
   + 'font:bold 20px sans-serif;color:#fff;cursor:pointer;';
 
-// onPlay: beim Klick auf Spielen bzw. Weiter (im selben Klick die Maus fangen: Pointer Lock braucht eine Nutzeraktion);
+const CHOICE = 'flex:1 1 45%;padding:8px 4px;border-radius:8px;font:bold 14px sans-serif;color:#fff;cursor:pointer;';
+export const FREE = 'frei'; // Auswahl ohne Rennen, Standard
+
+// Welche Strecke ist gewaehlt (Task 59)? take() meldet sie nur, wenn sie sich seit dem letzten Start geaendert hat:
+// „Weiter“ ohne neue Wahl darf ein laufendes Rennen nicht von vorn beginnen.
+export function createChoice() {
+  let picked = FREE, applied = FREE;
+  return {
+    pick: (id) => { picked = id; },
+    sync: (id) => { picked = applied = id; }, // was gerade gespielt wird (T wechselt am Menue vorbei)
+    take: () => { if (picked === applied) return null; applied = picked; return picked; },
+    get picked() { return picked; },
+  };
+}
+
+// onPlay(strecke): beim Klick auf Spielen bzw. Weiter (im selben Klick die Maus fangen: Pointer Lock braucht eine Nutzeraktion);
+// strecke ist die neu gewaehlte id oder FREE, null ohne Aenderung. routes: [{ id, name, best }] mit best als Text oder null.
 // onAvatar: Editor oeffnen oder null, solange es keinen gibt
-export function createMenu({ onPlay, onAvatar = null }) {
+export function createMenu({ onPlay, onAvatar = null, routes = () => [] }) {
+  const choice = createChoice();
   const root = document.createElement('div');
   root.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;'
     + 'background:linear-gradient(180deg,rgba(10,14,40,0.55),rgba(10,14,40,0.2));z-index:10;';
@@ -27,7 +44,7 @@ export function createMenu({ onPlay, onAvatar = null }) {
   const play = document.createElement('button');
   play.textContent = 'Spielen';
   play.style.cssText = BUTTON + 'background:#d7262e;';
-  play.addEventListener('click', () => { hide(); onPlay(); });
+  play.addEventListener('click', () => { hide(); onPlay(choice.take()); });
 
   const avatar = document.createElement('button');
   avatar.textContent = onAvatar ? 'Avatar gestalten' : 'Avatar gestalten (kommt bald)';
@@ -35,13 +52,29 @@ export function createMenu({ onPlay, onAvatar = null }) {
   avatar.disabled = !onAvatar;
   if (onAvatar) avatar.addEventListener('click', () => { hide(); onAvatar(); });
 
-  panel.append(title, sub, play, avatar);
+  // Auswahl unter „Spielen“: freies Schwingen und die Strecken mit ihrer Bestzeit
+  const list = document.createElement('div');
+  list.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;';
+  function drawChoices() {
+    list.replaceChildren(...[{ id: FREE, name: 'Freies Schwingen' }, ...routes()].map((r) => {
+      const b = document.createElement('button');
+      const on = r.id === choice.picked;
+      b.textContent = r.id === FREE ? r.name : `${r.name} · ${r.best ?? '–'}`;
+      b.setAttribute('aria-pressed', on);
+      b.style.cssText = CHOICE + (on ? 'background:#d7262e;border:2px solid #fff;' : 'background:transparent;border:2px solid #4a5580;');
+      b.addEventListener('click', () => { choice.pick(r.id); drawChoices(); });
+      return b;
+    }));
+  }
+  drawChoices();
+
+  panel.append(title, sub, play, list, avatar);
   root.append(panel);
   document.body.appendChild(root);
 
   // style.display statt hidden: das display:flex im Stil wuerde das hidden-Attribut ueberstimmen
   function hide() { root.style.display = 'none'; }
   function show() { root.style.display = 'flex'; }
-  function pause() { play.textContent = 'Weiter'; show(); } // Pause im laufenden Spiel (Task 57)
+  function pause(current) { play.textContent = 'Weiter'; choice.sync(current); drawChoices(); show(); } // Pause im laufenden Spiel (Task 57)
   return { show, hide, pause, get open() { return root.style.display !== 'none'; } };
 }

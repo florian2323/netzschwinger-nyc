@@ -14,7 +14,7 @@ import { addWindows } from './world/windows.js';
 import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
-import { createMenu, menuWanted } from './ui/menu.js';
+import { createMenu, menuWanted, FREE } from './ui/menu.js';
 import { createWayfinder, edgePointer, pointerText } from './ui/wayfinder.js';
 import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
@@ -24,7 +24,7 @@ import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from '.
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
 import { createGoals, createTracker } from './game/goals.js';
-import { createRace, raceTime, ROUTES } from './game/race.js';
+import { createRace, loadBest, raceTime, ROUTES } from './game/race.js';
 import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
 import { reel, releaseBoost, takeUp, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
@@ -113,15 +113,16 @@ const editor = createEditor({ onClose: (saved) => { if (saved) rebuildOwnBody();
 // kurz nach Esc lehnt der Browser das Fangen ab, dann liefe das Spiel ohne Steuerung weiter; so bleibt das Menue stehen.
 let paused = false;
 const menu = menuWanted() ? createMenu({
-  onPlay: () => { if (paused) menu.show(); else hint.hidden = false; lock(); },
+  onPlay: (choice) => { if (choice) selectRoute(choice); if (paused) menu.show(); else hint.hidden = false; lock(); },
   onAvatar: () => editor.open(),
+  routes: () => ROUTES.map((r) => { const best = loadBest(r.id); return { ...r, best: best === null ? null : raceTime(best) }; }),
 }) : null;
 if (menu) hint.hidden = true;
 function pause() {
   if (!menu || menu.open || editor.open_) return; // schon im Menue oder Editor
   paused = true;
   hint.hidden = true;
-  menu.pause();
+  menu.pause(racing ? routeId : FREE);
 }
 function resume() {
   paused = false;
@@ -142,7 +143,7 @@ window.netzschwinger = {
   behind: (on = !behind) => { behind = on; return behind; }, // Hinter-Sicht (Taste V)
   watch: () => { resume(); addPolesAndLamps(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
-  race: () => toggleRace(), // Zeitrennen (Taste T)
+  race: (id) => (id ? selectRoute(id) : toggleRace()), // Zeitrennen (Taste T) oder Auswahl wie im Menue
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
   // Kennzahlen eines Bildes von (x, y, z) mit Blick auf (lx, ly, lz): Zeichenaufrufe, Dreiecke, Renderzeit (scripts/perf.mjs)
   stats: (x, y, z, lx, ly, lz) => {
@@ -223,8 +224,10 @@ const showGoals = (last) => { goalHud.textContent = `Ziele ${goalTracker.reached
 showGoals();
 
 // Zeitrennen (Task 58): Taste T setzt auf den Start und beginnt; nochmal T bricht ab (nach dem Zieleinlauf: neues Rennen).
+// Die Strecke waehlt man im Menue (Task 59); T nimmt die zuletzt gewaehlte.
 // Freies Schwingen bleibt der Standard; waehrend des Rennens leuchtet nur das naechste Ziel.
-const route = createRace(ROUTES[0], goals, START);
+let routeId = 'midtown';
+let route = null; // createRace der laufenden oder letzten Strecke
 let racing = false;
 function showRace() {
   const best = route.best === null ? '–' : raceTime(route.best);
@@ -241,10 +244,15 @@ function showWay(from) {
   const p = goal && edgePointer(camera.position, camera.getWorldDirection(viewDir), goal, camera.fov, camera.aspect);
   wayfinder.show(p, p && pointerText(from, goal));
 }
-function toggleRace() {
-  racing = !racing || route.done;
+function toggleRace() { setRacing(!racing || route.done); }
+function selectRoute(id) {
+  if (id !== FREE) routeId = id;
+  setRacing(id !== FREE);
+}
+function setRacing(on) {
+  racing = on;
   if (racing) {
-    route.reset();
+    route = createRace(ROUTES.find((r) => r.id === routeId), goals, START); // neu: Uhr auf 0, Bestzeit dieser Strecke
     release(false);
     player = { ...START };
     prevPlayer = null;

@@ -101,3 +101,4 @@ Veröffentlichen (Task 21; ab dann veröffentlicht jeder Push, vorher fragen), n
 
 ## Learnings
 - Gegen Ende eines Zielpunkts lassen sich nicht immer 5 machbare Tasks schneiden, ohne Arbeit außerhalb des Ziels zu erfinden. Dann einmal den Stand notieren und weiterarbeiten statt jede Runde neu zu pflegen (2026-12-02).
+- Liegen beim Start uncommittete Änderungen da, stammen sie meist von einem abgebrochenen Task-Lauf (`docs/laeufe.tsv`, Exit ≠ 0): zuerst mit `git diff` prüfen und diesen Task fertigmachen, nicht neu bauen (2026-12-04, Task 59).

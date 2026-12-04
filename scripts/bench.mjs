@@ -26,7 +26,8 @@ const start = startPoint();
 const poles = [...polePositions(buildings, near), ...towerPoles];
 prepareAnchors(buildings, poles); // wie src/main.js beim Start
 const goals = createGoals(buildings, start);
-const stops = ROUTES[0].stops.map((name) => goals.find((g) => g.name === name));
+const midtown = ROUTES.find((r) => r.id === 'midtown');
+const stops = midtown.stops.map((name) => goals.find((g) => g.name === name));
 
 // fester Zufall (mulberry32), damit die Bots bei jedem Lauf gleich fliegen
 const seeded = (a) => () => {
@@ -50,7 +51,7 @@ const world = {
   },
 };
 
-const race = createRace(ROUTES[0], goals, start, null);
+const race = createRace(midtown, goals, start, null);
 let state = { player: { ...start }, rope: null, reelLeft: 1 };
 const { legs } = JSON.parse(readFileSync(new URL('../tests/fixtures/route-midtown.json', import.meta.url)));
 for (const [i, leg] of legs.entries()) {

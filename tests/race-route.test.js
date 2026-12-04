@@ -1,9 +1,10 @@
-// Task 58a: Strecke 1 ist machbar. Der Test spielt aufgezeichnete Spielereingaben (tests/fixtures/route-midtown.json) mit
-// der Physik und in der Reihenfolge von src/main.js ab, vom ESB-Start bis ins Ziel.
+// Task 58a und 59: jede Strecke ist machbar. Der Test spielt aufgezeichnete Spielereingaben (tests/fixtures/route-<id>.json)
+// mit der Physik und in der Reihenfolge von src/main.js ab, vom ESB-Start an, mindestens bis zum zweiten Ziel.
 // Eine Eingabe gilt MACRO Schritte lang: "s<dreh>,<hoch>" Linksklick (Grad gegen die Richtung zum naechsten Ziel), "r"
 // Rechtsklick, "e" Leertaste (einholen oder springen), leer nichts; ein "w" am Ende: W gehalten, Blick zum Ziel.
 // Nach Aenderungen an Physik, Masten oder Gebaeuden neu suchen (etwa 10 Minuten):
-//   SUCHE=1 npx vitest run tests/race-route.test.js --pool=vmThreads --disableConsoleIntercept
+//   SUCHE=<id> npx vitest run tests/race-route.test.js --pool=vmThreads --disableConsoleIntercept
+// Gespeichert werden die gefundenen Abschnitte, auch wenn spaetere fehlen.
 // Findet die Suche keinen Weg, ist das kein Beweis, dass es keinen gibt: dann WIDTH erhoehen.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -16,13 +17,13 @@ import { PHYSICS_DT } from '../src/player/movement.js';
 import { findAnchor, MAX_WEB_DISTANCE } from '../src/player/web.js';
 import { play } from './fixtures/route-play.js';
 
-const FIXTURE = new URL('./fixtures/route-midtown.json', import.meta.url);
+const fixture = (id) => new URL(`./fixtures/route-${id}.json`, import.meta.url);
 const WIDTH = Number(process.env.WIDTH ?? 90); // Suche: so viele Staende bleiben je Eingabe uebrig
 
 const near = createGrid(buildings);
 const start = startPoint();
 const goals = createGoals(buildings, start);
-const stops = ROUTES[0].stops.map((name) => goals.find((g) => g.name === name));
+const stopsOf = (route) => route.stops.map((name) => goals.find((g) => g.name === name));
 
 // Nur zum Beschleunigen: Quader und Masten in Schussweite je Zelle merken (eher zu viele als zu wenige)
 function cached(make) {
@@ -41,7 +42,7 @@ const world = { near, start, anchor: (eye, dir, p) => findAnchor(eye, dir, boxes
 const begin = () => ({ player: { ...start }, rope: null, reelLeft: 1 });
 
 // Strahlsuche je Abschnitt: alle Eingaben ausprobieren, die aussichtsreichsten Staende behalten
-function search() {
+function search(stops, save) {
   const keys = ['', 'r', 'e', 's0,5', 's0,20', 's0,45', 's0,70', 's-30,35', 's30,35', 's-70,35', 's70,35', 's-30,70', 's30,70', 's180,45'];
   const actions = keys.flatMap((k) => [k, `${k}w`]);
   const legs = [];
@@ -49,7 +50,7 @@ function search() {
   for (const g of stops) {
     let beam = [{ state: from, path: [] }];
     let done = null;
-    for (let depth = 0; depth < 220 && !done && beam.length; depth++) {
+    for (let depth = 0; depth < 600 && !done && beam.length; depth++) {
       const found = new Map();
       for (const n of beam) {
         for (const a of actions) {
@@ -83,20 +84,23 @@ function search() {
     if (!done) return null;
     from = done.state;
     legs.push(done.path.join(' '));
+    save(legs);
   }
   return legs;
 }
 
-describe('Strecke 1', () => {
+describe('Strecken', () => {
   it.runIf(process.env.SUCHE)('Suche nach einem Flug bis ins Ziel', { timeout: 3600000 }, () => {
-    const legs = search();
-    expect(legs).not.toBeNull();
-    writeFileSync(FIXTURE, `${JSON.stringify({ route: ROUTES[0].id, legs }, null, 1)}\n`);
+    const route = ROUTES.find((r) => r.id === process.env.SUCHE);
+    const save = (legs) => writeFileSync(fixture(route.id), `${JSON.stringify({ route: route.id, legs }, null, 1)}\n`);
+    expect(search(stopsOf(route), save)).not.toBeNull();
   });
 
-  it('feste Eingaben fliegen vom ESB-Start bis ins Ziel, ohne Neustart', { timeout: 60000 }, () => {
-    const { legs } = JSON.parse(readFileSync(FIXTURE));
-    const race = createRace(ROUTES[0], goals, start, null);
+  it.each(ROUTES)('$id: feste Eingaben fliegen vom ESB-Start, ohne Neustart', { timeout: 60000 }, (route) => {
+    const { legs } = JSON.parse(readFileSync(fixture(route.id)));
+    const stops = stopsOf(route);
+    expect(legs.length).toBeGreaterThanOrEqual(2);
+    const race = createRace(route, goals, start, null);
     let state = begin();
     let restarts = 0;
     for (const [i, leg] of legs.entries()) {
@@ -109,7 +113,7 @@ describe('Strecke 1', () => {
       expect(race.passed, stops[i].name).toBe(i + 1);
     }
     expect(restarts).toBe(0);
-    expect(race.done).toBe(true);
-    console.log(`Strecke 1 in ${race.time.toFixed(1)} s`);
+    expect(race.done).toBe(legs.length === stops.length);
+    console.log(`${route.id}: ${race.passed}/${stops.length} Ziele in ${race.time.toFixed(1)} s`);
   });
 });
