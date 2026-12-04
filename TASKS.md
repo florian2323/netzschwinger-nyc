@@ -5,7 +5,7 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 ## Zur Ansicht für Florian
 
 Letzte Kontrolle: 3cd326f
-Letzte Vorlage: 2026-12-01
+Letzte Vorlage: 2026-12-04
 Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört. **Neue Tasks 57–62 (2026-12-02, auf Florians Wunsch)** unter „Nach Version 1“; 21, 22, 26 freigegeben und erledigt, Spiel online. Läufe seit 2026-12-04 per `scripts/dauerbetrieb.sh` als launchd-Dienst (19aa0fd), erste Läufe unter Aufsicht.
 
 ### Geschmacksentscheidungen
