@@ -16,6 +16,7 @@ import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { createMenu, menuWanted, FREE } from './ui/menu.js';
 import { createWayfinder, edgePointer, pointerText } from './ui/wayfinder.js';
+import { createSound } from './ui/sound.js';
 import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
 import { loadAvatar } from './game/avatar.js';
@@ -85,12 +86,18 @@ window.addEventListener('keydown', (e) => {
   watched = watched + 1 < ghosts.length ? watched + 1 : -1;
   watching = watched >= 0;
 });
+// Ton (Task 60): startet mit dem ersten Klick (Browser-Regel), M schaltet stumm, ?ton=b: pfeifender Wind
+const sound = createSound({ style: params.get('ton') ?? 'a' });
+window.addEventListener('pointerdown', () => sound.unlock(), true);
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey) sound.toggleMute(); });
+document.addEventListener('visibilitychange', () => sound.hide(document.hidden));
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
   const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles, AUTO_ANCHOR);
   const p = hit && pivot(hit); // Drehpunkt; gezeichnet wird der Faden bis zum Treffer (hit)
   rope = hit && { ...p, hit, pole: hit.pole, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) };
   reelLeft = 1;
+  sound.shot(rope !== null);
   return rope;
 }
 const release = (jump = true) => {
@@ -135,6 +142,7 @@ window.addEventListener('keydown', (e) => { if (e.code === 'Escape') pause(); })
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
 window.netzschwinger = {
   play: () => { resume(); addPolesAndLamps(); }, // Menue schliessen
+  sound: () => sound.state(),
   state: () => ({ paused, player, botTime: ghosts[0]?.bot.time ?? 0 }),
   place: (x, y, z) => { resume(); addPolesAndLamps(); player = { ...START, x, y, z }; camera.position.set(x, y + EYE_HEIGHT, z); },
   look: (x, y, z) => camera.lookAt(x, y, z),
@@ -455,6 +463,9 @@ function frame() {
   drawWeb();
   if (racing) showRace(); // Uhr
   showWay(shown);
+  // Wind nach dem Tempo dessen, dem die Kamera folgt; still in Pause, Menue und Editor
+  const flying = watching ? ghosts[watched].bot.state : player;
+  sound.wind(paused || menu?.open || editor.open_ ? 0 : Math.hypot(flying.vx, flying.vy, flying.vz));
   updateMarker(performance.now());
   renderer.render(scene, camera);
 }

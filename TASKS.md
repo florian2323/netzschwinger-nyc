@@ -48,6 +48,8 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 - **2026-12-04, Task 59 Strecken und Auswahl:** vier Knöpfe in zwei Reihen unter „Spielen“ (Freies Schwingen vorgewählt, gewählt = rot mit weißem Rand), je Strecke mit Bestzeit. Namen frei gewählt: „Midtown kurz“ (Bank of America Tower → Rockefeller, ohne Ring, abwärts), „Midtown“ (wie bisher), „Downtown lang“ (Dach nahe am Start → Flatiron → One WTC). T startet die zuletzt gewählte Strecke. Grundsatz 2 (freies Schwingen bleibt Standard, „Weiter“ ohne neue Wahl startet nichts neu) und 11. Verworfen ohne Probebild: Aufklappliste (Bestzeiten erst nach Klick sichtbar) und lange Strecke über die Brooklyn Bridge. Kein Schalter, alle Strecken sind im Menü wählbar. Ein Bild vom Menü statt weit/mittel/nah: `docs/ansicht/59-menue.png`.
 
+- **2026-12-04, Task 60 Ton:** gewählt **a „Rauschen“** (Wind als Rauschen, im Stand still, ab 45 m/s am lautesten, dabei dumpf bis hell; Schuss als kurzes Zisch, Festmachen als tiefes Tock; alles leise). Grundsatz 1: nichts Lautes, kein Knacken. Verworfen als Standard: **b „Pfeifen“** (schmales, pfeifendes Windband). Zum Anhören: `?ton=a` und `?ton=b`, Taste M stumm.
+
 ### Modell-Probe
 
 Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives/task-lauf.md`, „Start“). Format: Datum, Läufe je Modell, erledigt, zurückgenommen/nachgebessert, Kosten.
@@ -65,6 +67,8 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 - Task 59: Strecken „Midtown kurz“ und „Downtown lang“ einmal selbst fliegen; ob One World Trade Center am Ende erreichbar ist, ist nicht belegt.
 - Task 58 nannte eine „bisherige Taste“ für Neustart; es gibt keine, Neustart passiert nur beim Landen auf der Straße (dann Uhr auf 0, zurück zum ersten Ziel). T zweimal startet ebenfalls neu.
 - Task 57 einmal mit echter Maus ausprobieren: Esc, dann „Weiter“.
+- Task 60: Ton mit Lautsprecher anhören (`?ton=a` und `?ton=b`): Lautstärke von Wind, Zisch und Tock passend? Taste M.
+- README, Steuerung: Taste M (Ton aus/an) fehlt (Text unter deinem Namen).
 - Frage: Soll der Grafikspeicher mit KTX2-Texturen gesenkt werden? Braucht eine neue Abhängigkeit, deshalb ohne dein Ja kein Task („Später“).
 
 ## Woche 1: Stadt sichtbar
@@ -244,7 +248,7 @@ Florian (2026-12-02): „mach noch ein paar tasks“. Geschnitten aus „Später
   - Fertig, wenn: Test für die reine Funktion Blick + Ziel → Randlage (links, rechts, hinten, oben, im Bild = keine); im Browser geprüft; Screenshot; `npm run check` grün.
 - [x] **59. 🎨 Mehr Strecken und Auswahl:** (2026-12-04; „Midtown kurz“, „Midtown“, „Downtown lang“ in `src/game/race.js`, Auswahl in `src/ui/menu.js`; `tests/race-route.test.js` fliegt kurz und Midtown ganz, Downtown bis zum zweiten Ziel (Flatiron), One WTC ist nicht belegt; Tests `tests/menu.test.js`, `tests/race.test.js`; im Browser mit Klick auf „Downtown lang“ und „Spielen“ startet das Rennen; kein Mensch hat die neuen Strecken geflogen; Bild `docs/ansicht/59-menue.png`) Zwei weitere Strecken (eine kurze in Midtown für Einsteiger, eine lange bis One WTC oder über die Brooklyn Bridge); Auswahl im Menü unter „Spielen“, freies Schwingen bleibt die Standardwahl. Hängt an 58.
   - Fertig, wenn: jede Strecke hat der Bot oder ein Testlauf mit fester Eingabe mindestens bis zum zweiten Ziel geschafft (zeigt, dass sie machbar ist); Auswahl und Bestzeit je Strecke getestet; Screenshot des Menüs.
-- [ ] **60. 🎨 Ton: Seil und Wind:** Mit Web Audio erzeugt, ohne Dateien und neue Abhängigkeiten: kurzes „Zisch“ beim Seil-Schuss, „Tock“ beim Festmachen, Wind, der mit dem Tempo lauter und heller wird. Taste M schaltet stumm (gespeichert). Startet erst nach dem ersten Klick (Browser-Regel). Grundsatz 1: kein Knacken, nichts Lautes.
+- [x] **60. 🎨 Ton: Seil und Wind:** (2026-12-04; `src/ui/sound.js`, Test `tests/sound.test.js` mit Web-Audio-Attrappe; im Browser ohne Konsolenfehler, Schuss und M mit nachgestelltem Klick ausgelöst, Audio blieb dort angehalten: **noch von niemandem gehört**; `scripts/perf.mjs`: Zeichenaufrufe und Dreiecke gleich, Renderzeit nicht höher, gemessen ohne laufenden Ton) Mit Web Audio erzeugt, ohne Dateien und neue Abhängigkeiten: kurzes „Zisch“ beim Seil-Schuss, „Tock“ beim Festmachen, Wind, der mit dem Tempo lauter und heller wird. Taste M schaltet stumm (gespeichert). Startet erst nach dem ersten Klick (Browser-Regel). Grundsatz 1: kein Knacken, nichts Lautes.
   - Fertig, wenn: Test für die Abbildung Tempo → Lautstärke/Tonhöhe (stetig, bei 0 still, nach oben begrenzt) und für Stumm; Browserprüfung ohne Konsolenfehler; Bildrate an den drei Messstellen (`scripts/perf.mjs`) nicht schlechter.
 - [ ] **61. 🎨 Ton: Aufprall und Ziele:** Dumpfer Schlag beim Polster und bei harter Landung (lauter nach Aufprall-Tempo), heller Klang beim Erreichen eines Ziels, eigener Klang am Ende eines Zeitrennens. Gleiche Technik wie 60, hängt daran.
   - Fertig, wenn: Test: Ereignisse lösen genau einen Klang aus (kein Dauerfeuer, wenn man an einer Wand entlangschrammt: höchstens einer je 0,3 s); Browserprüfung grün.
