@@ -10,6 +10,7 @@ Gilt, wenn: committet oder ein Dokument angelegt oder geändert wird.
 | `docs/tokens.md` | Tokenverbrauch je Sitzung, per Skript erzeugt |
 | `public/dashboard/` | Kennzahlen des Agenten-Systems (Tokens, Autonomie, Wachstum), Daten in `metrics.json` per Skript |
 | `PROBLEME.md` | Abgebrochene Läufe und ihre Entscheidung |
+| `docs/architektur.md` | Karte über dem Code für Florian: Aufbau, Datenfluss, Steuerung von Claude, Eingriffsstellen (`directives/architektur.md`) |
 
 Andere Dokumente wiederholen den Stand nicht, sie verweisen darauf.
 

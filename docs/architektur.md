@@ -1,0 +1,274 @@
+# Architektur
+
+Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann.
+Pflege: `directives/architektur.md`. Stand: 2026-12-04, Commit 1190676.
+
+Die Bilder sind Mermaid. GitHub zeigt sie direkt an, VS Code in der Markdown-Vorschau (Erweiterung „Markdown Preview Mermaid Support“).
+
+Lesereihenfolge: 1 gibt den Überblick, 2–4 das Spiel, 5–7 den Agenten, 8 sagt, wo du eingreifst.
+
+---
+
+## 1. Das Ganze auf einen Blick
+
+```mermaid
+flowchart LR
+  subgraph Quellen["Quellen im Netz"]
+    NYC[NYC Open Data<br/>Grundrisse + Höhen]
+    OSM[OpenStreetMap<br/>ESB, Brücken]
+    ORTHO[NYS Luftbilder]
+  end
+  subgraph Skripte["scripts/ (Node, einmalig)"]
+    FETCH[holen] --> CONV[umrechnen] --> PACK[packen]
+  end
+  subgraph Daten["data/ + public/ (im Git)"]
+    D[(Gebäude, Brücken,<br/>Luftbilder, Wahrzeichen)]
+  end
+  subgraph Spiel["src/ (im Browser)"]
+    G[Three.js-Spiel]
+  end
+  Quellen --> FETCH
+  PACK --> D
+  D --> G
+  G -->|npm run build| DIST[dist/]
+  DIST -->|Push auf main → GitHub Action| PAGES[GitHub Pages<br/>öffentlich]
+
+  CHECK{{npm run check<br/>Tests · Gebäude · Browser}}
+  D -.geprüft von.-> CHECK
+  G -.geprüft von.-> CHECK
+```
+
+Zwei Welten: **Skripte** laufen selten und von Hand (Daten holen, umrechnen). Das **Spiel** liest nur fertige Dateien und rechnet nichts aus dem Netz.
+
+---
+
+## 2. Datenpipeline (scripts → data)
+
+```mermaid
+flowchart TD
+  nf[nyc-fetch.mjs] --> raw[(data/nyc/raw.json<br/>data/nyc/pluto.json)]
+  raw --> nc[nyc-convert.mjs<br/>Umrisse aufs 1-m-Raster → Quader]
+  nc --> bj[(data/nyc/buildings.json)]
+  bj --> bp[buildings-pack.mjs] --> bin[(public/buildings.bin<br/>Binärformat)]
+
+  of[osm-fetch.mjs] --> oraw[(data/osm/raw/0_0.json)] --> oc[osm-convert.mjs] --> o00[(data/osm/0_0.json<br/>ESB mit Stufen)]
+
+  bf[bridges-fetch.mjs] --> braw[(data/bridges/raw.json)] --> bc[bridges-convert.mjs] --> bb[(data/bridges/bridges.json)]
+  bj --> bc
+
+  bj --> orf[ortho-fetch.mjs] --> oimg[(data/ortho/*.jpg + *.json)]
+
+  hand[von Hand] --> lm[(data/landmarks/*.json<br/>Chrysler, One WTC, Liberty)]
+
+  geo[osm-geo.mjs<br/>GROUND, ORTHO_TILES, Umrechnung Grad→Meter] -.-> nc & oc & bc & orf
+```
+
+| Befehl | macht |
+|---|---|
+| `npm run nyc` | NYC holen → umrechnen → packen → Brücken umrechnen → check |
+| `npm run bridges` | Brücken holen → umrechnen → check |
+| `npm run ortho` | Luftbilder neu holen |
+| `npm run osm` | OSM-Kacheln holen → umrechnen → check |
+
+Regel: Umgerechnete Dateien nie von Hand ändern, nur die Regel im Skript (`directives/osm-kachel.md`).
+
+Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot), `perf.mjs` (Zeichenaufrufe, Dreiecke), `metrics.mjs` (Tokens und Kosten, siehe 7).
+
+---
+
+## 3. Code-Module (src)
+
+Pfeil = „importiert / benutzt“. `main.js` verdrahtet alles; die anderen Module kennen sich kaum.
+
+```mermaid
+flowchart TD
+  main[main.js<br/>Einstieg, Szene, Spielschleife, Eingaben]
+  fps[fps.js<br/>Bildrate messen]
+  main --> fps
+
+  subgraph physics["physics/ – reine Funktionen, kennt keine Szene"]
+    gravity[gravity.js<br/>Schwerkraft G]
+    rope[rope.js<br/>Seil: Länge halten, einholen,<br/>Schwung, Loslass-Sprung]
+  end
+
+  subgraph player["player/ – die Figur"]
+    movement[movement.js<br/>update: ein Physikschritt,<br/>Dächer, Wände, Polster]
+    web[web.js<br/>Faden zielen, Anker finden]
+    controls[controls.js<br/>Maus/Tastatur, Pointer Lock]
+    follow[follow.js<br/>Kamera hinter der Figur]
+  end
+
+  subgraph game["game/ – Spielregeln"]
+    bot[bot.js<br/>lernender Bot]
+    goals[goals.js<br/>Ziele + Fortschritt]
+    avatar[avatar.js<br/>gespeichertes Aussehen]
+  end
+
+  subgraph world["world/ – was man sieht"]
+    city[city.js<br/>alle Gebäude laden,<br/>Startpunkt]
+    bbin[buildings-bin.js]
+    buildings[buildings.js<br/>Quader → Meshes, Detailstufen]
+    grid[grid.js<br/>Gebäude in der Nähe finden]
+    deco[facade · windows · merge<br/>landmarks · tower-shape<br/>bridges · bridge-details<br/>lamps · poles · sky · ortho]
+    figure[figure.js + face.js<br/>Figur und Gesicht]
+    marks[goal-marks.js]
+  end
+
+  subgraph ui["ui/"]
+    menu[menu.js<br/>Startmenü]
+    editor[editor.js<br/>Avatar-Editor]
+  end
+
+  main --> city & buildings & grid & deco & figure & marks
+  main --> controls & follow & movement & web
+  main --> bot & goals & avatar
+  main --> menu & editor
+  main --> rope
+
+  city --> bbin
+  city --> movement
+  movement --> gravity & rope
+  rope --> gravity
+  web --> movement
+  bot --> movement & web & rope & goals
+  goals --> movement
+  editor --> figure & avatar
+  figure --> avatar
+  marks --> goals
+  deco -.poles.-> movement
+  deco -.ortho.-> geo[scripts/osm-geo.mjs]
+```
+
+Wichtig zum Verstehen:
+- **Bot und Spieler teilen dieselbe Physik** (`movement.update`, `rope`, `web.autoPole`). Ein Bot ist ein Spieler ohne Hände. Darum kann man Spielgefühl mit Bots messen.
+- **`grid.js` ist der Engpass-Schutz:** Die Physik fragt pro Schritt nur die Gebäude im Umkreis von 10 m ab, nie alle 140 000.
+- **Daten kommen fertig an:** `city.js` lädt `public/buildings.bin` und die JSON-Dateien, ersetzt NYC-Blöcke durch Wahrzeichen (`REPLACED`) und liefert eine Liste von Quadern.
+
+---
+
+## 4. Ein Bild im Browser (Spielschleife)
+
+```mermaid
+sequenceDiagram
+  participant B as Browser (bis 60 Bilder/s)
+  participant M as main.js frame()
+  participant P as Physik (movement, rope)
+  participant Bots as bot.js
+  participant W as Welt (ortho, buildings, sky)
+  participant R as Renderer
+
+  B->>M: neues Bild
+  M->>M: Eingaben lesen, Zeit sammeln
+  loop so oft wie feste Physikschritte (PHYSICS_DT) angefallen sind
+    M->>Bots: step() für jeden Bot
+    M->>P: Seil einholen / nachgreifen
+    M->>P: update(Spieler, Eingabe, Gebäude in der Nähe)
+    P-->>M: neuer Zustand
+    M->>M: Ziele prüfen
+  end
+  M->>M: zwischen den letzten zwei Schritten einblenden (kein Ruckeln)
+  M->>W: Sonne/Schatten nachführen, scharfe Luftbilder nur nah, Detailstufen
+  M->>R: render(scene, camera)
+```
+
+Physik und Bild sind entkoppelt: Physik rechnet in festen Schritten, das Bild zeigt eine Zwischenstellung. Das ist der Grund für Grundsatz 1 („flüssig schlägt schön“) im Code.
+
+---
+
+## 5. Wie Claude sich steuert: Dokumente
+
+```mermaid
+flowchart LR
+  CM[CLAUDE.md<br/>Grundregeln, Grenzen] --> DIR[directives/<br/>je Aufgabentyp:<br/>wann, wie, Learnings]
+  DIR --> TASKS[TASKS.md<br/>Backlog, Zur Ansicht,<br/>Letzte Kontrolle/Vorlage]
+  DIR --> PROB[PROBLEME.md<br/>Blockiertes]
+  DIR --> ARCH[docs/architektur.md<br/>diese Karte]
+  TASKS --> RUN((ein Lauf))
+  RUN -->|schreibt zurück| TASKS & PROB & DIR
+  RUN -->|Code + Tests| CODE[src/ scripts/ tests/]
+```
+
+| Directive | gilt, wenn |
+|---|---|
+| `task-lauf.md` | ein Task aus `TASKS.md` erledigt wird (auch Dauerbetrieb, Grundsätze, Kontroll-Lauf) |
+| `code.md` | `src/` oder `tests/` geändert wird |
+| `dokumentation.md` | committet oder ein Dokument geändert wird |
+| `problem-lauf.md` | etwas in `PROBLEME.md` landet |
+| `osm-kachel.md` | Gebäude aus OSM/NYC geholt werden |
+| `pilot.md` | ein neuer Aufgabentyp zum ersten Mal läuft |
+| `architektur.md` | sich Aufbau, Datenfluss oder Steuerung ändert |
+
+---
+
+## 6. Wie Claude sich steuert: ein Lauf
+
+Dauerbetrieb, Stufe 4 (`directives/task-lauf.md`). Jeder Lauf entscheidet zuerst, was dran ist, macht genau das und hört auf.
+
+```mermaid
+flowchart TD
+  S([Lauf startet]) --> A{nach 18 Uhr und<br/>Letzte Vorlage ≠ heute?}
+  A -->|ja| V[Vorlage für Florian<br/>Geschmacksentscheidungen melden,<br/>nichts bauen]
+  A -->|nein| B{≥ 5 Commits seit<br/>Letzte Kontrolle?}
+  B -->|ja| K[Kontroll-Lauf<br/>check, Commits gegen Grundsätze,<br/>TASKS stimmt? → push]
+  B -->|nein| C{< 5 machbare Tasks?}
+  C -->|ja| T[Taskliste pflegen<br/>neue Tasks schneiden]
+  C -->|nein| L[Task-Lauf<br/>oberster offener Task]
+
+  L --> L1[umsetzen, 1–2 Dateien + Test]
+  L1 --> L2{npm run check grün?}
+  L2 -->|nein| L3[Ursache beheben]
+  L3 --> L2
+  L2 -->|ja| L4[abhaken, lokal committen]
+  L1 -->|passt nicht / blockiert| PR[PROBLEME.md, Task ⛔,<br/>nächster Task]
+  L1 -->|Geschmacksfrage| GE[selbst wählen nach Grundsätzen,<br/>Varianten per ?schalter,<br/>unter „Zur Ansicht“]
+
+  K -->|grün| PUSH[git push → GitHub Pages<br/>veröffentlicht automatisch]
+  V & K & T & L4 & PR --> E([Lauf endet])
+```
+
+**Aufhören** (alle Läufe beenden, Florian Bescheid geben): Version 1 erreicht, oder 3 Task-Läufe ohne Ergebnis, oder `npm run check` zweimal hintereinander rot im Kontroll-Lauf.
+
+---
+
+## 7. Wie Claude sich steuert: Modelle, Helfer, Schutz
+
+```mermaid
+flowchart LR
+  subgraph Sitzung["Claude-Code-Sitzung im Projektordner"]
+    O[Hauptmodell<br/>claude-opus-5-5<br/>plant, schreibt Code, entscheidet]
+    O -->|reine Suchaufgaben| H[Subagent „sucher“<br/>claude-haiku-5-5<br/>nur Read, Grep, Glob]
+  end
+  O -->|vor jedem Edit/Write| HK1[Hook schutz.py<br/>blockiert .env und .git/]
+  O -->|Bash| PERM{Rechte<br/>.claude/settings.json}
+  PERM -->|erlaubt| OK[git push, push mit großem Puffer]
+  PERM -->|fragt Florian| ASK[npm install, CLAUDE.md, .claude/]
+  PERM -->|verboten| NO[.env lesen, force-push, reset --hard]
+  Sitzung -->|am Ende| HK2[Hook SessionEnd<br/>scripts/metrics.mjs<br/>→ public/dashboard/metrics.json, docs/tokens.md]
+```
+
+| Wer | Modell | Wofür | Festgelegt in |
+|---|---|---|---|
+| Hauptsitzung (alle Läufe) | Opus (`claude-opus-5-5`) | alles: Tasks, Kontrolle, Entscheidungen | Wahl beim Start der Sitzung; keine Regel im Repo |
+| `sucher` | Haiku (`claude-haiku-5-5`) | Code und Daten durchsuchen, nichts ändern | `.claude/agents/sucher.md` |
+| Skripte | kein Modell | alles Deterministische | `scripts/` |
+| Pilot-Regel | erst groß, dann Skript, kleines Modell nur für Lücken | neue Aufgabentypen | `directives/pilot.md` |
+
+Belegt durch `docs/tokens.md`: bisher nur Opus, Haiku in zwei Sitzungen (als `sucher`). Sonnet wird nicht genutzt.
+
+**Nicht im Repo belegt:** wie die Läufe im Dauerbetrieb gestartet werden (Zeitplan/Schleife lebt in der Claude-Code-Sitzung, nicht in einer Datei). Wer das ändern oder stoppen will, tut es dort, nicht im Repo.
+
+---
+
+## 8. Wo du eingreifen kannst
+
+| Du willst … | Stellschraube |
+|---|---|
+| Reihenfolge oder Inhalt der Arbeit ändern | `TASKS.md`: Task verschieben, ändern, ⛔ setzen |
+| eine Geschmacksentscheidung umstellen | URL-Schalter (`?fassade=a`, `?wahrzeichen=a` …) ausprobieren, dann als Task in `TASKS.md` |
+| wie der Agent Geschmack entscheidet | Grundsätze in `directives/task-lauf.md` |
+| wie viel er allein darf | „Autonomie“ in `directives/task-lauf.md`, Grenzen in `CLAUDE.md`, Rechte in `.claude/settings.json` |
+| ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
+| eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
+| das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c` |
+| Läufe anhalten | in der laufenden Claude-Code-Sitzung (Zeitplan löschen) |
+| was veröffentlicht wird | jeder Push auf `main` geht live (`.github/workflows/pages.yml`) |
