@@ -58,6 +58,7 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 - README, Steuerung: Taste T (Zeitrennen) fehlt (Text unter deinem Namen).
 - Task 58 nannte eine „bisherige Taste“ für Neustart; es gibt keine, Neustart passiert nur beim Landen auf der Straße (dann Uhr auf 0, zurück zum ersten Ziel). T zweimal startet ebenfalls neu.
 - Task 57 einmal mit echter Maus ausprobieren: Esc, dann „Weiter“.
+- Frage: Soll der Grafikspeicher mit KTX2-Texturen gesenkt werden? Braucht eine neue Abhängigkeit, deshalb ohne dein Ja kein Task („Später“).
 
 ## Woche 1: Stadt sichtbar
 
@@ -228,18 +229,24 @@ Florian (2026-12-02): „mach noch ein paar tasks“. Geschnitten aus „Später
   - Fertig, wenn: Test für Uhr, Reihenfolge (falsches Ziel zählt nicht) und Bestzeit (nur bessere Zeit wird gespeichert, kaputte Daten fallen auf „keine“ zurück); Anzeige im Browser geprüft; Screenshot.
 - [x] **58a. Strecke 1 machbar:** (2026-12-04; machbar, Strecke bleibt: `tests/race-route.test.js` fliegt sie mit festen Eingaben in 74 s ohne Neustart bis ins Ziel, auch One Vanderbilt von Chrysler aus; gefunden per Strahlsuche, ein Mensch hat sie noch nicht geflogen) One Vanderbilt (Dach 427 m) liegt in der ersten Strecke nach Chrysler (282 m); laut Learning in `directives/code.md` kommt man schwer wieder so hoch. Mit Bot oder Testlauf prüfen. Schafft er es nicht, One Vanderbilt durch ein tieferes Ziel ersetzen (z. B. Bank of America Tower, 271 m).
   - Fertig, wenn: Ein Testlauf mit der echten Physik fliegt Strecke 1 bis ins Ziel, oder die Strecke ist geändert und der Grund notiert.
+- [ ] **63. Rechenzeit beim Fliegen messen:** (Taskliste 2026-12-04; Grundsatz 1 und 9) `scripts/perf.mjs` misst Zeichenaufrufe und Dreiecke im Stand, nicht die Rechenzeit unterwegs. Ein Skript spielt die feste Eingabefolge aus `tests/race-route.test.js` mit 3 Bots ab und misst je Bild die Zeit für Physik, Anker-Wahl und Bots (Median, 99 %, Maximum). Ausreißer über 8 ms (halbes Bild bei 60 fps): Ursache beheben oder als Task eintragen.
+  - Fertig, wenn: das Skript gibt die drei Werte aus, sie stehen in `docs/ansicht/63-rechenzeit.md`, jeder Ausreißer ist behoben oder als Task notiert; `npm run check` grün.
+- [ ] **64. 🎨 Wegweiser zum nächsten Ziel:** (Taskliste 2026-12-04, aus „Spielziel“; Grundsatz 2) Im Zeitrennen ist nur das nächste Ziel sichtbar; liegt es hinter einem oder hinter Häusern, muss man suchen. Ein Pfeil am Bildrand zeigt die Richtung, mit Entfernung in Metern und Höhenunterschied; ist das Ziel im Blickfeld, verschwindet er. Nur im Zeitrennen.
+  - Fertig, wenn: Test für die reine Funktion Blick + Ziel → Randlage (links, rechts, hinten, oben, im Bild = keine); im Browser geprüft; Screenshot; `npm run check` grün.
 - [ ] **59. 🎨 Mehr Strecken und Auswahl:** Zwei weitere Strecken (eine kurze in Midtown für Einsteiger, eine lange bis One WTC oder über die Brooklyn Bridge); Auswahl im Menü unter „Spielen“, freies Schwingen bleibt die Standardwahl. Hängt an 58.
   - Fertig, wenn: jede Strecke hat der Bot oder ein Testlauf mit fester Eingabe mindestens bis zum zweiten Ziel geschafft (zeigt, dass sie machbar ist); Auswahl und Bestzeit je Strecke getestet; Screenshot des Menüs.
 - [ ] **60. 🎨 Ton: Seil und Wind:** Mit Web Audio erzeugt, ohne Dateien und neue Abhängigkeiten: kurzes „Zisch“ beim Seil-Schuss, „Tock“ beim Festmachen, Wind, der mit dem Tempo lauter und heller wird. Taste M schaltet stumm (gespeichert). Startet erst nach dem ersten Klick (Browser-Regel). Grundsatz 1: kein Knacken, nichts Lautes.
   - Fertig, wenn: Test für die Abbildung Tempo → Lautstärke/Tonhöhe (stetig, bei 0 still, nach oben begrenzt) und für Stumm; Browserprüfung ohne Konsolenfehler; Bildrate an den drei Messstellen (`scripts/perf.mjs`) nicht schlechter.
 - [ ] **61. 🎨 Ton: Aufprall und Ziele:** Dumpfer Schlag beim Polster und bei harter Landung (lauter nach Aufprall-Tempo), heller Klang beim Erreichen eines Ziels, eigener Klang am Ende eines Zeitrennens. Gleiche Technik wie 60, hängt daran.
   - Fertig, wenn: Test: Ereignisse lösen genau einen Klang aus (kein Dauerfeuer, wenn man an einer Wand entlangschrammt: höchstens einer je 0,3 s); Browserprüfung grün.
-- [ ] **62. Masten vorab berechnen:** Masten heute beim Start berechnet (gemessen 0,4 s). Ein Skript schreibt sie neben `public/buildings.bin` in ein Binärformat, das Spiel lädt sie nur noch; `npm run nyc` erzeugt sie mit. Grundsatz 6.
-  - Fertig, wenn: Test: geladene Masten identisch mit den berechneten (Anzahl und Lage); Startzeit bis zum ersten Bild vorher/nachher gemessen und eingetragen; Bot-Test grün.
+- [ ] **65. 🎨 Geist der Bestzeit:** (Taskliste 2026-12-04, aus „Spielziel“; Grundsatz 2 und 5; hängt an 58) Beim Zeitrennen wird der Flugweg mitgeschrieben (Lage etwa 10-mal je Sekunde); bei neuer Bestzeit wird er gespeichert und beim nächsten Versuch als durchscheinende Figur ohne Kollision nachgeflogen.
+  - Fertig, wenn: Test: nur eine bessere Zeit ersetzt den Weg, Abspielen trifft die aufgezeichneten Lagen, kaputte oder zu große Daten ergeben „kein Geist“; Screenshot; Bildrate (`scripts/perf.mjs`) nicht schlechter; `npm run check` grün.
 
 ## Später (noch nicht zerlegen)
 
-- Speicher, weitere Vorschläge (2026-12-01, gemessen bei 142 000 Quadern): **Gebäudedaten binär statt JSON** (19,6 MB JavaScript, davon fast alles Gebäudedaten; geschätzt etwa 4 MB, schneller eingelesen); **Lampen vorab im Skript berechnen** (beim Start 0,4 s; Masten: Task 62); **komprimierte GPU-Texturen KTX2/Basis** (4- bis 8-mal weniger Grafikspeicher, braucht neue Abhängigkeit, vorher fragen)
+- Speicher (2026-12-01, gemessen bei 142 000 Quadern): **komprimierte GPU-Texturen KTX2/Basis** (4- bis 8-mal weniger Grafikspeicher, braucht neue Abhängigkeit, vorher fragen). Gebäudedaten binär ist erledigt (Task 40).
+
+- Masten und Lampen vorab in eine Datei rechnen (war Task 62): überholt durch die Entscheidung in Task 48 (beides wird nach dem ersten Bild berechnet, keine zweite Datenpipeline). Nur wieder aufnehmen, wenn eine Messung dort ein Haken zeigt (Taskliste 2026-12-04).
 
 - Lernende Charaktere auf dem Spielfeld als größeres Projekt (Florian, 2026-12-01): Grundlage ist der Bot (`src/game/bot.js`, Taste B, lernt durch Ausprobieren)
 
