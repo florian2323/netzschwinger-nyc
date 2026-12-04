@@ -4,7 +4,7 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 
 ## Zur Ansicht für Florian
 
-Letzte Kontrolle: 0fa35e5
+Letzte Kontrolle: 2ed31c1
 Letzte Vorlage: 2026-12-04
 Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört. **Neue Tasks 57–62 (2026-12-02, auf Florians Wunsch)** unter „Nach Version 1“; 21, 22, 26 freigegeben und erledigt, Spiel online. Läufe seit 2026-12-04 per `scripts/dauerbetrieb.sh` als launchd-Dienst (19aa0fd), erste Läufe unter Aufsicht.
 
@@ -61,6 +61,7 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 - 2026-12-04 (Kontrolle bis 3cd326f): 3 Task-Läufe Sonnet, 3 erledigt (57, 58, 58a), 0 zurückgenommen, 0 nachgebessert, zusammen 2,09 USD (0,55 / 0,56 / 0,98; 58a mit Strahlsuche 31 min). Je ein Task pro Lauf, keine Tests aufgeweicht, Architektur nachgezogen, Geschmackswahl zu 58 mit Grundsatz eingetragen. Opus: 1 Kontrolle 0,39 USD.
 - 2026-12-04 (Kontrolle bis c4ff73e): 3 Läufe Sonnet (1 Taskliste, 2 Task-Läufe), 3 erledigt (Taskliste 63–65, Task 63, Task 66), 0 zurückgenommen, 0 nachgebessert, zusammen 1,56 USD (0,33 / 0,61 / 0,61). Je ein Task pro Lauf, Tests nur ergänzt (Abspielen nach `tests/fixtures/route-play.js` verschoben, Prüfungen gleich), Architektur nachgezogen. Vorbehalt 66: „Fertig, wenn“ nur über die Begründung erfüllt (Ausreißer 16–52 ms bei Bots/Physik als Rechnerlast gedeutet, im Browser nicht gemessen); ehrlich vermerkt, deshalb kein Nachbessern. Opus: 1 Kontrolle 0,47 USD, 1 Vorlage 0,32 USD.
 - 2026-12-04 (Kontrolle bis 0fa35e5): 1 Task-Lauf Sonnet, 1 erledigt (64 Wegweiser), 0 zurückgenommen, 0 nachgebessert, 0,46 USD. Ein Task, Test neu (`tests/wayfinder.test.js`), keine Prüfung aufgeweicht, Architektur nachgezogen, Geschmackswahl mit Grundsatz und drei Bildern eingetragen; ehrlich vermerkt: beim Fliegen noch nicht angesehen. Opus: 1 Kontrolle 0,53 USD, 1 Taskliste-Pflege 0,60 USD (67–74, alle mit prüfbarem „Fertig, wenn“).
+- 2026-12-04 (Kontrolle bis 2ed31c1): 5 Task-Läufe Sonnet, 4 erledigt (59, 60, 61, 65), 1 sofort abgebrochen (Exit 78, 0 USD, 6 s), 0 zurückgenommen, 0 nachgebessert, zusammen 2,22 USD (0,40 / 0,64 / 0,54 / 0,65). Je ein Task pro Lauf, Tests nur ergänzt; `race-route` verlangt bei „Downtown lang“ nur zwei von drei Zielen, offen vermerkt (One WTC unbelegt). Architektur nachgezogen, Geschmackswahlen mit Grundsatz eingetragen; Ton und Geist ehrlich als „noch nicht gehört/geflogen“ markiert.
 
 ### Wartet auf Florian
 
@@ -73,6 +74,7 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 - Task 60: Ton mit Lautsprecher anhören (`?ton=a` und `?ton=b`): Lautstärke von Wind, Zisch und Tock passend? Taste M.
 - README, Steuerung: Taste M (Ton aus/an) fehlt (Text unter deinem Namen).
 - Task 61: Schlag und Zielklänge anhören (`?klang=a` und `?klang=b`): Kommt der Schlag am Polster zur richtigen Zeit (er klingt beim Eintritt, bis 6 m vor der Wand)?
+- Task 65: einmal ein Rennen gegen den eigenen Geist fliegen (hellcyan, durchscheinend): stört er oder hilft er?
 - Task 65: eine Strecke zweimal fliegen und gegen den Geist antreten: Hilft er, und sieht man ihn weit genug? Bestzeiten von vorher haben noch keinen Geist, er entsteht erst mit der nächsten Bestzeit.
 - Frage: Soll der Grafikspeicher mit KTX2-Texturen gesenkt werden? Braucht eine neue Abhängigkeit, deshalb ohne dein Ja kein Task („Später“).
 
