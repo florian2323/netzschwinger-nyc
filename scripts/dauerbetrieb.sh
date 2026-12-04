@@ -51,7 +51,13 @@ while [ ! -e STOP ]; do
   out=$("$CLAUDE" -p "$(auftrag "$art")" --model "$m" --permission-mode auto --max-budget-usd "$BUDGET" --output-format json)
   code=$?
   nachher=$(git rev-parse --short HEAD)
-  read -r kosten schritte < <(printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(j.total_cost_usd??"", j.num_turns??"")}catch{console.log("? ?")}})')
+  read -r kosten schritte verweigert < <(printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(j.total_cost_usd??"", j.num_turns??"", (j.permission_denials??[]).length)}catch{console.log("? ? 0")}})')
+  # Ohne Mensch davor bleibt ein Lauf an einer Freigabe-Frage hängen und endet trotzdem mit 0: als Abbruch zählen
+  if [ "$code" -eq 0 ] && [ "${verweigert:-0}" -gt 0 ]; then
+    echo "  $verweigert Befehle nicht freigegeben:"
+    printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const d of JSON.parse(s).permission_denials)console.log("   ",d.tool_name,JSON.stringify(d.tool_input).slice(0,120))})'
+    code=77
+  fi
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$start" "$(date '+%F %T')" "$art" "$m" "$vorher" "$nachher" \
     "$(git rev-list --count "$vorher..$nachher")" "$code" "$kosten" "$schritte" >> "$LOG"
 
