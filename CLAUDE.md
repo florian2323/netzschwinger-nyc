@@ -7,7 +7,7 @@ Diese Datei enthält nur Arbeitsanweisungen. Details stehen in den Directives.
 - **Directives** (`directives/`): was zu tun ist und wie. Vor jeder Aufgabe nachsehen, ob eine passt; der Anlass steht oben in jeder Directive.
 - **Skripte** (`scripts/`): alles Deterministische. Wenn Code antworten kann, antwortet Code.
 - **Du**: entscheidest die Reihenfolge, rufst Skripte auf, meldest Unklares.
-- **Architektur**: Bei jeder Änderung an Aufbau, Datenfluss oder Steuerung (Läufe, Modelle, Hooks, Rechte) im selben Commit `docs/architektur.md` aktualisieren (`directives/architektur.md`).
+- **Architektur**: Bei jeder Änderung an Aufbau, Datenfluss oder Steuerung (Läufe, Modelle, Hooks, Rechte) im selben Commit `docs/architektur.md` aktualisieren (Regeln oben in der Datei).
 
 ## Grundregeln
 - Erst verstehen, dann ändern. Annahmen nennen.

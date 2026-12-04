@@ -1,4 +1,4 @@
-// docs/architektur.md muss jede Datei kennen, die Code, Skripte oder Steuerung ausmacht (directives/architektur.md)
+// docs/architektur.md muss jede Datei kennen, die Code, Skripte oder Steuerung ausmacht (Pflegeregeln oben in der Karte)
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, basename } from 'node:path';

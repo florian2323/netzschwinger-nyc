@@ -7,7 +7,7 @@ Gilt, wenn: ein Task aus `TASKS.md` erledigt wird.
 2. Akzeptanzkriterium lesen. Ist es nicht prüfbar: abbrechen (siehe unten).
 3. Umsetzen. Höchstens 1–2 Dateien plus zugehöriger Test.
 4. `npm run check` ausführen (Tests, Gebäudedaten, Browser). Rot: Ursache beheben, nicht den Test aufweichen. Den Screenshot (`dist/screenshot.png`) ansehen.
-5. Hat sich Aufbau, Datenfluss oder Steuerung geändert: `docs/architektur.md` nachziehen (`directives/architektur.md`).
+5. Hat sich Aufbau, Datenfluss oder Steuerung geändert: `docs/architektur.md` nachziehen (Regeln oben in der Datei).
 6. Task abhaken mit Datum und Commit, committen nach `directives/dokumentation.md`.
 
 ## Abbrechen statt raten
@@ -54,7 +54,7 @@ Abgeleitet aus Florians bisherigen Entscheidungen (in Klammern Beispiele, nicht 
 Prüft die Arbeit der Task-Läufe seit der letzten Kontrolle (Zeile „Letzte Kontrolle: <Commit>“ unter „Zur Ansicht“ in `TASKS.md`). Baut selbst nichts Neues.
 1. `npm run check` auf dem aktuellen Stand, Screenshot ansehen. Rot: Ursache beheben oder den schuldigen Commit mit `git revert` zurücknehmen.
 2. Jeden neuen Commit gegen die Grundsätze prüfen: Ruckelt etwas, nimmt es dem Spieler Kontrolle, wurde ein Test aufgeweicht, mehr als ein Task gemacht, etwas gebaut, das auf Florian wartet?
-3. Stimmt `TASKS.md` mit dem Code überein (abgehakt = wirklich erledigt, jede eigene Geschmackswahl unter „Zur Ansicht“ mit Grundsatz)? Stimmt `docs/architektur.md` noch (`directives/architektur.md`)?
+3. Stimmt `TASKS.md` mit dem Code überein (abgehakt = wirklich erledigt, jede eigene Geschmackswahl unter „Zur Ansicht“ mit Grundsatz)? Stimmen die Bilder in `docs/architektur.md` noch mit Imports und `package.json` überein?
 4. Kleines selbst richtigstellen; Größeres als ⛔ blockieren und unter „Zur Ansicht“ beschreiben. Wiederkehrende Fehler als Learning in die passende Directive.
 5. „Letzte Kontrolle“ auf den aktuellen Commit setzen, committen.
 6. Nur wenn `npm run check` jetzt grün ist: `git push` (bei großen Dateien siehe `directives/dokumentation.md`). Nie Force-Push. In 2 Sätzen melden, was geprüft und gepusht wurde.

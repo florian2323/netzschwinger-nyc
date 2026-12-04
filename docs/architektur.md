@@ -1,7 +1,10 @@
 # Architektur
 
-Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann.
-Pflege: `directives/architektur.md`. Stand: 2026-12-04, Commit 1190676.
+Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
+Stand: 2026-12-04, Commit 1190676.
+
+> **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
+> Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
 
 Die Bilder sind Mermaid. GitHub zeigt sie direkt an, VS Code in der Markdown-Vorschau (Erweiterung „Markdown Preview Mermaid Support“).
 
@@ -182,7 +185,7 @@ flowchart LR
   CM[CLAUDE.md<br/>Grundregeln, Grenzen] --> DIR[directives/<br/>je Aufgabentyp:<br/>wann, wie, Learnings]
   DIR --> TASKS[TASKS.md<br/>Backlog, Zur Ansicht,<br/>Letzte Kontrolle/Vorlage]
   DIR --> PROB[PROBLEME.md<br/>Blockiertes]
-  DIR --> ARCH[docs/architektur.md<br/>diese Karte]
+  CM --> ARCH[docs/architektur.md<br/>diese Karte]
   TASKS --> RUN((ein Lauf))
   RUN -->|schreibt zurück| TASKS & PROB & DIR
   RUN -->|Code + Tests| CODE[src/ scripts/ tests/]
@@ -196,7 +199,6 @@ flowchart LR
 | `problem-lauf.md` | etwas in `PROBLEME.md` landet |
 | `osm-kachel.md` | Gebäude aus OSM/NYC geholt werden |
 | `pilot.md` | ein neuer Aufgabentyp zum ersten Mal läuft |
-| `architektur.md` | sich Aufbau, Datenfluss oder Steuerung ändert |
 
 ---
 
@@ -255,7 +257,7 @@ flowchart LR
 
 Belegt durch `docs/tokens.md`: bisher nur Opus, Haiku in zwei Sitzungen (als `sucher`). Sonnet wird nicht genutzt.
 
-**Nicht im Repo belegt:** wie die Läufe im Dauerbetrieb gestartet werden (Zeitplan/Schleife lebt in der Claude-Code-Sitzung, nicht in einer Datei). Wer das ändern oder stoppen will, tut es dort, nicht im Repo.
+**Lücke (2026-12-04):** Die Läufe werden bisher von Hand in einer Claude-Code-Sitzung gestartet. Startbefehl, Takt und Modell stehen nirgends fest; das Modell hängt davon ab, was in der Sitzung gerade eingestellt ist. Es gibt keine Cloud-Routine.
 
 ---
 
