@@ -26,6 +26,7 @@ import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
 import { createGoals, createTracker } from './game/goals.js';
 import { createRace, loadBest, raceTime, ROUTES } from './game/race.js';
+import { createGhostRun, ghostPose } from './game/ghost.js';
 import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
 import { reel, releaseBoost, takeUp, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
@@ -237,6 +238,7 @@ showGoals();
 let routeId = 'midtown';
 let route = null; // createRace der laufenden oder letzten Strecke
 let racing = false;
+let ghostRun = null; // Geist der Bestzeit (Task 65): schreibt den Flug mit und haelt den Weg, gegen den man fliegt
 function showRace() {
   const best = route.best === null ? '–' : raceTime(route.best);
   // zwei kurze Zeilen: eine lange lief in schmalen Fenstern in die Tafel der Bots
@@ -261,6 +263,7 @@ function setRacing(on) {
   racing = on;
   if (racing) {
     route = createRace(ROUTES.find((r) => r.id === routeId), goals, START); // neu: Uhr auf 0, Bestzeit dieser Strecke
+    ghostRun = createGhostRun(routeId, route);
     release(false);
     player = { ...START };
     prevPlayer = null;
@@ -387,6 +390,20 @@ function drawOwnBody(shown) {
   camera.position.set(c.x, c.y, c.z);
 }
 
+// Geist der Bestzeit: dieselbe Figur wie die eigene Form, durchscheinend hellcyan, ohne Schatten und ohne Kollision
+const GHOST_HIDE_NEAR = 5; // m um die Kamera: der Geist verstellt nie den Blick (am Start steht er in einem selbst)
+const ghostBody = createFigure();
+const ghostMaterial = new THREE.MeshBasicMaterial({ color: 0x8ff6ff, transparent: true, opacity: 0.5, depthWrite: false });
+ghostBody.traverse((o) => { if (o.isMesh) { o.material = ghostMaterial; o.castShadow = false; } });
+ghostBody.visible = false;
+scene.add(ghostBody);
+// lag: s, um die das gezeichnete Bild dem letzten Physikschritt nachlaeuft (wie bei between)
+function drawGhost(lag) {
+  const pose = racing && !route.done ? ghostPose(ghostRun.ghost, Math.max(0, route.time - lag)) : null;
+  ghostBody.visible = pose !== null && camera.position.distanceTo(pose) > GHOST_HIDE_NEAR;
+  if (ghostBody.visible) poseFigure(ghostBody, pose, null);
+}
+
 function drawWeb() {
   web.visible = rope !== null;
   if (!rope) return;
@@ -445,7 +462,9 @@ function frame() {
       if (player.restarted) release(false);
       sound.thud(impactSpeed(prevPlayer, player));
       if (racing) {
-        if (route.step(player, PHYSICS_DT)) {
+        const targetChanged = route.step(player, PHYSICS_DT);
+        ghostRun.step(player);
+        if (targetChanged) {
           showMarks(goalMarks, route.target);
           if (route.done) sound.finish();
           else if (!player.restarted) sound.goal(); // step meldet auch das Zuruecksetzen beim Neustart
@@ -465,6 +484,7 @@ function frame() {
   updateOrtho(camera.position); // scharfe Luftbilder nur in der Naehe
   const pixelAngle = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / renderer.domElement.height;
   updateDetail(city, camera.position, FULL_DETAIL ? Infinity : detailDistance(pixelAngle));
+  drawGhost((1 - t) * PHYSICS_DT);
   drawWeb();
   if (racing) showRace(); // Uhr
   showWay(shown);

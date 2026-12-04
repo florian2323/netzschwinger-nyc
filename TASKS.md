@@ -51,6 +51,8 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 - **2026-12-04, Task 60 Ton:** gewählt **a „Rauschen“** (Wind als Rauschen, im Stand still, ab 45 m/s am lautesten, dabei dumpf bis hell; Schuss als kurzes Zisch, Festmachen als tiefes Tock; alles leise). Grundsatz 1: nichts Lautes, kein Knacken. Verworfen als Standard: **b „Pfeifen“** (schmales, pfeifendes Windband). Zum Anhören: `?ton=a` und `?ton=b`, Taste M stumm.
 - **2026-12-04, Task 61 Töne für Aufprall und Ziele:** Schlag = tiefer, kurzer Ton (ab 4 m/s auf die Wand zu bzw. 10 m/s Fall, lauter bis 30 m/s, höchstens einer je 0,3 s). Zielklang gewählt **a „Glocke“** (zwei weiche Töne, am Ziel des Rennens vier aufsteigende). Grundsatz 1: nichts Lautes oder Schrilles. Verworfen als Standard: **b „Spielautomat“** (eckige Tonfolgen). Zum Anhören: `?klang=a` und `?klang=b`.
 
+- **2026-12-04, Task 65 Geist:** die eigene Grundfigur durchscheinend hellcyan, ohne Schatten und Faden; näher als 5 m an der Kamera ausgeblendet (am Start steht er in einem selbst), nach seinem Zieleinlauf weg. Grundsatz 2 (verstellt nie den Blick) und 7 (kräftige Farbe, die kein Bot und kein Ziel hat). Verworfen ohne Bau: mit Anzugmuster (sähe wie ein Bot aus) und mit Leuchtspur (mehr als verlangt). Aus etwa 90 m ist er nur noch ein Punkt. Bilder: `docs/ansicht/65-a-weit.png`, `65-a-mittel.png`, `65-a-nah.png`.
+
 ### Modell-Probe
 
 Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives/task-lauf.md`, „Start“). Format: Datum, Läufe je Modell, erledigt, zurückgenommen/nachgebessert, Kosten.
@@ -71,6 +73,7 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 - Task 60: Ton mit Lautsprecher anhören (`?ton=a` und `?ton=b`): Lautstärke von Wind, Zisch und Tock passend? Taste M.
 - README, Steuerung: Taste M (Ton aus/an) fehlt (Text unter deinem Namen).
 - Task 61: Schlag und Zielklänge anhören (`?klang=a` und `?klang=b`): Kommt der Schlag am Polster zur richtigen Zeit (er klingt beim Eintritt, bis 6 m vor der Wand)?
+- Task 65: eine Strecke zweimal fliegen und gegen den Geist antreten: Hilft er, und sieht man ihn weit genug? Bestzeiten von vorher haben noch keinen Geist, er entsteht erst mit der nächsten Bestzeit.
 - Frage: Soll der Grafikspeicher mit KTX2-Texturen gesenkt werden? Braucht eine neue Abhängigkeit, deshalb ohne dein Ja kein Task („Später“).
 
 ## Woche 1: Stadt sichtbar
@@ -254,7 +257,7 @@ Florian (2026-12-02): „mach noch ein paar tasks“. Geschnitten aus „Später
   - Fertig, wenn: Test für die Abbildung Tempo → Lautstärke/Tonhöhe (stetig, bei 0 still, nach oben begrenzt) und für Stumm; Browserprüfung ohne Konsolenfehler; Bildrate an den drei Messstellen (`scripts/perf.mjs`) nicht schlechter.
 - [x] **61. 🎨 Ton: Aufprall und Ziele:** (2026-12-04; `src/ui/sound.js`, Polster meldet sein Aufprall-Tempo `cushionHit` in `src/player/movement.js`, Tests `tests/sound.test.js`; im Browser lösten Fall aufs Rockefeller-Ziel je einen Schlag und Zielklang aus, ohne Konsolenfehler; der Zieleinlauf-Klang ist nur im Unit-Test geprüft; Neustart auf der Straße bleibt still; **noch von niemandem gehört**) Dumpfer Schlag beim Polster und bei harter Landung (lauter nach Aufprall-Tempo), heller Klang beim Erreichen eines Ziels, eigener Klang am Ende eines Zeitrennens. Gleiche Technik wie 60, hängt daran.
   - Fertig, wenn: Test: Ereignisse lösen genau einen Klang aus (kein Dauerfeuer, wenn man an einer Wand entlangschrammt: höchstens einer je 0,3 s); Browserprüfung grün.
-- [ ] **65. 🎨 Geist der Bestzeit:** (Taskliste 2026-12-04, aus „Spielziel“; Grundsatz 2 und 5; hängt an 58) Beim Zeitrennen wird der Flugweg mitgeschrieben (Lage etwa 10-mal je Sekunde); bei neuer Bestzeit wird er gespeichert und beim nächsten Versuch als durchscheinende Figur ohne Kollision nachgeflogen.
+- [x] **65. 🎨 Geist der Bestzeit:** (2026-12-04; `src/game/ghost.js`, Figur in `src/main.js`, Test `tests/ghost.test.js`; höchstens 10 Minuten Weg, sonst kein Geist; im Browser mit versetzter Figur ein Rennen „Midtown kurz“ ins Ziel: Weg gespeichert; `scripts/perf.mjs`: Zeichenaufrufe und Dreiecke gleich (misst ohne Geist; sichtbar kommt eine Figur dazu, wie ein Bot, nicht gemessen); kein Mensch ist gegen ihn geflogen; Bilder `docs/ansicht/65-a-weit.png`, `-mittel.png`, `-nah.png`) (Taskliste 2026-12-04, aus „Spielziel“; Grundsatz 2 und 5; hängt an 58) Beim Zeitrennen wird der Flugweg mitgeschrieben (Lage etwa 10-mal je Sekunde); bei neuer Bestzeit wird er gespeichert und beim nächsten Versuch als durchscheinende Figur ohne Kollision nachgeflogen.
   - Fertig, wenn: Test: nur eine bessere Zeit ersetzt den Weg, Abspielen trifft die aufgezeichneten Lagen, kaputte oder zu große Daten ergeben „kein Geist“; Screenshot; Bildrate (`scripts/perf.mjs`) nicht schlechter; `npm run check` grün.
 
 ## Version 2
