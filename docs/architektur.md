@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-04, Commit 1190676.
+Stand: 2026-12-04, nach Commit bc34b04.
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -208,7 +208,8 @@ Dauerbetrieb, Stufe 4 (`directives/task-lauf.md`). Jeder Lauf entscheidet zuerst
 
 ```mermaid
 flowchart TD
-  S([Lauf startet]) --> A{nach 18 Uhr und<br/>Letzte Vorlage ≠ heute?}
+  SH[[scripts/dauerbetrieb.sh<br/>Schleife bis Datei STOP]] --> S
+  S([Lauf startet<br/>claude -p, Modell je Art]) --> A{nach 18 Uhr und<br/>Letzte Vorlage ≠ heute?}
   A -->|ja| V[Vorlage für Florian<br/>Geschmacksentscheidungen melden,<br/>nichts bauen]
   A -->|nein| B{≥ 5 Commits seit<br/>Letzte Kontrolle?}
   B -->|ja| K[Kontroll-Lauf<br/>check, Commits gegen Grundsätze,<br/>TASKS stimmt? → push]
@@ -225,8 +226,11 @@ flowchart TD
   L1 -->|Geschmacksfrage| GE[selbst wählen nach Grundsätzen,<br/>Varianten per ?schalter,<br/>unter „Zur Ansicht“]
 
   K -->|grün| PUSH[git push → GitHub Pages<br/>veröffentlicht automatisch]
-  V & K & T & L4 & PR --> E([Lauf endet])
+  V & K & T & L4 & PR --> E([Lauf endet<br/>Zeile in docs/laeufe.tsv])
+  E --> SH
 ```
+
+Die Fragen „Vorlage?“ und „Kontrolle?“ beantwortet das Skript (feste Regeln, Code antwortet), danach wählt es das Modell. „Taskliste oder Task?“ entscheidet der Lauf selbst. Das Skript hält auch selbst an: nach 3 Task-Läufen ohne Commit oder 3 abgebrochenen Läufen.
 
 **Aufhören** (alle Läufe beenden, Florian Bescheid geben): Version 1 erreicht, oder 3 Task-Läufe ohne Ergebnis, oder `npm run check` zweimal hintereinander rot im Kontroll-Lauf.
 
@@ -250,14 +254,17 @@ flowchart LR
 
 | Wer | Modell | Wofür | Festgelegt in |
 |---|---|---|---|
-| Hauptsitzung (alle Läufe) | Opus (`claude-opus-5-5`) | alles: Tasks, Kontrolle, Entscheidungen | Wahl beim Start der Sitzung; keine Regel im Repo |
+| Task-Lauf, Taskliste pflegen | Sonnet (Probe seit 2026-12-04, vorher Opus) | ein Task oder neue Tasks schneiden | `MODELL_TASK` in `scripts/dauerbetrieb.sh` |
+| Kontroll-Lauf, Vorlage | Opus | prüfen, pushen, Florian berichten, Modell-Probe auswerten | `MODELL_STEUER` in `scripts/dauerbetrieb.sh` |
+| Sitzung mit Florian | was in der Sitzung eingestellt ist | Gespräche, Umbauten wie diese Karte | keine Regel |
 | `sucher` | Haiku (`claude-haiku-5-5`) | Code und Daten durchsuchen, nichts ändern | `.claude/agents/sucher.md` |
 | Skripte | kein Modell | alles Deterministische | `scripts/` |
 | Pilot-Regel | erst groß, dann Skript, kleines Modell nur für Lücken | neue Aufgabentypen | `directives/pilot.md` |
 
 Belegt durch `docs/tokens.md`: bisher nur Opus, Haiku in zwei Sitzungen (als `sucher`). Sonnet wird nicht genutzt.
 
-**Lücke (2026-12-04):** Die Läufe werden bisher von Hand in einer Claude-Code-Sitzung gestartet. Startbefehl, Takt und Modell stehen nirgends fest; das Modell hängt davon ab, was in der Sitzung gerade eingestellt ist. Es gibt keine Cloud-Routine.
+**Start:** `scripts/dauerbetrieb.sh` auf Florians Rechner, `claude -p --permission-mode auto`, höchstens `BUDGET_USD` (5 $) je Lauf, jeder Lauf als Zeile in `docs/laeufe.tsv` (Art, Modell, Commits, Kosten). Bis 2026-12-04 von Hand gestartet, ohne festes Modell (die Lücke, die diese Karte gezeigt hat). Keine Cloud-Routine.
+**Modell-Probe:** Nach 10 Sonnet-Task-Läufen vergleicht der Kontroll-Lauf mit Opus (erledigt, zurückgenommen, Kosten); Florian entscheidet (`directives/task-lauf.md`, „Start“).
 
 ---
 
@@ -272,5 +279,8 @@ Belegt durch `docs/tokens.md`: bisher nur Opus, Haiku in zwei Sitzungen (als `su
 | ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
 | eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
 | das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c` |
-| Läufe anhalten | in der laufenden Claude-Code-Sitzung (Zeitplan löschen) |
+| Läufe starten | `scripts/dauerbetrieb.sh` (vorher `--probe`: was käme als Nächstes) |
+| Läufe anhalten | `touch STOP` im Projektordner (hält nach dem laufenden Lauf) |
+| Modell oder Budget je Lauf | `MODELL_TASK`, `MODELL_STEUER`, `BUDGET_USD` in `scripts/dauerbetrieb.sh` oder beim Start setzen |
+| sehen, was die Läufe gemacht und gekostet haben | `docs/laeufe.tsv` |
 | was veröffentlicht wird | jeder Push auf `main` geht live (`.github/workflows/pages.yml`) |

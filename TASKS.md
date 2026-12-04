@@ -42,6 +42,12 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 - **2026-12-02, Task 39 Hinter-Sicht:** Kamera 5 m hinter und 2,2 m über der Figur, Taste V; Hinweiszeile ergänzt („V eigene Figur sehen“). Grundsatz 2. Bild: `docs/ansicht/39-hinter-sicht.png`.
 
+### Modell-Probe
+
+Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives/task-lauf.md`, „Start“). Format: Datum, Läufe je Modell, erledigt, zurückgenommen/nachgebessert, Kosten.
+
+- noch keine Läufe
+
 ### Wartet auf Florian
 
 - nichts (2026-12-02: Florian hat 21, 22 und 26 freigegeben). Ab jetzt veröffentlicht jeder Push auf `main` das Spiel.

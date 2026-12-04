@@ -14,13 +14,14 @@ function files(dir, ext) {
 const all = [
   ...files('src', '.js'),
   ...files('scripts', '.mjs'),
+  ...files('scripts', '.sh'),
   ...files('directives', '.md'),
   ...files('.claude/agents', '.md'),
 ];
 
 describe('Architektur-Karte', () => {
   it.each(all)('%s steht in docs/architektur.md', (file) => {
-    const name = basename(file).replace(/\.(js|mjs|md)$/, '');
+    const name = basename(file).replace(/\.(js|mjs|md|sh)$/, '');
     expect(map.includes(name), `${file} fehlt in docs/architektur.md`).toBe(true);
   });
 });

@@ -29,8 +29,13 @@ Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage:
 ### Zielpunkt: Version 1
 Version 1 ist erreicht, wenn alle Tasks in den Abschnitten „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ (in dieser Reihenfolge; Avatar ist Erweiterung, kein Kern) erledigt sind oder nur noch auf Florian warten (Veröffentlichen, Freigaben, Spieltests), `npm run check` grün ist und alles gepusht ist. Die Taskliste-Pflege schneidet nur Tasks, die diesem Ziel dienen; neue Ideen kommen nach „Später“, nicht in die Abschnitte von Version 1.
 
+### Start
+Florian startet `scripts/dauerbetrieb.sh` im Projektordner (Rechner wach, Node und Chrome da). Das Skript prüft Regel 1 und 2 selbst, wählt das Modell (Task-Läufe `MODELL_TASK`, Vorlage und Kontrolle `MODELL_STEUER`, Standardwerte im Skript), startet `claude -p` mit `--permission-mode auto` und höchstens `BUDGET_USD` je Lauf und schreibt jeden Lauf nach `docs/laeufe.tsv`. Was als Nächstes käme: `scripts/dauerbetrieb.sh --probe`. Anhalten: Datei `STOP` anlegen, das Skript hört nach dem laufenden Lauf auf.
+
+**Modell-Probe (seit 2026-12-04, Florian: „erst messen“):** Task-Läufe mit Sonnet, Steuerung mit Opus. Jeder Kontroll-Lauf bewertet die Task-Läufe seit der letzten Kontrolle je Modell (erledigt, zurückgenommen, nachgebessert, Kosten aus `docs/laeufe.tsv`) und hängt eine Zeile unter „Modell-Probe“ in `TASKS.md` an. Nach 10 Sonnet-Task-Läufen: Vergleich mit den bisherigen Opus-Läufen unter „Zur Ansicht“, Florian entscheidet.
+
 ### Aufhören
-Alle Läufe beenden (die Zeitpläne löschen) und Florian Bescheid geben, wenn:
+Datei `STOP` mit dem Grund anlegen (beendet `scripts/dauerbetrieb.sh`) und Florian Bescheid geben, wenn:
 - Version 1 erreicht ist, oder
 - drei Task-Läufe hintereinander nichts erledigt haben, oder
 - `npm run check` in zwei Kontroll-Läufen hintereinander rot bleibt.
@@ -56,7 +61,7 @@ Prüft die Arbeit der Task-Läufe seit der letzten Kontrolle (Zeile „Letzte Ko
 2. Jeden neuen Commit gegen die Grundsätze prüfen: Ruckelt etwas, nimmt es dem Spieler Kontrolle, wurde ein Test aufgeweicht, mehr als ein Task gemacht, etwas gebaut, das auf Florian wartet?
 3. Stimmt `TASKS.md` mit dem Code überein (abgehakt = wirklich erledigt, jede eigene Geschmackswahl unter „Zur Ansicht“ mit Grundsatz)? Stimmen die Bilder in `docs/architektur.md` noch mit Imports und `package.json` überein?
 4. Kleines selbst richtigstellen; Größeres als ⛔ blockieren und unter „Zur Ansicht“ beschreiben. Wiederkehrende Fehler als Learning in die passende Directive.
-5. „Letzte Kontrolle“ auf den aktuellen Commit setzen, committen.
+5. Modell-Probe auswerten (siehe „Start“). „Letzte Kontrolle“ auf den aktuellen Commit setzen, mit `docs/laeufe.tsv` committen.
 6. Nur wenn `npm run check` jetzt grün ist: `git push` (bei großen Dateien siehe `directives/dokumentation.md`). Nie Force-Push. In 2 Sätzen melden, was geprüft und gepusht wurde.
 
 ### Taskliste pflegen (wenn weniger als 5 machbare Tasks)
