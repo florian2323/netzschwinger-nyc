@@ -21,11 +21,13 @@ Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“).
 4. Sonst **Task-Lauf**: ein Task, lokal committen. Gepusht wird nur vom Kontroll-Lauf, nach grüner Prüfung. Veröffentlichen weiterhin nur nach Rückfrage.
 
 ### Geschmacksfragen ohne Florian
-Nicht warten: selbst wählen nach den Grundsätzen unten und nur die gewählte Variante bauen. Keine URL-Schalter für die anderen (Florian, 2026-12-04: „keine tausend Geschmack-Schalter“); andere Varianten nur vorübergehend zum Vergleichen, dann wieder raus.
+Nicht warten: selbst wählen nach den Grundsätzen unten. Wie Florian prüft, hängt von der Art ab (Florian, 2026-12-04):
+- **Gameplay** (Steuerung, Physik, Tempo, Regeln, alles, was man erst beim Spielen merkt): gewählte Variante als Standard, die anderen per URL-Schalter (`?name=a|b|c`) behalten, damit Florian sie anspielen kann.
+- **Grafik** (Aussehen, Farben, Modelle, Licht): nur die gewählte Variante bauen, keine Schalter; andere Varianten nur vorübergehend zum Vergleichen, dann wieder raus. Florian prüft an Screenshots.
 
 **Screenshots bei Grafik:** je Variante, die Florian sehen soll (in der Regel nur die gewählte), genau drei, alle auf dieselbe Stelle gerichtet: `weit` (von weit oben, Überblick), `mittel`, `nah` (dicht am Gebäude oder an der Stelle, um die es geht). Ablage `docs/ansicht/<task>-<variante>-weit.png`, `-mittel.png`, `-nah.png`. Aufnehmen mit `node scripts/browser-check.mjs <pfad> --eval "window.netzschwinger.place(x, y, z); window.netzschwinger.look(lx, ly, lz)"`.
 
-Gesondert dokumentieren unter „Geschmacksentscheidungen“ in `TASKS.md`: Datum, was, gewählte Variante, ausschlaggebender Grundsatz, verworfene Varianten in einem Satz, Screenshot-Pfade. Ein 🎨-Task gilt dann als erledigt; will Florian etwas anders, wird das ein neuer Task.
+Jede Entscheidung bleibt in der Liste „Geschmacksentscheidungen“ in `TASKS.md` (Florian achtet darauf besonders): Datum, was, gewählte Variante, ausschlaggebender Grundsatz, verworfene Varianten in einem Satz, dazu der Schalter (Gameplay) oder die Screenshot-Pfade (Grafik). Ein 🎨-Task gilt dann als erledigt; will Florian etwas anders, wird das ein neuer Task.
 
 ### Vorlage für Florian (täglich ab 18 Uhr)
 Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage: <Datum>“) als kurze Liste melden: was, warum, Screenshot-Pfade (weit, mittel, nah). Dazu, was sonst auf Florian wartet. Nichts bauen. Was Florian umstellt, wird zum Task; wiederholt sich ein Widerspruch zu einem Grundsatz, den Grundsatz nachschärfen (Florian fragen).
