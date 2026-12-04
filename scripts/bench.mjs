@@ -17,13 +17,14 @@ const { createGoals } = await load('/src/game/goals.js');
 const { createRace, ROUTES } = await load('/src/game/race.js');
 const { createBot } = await load('/src/game/bot.js');
 const { PHYSICS_DT } = await load('/src/player/movement.js');
-const { findAnchor, autoPole, MAX_WEB_DISTANCE } = await load('/src/player/web.js');
+const { findAnchor, autoPole, prepareAnchors, MAX_WEB_DISTANCE } = await load('/src/player/web.js');
 const { SWING_PUSH, RELEASE_BOOST } = await load('/src/physics/rope.js');
 const { play, EYE } = await load('/tests/fixtures/route-play.js');
 
 const near = createGrid(buildings);
 const start = startPoint();
 const poles = [...polePositions(buildings, near), ...towerPoles];
+prepareAnchors(buildings, poles); // wie src/main.js beim Start
 const goals = createGoals(buildings, start);
 const stops = ROUTES[0].stops.map((name) => goals.find((g) => g.name === name));
 

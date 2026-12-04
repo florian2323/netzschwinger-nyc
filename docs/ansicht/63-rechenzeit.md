@@ -43,6 +43,19 @@ Bilder ueber 8 ms: 17
 - Bild 2508: Physik 0,03, Anker 10,10, Bots 0,10
 - Bild 4104: Physik 0,16, Anker 6,49, Bots 3,78
 
-## Rest
+## Task 66 (2026-12-04): restliche Ausreißer
 
-Behoben ist die Hauptursache (Wandsuche über die ganze Stadt). Die verbliebenen Bilder über 8 ms stehen als Task 66 in `TASKS.md`; ihre Ursache ist noch nicht belegt.
+Ursachen, einzeln gemessen:
+- Bild 312 (80–180 ms) ist der erste Schuss. Dabei wurde der Kachel-Index über alle Quader erst gebaut (112 ms von Bild 312): vom ESB-Dach aus kommt vorher kein Mast in Frage. Jetzt baut `prepareAnchors` ihn beim Start. Im Browser (Chrome ohne Fenster) braucht der erste Schuss ohne den Aufruf 148 ms, mit ihm 6 ms.
+- Bild 648 (20–55 ms): Suche des angepeilten Masts über alle 52 000 Masten. Masten jetzt auch in Kacheln.
+
+Nachher, 3 Läufe:
+
+| Teil | Median ms | 99 % ms | Maximum ms |
+|---|---:|---:|---:|
+| Physik | 0,01–0,02 | 0,19–0,26 | 5,5–32,1 |
+| Anker-Wahl | 0,00 | 0,44–0,48 | 2,9–10,1 |
+| Bots | 0,08–0,09 | 1,14–1,32 | 12,7–51,8 |
+| zusammen | 0,10–0,11 | 1,63–1,84 | 12,7–51,8 |
+
+In 6 weiteren Läufen mit CPU-Zeit je Bild lag das Maximum bei 12,8–50,1 ms. Die Bilder über 16 ms liegen bis auf Bild 648 (16–17 ms) jedes Mal woanders. Die längsten (24 und 50 ms) hatten nur 0,2 und 0,6 ms CPU-Zeit: Der Prozess kam nicht dran (Last des Rechners 4,5–5,4). Bei anderen lag die CPU-Zeit über der Uhrzeit, es liefen also Nebenthreads mit (vermutlich Speicherbereinigung oder Übersetzer, nicht belegt). Beides hängt an Rechner und Laufzeit, nicht an einer bestimmten Stelle im Spielcode. Ob es im Browser auftritt, ist für Bots und Physik nicht gemessen.

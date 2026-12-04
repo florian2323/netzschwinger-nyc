@@ -19,7 +19,7 @@ import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
 import { loadAvatar } from './game/avatar.js';
 import { update, jump, PHYSICS_DT } from './player/movement.js';
-import { findAnchor, autoPole, pivot, MAX_WEB_DISTANCE } from './player/web.js';
+import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
 import { createGoals, createTracker } from './game/goals.js';
@@ -184,6 +184,7 @@ function addPolesAndLamps() {
   if (polesAdded) return;
   polesAdded = true;
   poles.push(...polePositions(buildings, near), ...towerPoles); // dazu die Masten der Brooklyn-Tuerme (tower-shape.js)
+  prepareAnchors(buildings, poles); // Suchindex jetzt, nicht erst beim ersten Schuss
   scene.add(createPoles(poles)); // Masten an den Fassaden
   scene.add(createLamps(buildings, GROUND)); // Strassenlampen
   renderer.shadowMap.needsUpdate = true;

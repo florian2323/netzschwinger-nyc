@@ -125,4 +125,20 @@ describe('grosse Listen (in Kacheln sortiert, Task 63)', () => {
     }
     expect(hits).toBeGreaterThan(50);
   });
+
+  it('findet in grossen Mast-Listen dieselben Masten wie in kleinen', () => {
+    let a = 7;
+    const rnd = () => (a = (a * 48271) % 2147483647) / 2147483647;
+    const many = Array.from({ length: 12000 }, () => ({ x: rnd() * 3000 - 1500, y: 20 + rnd() * 100, z: rnd() * 3000 - 1500 }));
+    const near = (eye) => many.filter((p) => Math.hypot(p.x - eye.x, p.z - eye.z) <= 300); // klein, ohne Kacheln
+    let hits = 0;
+    for (let i = 0; i < 100; i++) {
+      const eye = { x: rnd() * 2000 - 1000, y: 30, z: rnd() * 2000 - 1000 };
+      const dir = norm(rnd() - 0.5, rnd() * 0.5, rnd() - 0.5);
+      const expected = autoPole(eye, dir, [], near(eye));
+      expect(autoPole(eye, dir, [], many)?.target).toBe(expected?.target);
+      if (expected) hits++;
+    }
+    expect(hits).toBeGreaterThan(50);
+  });
 });

@@ -29,7 +29,7 @@ const AUTO_CHECKS = 5; // so viele beste Kandidaten werden auf Verdeckung geprue
 export function autoPole(origin, dir, buildings, poles, maxDistance = MAX_WEB_DISTANCE) {
   const minCos = Math.cos(AUTO_CONE);
   const found = [];
-  for (const p of poles) {
+  for (const list of polesNear(poles, origin, Math.min(maxDistance, AUTO_MAX_DISTANCE))) for (const p of list) {
     const dx = p.x - origin.x, dy = p.y - origin.y, dz = p.z - origin.z;
     if (dy < AUTO_MIN_RISE) continue;
     const d = Math.hypot(dx, dy, dz);
@@ -58,30 +58,67 @@ export function pivot(hit) {
   return { x: hit.x + hit.normal.x * WALL_OFFSET, y: hit.y, z: hit.z + hit.normal.z * WALL_OFFSET };
 }
 
-// Die ganze Stadt (140 000 Quader) je Strahl durchzugehen kostete bis ueber 100 ms je Anker-Suche (Task 63). Grosse
-// Listen werden darum einmal in Kacheln sortiert (jeder Quader in genau einer, die Kachel kennt ihren Umriss).
+// Die ganze Stadt (140 000 Quader, 52 000 Masten) je Strahl durchzugehen kostete bis ueber 100 ms je Anker-Suche
+// (Task 63). Grosse Listen werden darum einmal in Kacheln sortiert (jeder Eintrag in genau einer).
 const TILE = 100; // m
-const INDEX_FROM = 10000; // Quader; kleinere Listen (Umkreis der Bots, Tests) lohnen das Sortieren nicht
-const indexes = new WeakMap();
+const INDEX_FROM = 10000; // Eintraege; kleinere Listen (Umkreis der Bots, Tests) lohnen das Sortieren nicht
+const indexes = new WeakMap(); // Liste -> { count, tiles }
 
-function tilesOf(buildings) {
-  if (buildings.length < INDEX_FROM) return null;
-  let index = indexes.get(buildings);
-  if (index?.count === buildings.length) return index.tiles;
-  const tiles = new Map();
-  for (const b of buildings) {
-    const key = `${Math.floor(b.x / TILE)},${Math.floor(b.z / TILE)}`;
-    let tile = tiles.get(key);
-    if (!tile) tiles.set(key, (tile = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, list: [] }));
-    tile.x0 = Math.min(tile.x0, b.x - b.width / 2);
-    tile.x1 = Math.max(tile.x1, b.x + b.width / 2);
-    tile.z0 = Math.min(tile.z0, b.z - b.depth / 2);
-    tile.z1 = Math.max(tile.z1, b.z + b.depth / 2);
-    tile.list.push(b);
-  }
-  index = { count: buildings.length, tiles: [...tiles.values()] };
-  indexes.set(buildings, index);
+function indexOf(list, build) {
+  if (list.length < INDEX_FROM) return null;
+  let index = indexes.get(list);
+  if (index?.count !== list.length) indexes.set(list, (index = { count: list.length, tiles: build(list) }));
   return index.tiles;
+}
+
+function byTile(list) {
+  const tiles = new Map();
+  for (const item of list) {
+    const key = `${Math.floor(item.x / TILE)},${Math.floor(item.z / TILE)}`;
+    if (!tiles.has(key)) tiles.set(key, []);
+    tiles.get(key).push(item);
+  }
+  return tiles;
+}
+
+// Quader-Masse als Zahlenfeld [x0, x1, y0, y1, z0, z1, ...]: Die Gebaeude-Objekte haben verschiedene Formen, ueber sie zu
+// laufen warf beim ersten weiten Strahl den uebersetzten Code weg (bis 100 ms in einem Bild, Task 66).
+function boxesOf(list) {
+  const boxes = new Float64Array(list.length * 6);
+  list.forEach((b, i) => boxes.set([b.x - b.width / 2, b.x + b.width / 2, b.base ?? 0, top(b), b.z - b.depth / 2, b.z + b.depth / 2], i * 6));
+  return boxes;
+}
+
+// Je Kachel die Masse und ihr Umriss (Quader ragen ueber den Kachelrand)
+const buildingTiles = (buildings) => [...byTile(buildings).values()].map((list) => {
+  const tile = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, boxes: boxesOf(list) };
+  for (let i = 0; i < tile.boxes.length; i += 6) {
+    tile.x0 = Math.min(tile.x0, tile.boxes[i]);
+    tile.x1 = Math.max(tile.x1, tile.boxes[i + 1]);
+    tile.z0 = Math.min(tile.z0, tile.boxes[i + 4]);
+    tile.z1 = Math.max(tile.z1, tile.boxes[i + 5]);
+  }
+  return tile;
+});
+
+// Mast-Listen, die alle Masten im Umkreis radius (waagerecht) enthalten (eher zu viele als zu wenige)
+function polesNear(poles, origin, radius) {
+  const tiles = indexOf(poles, byTile);
+  if (!tiles) return [poles];
+  const found = [];
+  for (let i = Math.floor((origin.x - radius) / TILE); i <= Math.floor((origin.x + radius) / TILE); i++) {
+    for (let k = Math.floor((origin.z - radius) / TILE); k <= Math.floor((origin.z + radius) / TILE); k++) {
+      const list = tiles.get(`${i},${k}`);
+      if (list) found.push(list);
+    }
+  }
+  return found;
+}
+
+// Beide Indizes vorab bauen (rund 130 ms): sonst entstehen sie erst beim ersten Schuss, und der ruckelt (Task 66)
+export function prepareAnchors(buildings, poles) {
+  indexOf(buildings, buildingTiles);
+  indexOf(poles, byTile);
 }
 
 function firstHit(origin, dir, buildings, maxDistance) {
@@ -89,16 +126,16 @@ function firstHit(origin, dir, buildings, maxDistance) {
   // Grob aussortieren: nur Quader, deren Grundflaeche das Rechteck um die Strecke beruehrt (spart die meisten Strahltests)
   const ex = origin.x + dir.x * maxDistance, ez = origin.z + dir.z * maxDistance;
   const x0 = Math.min(origin.x, ex), x1 = Math.max(origin.x, ex), z0 = Math.min(origin.z, ez), z1 = Math.max(origin.z, ez);
-  const test = (list) => {
-    for (const b of list) {
-      if (b.x + b.width / 2 < x0 || b.x - b.width / 2 > x1 || b.z + b.depth / 2 < z0 || b.z - b.depth / 2 > z1) continue;
-      const hit = rayBox(origin, dir, b);
+  const test = (boxes) => {
+    for (let i = 0; i < boxes.length; i += 6) {
+      if (boxes[i + 1] < x0 || boxes[i] > x1 || boxes[i + 5] < z0 || boxes[i + 4] > z1) continue;
+      const hit = rayBox(origin, dir, boxes, i);
       if (hit !== null && hit.t <= maxDistance && (best === null || hit.t < best.t)) best = hit;
     }
   };
-  const tiles = tilesOf(buildings);
-  if (!tiles) test(buildings);
-  else for (const t of tiles) if (!(t.x1 < x0 || t.x0 > x1 || t.z1 < z0 || t.z0 > z1)) test(t.list);
+  const tiles = indexOf(buildings, buildingTiles);
+  if (!tiles) test(boxesOf(buildings));
+  else for (const t of tiles) if (!(t.x1 < x0 || t.x0 > x1 || t.z1 < z0 || t.z0 > z1)) test(t.boxes);
   if (best === null) return null;
   const t = best.t;
   return { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t, distance: t, normal: best.normal, pole: false };
@@ -108,9 +145,9 @@ function firstHit(origin, dir, buildings, maxDistance) {
 function aimedPole(origin, dir, buildings, maxDistance, poles) {
   let best = null;
   let bestAngle = POLE_SNAP;
-  for (const p of poles) {
+  for (const list of polesNear(poles, origin, maxDistance)) for (const p of list) {
     const dx = p.x - origin.x, dy = p.y - origin.y, dz = p.z - origin.z;
-    // erst billig aussortieren (52 000 Masten)
+    // erst billig aussortieren
     if (Math.abs(dx) > maxDistance || Math.abs(dz) > maxDistance || dx * dir.x + dy * dir.y + dz * dir.z <= 0) continue;
     const d = Math.hypot(dx, dy, dz);
     if (d === 0 || d > maxDistance) continue;
@@ -126,7 +163,7 @@ function aimedPole(origin, dir, buildings, maxDistance, poles) {
 }
 
 // Eintritt in den Quader (Slab-Verfahren): { t, normal } oder null bei Fehlschuss oder Start im Quader.
-function rayBox(o, d, b) {
+function rayBox(o, d, boxes, i) {
   // Ohne Hilfsobjekte je Quader: bei 13 000 Gebaeuden je Strahl zaehlt jede Zuteilung
   let near = -Infinity;
   let far = Infinity;
@@ -134,8 +171,8 @@ function rayBox(o, d, b) {
   for (let k = 0; k < 3; k++) {
     const ok = k === 0 ? o.x : k === 1 ? o.y : o.z;
     const dk = k === 0 ? d.x : k === 1 ? d.y : d.z;
-    const lo = k === 0 ? b.x - b.width / 2 : k === 1 ? (b.base ?? 0) : b.z - b.depth / 2;
-    const hi = k === 0 ? b.x + b.width / 2 : k === 1 ? top(b) : b.z + b.depth / 2;
+    const lo = boxes[i + 2 * k];
+    const hi = boxes[i + 2 * k + 1];
     if (dk === 0) {
       if (ok < lo || ok > hi) return null;
       continue;
