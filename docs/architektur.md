@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-04, mit Task 60 (Ton: Seil und Wind).
+Stand: 2026-12-04, mit Task 61 (Ton: Aufprall und Ziele).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -122,7 +122,7 @@ flowchart TD
     menu[menu.js<br/>Startmenü, Streckenwahl]
     editor[editor.js<br/>Avatar-Editor]
     wayfinder[wayfinder.js<br/>Pfeil zum nächsten Ziel]
-    sound[sound.js<br/>Ton: Seil und Wind]
+    sound[sound.js<br/>Ton: Seil, Wind, Aufprall, Ziele]
   end
 
   main --> city & buildings & grid & deco & figure & marks
@@ -286,7 +286,7 @@ Belegt durch `docs/tokens.md`: bis 2026-12-04 nur Opus, Haiku in zwei Sitzungen 
 | ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
 | eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
 | das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c` |
-| den Ton | Konstanten und `WIND_STYLES` in `src/ui/sound.js`; zum Ausprobieren `?ton=a|b`, im Spiel Taste M |
+| den Ton | Konstanten und `WIND_STYLES` in `src/ui/sound.js`; zum Ausprobieren `?ton=a|b` (Wind), `?klang=a|b` (Zielklänge), im Spiel Taste M |
 | Läufe starten | einmalig `scripts/dauerbetrieb-einrichten.sh` (Dienst); `scripts/dauerbetrieb.sh --probe` zeigt, was als Nächstes käme |
 | Läufe anhalten | `touch STOP` im Projektordner (hält nach dem laufenden Lauf, auch nach Neustart) |
 | wieder anwerfen | `rm STOP && launchctl kickstart gui/$(id -u)/de.netzschwinger.dauerbetrieb` |

@@ -16,7 +16,7 @@ import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { createMenu, menuWanted, FREE } from './ui/menu.js';
 import { createWayfinder, edgePointer, pointerText } from './ui/wayfinder.js';
-import { createSound } from './ui/sound.js';
+import { createSound, impactSpeed } from './ui/sound.js';
 import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
 import { loadAvatar } from './game/avatar.js';
@@ -86,8 +86,8 @@ window.addEventListener('keydown', (e) => {
   watched = watched + 1 < ghosts.length ? watched + 1 : -1;
   watching = watched >= 0;
 });
-// Ton (Task 60): startet mit dem ersten Klick (Browser-Regel), M schaltet stumm, ?ton=b: pfeifender Wind
-const sound = createSound({ style: params.get('ton') ?? 'a' });
+// Ton (Task 60, 61): startet mit dem ersten Klick (Browser-Regel), M schaltet stumm, ?ton=b: pfeifender Wind, ?klang=b: andere Zielklaenge
+const sound = createSound({ style: params.get('ton') ?? 'a', chime: params.get('klang') ?? 'a' });
 window.addEventListener('pointerdown', () => sound.unlock(), true);
 window.addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey) sound.toggleMute(); });
 document.addEventListener('visibilitychange', () => sound.hide(document.hidden));
@@ -443,9 +443,14 @@ function frame() {
       if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
+      sound.thud(impactSpeed(prevPlayer, player));
       if (racing) {
-        if (route.step(player, PHYSICS_DT)) showMarks(goalMarks, route.target);
-      } else for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); }
+        if (route.step(player, PHYSICS_DT)) {
+          showMarks(goalMarks, route.target);
+          if (route.done) sound.finish();
+          else if (!player.restarted) sound.goal(); // step meldet auch das Zuruecksetzen beim Neustart
+        }
+      } else for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); sound.goal(); }
     }
     pending -= PHYSICS_DT;
   }

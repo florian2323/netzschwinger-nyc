@@ -58,6 +58,7 @@ export function cushion(buildings, s, dt, rope = null) {
   let { vx, vz } = s;
   let acted = false;
   let entryKeep = Infinity;
+  let hit = 0; // Tempo auf die Wand zu (m/s), nur fuer den Ton
   const walls = new Map(); // Gebaeude -> { sx, sz (gewichtete Richtung), gap (kleinster Abstand), boxes }
   for (const b of buildings) {
     if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue; // Koerper nicht auf Hoehe dieses Quaders
@@ -100,13 +101,14 @@ export function cushion(buildings, s, dt, rope = null) {
     const angleKeep = Math.max(0, Math.min(1, (t / speed - KEEP_FROM) / (KEEP_FULL - KEEP_FROM)));
     entryKeep = Math.min(entryKeep, angleKeep);
     acted = true;
+    hit = Math.max(hit, -vn);
     const keep = through ? 0 : (s.cushionKeep ?? angleKeep);
     const full = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 1;
     const f = 1 + (full - 1) * keep; // Rest geht entlang der Wand
     vx = left * nx + tx * f;
     vz = left * nz + tz * f;
   }
-  return { ...s, vx, vz, cushionKeep: acted ? (s.cushionKeep ?? entryKeep) : undefined };
+  return { ...s, vx, vz, cushionKeep: acted ? (s.cushionKeep ?? entryKeep) : undefined, cushionHit: acted ? hit : undefined };
 }
 
 // Trifft der Strahl ab (x, z) in Richtung (vx, vz) den um RADIUS vergroesserten Grundriss innerhalb von LOOK_AHEAD?
