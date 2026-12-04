@@ -12,18 +12,24 @@ cd "$(dirname "$0")/.."
 
 CLAUDE="${CLAUDE_BIN:-claude}"
 MODELL_TASK="${MODELL_TASK:-sonnet}"   # Probe seit 2026-12-04 (Florian: erst messen), Auswertung im Kontroll-Lauf
-MODELL_STEUER="${MODELL_STEUER:-opus}" # Vorlage und Kontroll-Lauf
+MODELL_STEUER="${MODELL_STEUER:-opus}" # Vorlage, Kontroll-Lauf, Taskliste pflegen
 BUDGET="${BUDGET_USD:-5}"              # Dollar je Lauf, darüber bricht claude ab
 LOG=docs/laeufe.tsv
 
-# Art des nächsten Laufs nach den Regeln 1 und 2 in directives/task-lauf.md; Regel 3 und 4 entscheidet der Lauf selbst
+# Art des nächsten Laufs nach den Regeln 1 bis 3 in directives/task-lauf.md (Regel 4: sonst Task-Lauf)
+offene_tasks() { # offen, nicht blockiert (⛔), oberhalb von „Später“
+  awk '/^## Später/{exit} /^- \[ \]/ && !/⛔/{n++} END{print n+0}' TASKS.md
+}
 art_bestimmen() {
-  local vorlage kontrolle seit
+  local vorlage kontrolle seit letzte
   vorlage=$(grep -m1 '^Letzte Vorlage:' TASKS.md | awk '{print $3}')
   if [ "$(date +%H)" -ge 18 ] && [ "$vorlage" != "$(date +%F)" ]; then echo vorlage; return; fi
   kontrolle=$(grep -m1 '^Letzte Kontrolle:' TASKS.md | awk '{print $3}')
   seit=$(git rev-list --count "$kontrolle..HEAD")
   if [ "$seit" -ge 5 ]; then echo kontrolle; return; fi
+  # Pflege nie zweimal hintereinander: gibt der Zielpunkt nichts mehr her, geht es mit den vorhandenen Tasks weiter
+  letzte=$(tail -n 1 "$LOG" 2>/dev/null | cut -f3)
+  if [ "$(offene_tasks)" -lt 5 ] && [ "$letzte" != pflege ]; then echo pflege; return; fi
   echo task
 }
 
@@ -31,7 +37,8 @@ auftrag() {
   case "$1" in
     vorlage)   echo "Ein Lauf nach directives/task-lauf.md. Art: Vorlage für Florian. Genau das, dann aufhören." ;;
     kontrolle) echo "Ein Lauf nach directives/task-lauf.md. Art: Kontroll-Lauf. Genau das, dann aufhören." ;;
-    task)      echo "Ein Lauf nach directives/task-lauf.md. Art: Taskliste pflegen oder Task-Lauf (Regel 3 und 4 unter „Autonomie“). Genau das, dann aufhören." ;;
+    pflege)    echo "Ein Lauf nach directives/task-lauf.md. Art: Taskliste pflegen. Genau das, dann aufhören." ;;
+    task)      echo "Ein Lauf nach directives/task-lauf.md. Art: Task-Lauf (Regel 4 unter „Autonomie“), keine Taskliste-Pflege. Genau das, dann aufhören." ;;
   esac
 }
 

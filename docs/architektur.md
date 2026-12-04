@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-04, mit Task 66 (Suchindex für die Anker beim Start).
+Stand: 2026-12-04, mit Task 64 (Wegweiser zum nächsten Ziel).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -121,12 +121,13 @@ flowchart TD
   subgraph ui["ui/"]
     menu[menu.js<br/>Startmenü]
     editor[editor.js<br/>Avatar-Editor]
+    wayfinder[wayfinder.js<br/>Pfeil zum nächsten Ziel]
   end
 
   main --> city & buildings & grid & deco & figure & marks
   main --> controls & follow & movement & web
   main --> bot & goals & race & avatar
-  main --> menu & editor
+  main --> menu & editor & wayfinder
   main --> rope
 
   city --> bbin
@@ -218,7 +219,7 @@ flowchart TD
   A -->|ja| V[Vorlage für Florian<br/>Geschmacksentscheidungen melden,<br/>nichts bauen]
   A -->|nein| B{≥ 5 Commits seit<br/>Letzte Kontrolle?}
   B -->|ja| K[Kontroll-Lauf<br/>check, Commits gegen Grundsätze,<br/>TASKS stimmt? → push]
-  B -->|nein| C{< 5 machbare Tasks?}
+  B -->|nein| C{< 5 offene Tasks<br/>und letzter Lauf keine Pflege?}
   C -->|ja| T[Taskliste pflegen<br/>neue Tasks schneiden]
   C -->|nein| L[Task-Lauf<br/>oberster offener Task]
 
@@ -228,14 +229,14 @@ flowchart TD
   L3 --> L2
   L2 -->|ja| L4[abhaken, lokal committen]
   L1 -->|passt nicht / blockiert| PR[PROBLEME.md, Task ⛔,<br/>nächster Task]
-  L1 -->|Geschmacksfrage| GE[selbst wählen nach Grundsätzen,<br/>Varianten per ?schalter,<br/>unter „Zur Ansicht“]
+  L1 -->|Geschmacksfrage| GE[selbst wählen nach Grundsätzen,<br/>Gameplay per ?schalter, Grafik mit<br/>3 Screenshots, unter „Zur Ansicht“]
 
   K -->|grün| PUSH[git push → GitHub Pages<br/>veröffentlicht automatisch]
   V & K & T & L4 & PR --> E([Lauf endet<br/>Zeile in docs/laeufe.tsv])
   E --> SH
 ```
 
-Die Fragen „Vorlage?“ und „Kontrolle?“ beantwortet das Skript (feste Regeln, Code antwortet), danach wählt es das Modell. „Taskliste oder Task?“ entscheidet der Lauf selbst. Das Skript hält auch selbst an: nach 3 Task-Läufen ohne Commit oder 3 abgebrochenen Läufen.
+Die Fragen „Vorlage?“, „Kontrolle?“ und „Taskliste oder Task?“ beantwortet das Skript (feste Regeln, Code antwortet), danach wählt es das Modell. Das Skript hält auch selbst an: nach 3 Task-Läufen ohne Commit oder 3 abgebrochenen Läufen.
 
 **Aufhören** (alle Läufe beenden, Florian Bescheid geben): Version 1 erreicht, oder 3 Task-Läufe ohne Ergebnis, oder `npm run check` zweimal hintereinander rot im Kontroll-Lauf.
 
@@ -259,8 +260,8 @@ flowchart LR
 
 | Wer | Modell | Wofür | Festgelegt in |
 |---|---|---|---|
-| Task-Lauf, Taskliste pflegen | Sonnet (Probe seit 2026-12-04, vorher Opus) | ein Task oder neue Tasks schneiden | `MODELL_TASK` in `scripts/dauerbetrieb.sh` |
-| Kontroll-Lauf, Vorlage | Opus | prüfen, pushen, Florian berichten, Modell-Probe auswerten | `MODELL_STEUER` in `scripts/dauerbetrieb.sh` |
+| Task-Lauf | Sonnet (Probe seit 2026-12-04, vorher Opus) | ein Task | `MODELL_TASK` in `scripts/dauerbetrieb.sh` |
+| Kontroll-Lauf, Vorlage, Taskliste pflegen | Opus | prüfen, pushen, Florian berichten, Modell-Probe auswerten, neue Tasks schneiden | `MODELL_STEUER` in `scripts/dauerbetrieb.sh` |
 | Sitzung mit Florian | was in der Sitzung eingestellt ist | Gespräche, Umbauten wie diese Karte | keine Regel |
 | `sucher` | Haiku (`claude-haiku-5-5`) | Code und Daten durchsuchen, nichts ändern | `.claude/agents/sucher.md` |
 | Skripte | kein Modell | alles Deterministische | `scripts/` |

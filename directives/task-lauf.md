@@ -17,7 +17,7 @@ Passt etwas nicht zum Task oder zur Directive: nach `directives/problem-lauf.md`
 Aktuelle Stufe: 4 (Florian, 2026-12-02: „nur noch wenig selber eingreifen“). Dauerbetrieb (Florian, 2026-12-02): Ein Lauf folgt ohne Pause auf den nächsten. Jeder Lauf wählt zuerst, was dran ist, macht genau das und hört auf:
 1. **Vorlage für Florian**, wenn es nach 18 Uhr ist und „Letzte Vorlage“ nicht heute ist.
 2. **Kontroll-Lauf**, wenn seit „Letzte Kontrolle“ 5 oder mehr Commits dazugekommen sind (`git rev-list --count <commit>..HEAD`).
-3. **Taskliste pflegen**, wenn weniger als 5 offene Tasks ohne Florian machbar sind. Ausnahme: Steht unter „Zur Ansicht“ ein „Stand Version 1“, nach dem der Zielpunkt keine weiteren Tasks hergibt, und ist seitdem kein neuer Wunsch von Florian dazugekommen, dann gleich Task-Lauf (sonst pflegt jeder Lauf erneut, ohne dass etwas vorangeht).
+3. **Taskliste pflegen**, wenn weniger als 5 offene, nicht blockierte (⛔) Tasks oberhalb von „Später“ stehen und der letzte Lauf keine Pflege war (das Skript zählt; nie zweimal hintereinander, damit es weitergeht, wenn der Zielpunkt nichts mehr hergibt).
 4. Sonst **Task-Lauf**: ein Task, lokal committen. Gepusht wird nur vom Kontroll-Lauf, nach grüner Prüfung. Veröffentlichen weiterhin nur nach Rückfrage.
 
 ### Geschmacksfragen ohne Florian
@@ -36,9 +36,9 @@ Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage:
 Version 1 ist erreicht, wenn alle Tasks in den Abschnitten „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ (in dieser Reihenfolge; Avatar ist Erweiterung, kein Kern) erledigt sind oder nur noch auf Florian warten (Veröffentlichen, Freigaben, Spieltests), `npm run check` grün ist und alles gepusht ist. Die Taskliste-Pflege schneidet nur Tasks, die diesem Ziel dienen; neue Ideen kommen nach „Später“, nicht in die Abschnitte von Version 1.
 
 ### Start
-Auf dem Mac mini läuft `scripts/dauerbetrieb.sh` als launchd-Dienst (einmalig `scripts/dauerbetrieb-einrichten.sh`; startet nach Neustart, hält den Mac wach, Ausgabe in `dauerbetrieb.log`). Das Skript prüft Regel 1 und 2 selbst, wählt das Modell (Task-Läufe `MODELL_TASK`, Vorlage und Kontrolle `MODELL_STEUER`, Standardwerte im Skript), startet `claude -p` mit `--permission-mode auto` und höchstens `BUDGET_USD` je Lauf und schreibt jeden Lauf nach `docs/laeufe.tsv`. Was als Nächstes käme: `scripts/dauerbetrieb.sh --probe`. Anhalten: Datei `STOP` anlegen, das Skript hört nach dem laufenden Lauf auf.
+Auf dem Mac mini läuft `scripts/dauerbetrieb.sh` als launchd-Dienst (einmalig `scripts/dauerbetrieb-einrichten.sh`; startet nach Neustart, hält den Mac wach, Ausgabe in `dauerbetrieb.log`). Das Skript prüft Regel 1 bis 3 selbst, wählt das Modell (Task-Läufe `MODELL_TASK`; Vorlage, Kontrolle und Taskliste-Pflege `MODELL_STEUER`, weil sie steuern, was gebaut wird (Florian, 2026-12-04); Standardwerte im Skript), startet `claude -p` mit `--permission-mode auto` und höchstens `BUDGET_USD` je Lauf und schreibt jeden Lauf nach `docs/laeufe.tsv`. Was als Nächstes käme: `scripts/dauerbetrieb.sh --probe`. Anhalten: Datei `STOP` anlegen, das Skript hört nach dem laufenden Lauf auf.
 
-**Modell-Probe (seit 2026-12-04, Florian: „erst messen“):** Task-Läufe mit Sonnet, Steuerung mit Opus. Jeder Kontroll-Lauf bewertet die Task-Läufe seit der letzten Kontrolle je Modell (erledigt, zurückgenommen, nachgebessert, Kosten aus `docs/laeufe.tsv`) und hängt eine Zeile unter „Modell-Probe“ in `TASKS.md` an. Nach 10 Sonnet-Task-Läufen: Vergleich mit den bisherigen Opus-Läufen unter „Zur Ansicht“, Florian entscheidet.
+**Modell-Probe (seit 2026-12-04, Florian: „erst messen“):** Task-Läufe mit Sonnet, Steuerung (Vorlage, Kontrolle, Taskliste pflegen) mit Opus. Jeder Kontroll-Lauf bewertet die Task-Läufe seit der letzten Kontrolle je Modell (erledigt, zurückgenommen, nachgebessert, Kosten aus `docs/laeufe.tsv`) und hängt eine Zeile unter „Modell-Probe“ in `TASKS.md` an. Nach 10 Sonnet-Task-Läufen: Vergleich mit den bisherigen Opus-Läufen unter „Zur Ansicht“, Florian entscheidet.
 
 ### Aufhören
 Datei `STOP` mit dem Grund anlegen (beendet `scripts/dauerbetrieb.sh`) und Florian Bescheid geben, wenn:
