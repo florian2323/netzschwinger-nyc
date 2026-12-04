@@ -24,3 +24,7 @@ Start (1, -1), Höhe 443 m. 3 Bots, 100 Versuche je Bot und Ende, erreicht: 150 
 - Die Bots lernen nicht auf das Ziel hin: Ihre Bewertung (`src/game/bot.js`) zählt die Entfernung vom Start in beliebiger Richtung und neu besuchte Zellen, nicht die Annäherung.
 - Ob ein Spieler die Enden erreichen kann, ist damit **nicht** beantwortet: Der Bot ist dafür zu schwach (Learning in `directives/code.md`). Das klären die Tasks 75 bis 78 mit einer Strahlsuche.
 - Norden: Die Luftlinie hat eine lange Strecke ohne Masten (Lage passt zum Central Park, nicht eigens geprüft). Ob ein Weg außen herum trägt, ist nicht gemessen.
+
+## Nachtrag: Strahlsuche
+
+- **Ost (Task 75, 2026-12-05):** erreichbar. Feste Eingaben (`tests/fixtures/island-ost.json`) fliegen vom ESB in 21,6 s ohne Neustart bis 150 m an den Zielpunkt (`tests/island-route.test.js`). Der Fehlschlag oben lag also am Bot, nicht an der Welt. Wie schwer der Flug für einen Menschen ist, ist nicht gemessen.
