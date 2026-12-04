@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-04, mit Task 58 (Zeitrennen).
+Stand: 2026-12-04, mit Task 63 (Rechenzeit beim Fliegen).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -75,7 +75,7 @@ flowchart TD
 
 Regel: Umgerechnete Dateien nie von Hand ändern, nur die Regel im Skript (`directives/osm-kachel.md`).
 
-Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot), `perf.mjs` (Zeichenaufrufe, Dreiecke), `metrics.mjs` (Tokens und Kosten, siehe 7).
+Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf dem festen Testflug, spielt ihn mit `tests/fixtures/route-play.js` ab), `metrics.mjs` (Tokens und Kosten, siehe 7).
 
 ---
 

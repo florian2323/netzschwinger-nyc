@@ -108,3 +108,21 @@ describe('Automatischer Anker', () => {
     expect(findAnchor({ x: 0, y: 150, z: -40 }, NORTH, buildings, 300, [], true).z).toBeCloseTo(-55, 6);
   });
 });
+
+describe('grosse Listen (in Kacheln sortiert, Task 63)', () => {
+  it('trifft dasselbe wie die Suche ohne Kacheln', () => {
+    let a = 1;
+    const rnd = () => (a = (a * 48271) % 2147483647) / 2147483647;
+    const many = Array.from({ length: 12000 }, () => ({ x: rnd() * 3000 - 1500, z: rnd() * 3000 - 1500, width: 5 + rnd() * 60, depth: 5 + rnd() * 60, height: 10 + rnd() * 200 }));
+    const parts = [many.slice(0, 6000), many.slice(6000)]; // klein genug, um ohne Kacheln zu suchen
+    let hits = 0;
+    for (let i = 0; i < 200; i++) {
+      const eye = { x: rnd() * 2000 - 1000, y: 250, z: rnd() * 2000 - 1000 };
+      const dir = norm(rnd() - 0.5, -rnd() * 0.4, rnd() - 0.5);
+      const found = parts.map((p) => findAnchor(eye, dir, p)).filter(Boolean).sort((p, q) => p.distance - q.distance)[0] ?? null;
+      expect(findAnchor(eye, dir, many)?.distance ?? null).toBe(found?.distance ?? null);
+      if (found) hits++;
+    }
+    expect(hits).toBeGreaterThan(50);
+  });
+});

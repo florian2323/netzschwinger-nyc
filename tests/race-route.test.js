@@ -12,14 +12,11 @@ import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
 import { createGoals, createTracker } from '../src/game/goals.js';
 import { createRace, ROUTES } from '../src/game/race.js';
-import { update, jump, PHYSICS_DT } from '../src/player/movement.js';
-import { findAnchor, pivot, MAX_WEB_DISTANCE } from '../src/player/web.js';
-import { reel, reelPress, takeUp, releaseBoost, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
+import { PHYSICS_DT } from '../src/player/movement.js';
+import { findAnchor, MAX_WEB_DISTANCE } from '../src/player/web.js';
+import { play } from './fixtures/route-play.js';
 
 const FIXTURE = new URL('./fixtures/route-midtown.json', import.meta.url);
-const MACRO = 48; // Physikschritte je Eingabe (0,4 s)
-const REEL_TIME = 0.2; // s, wie in main.js
-const EYE = 1.8; // m
 const WIDTH = Number(process.env.WIDTH ?? 90); // Suche: so viele Staende bleiben je Eingabe uebrig
 
 const near = createGrid(buildings);
@@ -39,45 +36,7 @@ function cached(make) {
 const allPoles = [...polePositions(buildings, near), ...towerPoles];
 const boxesInRange = cached(near);
 const polesInRange = cached((x, z, r) => allPoles.filter((p) => Math.abs(p.x - x) <= r && Math.abs(p.z - z) <= r));
-
-// Eine Eingabe abspielen; state: { player, rope, reelLeft }; onStep(player) nach jedem Physikschritt
-function play(state, action, target, onStep) {
-  let { player, rope, reelLeft } = state;
-  const bearing = Math.atan2(target.z - player.z, target.x - player.x);
-  const key = action.replace('w', '');
-  let jumpWanted = false;
-  if (key[0] === 's') {
-    const [turn, up] = key.slice(1).split(',').map((v) => (Number(v) * Math.PI) / 180);
-    const dir = { x: Math.cos(bearing + turn) * Math.cos(up), y: Math.sin(up), z: Math.sin(bearing + turn) * Math.cos(up) };
-    const eye = { x: player.x, y: player.y + EYE, z: player.z };
-    const hit = findAnchor(eye, dir, boxesInRange(player.x, player.z), MAX_WEB_DISTANCE, polesInRange(player.x, player.z), true);
-    const p = hit && pivot(hit);
-    rope = hit ? { ...p, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) } : null;
-    reelLeft = 1;
-  } else if (key === 'r' && rope) {
-    player = releaseBoost(player, RELEASE_BOOST, rope);
-    rope = null;
-    reelLeft = 1;
-  } else if (key === 'e') {
-    if (rope) reelLeft *= reelPress(rope.length * reelLeft);
-    else jumpWanted = true;
-  }
-  const input = { forward: action.endsWith('w') ? 1 : 0, right: 0, yaw: Math.atan2(-Math.cos(bearing), -Math.sin(bearing)) };
-  for (let i = 0; i < MACRO; i++) {
-    if (rope && reelLeft < 1) {
-      const f = Math.max(reelLeft, REEL_STEP ** (PHYSICS_DT / REEL_TIME));
-      ({ state: player, rope } = reel(player, rope, f));
-      reelLeft /= f;
-    }
-    if (jumpWanted) { player = jump(player, near(player.x, player.z, 10)); jumpWanted = false; }
-    if (rope) rope = takeUp(player, rope);
-    player = update(player, input, PHYSICS_DT, near(player.x, player.z, 10), start, rope, { swing: SWING_PUSH });
-    if (player.restarted) { rope = null; reelLeft = 1; }
-    onStep?.(player);
-    if (player.restarted) break;
-  }
-  return { player, rope, reelLeft };
-}
+const world = { near, start, anchor: (eye, dir, p) => findAnchor(eye, dir, boxesInRange(p.x, p.z), MAX_WEB_DISTANCE, polesInRange(p.x, p.z), true) };
 
 const begin = () => ({ player: { ...start }, rope: null, reelLeft: 1 });
 
@@ -98,7 +57,7 @@ function search() {
           const tracker = createTracker([g]);
           tracker.check(n.state.player);
           let hit = false;
-          const state = play(n.state, a, g, (p) => { hit ||= tracker.check(p).length > 0; });
+          const state = play(world, n.state, a, g, (p) => { hit ||= tracker.check(p).length > 0; });
           const p = state.player;
           if (hit) { done = { state, path: [...n.path, a] }; break; }
           if (p.restarted) continue;
@@ -142,7 +101,7 @@ describe('Strecke 1', () => {
     let restarts = 0;
     for (const [i, leg] of legs.entries()) {
       for (const action of leg.split(' ')) {
-        state = play(state, action, stops[i], (p) => {
+        state = play(world, state, action, stops[i], (p) => {
           if (p.restarted) restarts++;
           race.step(p, PHYSICS_DT);
         });

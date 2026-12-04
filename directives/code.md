@@ -16,6 +16,7 @@ Gilt, wenn: `src/` oder `tests/` geändert wird.
 - Pointer Lock funktioniert erst nach einem Klick in die Seite.
 
 ## Learnings
+- Rechenzeit unterwegs mit `node scripts/bench.mjs` messen (fester Flug mit 3 Bots). Ausreisser der Anker-Wahl kamen von `firstHit` ueber die ganze Stadt: grosse Listen werden jetzt in `src/player/web.js` in Kacheln sortiert. Sie gehen davon aus, dass sich die Gebaeudeliste nicht aendert (nur die Laenge wird geprueft; 2026-12-04, Task 63).
 - Vitest mit Standard-Pool (forks/threads) liess ab 2026-12-01 jede Testdatei mit „Cannot read properties of undefined (reading 'config')“ scheitern, ohne Aenderung an Paketen, Node oder Code; Cache und Sandbox waren es nicht. Behoben mit `--pool=vmThreads` in `package.json`. Ursache unbekannt; taucht es mit anderem Pool wieder auf, dort weitersuchen.
 - Strahl gegen alle ~13 500 Gebaeude (`src/player/web.js`) kostete 38 ms: Hilfsobjekte je Quader. Ohne Zuteilungen und mit Vorfilter auf das Rechteck um die Strecke 0,5 ms. Schleifen ueber die ganze Stadt, die oft laufen, ohne Objekte je Durchlauf schreiben und vorher grob aussortieren (2026-12-01).
 - Seltene Spielgefuehl-Fehler („manchmal fuehlt es sich an wie auf dem Mond“) nicht raten, sondern messen: einen Bot mit festem Zufallsstartwert viele Schwuenge durch die echte Stadt fliegen lassen und eine Kennzahl auswerten (hier: Hoehengewinn ueber das Erlaubte). Vorher/nachher vergleichen, daraus einen festen Test machen (2026-12-01).

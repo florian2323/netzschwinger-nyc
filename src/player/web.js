@@ -58,16 +58,47 @@ export function pivot(hit) {
   return { x: hit.x + hit.normal.x * WALL_OFFSET, y: hit.y, z: hit.z + hit.normal.z * WALL_OFFSET };
 }
 
+// Die ganze Stadt (140 000 Quader) je Strahl durchzugehen kostete bis ueber 100 ms je Anker-Suche (Task 63). Grosse
+// Listen werden darum einmal in Kacheln sortiert (jeder Quader in genau einer, die Kachel kennt ihren Umriss).
+const TILE = 100; // m
+const INDEX_FROM = 10000; // Quader; kleinere Listen (Umkreis der Bots, Tests) lohnen das Sortieren nicht
+const indexes = new WeakMap();
+
+function tilesOf(buildings) {
+  if (buildings.length < INDEX_FROM) return null;
+  let index = indexes.get(buildings);
+  if (index?.count === buildings.length) return index.tiles;
+  const tiles = new Map();
+  for (const b of buildings) {
+    const key = `${Math.floor(b.x / TILE)},${Math.floor(b.z / TILE)}`;
+    let tile = tiles.get(key);
+    if (!tile) tiles.set(key, (tile = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, list: [] }));
+    tile.x0 = Math.min(tile.x0, b.x - b.width / 2);
+    tile.x1 = Math.max(tile.x1, b.x + b.width / 2);
+    tile.z0 = Math.min(tile.z0, b.z - b.depth / 2);
+    tile.z1 = Math.max(tile.z1, b.z + b.depth / 2);
+    tile.list.push(b);
+  }
+  index = { count: buildings.length, tiles: [...tiles.values()] };
+  indexes.set(buildings, index);
+  return index.tiles;
+}
+
 function firstHit(origin, dir, buildings, maxDistance) {
   let best = null;
   // Grob aussortieren: nur Quader, deren Grundflaeche das Rechteck um die Strecke beruehrt (spart die meisten Strahltests)
   const ex = origin.x + dir.x * maxDistance, ez = origin.z + dir.z * maxDistance;
   const x0 = Math.min(origin.x, ex), x1 = Math.max(origin.x, ex), z0 = Math.min(origin.z, ez), z1 = Math.max(origin.z, ez);
-  for (const b of buildings) {
-    if (b.x + b.width / 2 < x0 || b.x - b.width / 2 > x1 || b.z + b.depth / 2 < z0 || b.z - b.depth / 2 > z1) continue;
-    const hit = rayBox(origin, dir, b);
-    if (hit !== null && hit.t <= maxDistance && (best === null || hit.t < best.t)) best = hit;
-  }
+  const test = (list) => {
+    for (const b of list) {
+      if (b.x + b.width / 2 < x0 || b.x - b.width / 2 > x1 || b.z + b.depth / 2 < z0 || b.z - b.depth / 2 > z1) continue;
+      const hit = rayBox(origin, dir, b);
+      if (hit !== null && hit.t <= maxDistance && (best === null || hit.t < best.t)) best = hit;
+    }
+  };
+  const tiles = tilesOf(buildings);
+  if (!tiles) test(buildings);
+  else for (const t of tiles) if (!(t.x1 < x0 || t.x0 > x1 || t.z1 < z0 || t.z0 > z1)) test(t.list);
   if (best === null) return null;
   const t = best.t;
   return { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t, distance: t, normal: best.normal, pole: false };
@@ -79,6 +110,8 @@ function aimedPole(origin, dir, buildings, maxDistance, poles) {
   let bestAngle = POLE_SNAP;
   for (const p of poles) {
     const dx = p.x - origin.x, dy = p.y - origin.y, dz = p.z - origin.z;
+    // erst billig aussortieren (52 000 Masten)
+    if (Math.abs(dx) > maxDistance || Math.abs(dz) > maxDistance || dx * dir.x + dy * dir.y + dz * dir.z <= 0) continue;
     const d = Math.hypot(dx, dy, dz);
     if (d === 0 || d > maxDistance) continue;
     const angle = Math.acos(Math.min(1, (dx * dir.x + dy * dir.y + dz * dir.z) / d));
