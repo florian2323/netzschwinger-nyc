@@ -15,6 +15,7 @@ import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { createMenu, menuWanted } from './ui/menu.js';
+import { createWayfinder, edgePointer, pointerText } from './ui/wayfinder.js';
 import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
 import { loadAvatar } from './game/avatar.js';
@@ -232,6 +233,14 @@ function showRace() {
     ? `Im Ziel: ${raceTime(route.time)}\nBeste ${best} · T neu`
     : `Zeit ${raceTime(route.time)} · Beste ${best}\n${route.passed + 1}/${route.stops.length} ${goals[route.target].name}`;
 }
+// Wegweiser (Task 64): nur im Rennen, nicht in Pause, Menue oder beim Zuschauen
+const wayfinder = createWayfinder();
+const viewDir = new THREE.Vector3();
+function showWay(from) {
+  const goal = racing && !route.done && !watching && !paused && !menu?.open && !editor.open_ ? goals[route.target] : null;
+  const p = goal && edgePointer(camera.position, camera.getWorldDirection(viewDir), goal, camera.fov, camera.aspect);
+  wayfinder.show(p, p && pointerText(from, goal));
+}
 function toggleRace() {
   racing = !racing || route.done;
   if (racing) {
@@ -437,6 +446,7 @@ function frame() {
   updateDetail(city, camera.position, FULL_DETAIL ? Infinity : detailDistance(pixelAngle));
   drawWeb();
   if (racing) showRace(); // Uhr
+  showWay(shown);
   updateMarker(performance.now());
   renderer.render(scene, camera);
 }
