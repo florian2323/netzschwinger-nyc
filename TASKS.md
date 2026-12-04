@@ -4,9 +4,9 @@ Ablauf: `directives/task-lauf.md`. Dauerbetrieb seit 2026-12-02 (Stufe 4).
 
 ## Zur Ansicht für Florian
 
-Letzte Kontrolle: 455a2b3
+Letzte Kontrolle: a5eaea3
 Letzte Vorlage: 2026-12-01
-Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört. **Neue Tasks 57–62 (2026-12-02, auf Florians Wunsch)** unter „Nach Version 1“; 21, 22, 26 freigegeben und erledigt, Spiel online. Läufe noch nicht neu gestartet (Zeitplan vom Berechtigungsschutz abgelehnt).
+Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle offenen Tasks von Version 1 auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest). **Version 1 erreicht (2026-12-02, 13:47):** alle Tasks in „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ erledigt oder warten nur auf Florian (21 Veröffentlichen, 22 README-Freigabe, 26 Spieltest Abprallen); `npm run check` grün, alles gepusht. Die Läufe haben aufgehört. **Neue Tasks 57–62 (2026-12-02, auf Florians Wunsch)** unter „Nach Version 1“; 21, 22, 26 freigegeben und erledigt, Spiel online. Läufe seit 2026-12-04 per `scripts/dauerbetrieb.sh` als launchd-Dienst (19aa0fd), erste Läufe unter Aufsicht.
 
 ### Geschmacksentscheidungen
 
@@ -46,7 +46,7 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives/task-lauf.md`, „Start“). Format: Datum, Läufe je Modell, erledigt, zurückgenommen/nachgebessert, Kosten.
 
-- noch keine Läufe
+- 2026-12-04 (Kontrolle bis a5eaea3): noch kein Task-Lauf; 2 Kontroll-Läufe Opus ohne Commit, zusammen 1,38 USD (einer mit Exit 77, verweigerter Befehl). Seit 455a2b3 nur Infrastruktur-Commits (Veröffentlichen, Architektur, Dauerbetrieb); Teständerungen nur Zeitgrenzen, Prüfungen unverändert.
 
 ### Wartet auf Florian
 
