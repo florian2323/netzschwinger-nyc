@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-04, nach Commit 15e713e.
+Stand: 2026-12-04, nach Commit 121eb48.
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -247,7 +247,7 @@ flowchart LR
   end
   O -->|vor jedem Edit/Write| HK1[Hook schutz.py<br/>blockiert .env und .git/]
   O -->|Bash| PERM{Rechte<br/>.claude/settings.json}
-  PERM -->|erlaubt| OK[git push, push mit großem Puffer]
+  PERM -->|erlaubt| OK[npm run/test, vitest, node scripts/,<br/>git status/diff/log/add/commit/revert/stash/checkout,<br/>git push, push mit großem Puffer]
   PERM -->|fragt Florian| ASK[npm install, CLAUDE.md, .claude/]
   PERM -->|verboten| NO[.env lesen, force-push, reset --hard]
   Sitzung -->|am Ende| HK2[Hook SessionEnd<br/>scripts/metrics.mjs<br/>→ public/dashboard/metrics.json, docs/tokens.md]

@@ -7,6 +7,21 @@
       "Bash(git reset --hard:*)"
     ],
     "allow": [
+      "Bash(npm run:*)",
+      "Bash(npm test:*)",
+      "Bash(npx vitest:*)",
+      "Bash(node scripts/*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git rev-list:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git revert:*)",
+      "Bash(git stash:*)",
+      "Bash(git checkout:*)",
       "Bash(git push)",
       "Bash(git push origin main)",
       "Bash(git -c http.postBuffer=157286400 push)"

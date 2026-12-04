@@ -48,7 +48,7 @@ while [ ! -e STOP ]; do
   art=$(art_bestimmen); m=$(modell "$art")
   vorher=$(git rev-parse --short HEAD); start=$(date '+%F %T')
   echo "$start  $art mit $m"
-  out=$("$CLAUDE" -p "$(auftrag "$art")" --model "$m" --permission-mode auto --max-budget-usd "$BUDGET" --output-format json)
+  out=$("$CLAUDE" -p "$(auftrag "$art")" --model "$m" --permission-mode auto --max-budget-usd "$BUDGET" --output-format json < /dev/null)
   code=$?
   nachher=$(git rev-parse --short HEAD)
   read -r kosten schritte verweigert < <(printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(j.total_cost_usd??"", j.num_turns??"", (j.permission_denials??[]).length)}catch{console.log("? ? 0")}})')
