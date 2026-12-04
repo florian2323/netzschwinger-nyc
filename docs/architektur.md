@@ -208,6 +208,7 @@ Dauerbetrieb, Stufe 4 (`directives/task-lauf.md`). Jeder Lauf entscheidet zuerst
 
 ```mermaid
 flowchart TD
+  LD[[launchd-Dienst auf dem Mac mini<br/>scripts/dauerbetrieb-einrichten.sh<br/>startet nach Neustart, hält Mac wach]] --> SH
   SH[[scripts/dauerbetrieb.sh<br/>Schleife bis Datei STOP]] --> S
   S([Lauf startet<br/>claude -p, Modell je Art]) --> A{nach 18 Uhr und<br/>Letzte Vorlage ≠ heute?}
   A -->|ja| V[Vorlage für Florian<br/>Geschmacksentscheidungen melden,<br/>nichts bauen]
@@ -261,9 +262,9 @@ flowchart LR
 | Skripte | kein Modell | alles Deterministische | `scripts/` |
 | Pilot-Regel | erst groß, dann Skript, kleines Modell nur für Lücken | neue Aufgabentypen | `directives/pilot.md` |
 
-Belegt durch `docs/tokens.md`: bisher nur Opus, Haiku in zwei Sitzungen (als `sucher`). Sonnet wird nicht genutzt.
+Belegt durch `docs/tokens.md`: bis 2026-12-04 nur Opus, Haiku in zwei Sitzungen (als `sucher`).
 
-**Start:** `scripts/dauerbetrieb.sh` auf Florians Rechner, `claude -p --permission-mode auto`, höchstens `BUDGET_USD` (5 $) je Lauf, jeder Lauf als Zeile in `docs/laeufe.tsv` (Art, Modell, Commits, Kosten). Bis 2026-12-04 von Hand gestartet, ohne festes Modell (die Lücke, die diese Karte gezeigt hat). Keine Cloud-Routine.
+**Start:** `scripts/dauerbetrieb.sh` auf dem Mac mini, als launchd-Dienst (`scripts/dauerbetrieb-einrichten.sh`, Ausgabe in `dauerbetrieb.log`), `claude -p --permission-mode auto`, höchstens `BUDGET_USD` (5 $) je Lauf, jeder Lauf als Zeile in `docs/laeufe.tsv` (Art, Modell, Commits, Kosten). Bis 2026-12-04 von Hand gestartet, ohne festes Modell (die Lücke, die diese Karte gezeigt hat). Keine Cloud-Routine.
 **Modell-Probe:** Nach 10 Sonnet-Task-Läufen vergleicht der Kontroll-Lauf mit Opus (erledigt, zurückgenommen, Kosten); Florian entscheidet (`directives/task-lauf.md`, „Start“).
 
 ---
@@ -279,8 +280,10 @@ Belegt durch `docs/tokens.md`: bisher nur Opus, Haiku in zwei Sitzungen (als `su
 | ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
 | eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
 | das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c` |
-| Läufe starten | `scripts/dauerbetrieb.sh` (vorher `--probe`: was käme als Nächstes) |
-| Läufe anhalten | `touch STOP` im Projektordner (hält nach dem laufenden Lauf) |
+| Läufe starten | einmalig `scripts/dauerbetrieb-einrichten.sh` (Dienst); `scripts/dauerbetrieb.sh --probe` zeigt, was als Nächstes käme |
+| Läufe anhalten | `touch STOP` im Projektordner (hält nach dem laufenden Lauf, auch nach Neustart) |
+| wieder anwerfen | `rm STOP && launchctl kickstart gui/$(id -u)/de.netzschwinger.dauerbetrieb` |
+| Dienst ganz entfernen | `scripts/dauerbetrieb-einrichten.sh --weg` |
 | Modell oder Budget je Lauf | `MODELL_TASK`, `MODELL_STEUER`, `BUDGET_USD` in `scripts/dauerbetrieb.sh` oder beim Start setzen |
 | sehen, was die Läufe gemacht und gekostet haben | `docs/laeufe.tsv` |
 | was veröffentlicht wird | jeder Push auf `main` geht live (`.github/workflows/pages.yml`) |
