@@ -53,6 +53,8 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 - **2026-12-04, Task 65 Geist:** die eigene Grundfigur durchscheinend hellcyan, ohne Schatten und Faden; näher als 5 m an der Kamera ausgeblendet (am Start steht er in einem selbst), nach seinem Zieleinlauf weg. Grundsatz 2 (verstellt nie den Blick) und 7 (kräftige Farbe, die kein Bot und kein Ziel hat). Verworfen ohne Bau: mit Anzugmuster (sähe wie ein Bot aus) und mit Leuchtspur (mehr als verlangt). Aus etwa 90 m ist er nur noch ein Punkt. Bilder: `docs/ansicht/65-a-weit.png`, `65-a-mittel.png`, `65-a-nah.png`.
 
+- **2026-12-04, Task 67 Abprallen:** gewählt: Der Abstoß bei Wandberührung dreht die Flugrichtung höchstens 25° von der Wand weg und geht immer gegen die Bewegung (vorher fest 2 m/s, mit W in die Wand bis 44° quer; wer entlang der Wand steht, wird wie bisher gelöst). Grundsatz 2. Verworfen: Abstoß ganz streichen (dann klebt man beim frontalen Treffer). Schalter `?abprall=a` = alte Regel; Messwerte `docs/ansicht/67-abprallen.md`.
+
 ### Modell-Probe
 
 Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives/task-lauf.md`, „Start“). Format: Datum, Läufe je Modell, erledigt, zurückgenommen/nachgebessert, Kosten.
@@ -68,7 +70,7 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 - nichts (2026-12-02: Florian hat 21, 22 und 26 freigegeben). Ab jetzt veröffentlicht jeder Push auf `main` das Spiel.
 - README, Steuerung: bei Esc steht noch „Maus freigeben“; seit Task 57 pausiert Esc. Vorschlag: „Pause“ (Text unter deinem Namen, deshalb nicht geändert).
 - README, Steuerung: Taste T (Zeitrennen) fehlt (Text unter deinem Namen).
-- Task 59: Strecken „Midtown kurz“ und „Downtown lang“ einmal selbst fliegen; ob One World Trade Center am Ende erreichbar ist, ist nicht belegt.
+- Task 59: Strecken „Midtown kurz“ und „Downtown lang“ einmal selbst fliegen; One World Trade Center ist seit Task 67 per Testflug erreicht (`tests/race-route.test.js`), von einem Menschen noch nicht.
 - Task 58 nannte eine „bisherige Taste“ für Neustart; es gibt keine, Neustart passiert nur beim Landen auf der Straße (dann Uhr auf 0, zurück zum ersten Ziel). T zweimal startet ebenfalls neu.
 - Task 57 einmal mit echter Maus ausprobieren: Esc, dann „Weiter“.
 - Task 60: Ton mit Lautsprecher anhören (`?ton=a` und `?ton=b`): Lautstärke von Wind, Zisch und Tock passend? Taste M.
@@ -76,6 +78,7 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 - Task 61: Schlag und Zielklänge anhören (`?klang=a` und `?klang=b`): Kommt der Schlag am Polster zur richtigen Zeit (er klingt beim Eintritt, bis 6 m vor der Wand)?
 - Task 65: einmal ein Rennen gegen den eigenen Geist fliegen (hellcyan, durchscheinend): stört er oder hilft er?
 - Task 65: eine Strecke zweimal fliegen und gegen den Geist antreten: Hilft er, und sieht man ihn weit genug? Bestzeiten von vorher haben noch keinen Geist, er entsteht erst mit der nächsten Bestzeit.
+- Task 67: mit W schräg bis fast frontal gegen eine Wand fliegen, mit und ohne `?abprall=a`: Fühlt sich das Abprallen noch irgendwo überraschend an? Wo genau (Ecke, schräge Fassade)?
 - Frage: Soll der Grafikspeicher mit KTX2-Texturen gesenkt werden? Braucht eine neue Abhängigkeit, deshalb ohne dein Ja kein Task („Später“).
 
 ## Woche 1: Stadt sichtbar
@@ -269,7 +272,7 @@ Ziel (Florian, 2026-12-04), ausführlich in `directives/task-lauf.md` unter „Z
 ### Schwingen mit Richtung
 Jedes Inselende schwingend erreichbar, machbar, aber nicht geschenkt. Kein überraschendes Abprallen mehr. An Kreuzungen ist Geradeaus leicht und Abbiegen verlangt Absicht.
 
-- [ ] **67. Abprallen vermessen und Ausreißer beheben:** (Taskliste 2026-12-04; Grundsatz 2 und 9; Task 26 hat nur zu hohes Abprallen gemessen) Ein Test fliegt mit der echten Physik eine feste Reihe von Anflügen gegen Wände (Winkel 0–80° zur Wand in 10°-Schritten, drei Tempi) und misst je Fall die Richtungsänderung waagerecht und den Höhengewinn. „Überraschend“ heißt: Die Figur fliegt danach mehr als 30° von der Wandrichtung weg, die dem Anflug näher liegt, oder gewinnt mehr als 3 m Höhe.
+- [x] **67. Abprallen vermessen und Ausreißer beheben:** (2026-12-04; 2 von 108 Anflügen überraschend (W gehalten, 80°), jetzt 0; Test `tests/bounce.test.js`, Werte `docs/ansicht/67-abprallen.md`; Eingabefolgen der Strecken neu gesucht; nur flache Wand gemessen, Ecken und echte Gebäude nicht; noch von niemandem gespielt) (Taskliste 2026-12-04; Grundsatz 2 und 9; Task 26 hat nur zu hohes Abprallen gemessen) Ein Test fliegt mit der echten Physik eine feste Reihe von Anflügen gegen Wände (Winkel 0–80° zur Wand in 10°-Schritten, drei Tempi) und misst je Fall die Richtungsänderung waagerecht und den Höhengewinn. „Überraschend“ heißt: Die Figur fliegt danach mehr als 30° von der Wandrichtung weg, die dem Anflug näher liegt, oder gewinnt mehr als 3 m Höhe.
   - Fertig, wenn: Werte vorher/nachher in `docs/ansicht/67-abprallen.md`; der Test prüft die Grenze und ist grün; geänderte Abprallregel als Standard, die alte über `?abprall=a`; `npm run check` grün.
 - [ ] **68. Kreuzungen: Geradeaus leicht, Abbiegen mit Absicht:** (Taskliste 2026-12-04; Grundsatz 2 und 9) Ein Testflug mit fester Eingabe (nur vorwärts, Seil automatisch) über eine Avenue mit mindestens 5 Kreuzungen misst die Abweichung der Flugrichtung. Dann die Anker-Wahl so ändern, dass ohne Seitensteuerung Anker in Flugrichtung bevorzugt werden; mit Seitensteuerung soll ein Abbiegen um 90° innerhalb von zwei Blöcken gelingen.
   - Fertig, wenn: Test: geradeaus über 5 Kreuzungen höchstens 10° Abweichung, mit Lenkung 90° innerhalb von zwei Blöcken; Werte vorher/nachher in `docs/ansicht/68-kreuzungen.md`; alte Anker-Wahl über `?kreuzung=a`; `npm run check` grün.

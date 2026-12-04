@@ -1,7 +1,7 @@
 {
  "route": "kurz",
  "legs": [
-  "   w w w w w w w w w w w w w w w w w w w w w s70,35w w s-30,35w ew ew s0,5w s0,5w w s0,20w ew ew s0,20w ew ew ew s-30,35w ew ew ew s-70,35w ew s70,35w ew s70,35 s30,70w e e s-30,35 w rw ew w w",
-  "w ew w w w  w s70,35w ew ew ew ew ew ew ew s180,45w  ew w w w w w w w  e ew w   e e e s0,5w w  w s180,45w ew ew e e ew ew ew e   ew  e s180,45 e s0,5w w w    w    s180,45w ew s-70,35w ew s-70,35 e s-70,35w rw w w w w w w w w w w w s-70,35w ew s0,20w s0,5w ew s30,70w s70,35w s-70,35w ew ew s0,20w rw s0,20w ew ew s-30,35w ew ew w rw s0,70w w s0,70w e r s0,20 s0,70 s0,5 w rw ew w "
+  "   w w w w w w w w w w w w w w w w w w w w w s70,35w w s-30,35w ew ew s0,5w s0,5w w s0,20w ew ew s0,20w ew ew ew s-30,35w ew ew ew s-70,35w ew s70,35w ew s70,35 s30,70w e e s-30,35  rw ew w w",
+  "w ew w w w  w s70,35w ew ew ew ew ew ew ew s180,45w s0,5  s-70,35 s180,45w w w ew s180,45w w  rw s180,45w  w w w w ew s0,5w w w w w s-30,70 w ew e w e e rw   w     w s-70,35w e ew ew w e ew ew ew rw w w w  w w w w w w w w w w w w w s0,5 e ew ew s0,70w ew s180,45w s-70,35w s0,20w ew ew ew ew ew ew ew rw s0,5w rw s0,5w rw s0,5w rw s-70,35w rw w w w w ew"
  ]
 }

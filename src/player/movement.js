@@ -2,7 +2,8 @@
 // Zustand: { x, y, z, vx, vy, vz } mit y = Hoehe der Fuesse.
 // Eingabe: { forward, right } je -1..1, yaw = Blickrichtung (rad, 0 = Blick nach -z).
 // rope: { x, y, z, length } solange ein Faden haengt, sonst null.
-// tune: { swing, gravity } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus) und Schwerkraft in m/s^2.
+// tune: { swing, gravity, bounce } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus), Schwerkraft in m/s^2
+// und bounce: 'a' = alte Abprallregel (?abprall=a).
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, swingPush } from '../physics/rope.js';
@@ -17,6 +18,8 @@ export const EDGE_JUMP_UP = 6; // m/s: wer ueber eine Dachkante laeuft, springt 
 export const EDGE_JUMP_SPEED = 12; // m/s waagerecht beim Absprung, schneller als Laufen: gibt Schwung fuer den ersten Faden
 const EDGE_DROP = 1; // m: erst bei so viel Tiefe dahinter ist es eine Kante, kleine Stufen geht man einfach hinunter
 export const PUSH_OFF = 2; // m/s, Notfall: beruehrt man in der Luft doch eine Wand, loest man sich so schnell von ihr
+const PUSH_ANGLE = Math.tan((25 * Math.PI) / 180); // der Abstoss dreht die Flugrichtung hoechstens so weit von der Wand weg
+const PUSH_ALONG_MIN = 0.5; // m/s: darunter steht man entlang der Wand praktisch, dann zaehlt keine Richtung
 export const CUSHION = 6; // m, so weit vor einer Wand beginnt das Polster
 const WALL_STOP = 0.25; // Anteil des Tempos, den Haeuser an einem Seil wegbremsen duerfen, bevor der Schwung-Zug fuer dieses Seil endet
 const WALL_STOP_MIN_SPEED = 5; // m/s: langsamer zaehlt das Bremsen wie bei diesem Tempo (sonst zaehlte jede Beruehrung im Stand voll)
@@ -163,7 +166,7 @@ export function jump(state, buildings) {
 }
 
 export function update(state, input, dt, buildings, start, rope = null, tune = {}) {
-  const { swing = 0, gravity } = tune;
+  const { swing = 0, gravity, bounce } = tune;
   const grounded = standing(buildings, state);
   let { vx, vz } = state;
   // Eingabe als Richtung in der Ebene, schraeg nicht staerker als geradeaus
@@ -213,9 +216,17 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
 
   // Waende: je Achse einzeln pruefen, so gleitet man an einer Wand entlang, statt haengen zu bleiben.
   // In der Luft loest man sich leicht von ihr, statt zu kleben (das Polster oben verhindert die meisten Beruehrungen)
-  const away = (v) => (grounded ? 0 : -Math.sign(v) * PUSH_OFF);
-  if (blocked(buildings, next.x, state.z, state.y)) next = { ...next, x: state.x, vx: away(next.vx) };
-  if (blocked(buildings, next.x, next.z, state.y)) next = { ...next, z: state.z, vz: away(next.vz) };
+  // Abgestossen wird gegen die versuchte Bewegung: nach dem Tempo gerichtet, drehte der zweite Schritt (WASD drueckt weiter in
+  // die Wand) den Abstoss wieder hinein, und das Polster machte daraus Tempo (gemessen 12 -> 16 m/s). Bei wenig Tempo entlang
+  // der Wand warf der feste Abstoss einen quer weg (gemessen 44 Grad), deshalb ist er an dieses Tempo gebunden (Task 67)
+  const away = (v, moved, along) => {
+    if (grounded) return 0;
+    if (bounce === 'a') return -Math.sign(v) * PUSH_OFF;
+    const speed = Math.abs(along) < PUSH_ALONG_MIN ? PUSH_OFF : Math.min(PUSH_OFF, Math.abs(along) * PUSH_ANGLE);
+    return -Math.sign(moved) * speed;
+  };
+  if (blocked(buildings, next.x, state.z, state.y)) next = { ...next, x: state.x, vx: away(next.vx, next.x - state.x, next.vz) };
+  if (blocked(buildings, next.x, next.z, state.y)) next = { ...next, z: state.z, vz: away(next.vz, next.z - state.z, next.vx) };
   // Abbremsen durch Haeuser am Seil aufsummieren (Anteil des Tempos); ohne Seil vergessen
   const braked = rope ? (sameRope ? state.braked ?? 0 : 0) + Math.max(0, hBefore - Math.hypot(next.vx, next.vz)) / Math.max(hBefore, WALL_STOP_MIN_SPEED) : 0;
   next = { ...next, braked, wallStop: rope ? wallStop || braked > WALL_STOP : false, ropeAt: rope ? { x: rope.x, y: rope.y, z: rope.z } : null };

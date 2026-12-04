@@ -50,7 +50,8 @@ const FEELS = {
 const FEEL = FEELS[params.get('gefuehl')] ?? FEELS.a;
 const SWING = params.get('schwung') === 'aus' ? 0 : FEEL.swing; // Schwung-Zug am Seil in m/s^2
 const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Loslassen in m/s
-const TUNE = { swing: SWING, gravity: FEEL.gravity };
+// ?abprall=a: alte Abprallregel zum Vergleichen (Task 67)
+const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall') };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
