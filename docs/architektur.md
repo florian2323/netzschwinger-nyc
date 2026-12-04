@@ -268,7 +268,7 @@ flowchart LR
 
 Belegt durch `docs/tokens.md`: bis 2026-12-04 nur Opus, Haiku in zwei Sitzungen (als `sucher`).
 
-**Start:** `scripts/dauerbetrieb.sh` auf dem Mac mini, als launchd-Dienst (`scripts/dauerbetrieb-einrichten.sh`, Ausgabe in `dauerbetrieb.log`), `claude -p --permission-mode auto`, höchstens `BUDGET_USD` (5 $) je Lauf, jeder Lauf als Zeile in `docs/laeufe.tsv` (Art, Modell, Commits, Kosten). Verweigert `claude -p` einen Befehl (keine Freigabe ohne Mensch), zählt der Lauf als Abbruch (exit 77), auch wenn claude mit 0 endet; die verweigerten Befehle stehen in `dauerbetrieb.log`. Bis 2026-12-04 von Hand gestartet, ohne festes Modell (die Lücke, die diese Karte gezeigt hat). Keine Cloud-Routine.
+**Start:** `scripts/dauerbetrieb.sh` auf dem Mac mini, als launchd-Dienst (`scripts/dauerbetrieb-einrichten.sh`, Ausgabe in `dauerbetrieb.log`), `claude -p --permission-mode auto`, höchstens `BUDGET_USD` (5 $) je Lauf, jeder Lauf als Zeile in `docs/laeufe.tsv` (Art, Modell, Commits, Kosten). Verweigert `claude -p` einen Befehl (keine Freigabe ohne Mensch), zählt der Lauf als Abbruch (exit 77), auch wenn claude mit 0 endet; die verweigerten Befehle stehen in `dauerbetrieb.log`. Ist das Abo-Limit erschöpft (exit 78), wartet das Skript 30 Minuten und versucht es erneut, ohne das als Abbruch zu zählen; nach 3 echten Abbrüchen hintereinander legt es `STOP` an. Bis 2026-12-04 von Hand gestartet, ohne festes Modell (die Lücke, die diese Karte gezeigt hat). Keine Cloud-Routine.
 **Modell-Probe:** Nach 10 Sonnet-Task-Läufen vergleicht der Kontroll-Lauf mit Opus (erledigt, zurückgenommen, Kosten); Florian entscheidet (`directives/task-lauf.md`, „Start“).
 
 ---

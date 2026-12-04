@@ -58,9 +58,20 @@ while [ ! -e STOP ]; do
     printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const d of JSON.parse(s).permission_denials)console.log("   ",d.tool_name,JSON.stringify(d.tool_input).slice(0,120))})'
     code=77
   fi
+  # Abo-Limit erschöpft: kein Fehler, nur warten, bis es wieder frei ist (sonst stünde nach 3 Versuchen alles still)
+  limit=0
+  [ "$code" -eq 0 ] && printf '%s' "$out" | grep -q '"is_error":true' && code=1
+  if [ "$code" -ne 0 ] && printf '%s' "$out" | grep -qiE 'usage limit|hit your limit|limit reached|rate.?limit|resets? (at|in)?'; then
+    limit=1; code=78
+  fi
+  [ "$code" -ne 0 ] && printf '  Abbruch: %s\n' "$(printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{s=JSON.parse(s).result??s}catch{};console.log(String(s).slice(0,300))})')"
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$start" "$(date '+%F %T')" "$art" "$m" "$vorher" "$nachher" \
     "$(git rev-list --count "$vorher..$nachher")" "$code" "$kosten" "$schritte" >> "$LOG"
 
+  if [ "$limit" -eq 1 ]; then
+    echo "  Abo-Limit erreicht, nächster Versuch in 30 Minuten"
+    sleep 1800; continue
+  fi
   if [ "$code" -ne 0 ]; then
     fehler=$((fehler + 1))
     [ "$fehler" -ge 3 ] && echo "3 Läufe hintereinander abgebrochen (exit $code), siehe $LOG" > STOP
