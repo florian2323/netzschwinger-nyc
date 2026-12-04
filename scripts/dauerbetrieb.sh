@@ -30,6 +30,8 @@ art_bestimmen() {
   # Pflege nie zweimal hintereinander: gibt der Zielpunkt nichts mehr her, geht es mit den vorhandenen Tasks weiter
   letzte=$(tail -n 1 "$LOG" 2>/dev/null | cut -f3)
   if [ "$(offene_tasks)" -lt 5 ] && [ "$letzte" != pflege ]; then echo pflege; return; fi
+  # Pflege hatte ihre Chance und nichts ist offen: Ziel erreicht oder ohne Florian nichts mehr machbar
+  if [ "$(offene_tasks)" -eq 0 ]; then echo ende; return; fi
   echo task
 }
 
@@ -52,7 +54,9 @@ fi
 ohne=0    # Task-Läufe hintereinander ohne Commit
 fehler=0  # Läufe hintereinander mit Abbruch (Netz, Budget, Grenze)
 while [ ! -e STOP ]; do
-  art=$(art_bestimmen); m=$(modell "$art")
+  art=$(art_bestimmen)
+  if [ "$art" = ende ]; then echo "Kein offener Task nach der Taskliste-Pflege: Ziel erreicht oder alles wartet auf Florian (TASKS.md)" > STOP; break; fi
+  m=$(modell "$art")
   vorher=$(git rev-parse --short HEAD); start=$(date '+%F %T')
   echo "$start  $art mit $m"
   out=$("$CLAUDE" -p "$(auftrag "$art")" --model "$m" --permission-mode auto --max-budget-usd "$BUDGET" --output-format json < /dev/null)

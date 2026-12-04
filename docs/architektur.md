@@ -236,9 +236,9 @@ flowchart TD
   E --> SH
 ```
 
-Die Fragen „Vorlage?“, „Kontrolle?“ und „Taskliste oder Task?“ beantwortet das Skript (feste Regeln, Code antwortet), danach wählt es das Modell. Das Skript hält auch selbst an: nach 3 Task-Läufen ohne Commit oder 3 abgebrochenen Läufen.
+Die Fragen „Vorlage?“, „Kontrolle?“ und „Taskliste oder Task?“ beantwortet das Skript (feste Regeln, Code antwortet), danach wählt es das Modell. Das Skript hält auch selbst an: nach 3 Task-Läufen ohne Commit, nach 3 abgebrochenen Läufen oder wenn nach einer Pflege kein offener Task übrig ist (Ziel erreicht).
 
-**Aufhören** (alle Läufe beenden, Florian Bescheid geben): Version 1 erreicht, oder 3 Task-Läufe ohne Ergebnis, oder `npm run check` zweimal hintereinander rot im Kontroll-Lauf.
+**Aufhören** (alle Läufe beenden, Florian Bescheid geben): Version 2 erreicht, oder 3 Task-Läufe ohne Ergebnis, oder `npm run check` zweimal hintereinander rot im Kontroll-Lauf.
 
 ---
 

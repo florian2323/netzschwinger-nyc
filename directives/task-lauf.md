@@ -32,8 +32,14 @@ Jede Entscheidung bleibt in der Liste „Geschmacksentscheidungen“ in `TASKS.m
 ### Vorlage für Florian (täglich ab 18 Uhr)
 Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage: <Datum>“) als kurze Liste melden: was, warum, Screenshot-Pfade (weit, mittel, nah). Dazu, was sonst auf Florian wartet. Nichts bauen. Was Florian umstellt, wird zum Task; wiederholt sich ein Widerspruch zu einem Grundsatz, den Grundsatz nachschärfen (Florian fragen).
 
-### Zielpunkt: Version 1
-Version 1 ist erreicht, wenn alle Tasks in den Abschnitten „Woche 5“, „Gameplay“, „Sightseeing“ und „Avatar“ (in dieser Reihenfolge; Avatar ist Erweiterung, kein Kern) erledigt sind oder nur noch auf Florian warten (Veröffentlichen, Freigaben, Spieltests), `npm run check` grün ist und alles gepusht ist. Die Taskliste-Pflege schneidet nur Tasks, die diesem Ziel dienen; neue Ideen kommen nach „Später“, nicht in die Abschnitte von Version 1.
+### Zielpunkt: Version 2
+Version 1 ist erreicht (2026-12-02). Ziel seit 2026-12-04 (Florian), vier Teile, Abschnitt „Version 2“ in `TASKS.md`:
+1. **Bots, die dazulernen:** Die Bots erreichen auf jeder Strecke alle Ziele. Was sie lernen, bewahren sie über die Sitzung hinaus auf; jede neue Sitzung macht dort weiter, wo die letzte aufgehört hat.
+2. **Unverkennbar New York:** Wer sich auf dem Empire State Building einmal im Kreis dreht, erkennt in jeder Himmelsrichtung (Nord, Ost, Süd, West) mehrere Wahrzeichen: Brücken, Türme, berühmte Gebäude.
+3. **Schwingen mit Richtung:** Jedes Ende der Insel ist schwingend erreichbar, machbar, aber nicht geschenkt. Abprallen wirft niemanden mehr in eine überraschende Richtung. An Kreuzungen ist Geradeaus der natürliche Fluss: Richtung halten ist leicht, Abbiegen verlangt Absicht und Geschick.
+4. **Avatare selbst gestalten:** Gesichter und Muster lassen sich frei von Hand zeichnen, wie auf einem Zeichenblatt, und legen sich dann auf Kopf und Körper der Figur (Florians Töchter zeichnen Gesichter gern frei).
+
+Erreicht, wenn alle Tasks im Abschnitt „Version 2“ erledigt sind oder nur noch auf Florian warten (Spieltests, Freigaben), `npm run check` grün ist und alles gepusht ist. Vorher werden die offenen Tasks aus „Nach Version 1“ zu Ende gemacht. Die Taskliste-Pflege schneidet nur Tasks für diese vier Teile, unter dem passenden Unterabschnitt, mit prüfbarem „Fertig, wenn“ (z. B. Bots: nach Neustart mit gespeichertem Wissen alle Ziele im Testlauf; Inselenden: Bot oder fester Testflug kommt hin; Abprallen und Kreuzungen: vorher/nachher gemessen, Gameplay-Varianten per Schalter für Florian). Neue Ideen kommen nach „Später“.
 
 ### Start
 Auf dem Mac mini läuft `scripts/dauerbetrieb.sh` als launchd-Dienst (einmalig `scripts/dauerbetrieb-einrichten.sh`; startet nach Neustart, hält den Mac wach, Ausgabe in `dauerbetrieb.log`). Das Skript prüft Regel 1 bis 3 selbst, wählt das Modell (Task-Läufe `MODELL_TASK`; Vorlage, Kontrolle und Taskliste-Pflege `MODELL_STEUER`, weil sie steuern, was gebaut wird (Florian, 2026-12-04); Standardwerte im Skript), startet `claude -p` mit `--permission-mode auto` und höchstens `BUDGET_USD` je Lauf und schreibt jeden Lauf nach `docs/laeufe.tsv`. Was als Nächstes käme: `scripts/dauerbetrieb.sh --probe`. Anhalten: Datei `STOP` anlegen, das Skript hört nach dem laufenden Lauf auf.
@@ -41,8 +47,8 @@ Auf dem Mac mini läuft `scripts/dauerbetrieb.sh` als launchd-Dienst (einmalig `
 **Modell-Probe (seit 2026-12-04, Florian: „erst messen“):** Task-Läufe mit Sonnet, Steuerung (Vorlage, Kontrolle, Taskliste pflegen) mit Opus. Jeder Kontroll-Lauf bewertet die Task-Läufe seit der letzten Kontrolle je Modell (erledigt, zurückgenommen, nachgebessert, Kosten aus `docs/laeufe.tsv`) und hängt eine Zeile unter „Modell-Probe“ in `TASKS.md` an. Nach 10 Sonnet-Task-Läufen: Vergleich mit den bisherigen Opus-Läufen unter „Zur Ansicht“, Florian entscheidet.
 
 ### Aufhören
-Datei `STOP` mit dem Grund anlegen (beendet `scripts/dauerbetrieb.sh`) und Florian Bescheid geben, wenn:
-- Version 1 erreicht ist, oder
+Das Skript legt `STOP` selbst an, wenn nach einem Pflege-Lauf kein offener, nicht blockierter Task übrig ist (Ziel erreicht oder ohne Florian nichts mehr machbar). Sonst Datei `STOP` mit dem Grund anlegen (beendet `scripts/dauerbetrieb.sh`) und Florian Bescheid geben, wenn:
+- Version 2 erreicht ist, oder
 - drei Task-Läufe hintereinander nichts erledigt haben, oder
 - `npm run check` in zwei Kontroll-Läufen hintereinander rot bleibt.
 

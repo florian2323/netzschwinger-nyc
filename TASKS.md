@@ -245,7 +245,25 @@ Florian (2026-12-02): „mach noch ein paar tasks“. Geschnitten aus „Später
 - [ ] **65. 🎨 Geist der Bestzeit:** (Taskliste 2026-12-04, aus „Spielziel“; Grundsatz 2 und 5; hängt an 58) Beim Zeitrennen wird der Flugweg mitgeschrieben (Lage etwa 10-mal je Sekunde); bei neuer Bestzeit wird er gespeichert und beim nächsten Versuch als durchscheinende Figur ohne Kollision nachgeflogen.
   - Fertig, wenn: Test: nur eine bessere Zeit ersetzt den Weg, Abspielen trifft die aufgezeichneten Lagen, kaputte oder zu große Daten ergeben „kein Geist“; Screenshot; Bildrate (`scripts/perf.mjs`) nicht schlechter; `npm run check` grün.
 
+## Version 2
+
+Ziel (Florian, 2026-12-04), ausführlich in `directives/task-lauf.md` unter „Zielpunkt: Version 2“. Erst die offenen Tasks aus „Nach Version 1“, dann diese. Die Taskliste-Pflege schneidet die Tasks.
+
+### Bots, die dazulernen
+Die Bots erreichen auf jeder Strecke alle Ziele und bewahren, was sie gelernt haben, über die Sitzung hinaus auf.
+
+### Unverkennbar New York
+Vom Empire State Building aus in jeder Himmelsrichtung mehrere erkennbare Wahrzeichen: Brücken, Türme, berühmte Gebäude.
+
+### Schwingen mit Richtung
+Jedes Inselende schwingend erreichbar, machbar, aber nicht geschenkt. Kein überraschendes Abprallen mehr. An Kreuzungen ist Geradeaus leicht und Abbiegen verlangt Absicht.
+
+### Avatare selbst gestalten
+Gesichter und Muster frei von Hand zeichnen, die sich auf Kopf und Körper der Figur legen.
+
 ## Später (noch nicht zerlegen)
+
+- **Stufe 3, echte Fassaden (Florian, 2026-12-04):** Gebäude mit ihrem echten Aussehen. Wartet auf Florian (Kosten, Schlüssel, Abhängigkeit). Zwei Wege: (a) Google Photorealistic 3D Tiles: echte, texturierte 3D-Stadt über eine API, braucht API-Schlüssel mit Abrechnung, Quellenangabe und eine neue Abhängigkeit; Fotos herunterladen und selbst auf Quader kleben erlauben Googles Bedingungen nicht. (b) Freie Straßenfotos (z. B. Mapillary, CC BY-SA) von Haiku je Gebäude einordnen lassen (Material, Farbe, Fensterraster) und daraus die eigenen Fassaden einfärben; legal und leicht, aber kein Fotolook.
 
 - Speicher (2026-12-01, gemessen bei 142 000 Quadern): **komprimierte GPU-Texturen KTX2/Basis** (4- bis 8-mal weniger Grafikspeicher, braucht neue Abhängigkeit, vorher fragen). Gebäudedaten binär ist erledigt (Task 40).
 
