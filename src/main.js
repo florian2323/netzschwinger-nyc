@@ -20,7 +20,7 @@ import { createSound, impactSpeed } from './ui/sound.js';
 import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
 import { loadAvatar } from './game/avatar.js';
-import { update, jump, PHYSICS_DT } from './player/movement.js';
+import { update, jump, standing, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot } from './game/bot.js';
@@ -29,7 +29,7 @@ import { createRace, loadBest, raceTime, ROUTES } from './game/race.js';
 import { createGhostRun, ghostPose } from './game/ghost.js';
 import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
-import { reel, releaseBoost, takeUp, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
+import { reel, releaseBoost, takeUp, align, turn, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
 
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
@@ -51,7 +51,8 @@ const FEEL = FEELS[params.get('gefuehl')] ?? FEELS.a;
 const SWING = params.get('schwung') === 'aus' ? 0 : FEEL.swing; // Schwung-Zug am Seil in m/s^2
 const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Loslassen in m/s
 // ?abprall=a: alte Abprallregel zum Vergleichen (Task 67)
-const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall') };
+// ?kreuzung=a: Seil wie frueher, ohne Ausrichten auf die Flugbahn und ohne Abbiegen mit A/D (Task 68)
+const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a' };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
@@ -96,7 +97,8 @@ document.addEventListener('visibilitychange', () => sound.hide(document.hidden))
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
   const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles, AUTO_ANCHOR);
-  const p = hit && pivot(hit); // Drehpunkt; gezeichnet wird der Faden bis zum Treffer (hit)
+  let p = hit && pivot(hit); // Drehpunkt; gezeichnet wird der Faden bis zum Treffer (hit)
+  if (p && TUNE.flow) p = align(player, p, dir);
   rope = hit && { ...p, hit, pole: hit.pole, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) };
   reelLeft = 1;
   sound.shot(rope !== null);
@@ -459,6 +461,7 @@ function frame() {
     if (!watching) { // beim Zuschauen wartet die eigene Figur
       if (jumpWanted) { player = jump(player, near(player.x, player.z, NEAR)); jumpWanted = false; }
       if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen
+      if (TUNE.flow && !standing(near(player.x, player.z, NEAR), player)) ({ state: player, rope } = turn(player, rope, input.right, PHYSICS_DT));
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
       sound.thud(impactSpeed(prevPlayer, player));

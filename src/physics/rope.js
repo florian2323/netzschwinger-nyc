@@ -112,3 +112,41 @@ export function takeUp(state, rope) {
   const length = Math.max(TAKE_UP_MIN, dist);
   return length < rope.length ? { ...rope, length } : rope;
 }
+
+// Kreuzungen: Geradeaus leicht, Abbiegen mit Absicht (Task 68). Die Masten haengen links und rechts der Strasse, jeder
+// Schwung zog darum zur Seite. Wer etwa in Flugrichtung schiesst, dessen Drehpunkt wird auf die Flugbahn gedreht (gleiche
+// Hoehe, gleiche Seillaenge, der Faden wird weiter bis zum Mast gezeichnet). Wer deutlich daneben zielt oder wessen Treffer
+// weit seitlich liegt, will dorthin: dann bleibt der Drehpunkt, wo er ist.
+export const ALIGN_LOOK = (30 * Math.PI) / 180; // rad: so weit darf der Blick von der Flugrichtung abweichen
+export const ALIGN_ANCHOR = (45 * Math.PI) / 180; // rad: so weit seitlich darf der Treffer liegen
+export const ALIGN_MIN_SPEED = 5; // m/s waagerecht: langsamer gibt es keine Richtung zu halten
+export const TURN_RATE = (60 * Math.PI) / 180; // rad/s mit gehaltenem A oder D am Seil
+const between = (ax, az, bx, bz) => Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+
+// look = Blickrichtung { x, z }. Ergebnis: Drehpunkt { x, y, z }
+export function align(state, point, look) {
+  const speed = Math.hypot(state.vx, state.vz);
+  const dx = point.x - state.x;
+  const dz = point.z - state.z;
+  if (speed < ALIGN_MIN_SPEED || between(state.vx, state.vz, look.x, look.z) > ALIGN_LOOK
+    || between(state.vx, state.vz, dx, dz) > ALIGN_ANCHOR) return point;
+  const f = Math.hypot(dx, dz) / speed;
+  return { x: state.x + state.vx * f, y: point.y, z: state.z + state.vz * f };
+}
+
+// Abbiegen: A (side < 0) oder D (side > 0) dreht Flugrichtung und Drehpunkt gemeinsam um die Figur. Tempo, Hoehe und
+// Seillaenge bleiben, es entsteht keine Energie.
+export function turn(state, rope, side, dt) {
+  if (!rope || !side) return { state, rope };
+  const a = Math.sign(side) * TURN_RATE * dt;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const dx = rope.x - state.x;
+  const dz = rope.z - state.z;
+  const turned = { ...rope, x: state.x + dx * cos - dz * sin, z: state.z + dx * sin + dz * cos };
+  return {
+    rope: turned,
+    // ropeAt mitdrehen: sonst hielte update() das gedrehte Seil fuer ein neues
+    state: { ...state, vx: state.vx * cos - state.vz * sin, vz: state.vx * sin + state.vz * cos, ropeAt: { x: turned.x, y: turned.y, z: turned.z } },
+  };
+}

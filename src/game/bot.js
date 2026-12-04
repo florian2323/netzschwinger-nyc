@@ -12,7 +12,7 @@
 import { createTracker } from './goals.js';
 import { update } from '../player/movement.js';
 import { autoPole, pivot } from '../player/web.js';
-import { releaseBoost, takeUp } from '../physics/rope.js';
+import { align, releaseBoost, takeUp } from '../physics/rope.js';
 
 const STILL = { forward: 0, right: 0, yaw: 0 };
 const EYE = 1.8; // m
@@ -135,7 +135,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     const dir = { x: Math.cos(yaw) / h, y: up / h, z: Math.sin(yaw) / h };
     const hit = autoPole({ x: s.x, y: s.y + EYE, z: s.z }, dir, near(s.x, s.z, SEARCH), poles);
     if (!hit) { bot.wait = RETRY; return; }
-    const p = pivot(hit);
+    const p = tune.flow === false ? pivot(hit) : align(s, pivot(hit), dir); // dieselbe Regel wie beim Spieler (Task 68)
     bot.rope = { ...p, hit, length: Math.hypot(p.x - s.x, p.y - s.y, p.z - s.z) };
     bot.held = 0;
     bot.swings++;

@@ -2,7 +2,7 @@
 // tests/race-route.test.js und von der Messung scripts/bench.mjs. Eingaben: siehe Kopf des Tests.
 import { update, jump, PHYSICS_DT } from '../../src/player/movement.js';
 import { pivot } from '../../src/player/web.js';
-import { reel, reelPress, takeUp, releaseBoost, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from '../../src/physics/rope.js';
+import { reel, reelPress, takeUp, align, releaseBoost, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from '../../src/physics/rope.js';
 
 export const MACRO = 48; // Physikschritte je Eingabe (0,4 s)
 export const EYE = 1.8; // m
@@ -20,7 +20,7 @@ export function play(world, state, action, target, onStep) {
     const dir = { x: Math.cos(bearing + turn) * Math.cos(up), y: Math.sin(up), z: Math.sin(bearing + turn) * Math.cos(up) };
     const eye = { x: player.x, y: player.y + EYE, z: player.z };
     const hit = anchor(eye, dir, player);
-    const p = hit && pivot(hit);
+    const p = hit && align(player, pivot(hit), dir);
     rope = hit ? { ...p, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) } : null;
     reelLeft = 1;
   } else if (key === 'r' && rope) {

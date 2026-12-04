@@ -1,8 +1,7 @@
 {
  "route": "downtown",
  "legs": [
-  "w ew w w w w w w w w w w w w w w w w w w w w s30,35 s-30,35 s70,35w s70,35w w s70,35w e ew s-30,35w ew s0,5w w e     ew e s0,5w rw ",
-  "s0,45w ew ew ew s0,5w s0,45w r s0,45w ew ew s0,5w ew ew ew ew ew w s70,35w w s-30,35w w s30,35w ew ew ew s70,35w ew rw s70,35w s0,20w ew ew ew ew ew s0,20w s0,5w ew w w  w    w ",
-  "s-70,35w ew ew ew ew ew s180,45w ew ew ew ew ew ew s30,70w ew ew ew s0,70w r s0,45 s0,70w rw s0,70w ew ew rw w   w w  w w w w w  w  w  w w w s-70,35 ew s0,45 s0,70w s70,35w s0,45w ew s0,5w w w w w w w w rw  w w w w w w w w w w  w  s0,5 ew s70,35 s-70,35 s0,5w s-70,35w ew ew ew rw w w w w w w w w  w w s-70,35 s-70,35 s-70,35w s0,70 e rw w s0,5w ew ew s-30,35w ew s0,5w e ew ew s0,70w w w w w w w w w w w w w w w w w w w w s-30,35 s30,35 s0,45w s0,70w s0,5w s-30,35w ew w w w w w rw w s-70,35w ew rw w w s0,45w ew ew ew ew s70,35w s0,70w ew s70,35w ew s0,5w w w w w w s0,5w rw s0,5w rw s0,5w rw s0,5w rw w s0,45w s-70,35w rw w w w w w w w w w w w s-70,35w w ew rw s0,45 s0,5w s30,35w ew s0,70w rw s0,70w rw s70,35w s-70,35w s180,45w e e r s-70,35w ew ew ew rw s0,20w rw s0,20w rw s0,20w rw s0,5w rw s0,45w rw s0,45w rw s-30,70 r s-30,70w s0,70w ew e e e ew ew s0,20w rw s0,5 r w w w w "
+  "w ew w w w w w w w w w w w w w w w w w w w w s0,5w s-30,35w s30,70w ew s30,35w  s70,35 e w w rw s0,5w ew w ew s0,5",
+  "s0,45w ew ew ew s0,45w s0,5w rw s0,5w ew s0,5w ew ew ew s0,45w ew ew w s70,35w s0,45w s0,5w ew ew ew ew ew s-70,35w rw s30,35w ew ew ew ew ew s30,35w ew s70,35w s-70,35w rw s-70,35w ew ew ew r"
  ]
 }
