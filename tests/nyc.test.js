@@ -13,7 +13,7 @@ describe('NYC Open Data', () => {
   it('Umrechnung ergibt genau data/nyc/buildings.json', () => {
     const converted = readFileSync('data/nyc/buildings.json', 'utf8').replace(/\r\n/g, '\n');
     expect(formatBuildings(convert(raw, pluto).buildings)).toBe(converted);
-  }, 20000); // ganze Karte umrechnen dauert einige Sekunden, parallel zu anderen Tests mehr
+  }, 60000); // ganze Karte umrechnen: allein ~13 s auf dem Mac mini (i5 2014), parallel zu anderen Tests ~26 s
 
   it('Empire State Building kommt nur aus OSM', () => {
     expect(raw.some((f) => f.bin === ESB_BIN)).toBe(true);
