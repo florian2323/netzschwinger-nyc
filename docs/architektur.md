@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-05, mit Task 88 (Seil durchs Haus löst sich, `?schweben=b`).
+Stand: 2026-12-05, mit Task 91 (Seil um Hauskanten, `src/physics/wrap.js`, noch nicht im Spiel).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -92,6 +92,7 @@ flowchart TD
   subgraph physics["physics/ – reine Funktionen, kennt keine Szene"]
     gravity[gravity.js<br/>Schwerkraft G]
     rope[rope.js<br/>Seil: Länge halten, einholen,<br/>Schwung, Loslass-Sprung,<br/>Ausrichten, Abbiegen]
+    wrap[wrap.js<br/>Seil um Hauskanten,<br/>noch nicht im Spiel]
   end
 
   subgraph player["player/ – die Figur"]
