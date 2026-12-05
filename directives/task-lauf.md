@@ -30,7 +30,7 @@ Nicht warten: selbst wählen nach den Grundsätzen unten. Wie Florian prüft, h�
 Jede Entscheidung bleibt in der Liste „Geschmacksentscheidungen“ in `TASKS.md` (Florian achtet darauf besonders): Datum, was, gewählte Variante, ausschlaggebender Grundsatz, verworfene Varianten in einem Satz, dazu der Schalter (Gameplay) oder die Screenshot-Pfade (Grafik). Ein 🎨-Task gilt dann als erledigt; will Florian etwas anders, wird das ein neuer Task.
 
 ### Vorlage für Florian (täglich ab 18 Uhr)
-Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage: <Datum>“) als kurze Liste melden: was, warum, Screenshot-Pfade (weit, mittel, nah). Dazu, was sonst auf Florian wartet. Nichts bauen. Was Florian umstellt, wird zum Task; wiederholt sich ein Widerspruch zu einem Grundsatz, den Grundsatz nachschärfen (Florian fragen).
+Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage: <Datum>“) als kurze Liste melden: was, warum, Screenshot-Pfade (weit, mittel, nah). Dazu, was sonst auf Florian wartet. Nichts bauen. Danach das Pult abgleichen (Abschnitt „Pult für Florian“). Was Florian umstellt, wird zum Task; wiederholt sich ein Widerspruch zu einem Grundsatz, den Grundsatz nachschärfen (Florian fragen).
 
 ### Zielpunkt: Version 2
 Version 1 ist erreicht (2026-12-02). Ziel seit 2026-12-04 (Florian), vier Teile, Abschnitt „Version 2“ in `TASKS.md`:
@@ -74,7 +74,15 @@ Prüft die Arbeit der Task-Läufe seit der letzten Kontrolle (Zeile „Letzte Ko
 3. Stimmt `TASKS.md` mit dem Code überein (abgehakt = wirklich erledigt, jede eigene Geschmackswahl unter „Zur Ansicht“ mit Grundsatz)? Stimmen die Bilder in `docs/architektur.md` noch mit Imports und `package.json` überein?
 4. Kleines selbst richtigstellen; Größeres als ⛔ blockieren und unter „Zur Ansicht“ beschreiben. Wiederkehrende Fehler als Learning in die passende Directive.
 5. Modell-Probe auswerten (siehe „Start“). „Letzte Kontrolle“ auf den aktuellen Commit setzen, mit `docs/laeufe.tsv` committen.
-6. Nur wenn `npm run check` jetzt grün ist: `git push` (bei großen Dateien siehe `directives/dokumentation.md`). Nie Force-Push. In 2 Sätzen melden, was geprüft und gepusht wurde.
+6. Pult abgleichen (Abschnitt „Pult für Florian“).
+7. Nur wenn `npm run check` jetzt grün ist: `git push` (bei großen Dateien siehe `directives/dokumentation.md`). Nie Force-Push. In 2 Sätzen melden, was geprüft und gepusht wurde.
+
+### Pult für Florian (im Kontroll-Lauf und in der Vorlage)
+Florian sieht alles, was auf ihn wartet, auf einer Seite: https://claude.ai/artifact/FpZoLjeukszR9o567owmLY (Quelle `docs/pult/index.html`, Daten in der Datenbank der Seite, Tools `mcp__claude-artifacts__db_*`). Die Liste „Wartet auf Florian“ in `TASKS.md` bleibt die Ablage im Repo; das Pult zeigt sie zum Abhaken.
+1. **Antworten holen:** `db_list` auf `items`. Jeder Eintrag mit `answer` und ohne `synced: true`: umsetzen (Geschmackswahl → unter „Geschmacksentscheidungen“ vermerken, „Bitte ändern“ mit `note` → neuer Task mit prüfbarem „Fertig, wenn“, Modellwahl → `MODELL_TASK` in `scripts/dauerbetrieb.sh`, Ja zu Abhängigkeit oder README → Task), die Zeile unter „Wartet auf Florian“ streichen, dann den Eintrag mit `synced: true` aktualisieren (mit `if_version`). Ohne `note` heißt „Bitte ändern“: Florian fragen, also neuen Eintrag „Was genau stört?“ anlegen.
+2. **Neues eintragen:** Jede Zeile unter „Wartet auf Florian“, die noch keinen Eintrag hat, als Dokument in `items` anlegen. Felder: `kind` (`entscheiden` = Frage mit Antwortknöpfen, `ausprobieren` = im Spiel anfühlen, `kenntnis` = nur lesen), `title` (Frage oder Was, kurz), `text` (2–3 Sätze, ohne Fachjargon, was Florian tun oder wählen soll), optional `why`, `task`, `added` (TT.MM.), `order`, `links` (`[{label, query}]`, `query` ohne `?`, z. B. `abprall=b`; ohne `query` = Spiel normal), `options` (Knöpfe; ausprobieren: „Passt so“, „Bitte ändern“), optional `recommended` (eine der `options`). Doc-Id: kurz und stabil, z. B. `t84-boden`. Mehrere Zeilen zum selben Thema zu einem Eintrag zusammenfassen.
+3. **Überholtes:** Ist eine Frage durch Code oder eine spätere Antwort erledigt, Eintrag löschen.
+4. **Stand:** `status/aktuell` neu setzen: `updated` (ISO-Zeit), `runsToday`, `tasksToday`, `costToday`, `runsTotal`, `costTotal` (aus `docs/laeufe.tsv`), `openTasks`, `recent` (die letzten 6 Task-Commits als `[{task, title}]`, Titel in Klartext), `next` (ein Satz). Kein `now`-Feld (wäre bis zum nächsten Abgleich veraltet).
 
 ### Taskliste pflegen (wenn weniger als 5 machbare Tasks)
 Sorgt dafür, dass immer mindestens 5 Tasks bereitliegen, die ohne Florian machbar sind.
