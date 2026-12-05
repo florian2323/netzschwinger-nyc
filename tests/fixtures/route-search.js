@@ -36,12 +36,18 @@ const touches = (g) => {
   return (p) => tracker.check(p).length > 0;
 };
 
-export function search(stops, save, reached = touches) {
+// prior: schon gefundene Abschnitte, sie werden nur abgespielt (unterbrochene lange Suche fortsetzen)
+export function search(stops, save, reached = touches, prior = []) {
   const keys = ['', 'r', 'e', 's0,5', 's0,20', 's0,45', 's0,70', 's-30,35', 's30,35', 's-70,35', 's70,35', 's-30,70', 's30,70', 's180,45'];
   const actions = keys.flatMap((k) => [k, `${k}w`]);
   const legs = [];
   let from = begin();
-  for (const g of stops) {
+  for (const [i, g] of stops.entries()) {
+    if (i < prior.length) {
+      for (const a of prior[i].split(' ')) from = play(world, from, a, g);
+      legs.push(prior[i]);
+      continue;
+    }
     let beam = [{ state: from, path: [] }];
     let done = null;
     for (let depth = 0; depth < 600 && !done && beam.length; depth++) {

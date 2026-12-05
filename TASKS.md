@@ -289,8 +289,10 @@ Jedes Inselende schwingend erreichbar, machbar, aber nicht geschenkt. Kein über
   - Fertig, wenn: wie 75, für das Westufer.
 - [x] **77. Südspitze erreichbar:** (2026-12-05; erreichbar ohne Änderung am Spiel: `tests/island-route.test.js` fliegt feste Eingaben in 78,7 s ohne Neustart bis 150 m an den Zielpunkt; per Strahlsuche gefunden, von noch keinem Menschen geflogen) (aus 69; hängt an 75) Bots enden früh unten (193 von 300), nächster Abstand 4434 m bei 5673 m Luftlinie; Mastlücke 125 m kurz vor dem Ziel. Lange Suche: abschnittsweise, im Hintergrund.
   - Fertig, wenn: wie 75, für die Südspitze.
-- [ ] **78. Nordspitze erreichbar:** (aus 69; hängt an 75) Bots kommen nur rund 1 km weit (15 km Luftlinie); auf der Linie ab 2200 m eine Strecke von 1925 m ohne Mast (Lage passt zum Central Park, nicht geprüft). Zuerst einen Weg um die Lücke suchen. Lange Suche: abschnittsweise, im Hintergrund.
+- [x] **78. Nordspitze erreichbar:** (2026-12-05; **noch nicht erreichbar**: feste Eingaben kommen bis 921 m vor den Zielpunkt, dort fehlt Halt fürs Seil; Ursache in `docs/ansicht/69-inselenden.md`, Abhilfe ist Task 79) (aus 69; hängt an 75) Bots kommen nur rund 1 km weit (15 km Luftlinie); auf der Linie ab 2200 m eine Strecke von 1925 m ohne Mast (Lage passt zum Central Park, nicht geprüft). Zuerst einen Weg um die Lücke suchen. Lange Suche: abschnittsweise, im Hintergrund.
   - Fertig, wenn: wie 75, für die Nordspitze.
+- [ ] **79. Nordspitze: Halt für die letzten Meter:** (aus 78; Grundsatz 3 und 4) Westlich von x = -1850 bei z ≈ -14850 gibt es weder Masten noch hohe Gebäude. Dort erfundene Masten bis an den Zielpunkt setzen (`src/world/poles.js` oder `towerPoles`), alte Welt per URL-Schalter. Danach weitersuchen: `WEITER=1 SUCHE=nord` setzt auf den 27 gespeicherten Abschnitten auf (liegen die neuen Masten abseits davon, bleiben sie gültig), und `open` bei `nord` in `tests/island-route.test.js` entfernen.
+  - Fertig, wenn: wie 75, für die Nordspitze; Bilder weit/mittel/nah der Masten; Wahl unter „Geschmacksentscheidungen“; `npm run check` grün.
 
 ### Bots, die dazulernen
 Die Bots erreichen auf jeder Strecke alle Ziele und bewahren, was sie gelernt haben, über die Sitzung hinaus auf.
