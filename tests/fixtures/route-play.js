@@ -1,8 +1,8 @@
 // Spielt eine aufgezeichnete Spielereingabe mit der Physik und in der Reihenfolge von src/main.js ab. Genutzt vom Test
 // tests/race-route.test.js und von der Messung scripts/bench.mjs. Eingaben: siehe Kopf des Tests.
-import { update, jump, PHYSICS_DT } from '../../src/player/movement.js';
+import { update, jump, reelIn, PHYSICS_DT } from '../../src/player/movement.js';
 import { pivot } from '../../src/player/web.js';
-import { reel, reelPress, takeUp, align, releaseBoost, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from '../../src/physics/rope.js';
+import { reelPress, takeUp, align, releaseBoost, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from '../../src/physics/rope.js';
 
 export const MACRO = 48; // Physikschritte je Eingabe (0,4 s)
 export const EYE = 1.8; // m
@@ -35,7 +35,7 @@ export function play(world, state, action, target, onStep) {
   for (let i = 0; i < MACRO; i++) {
     if (rope && reelLeft < 1) {
       const f = Math.max(reelLeft, REEL_STEP ** (PHYSICS_DT / REEL_TIME));
-      ({ state: player, rope } = reel(player, rope, f));
+      ({ state: player, rope } = reelIn(near(player.x, player.z, 10), player, rope, f));
       reelLeft /= f;
     }
     if (jumpWanted) { player = jump(player, near(player.x, player.z, 10)); jumpWanted = false; }

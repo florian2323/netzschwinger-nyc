@@ -52,3 +52,7 @@ Nur als Schalter; der Standard ist unverändert (Tabellen oben).
 
 Festhängen steigt von 6 auf 9: Bei 65° nimmt schon das natürliche Rutschen 58 % des Tempos.
 
+
+## Task 95: Einholen mit Kollision (2026-12-05)
+
+Standard und `?wand=b` unverändert (alle Werte oben): Keine Lage des Pakets holt ein. Eigene Lagen in `tests/reel-wall.test.js` (20 an Kanten, Ecken und Treppenfassaden, fünfmal Leertaste): vorher steckt die Figur in 17 davon länger als zwei Physikschritte in einem Quader, nachher in keiner.

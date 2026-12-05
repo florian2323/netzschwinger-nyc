@@ -20,7 +20,7 @@ import { createSound, impactSpeed } from './ui/sound.js';
 import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
 import { loadAvatar } from './game/avatar.js';
-import { update, jump, standing, PHYSICS_DT } from './player/movement.js';
+import { update, jump, standing, PHYSICS_DT, reelIn } from './player/movement.js';
 import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot, loadPool, savePool } from './game/bot.js';
@@ -29,7 +29,7 @@ import { createRace, loadBest, raceTime, ROUTES } from './game/race.js';
 import { createGhostRun, ghostPose } from './game/ghost.js';
 import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
-import { reel, releaseBoost, takeUp, align, turn, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
+import { releaseBoost, takeUp, align, turn, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
 
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
@@ -456,7 +456,7 @@ function frame() {
   while (pending >= PHYSICS_DT) {
     if (rope && reelLeft < 1) {
       const f = Math.max(reelLeft, REEL_STEP ** (PHYSICS_DT / REEL_TIME));
-      ({ state: player, rope } = reel(player, rope, f));
+      ({ state: player, rope } = reelIn(near(player.x, player.z, NEAR), player, rope, f));
       reelLeft /= f;
     }
     prevPlayer = player;

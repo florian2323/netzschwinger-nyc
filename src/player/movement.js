@@ -7,7 +7,7 @@
 // wand: 'b' = Polster ohne Extraschub (?wand=b).
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
-import { constrain, swingPush } from '../physics/rope.js';
+import { constrain, reel, swingPush } from '../physics/rope.js';
 
 export const WALK_SPEED = 10; // m/s (Florian: 6 war zu langsam)
 export const AIR_SHIFT = 12; // m/s (Florian: 6 zu schwach): in der Luft verschiebt WASD die Figur, solange die Taste gedrueckt ist, ohne Schwung zu erzeugen
@@ -53,6 +53,22 @@ export function supportHeight(buildings, x, z, feetY) {
 // sonst rutscht der Kopf unter Vorspruengen und Stufen hindurch ins Gebaeude.
 export function blocked(buildings, x, z, feetY) {
   return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY + HEAD > (b.base ?? 0) + EPSILON);
+}
+
+// Einholen mit Kollision (Task 95): reel() setzt die Figur direkt auf die kuerzere Laenge. Fuehrt dieser Weg in ein Haus
+// (Dachkante, Ecke), wird in diesem Schritt nicht eingeholt: sonst steckte man im Quader fest und schwebte.
+const REEL_SAMPLE = 0.2; // m, Abstand der Pruefpunkte auf dem Weg
+export function reelIn(buildings, state, rope, factor, g) {
+  const pulled = reel(state, rope, factor, g);
+  const { x, y, z } = pulled.state;
+  const n = Math.ceil(Math.hypot(x - state.x, y - state.y, z - state.z) / REEL_SAMPLE);
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    if (blocked(buildings, state.x + (x - state.x) * t, state.z + (z - state.z) * t, state.y + (y - state.y) * t)) {
+      return { state, rope };
+    }
+  }
+  return pulled;
 }
 
 // Polster vor den Waenden (Florians Idee): In der Luft wird die Bewegung auf eine Wand zu nach und nach in Bewegung
