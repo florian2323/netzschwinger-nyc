@@ -68,6 +68,18 @@ button { font: inherit; cursor: pointer; }
 textarea { width: 100%; box-sizing: border-box; min-height: 64px; font: inherit; font-size: .9rem; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); resize: vertical; }
 
+details.more { border-top: 1px solid var(--line); padding-top: 8px; }
+details.more summary { cursor: pointer; color: var(--blue); font-weight: 600; font-size: .9rem; }
+.dbody { display: grid; gap: 14px; margin-top: 12px; }
+.dbody p { margin: 0; max-width: 65ch; font-size: .92rem; }
+.dlabel { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.dopts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.dopt { background: var(--chip); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.dname { font-weight: 700; margin-bottom: 6px; }
+.dopt ul { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .88rem; }
+.dopt li { padding-left: 1.3em; position: relative; }
+.dopt .pro li::before { content: "+"; position: absolute; left: 0; color: var(--ok); font-weight: 800; }
+.dopt .contra li::before { content: "−"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
 .empty { color: var(--muted); font-size: .9rem; padding: 14px 18px; border: 1px dashed var(--line); border-radius: 12px; }
 .notice { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; padding: 10px 14px; font-size: .9rem; }
 
@@ -139,13 +151,35 @@ const GAME = "https://florian2323.github.io/netzschwinger-nyc/";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KINDS = ["entscheiden", "ausprobieren", "kenntnis"];
-let db = null, items = [], status = null, openNotes = new Set(), leaving = new Set();
+let db = null, items = [], status = null, openNotes = new Set(), leaving = new Set(), openDetails = new Set();
+document.addEventListener("toggle", e => {
+  const d = e.target; if (!d.matches?.("details.more")) return;
+  d.open ? openDetails.add(d.dataset.id) : openDetails.delete(d.dataset.id);
+}, true);
 
 function gameUrl(q) { return q ? GAME + (q.startsWith("?") ? q : "?" + q) : GAME; }
 function fmtTime(iso) {
   if (!iso) return "";
   const d = new Date(iso); if (isNaN(d)) return esc(iso);
   return d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+function detailsHtml(it) {
+  const d = it.details; if (!d) return "";
+  const list = (arr, cls) => (arr || []).length ? `<ul class="${cls}">${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const opts = (d.optionen || []).map(o => `<div class="dopt">
+      <div class="dname">${esc(o.name)}</div>
+      ${list(o.pro, "pro")}${list(o.contra, "contra")}
+    </div>`).join("");
+  return `<details class="more"${openDetails.has(it.id) ? " open" : ""} data-id="${esc(it.id)}">
+    <summary>Details: Hintergrund, Vor- und Nachteile</summary>
+    <div class="dbody">
+      ${d.hintergrund ? `<div><div class="dlabel">Hintergrund</div><p>${esc(d.hintergrund)}</p></div>` : ""}
+      ${opts ? `<div class="dopts">${opts}</div>` : ""}
+      ${d.empfehlung ? `<div><div class="dlabel">Mein Vorschlag</div><p>${esc(d.empfehlung)}</p></div>` : ""}
+      ${d.rueckgaengig ? `<div><div class="dlabel">Rückgängig machen</div><p>${esc(d.rueckgaengig)}</p></div>` : ""}
+    </div>
+  </details>`;
 }
 
 function cardHtml(it) {
@@ -160,6 +194,7 @@ function cardHtml(it) {
     ${it.text ? `<p>${esc(it.text)}</p>` : ""}
     ${it.why ? `<p class="why">${esc(it.why)}</p>` : ""}
     ${links ? `<div class="links">${links}</div>` : ""}
+    ${detailsHtml(it)}
     ${noteOpen ? `<textarea id="note-${esc(it.id)}" placeholder="Notiz für die Läufe (optional, bei „Bitte ändern“ hilfreich)">${esc(it.note || "")}</textarea>` : ""}
     <div class="opts">${opts}${noteOpen ? "" : `<button class="notebtn" data-act="note" data-id="${esc(it.id)}">Notiz dazuschreiben</button>`}</div>
   </article>`;
@@ -179,7 +214,7 @@ function render() {
   $("done").hidden = !done.length;
   $("list-done").innerHTML = done.map(it => `<div class="done-row">
       <div class="t">${esc(it.title)}<br><span class="a">${esc(it.answer)}</span>${it.note ? ` · ${esc(it.note)}` : ""}
-      <br><span class="s">${fmtTime(it.doneAt)} · ${it.synced ? "von den Läufen übernommen" : "wartet auf den nächsten Kontroll-Lauf"}</span></div>
+      <br><span class="s">${fmtTime(it.doneAt)} · ${it.synced ? "von den Läufen übernommen" : "wartet auf den nächsten Kontroll-Lauf"}</span>${detailsHtml(it)}</div>
       ${it.synced ? "" : `<button class="undo" data-act="undo" data-id="${esc(it.id)}">Zurückholen</button>`}
     </div>`).join("");
 
