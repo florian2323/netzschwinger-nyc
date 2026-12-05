@@ -10,6 +10,7 @@
 // Spitze geht kein Schuss: Masten muessen hoeher haengen als das Auge (web.js AUTO_MIN_RISE). Er tauscht beste
 // Einstellungen mit anderen Bots (pool) und probiert nach laengerem Stillstand etwas ganz Neues.
 import { createTracker } from './goals.js';
+import { createRace } from './race.js';
 import { update } from '../player/movement.js';
 import { autoPole, pivot } from '../player/web.js';
 import { align, releaseBoost, takeUp } from '../physics/rope.js';
@@ -82,15 +83,19 @@ export function savePool(pool, storage = globalThis.localStorage) {
 // start: Startpunkt { x, y, z } (Fuesse); near(x, z, r): Gebaeude in der Naehe (grid.js); tune wie bei update();
 // jump: Sprung beim Loslassen in m/s; goals: Ziele aus createGoals (optional)
 // pool: gemeinsames Objekt mehrerer Bots ({ bests: [] } oder loadPool()), um beste Einstellungen zu tauschen (optional);
+// route: Strecke aus race.js statt der freien Ziele, mit den Regeln des Zeitrennens (Task 71); braucht eigenen oder keinen Pool,
+// weil sich die Bewertungen nicht mit denen der freien Ziele vergleichen lassen
 // mit pool.memory beginnt der erste Versuch mit gespeicherten Einstellungen, pool.changed() meldet jede Verbesserung
-export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null }) {
+export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null }) {
   const tracker = createTracker(goals);
+  const race = route && createRace(route, goals, { ...start }, null); // ohne Speicher: Bots setzen keine Bestzeit des Spielers
   const bot = {
     state: null, rope: null, heading: 0, wait: 0, held: 0, swings: 0, landings: 0,
     start: { ...start, vx: 0, vy: 0, vz: 0 },
     tries: 0, trial: null, best: null, bestScore: 0, score: 0, far: 0, // Lernen: Versuche, Einstellungen, Bewertung, Weite in m
     goals: 0, bestGoals: 0, // erreichte Ziele im aktuellen und im besten Versuch
     time: 0, reachedAt: [], // Sekunden seit dem Start; reachedAt[k]: wann er zum ersten Mal k + 1 Ziele in einem Versuch hatte
+    routeTime: null, // schnellste Zeit ueber die ganze Strecke (s)
     cells: new Set(), stale: 0, backShots: 0, first: true, // Neugier: Zellen im Versuch; Versuche ohne Besserung; Schuesse nach hinten; erster Schuss steht aus
   };
   // Wissen aus einer frueheren Sitzung: Einstellungen samt den Zufallswerten (drift) des besten Versuchs, damit er wieder
@@ -98,10 +103,22 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   const memory = pool?.memory?.length ? pool.memory[pool.bests.length % pool.memory.length] : null;
   const me = { trial: memory?.trial ?? null, drifts: memory?.drifts ?? [], score: 0 };
   let drifts = [], replay = []; // Zufallswerte des laufenden Versuchs; die gespeicherten, die er wiederholt
+  let leg = null; // Strecke: laufender Abschnitt { passed, from: Abstand zum Ziel am Anfang, best: groesste Annaeherung }
+  // Auf einer Strecke zaehlt statt Weite und Neugier, wie nah er dem naechsten Ziel kommt (raeumlich: Hoehe zaehlt mit), als
+  // Anteil des Abschnitts: so ist ein erreichtes Ziel immer mehr wert als jede Annaeherung
+  const routeScore = () => {
+    if (race.done) return race.passed * GOAL_POINTS;
+    const g = goals[race.target], s = bot.state;
+    const d = Math.hypot(g.x - s.x, g.y - s.y, g.z - s.z);
+    if (leg?.passed !== race.passed) leg = { passed: race.passed, from: d, best: 0 };
+    leg.best = Math.max(leg.best, leg.from - d);
+    return (race.passed + leg.best / leg.from) * GOAL_POINTS;
+  };
   pool?.bests.push(me);
 
   const flat = (g) => { const s = bot.state ?? bot.start; return Math.hypot(g.x - s.x, g.z - s.z); };
   const nextGoal = () => { // naechstes offenes Ziel, null ohne Ziele
+    if (race) return race.target === null ? null : goals[race.target]; // nur das naechste der Strecke zaehlt
     let best = null;
     // Ring zum Durchfliegen nur, wenn er darunter ist (hinaufschwingen); von oben faellt man nur vorbei
     const open = (g) => !g.through || (bot.state ?? bot.start).y < g.y;
@@ -160,6 +177,8 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.far = 0;
     bot.goals = 0;
     tracker.reset();
+    race?.reset();
+    leg = null;
     bot.state = null;
     bot.heading = course();
     bot.state = { ...bot.start, vx: Math.cos(bot.heading) * JUMP_SPEED, vy: JUMP_UP, vz: Math.sin(bot.heading) * JUMP_SPEED };
@@ -220,11 +239,16 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.still = moving || (bot.state.vy === 0 && !bot.rope) ? 0 : (bot.still ?? 0) + dt; // auf dem Dach regeln Landung und Laufen
     if (bot.still > STUCK) { spawn(); return; }
     bot.far = Math.max(bot.far, Math.hypot(bot.state.x - bot.start.x, bot.state.z - bot.start.z));
-    tracker.check(bot.state);
-    bot.goals = tracker.reached.size;
+    if (race) race.step(bot.state, dt); else tracker.check(bot.state);
+    bot.goals = race ? race.passed : tracker.reached.size;
     while (bot.reachedAt.length < bot.goals) bot.reachedAt.push(bot.time);
     bot.cells.add(`${Math.floor(bot.state.x / CELL)},${Math.floor(bot.state.z / CELL)}`);
-    bot.score = bot.goals * GOAL_POINTS + bot.far + bot.cells.size * NOVELTY;
+    bot.score = race ? routeScore() : bot.goals * GOAL_POINTS + bot.far + bot.cells.size * NOVELTY;
+    if (race?.done) { // Strecke geschafft: Zeit merken, naechster Versuch
+      bot.routeTime = Math.min(bot.routeTime ?? Infinity, race.time);
+      spawn();
+      return;
+    }
     const walking = bot.state.vy === 0 && !bot.rope && onGoalRoof();
     bot.walked = walking ? (bot.walked ?? 0) + dt : 0;
     if (bot.walked > MAX_WALK) { spawn(); return; } // laeuft er auf dem Zieldach gegen eine Wand: Versuch zu Ende

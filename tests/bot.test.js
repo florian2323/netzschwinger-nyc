@@ -5,6 +5,7 @@ import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
 import { createBot, loadPool, savePool } from '../src/game/bot.js';
 import { createGoals } from '../src/game/goals.js';
+import { createRace, ROUTES } from '../src/game/race.js';
 import { PHYSICS_DT as DT } from '../src/player/movement.js';
 import { SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
 
@@ -63,6 +64,30 @@ describe('Bot-Wissen ueber die Sitzung hinaus (Task 70)', () => {
     const second = session(1023);
     expect(first).toBeGreaterThan(1);
     expect(second).toBeLessThan(first);
+  });
+});
+
+describe('Bot im Zeitrennen (Task 71)', () => {
+  it('fliegt auf einer Strecke nur das naechste Ziel an, nicht ein spaeteres', () => {
+    const goals = [{ name: 'A', x: 100, y: 100, z: 0 }, { name: 'B', x: 0, y: 100, z: 0 }];
+    const route = { id: 't', stops: ['A', 'B'] };
+    const { bot, step } = createBot({ start: { x: 0, y: 100, z: 0 }, near: () => [], poles: [], goals, route, rnd: seeded(1) });
+    bot.state = { ...bot.state, x: 0, y: 100, z: 0, vx: 0, vy: 0, vz: 0 }; // im zweiten Ziel, das erste steht noch aus
+    step(DT);
+    expect(bot.goals).toBe(0);
+  });
+
+  // Gemessen 2026-12-05 mit den Startwerten 5, 11, 23, 37, 41, 59 und je einem Bot in 30 Minuten Spielzeit: nur 41 schafft
+  // beide Ziele (nach 846 s), drei weitere das erste. Alle drei Strecken: scripts/bot-routes.mjs
+  it('ein Bot erreicht auf Strecke 1 das zweite Ziel', { timeout: 120000 }, () => {
+    const near = createGrid(buildings);
+    const poles = [...polePositions(buildings, near), ...towerPoles];
+    const goals = createGoals(buildings, startPoint());
+    const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals, route: ROUTES[0], rnd: seeded(41) });
+    for (let i = 0; i < 1200 / DT && bot.routeTime === null; i++) step(DT);
+    expect(createRace(ROUTES[0], goals, startPoint(), null).stops).toHaveLength(2);
+    expect(bot.reachedAt.length).toBe(2);
+    expect(bot.routeTime).toBeGreaterThan(0);
   });
 });
 
