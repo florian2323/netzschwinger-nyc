@@ -7,7 +7,7 @@
 // Findet die Suche keinen Weg, ist das kein Beweis, dass es keinen gibt: dann WIDTH erhoehen.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { PHYSICS_DT } from '../src/player/movement.js';
+import { PHYSICS_DT, blocked } from '../src/player/movement.js';
 import { toLocal } from '../scripts/osm-geo.mjs';
 import { play } from './fixtures/route-play.js';
 import { world, begin, search } from './fixtures/route-search.js';
@@ -42,13 +42,14 @@ describe('Inselenden', () => {
     expect(legs.length).toBe(stops.length);
     const target = targetOf(end);
     let state = begin();
-    let restarts = 0, reached = false, time = 0, closest = Infinity;
+    let restarts = 0, inside = 0, reached = false, time = 0, closest = Infinity;
     for (const [i, leg] of legs.entries()) {
       const check = within(stops[i]);
       reached = false;
       for (const action of leg.split(' ')) {
         state = play(world, state, action, stops[i], (p) => {
           if (p.restarted) restarts++;
+          else if (blocked(world.near(p.x, p.z, 10), p.x, p.z, p.y)) inside++;
           if (reached) return;
           time += PHYSICS_DT;
           closest = Math.min(closest, dist(p, target));
@@ -59,6 +60,7 @@ describe('Inselenden', () => {
     }
     expect(reached, `naechster Abstand ${Math.round(closest)} m`).toBe(true);
     expect(restarts).toBe(0);
+    expect(inside).toBe(0);
     console.log(`${end.id}: erreicht in ${time.toFixed(1)} s, naechster Abstand zum Ende ${Math.round(closest)} m`);
   });
 });

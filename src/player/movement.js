@@ -4,7 +4,9 @@
 // rope: { x, y, z, length } solange ein Faden haengt, sonst null.
 // tune: { swing, gravity, bounce } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus), Schwerkraft in m/s^2
 // catch (false = kein Fangen ueber der Strasse, siehe CATCH_FLOOR) und bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b);
-// wand: 'b' = Polster ohne Extraschub (?wand=b); ecke: 'b' = an knapp gestreiften Hausecken seitlich vorbei (?ecke=b).
+// wand: 'b' = Polster ohne Extraschub (?wand=b); ecke: 'b' = an knapp gestreiften Hausecken seitlich vorbei (?ecke=b);
+// schweben: 'b' = ein Seil durch ein Haus loest sich, wenn man an ihm fast steht (?schweben=b); dann traegt das Ergebnis
+// cut: true (der Aufrufer loest den Faden).
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, reel, swingPush } from '../physics/rope.js';
@@ -35,6 +37,11 @@ const STEER = 25; // 1/s, wie kraeftig das Polster direkt an der Wand umlenkt (n
 // takeUp (rope.js) nach. Es wird nur Tempo weggenommen. tune.catch = false: bisherige Regel (?boden=a)
 export const CATCH_FLOOR = 5; // m
 const CATCH_RATE = 1.5; // 1/s: aus 30 m/s Fall greift es etwa 25 m ueber der Strasse
+// Nie schweben (?schweben=b, Task 88): Laeuft das Seil durch ein Haus, zieht es einen an die Wand und man haengt dort fest.
+// STALL_SPEED ist die Grenze, ab der das Testflug-Paket (Task 85) „Schweben“ zaehlt (dort laenger als 1 s; die Lage misst
+// 0,5 bis 1 m/s). STALL_TIME ist halb so lang: geloest wird vorher, aber nicht beim kurzen Stillstand im Umkehrpunkt.
+export const STALL_SPEED = 2; // m/s
+export const STALL_TIME = 0.5; // s so langsam, dann loest sich das Seil
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
 export const top = (b) => (b.base ?? 0) + b.height;
@@ -325,6 +332,12 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   // Abbremsen durch Haeuser am Seil aufsummieren (Anteil des Tempos); ohne Seil vergessen
   const braked = rope ? (sameRope ? state.braked ?? 0 : 0) + Math.max(0, hBefore - Math.hypot(next.vx, next.vz)) / Math.max(hBefore, WALL_STOP_MIN_SPEED) : 0;
   next = { ...next, turning: state.turning, braked, wallStop: rope ? wallStop || braked > WALL_STOP : false, ropeAt: rope ? { x: rope.x, y: rope.y, z: rope.z } : null };
+
+  if (tune.schweben === 'b' && rope && !grounded) {
+    const stalled = Math.hypot(next.vx, next.vy, next.vz) < STALL_SPEED && buildings.some((b) => segmentHitsBox(next, rope, b));
+    const stall = stalled ? (state.stall ?? 0) + dt : 0;
+    next = { ...next, stall, cut: stall >= STALL_TIME };
+  }
 
   const support = supportHeight(buildings, next.x, next.z, state.y);
   if (next.y <= support) {

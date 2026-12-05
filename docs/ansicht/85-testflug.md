@@ -71,3 +71,16 @@ Nur als Schalter; Standard und `?wand=b` unverändert. Breite der Schräge: 1,5 
 - **Blockecke:** Festhängen 39 → 18. Die 21 Flüge mit Versatz 0–1,5 m kommen vorbei, die 18 mit 1,75–3 m treffen die Wand (so gewollt).
 - **Herumreißen** an der Blockecke war schon vorher 0 und bleibt 0.
 - Weitere Lagen (schräger Anflug, Treppenfassade, enge Gasse) in `tests/corner.test.js`.
+
+## Task 88: `?schweben=b`, nie in der Luft schweben (2026-12-05)
+
+Nur als Schalter; Standard und die anderen Schalter unverändert. Regel: Läuft das Seil durch ein Haus und ist man 0,5 s (`STALL_TIME`) langsamer als 2 m/s (`STALL_SPEED`, die Grenze dieses Pakets für „Schweben“), löst es sich.
+
+| Lage | Flüge | Festhängen | Herumreißen | Schweben |
+|---|---|---|---|---|
+| Blockecke | 39 | 39 (100 %) | 0 (0°) | 0 |
+| Wandtreffer | 27 | 6 (91 %) | 21 (81°) | 0 |
+| Kreuzung | 10 | 0 (17 %) | 0 (0°) | 0 |
+| Seil durchs Haus | 1 | 0 | 0 | 0 (0,5 s) |
+
+**„Im Gebäude“:** Die Figur selbst steckte in keinem Schritt in einem Quader (Strecken- und Inselflüge im Standard, 6 Bots je 120 s mit und ohne Schalter). Die Kamera der Hinter-Sicht (Taste V) kann dagegen im Haus liegen: Figur mit dem Rücken zur Wand, Kamera 0,49 m darin (Task 96).

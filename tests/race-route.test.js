@@ -9,7 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRace, ROUTES } from '../src/game/race.js';
-import { PHYSICS_DT } from '../src/player/movement.js';
+import { PHYSICS_DT, blocked } from '../src/player/movement.js';
 import { play } from './fixtures/route-play.js';
 import { goals, start, world, begin, search } from './fixtures/route-search.js';
 
@@ -30,16 +30,19 @@ describe('Strecken', () => {
     const race = createRace(route, goals, start, null);
     let state = begin();
     let restarts = 0;
+    let inside = 0; // Schritte, in denen die Figur in einem Quader steckt (Task 88)
     for (const [i, leg] of legs.entries()) {
       for (const action of leg.split(' ')) {
         state = play(world, state, action, stops[i], (p) => {
           if (p.restarted) restarts++;
+          else if (blocked(world.near(p.x, p.z, 10), p.x, p.z, p.y)) inside++;
           race.step(p, PHYSICS_DT);
         });
       }
       expect(race.passed, stops[i].name).toBe(i + 1);
     }
     expect(restarts).toBe(0);
+    expect(inside).toBe(0);
     expect(race.done).toBe(legs.length === stops.length);
     console.log(`${route.id}: ${race.passed}/${stops.length} Ziele in ${race.time.toFixed(1)} s`);
   });

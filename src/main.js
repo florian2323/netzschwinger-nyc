@@ -56,7 +56,7 @@ const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Losl
 // ?boden=a: ein zu langes Seil faengt nicht ueber der Strasse (Task 84)
 // ?wand=b: Polster vor Waenden ohne Extraschub, man rutscht nur mit dem Tempo entlang der Wand weiter (Task 86)
 // ?ecke=b: wer eine Hausecke nur knapp streift, wird bei gleicher Flugrichtung seitlich vorbeigeschoben (Task 87)
-const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', catch: params.get('boden') !== 'a', wand: params.get('wand'), ecke: params.get('ecke') };
+const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', catch: params.get('boden') !== 'a', wand: params.get('wand'), ecke: params.get('ecke'), schweben: params.get('schweben') };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
@@ -468,7 +468,7 @@ function frame() {
       if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen
       if (TUNE.flow && !standing(near(player.x, player.z, NEAR), player)) ({ state: player, rope } = turn(player, rope, input.right, PHYSICS_DT, TUNE.carry));
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
-      if (player.restarted) release(false);
+      if (player.restarted || player.cut) release(false); // cut: Seil durchs Haus (?schweben=b)
       sound.thud(impactSpeed(prevPlayer, player));
       if (racing) {
         const targetChanged = route.step(player, PHYSICS_DT);
