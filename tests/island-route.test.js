@@ -17,8 +17,8 @@ const RADIUS = 150; // m waagerecht, wie scripts/island-ends.mjs
 const ENDS = [{ id: 'ost', lat: 40.7487, lon: -73.9680 }, { id: 'west', lat: 40.7625, lon: -74.0020 },
   { id: 'sued', lat: 40.7033, lon: -74.0170 },
   // Nord: Zwischenziele (x, z) westlich um den Central Park, entlang eines Wegs mit Masten (einzige Luecke 200 m bei z = -14300)
-  // open: das Ende selbst ist noch nicht erreicht (Task 79), geprueft wird bis zum letzten Zwischenziel
-  { id: 'nord', lat: 40.8770, lon: -73.9262, open: true, via: [[-450, -550], [-700, -1150], [-700, -1750], [-750, -2350], [-750, -2950],
+  // Die letzten Meter tragen die freien Masten (parkPoles, Task 79)
+  { id: 'nord', lat: 40.8770, lon: -73.9262, via: [[-450, -550], [-700, -1150], [-700, -1750], [-750, -2350], [-750, -2950],
     [-750, -3550], [-750, -4150], [-750, -4750], [-800, -5350], [-800, -5950], [-800, -6550], [-800, -7150], [-700, -7750],
     [-300, -8250], [-150, -8850], [-600, -9200], [-1100, -9700], [-1600, -10200], [-1700, -10800], [-1800, -11400],
     [-1350, -12000], [-1400, -12700], [-1630, -12950], [-1630, -13250], [-1500, -13800], [-1500, -14400], [-1800, -14750]] }];
@@ -36,9 +36,9 @@ describe('Inselenden', () => {
     expect(search(stopsOf(end), save, within, process.env.WEITER ? read(end.id) : [])).not.toBeNull();
   });
 
-  it.each(ENDS)('$id: feste Eingaben fliegen vom ESB ans Ende (offen: bis zum letzten Zwischenziel)', { timeout: 60000 }, (end) => {
+  it.each(ENDS)('$id: feste Eingaben fliegen vom ESB ans Ende', { timeout: 60000 }, (end) => {
     const legs = read(end.id);
-    const stops = stopsOf(end).slice(0, end.open ? -1 : undefined);
+    const stops = stopsOf(end);
     expect(legs.length).toBe(stops.length);
     const target = targetOf(end);
     let state = begin();
@@ -59,6 +59,6 @@ describe('Inselenden', () => {
     }
     expect(reached, `naechster Abstand ${Math.round(closest)} m`).toBe(true);
     expect(restarts).toBe(0);
-    console.log(`${end.id}: ${end.open ? 'letztes Zwischenziel' : 'erreicht'} in ${time.toFixed(1)} s, naechster Abstand zum Ende ${Math.round(closest)} m`);
+    console.log(`${end.id}: erreicht in ${time.toFixed(1)} s, naechster Abstand zum Ende ${Math.round(closest)} m`);
   });
 });

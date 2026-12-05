@@ -71,3 +71,19 @@ describe('Mastverteilung (Task 56)', async () => {
     expect(new Set(ownNorth.map((p) => p.y)).size).toBe(4);
   });
 });
+
+describe('parkPoles (Nordspitze, Task 79)', async () => {
+  const { parkPoles } = await import('../src/world/poles.js');
+
+  it('reicht westlich von x = -1850 ohne grosse Luecke bis an den Zielpunkt', () => {
+    const poles = parkPoles('');
+    expect(poles.every((p) => p.x < -1850 && p.post)).toBe(true);
+    for (let i = 1; i < poles.length; i++) expect(Math.hypot(poles[i].x - poles[i - 1].x, poles[i].z - poles[i - 1].z)).toBeLessThan(80);
+    const last = poles.at(-1);
+    expect(Math.hypot(last.x + 2549, last.z + 14931)).toBeLessThan(60);
+  });
+
+  it('?inwood=a: alte Welt ohne die Masten', () => {
+    expect(parkPoles('?inwood=a')).toEqual([]);
+  });
+});

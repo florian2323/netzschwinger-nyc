@@ -57,6 +57,8 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 - **2026-12-04, Task 68 Kreuzungen:** gewählt: Wer etwa in Flugrichtung schießt, schwingt geradeaus (Drehpunkt auf die Flugbahn gedreht, Faden weiter zum Mast); wer über 30° daneben schaut oder weit seitlich trifft, schwingt wie bisher dorthin; A/D am Seil biegt mit 60°/s ab. Grundsatz 2 (Richtung halten ohne Überraschung, Eingabe wirkt sofort). Verworfen: nur die Anker-Wahl gewichten (Masten hängen immer seitlich, und der genau angepeilte muss gewinnen, Task 52); 40°/s (eine Kurve brauchte 172 statt höchstens 160 m). Schalter `?kreuzung=a` = alte Fassung; Messwerte `docs/ansicht/68-kreuzungen.md`.
 
+- **2026-12-05, Task 79 Masten an der Nordspitze:** gewählt: eine Reihe aus 14 freistehenden Masten (Arm auf Pfosten, 60 m hoch, alle 50 m, abwechselnd links und rechts) von x ≈ -1890 bis zum Zielpunkt Inwood. Grundsatz 3 (die Welt gibt Halt) und 4 (erfunden, wo die echte Stadt nichts trägt). Verworfen ohne Probebild: erfundene Hochhäuser im Park (fielen stärker auf) und schwebende Arme ohne Pfosten. Pfosten wie die Arme ohne Zusammenstoß. Alte Welt: `?inwood=a`. Bilder: `docs/ansicht/79-a-weit.png`, `79-a-mittel.png`, `79-a-nah.png`.
+
 ### Modell-Probe
 
 Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives/task-lauf.md`, „Start“). Format: Datum, Läufe je Modell, erledigt, zurückgenommen/nachgebessert, Kosten.
@@ -84,6 +86,7 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 - Task 68: eine Avenue entlang schwingen und an einer Kreuzung mit D oder A abbiegen, mit und ohne `?kreuzung=a`: Fühlt sich Geradeaus zu sehr wie auf Schienen an, die Kurve zu scharf oder zu träge?
 - Task 67: mit W schräg bis fast frontal gegen eine Wand fliegen, mit und ohne `?abprall=a`: Fühlt sich das Abprallen noch irgendwo überraschend an? Wo genau (Ecke, schräge Fassade)?
 - Modell-Probe: Vergleich nach 10+ Sonnet-Task-Läufen steht unter „Modell-Probe“. Task-Läufe weiter mit Sonnet (Vorschlag) oder zurück zu Opus?
+- Task 79: die letzten Meter an der Nordspitze selbst schwingen (mit und ohne `?inwood=a`): Wirken die freien Masten über Wald und Wasser stimmig?
 - Frage: Soll der Grafikspeicher mit KTX2-Texturen gesenkt werden? Braucht eine neue Abhängigkeit, deshalb ohne dein Ja kein Task („Später“).
 
 ## Woche 1: Stadt sichtbar
@@ -291,7 +294,7 @@ Jedes Inselende schwingend erreichbar, machbar, aber nicht geschenkt. Kein über
   - Fertig, wenn: wie 75, für die Südspitze.
 - [x] **78. Nordspitze erreichbar:** (2026-12-05; **noch nicht erreichbar**: feste Eingaben kommen bis 921 m vor den Zielpunkt, dort fehlt Halt fürs Seil; Ursache in `docs/ansicht/69-inselenden.md`, Abhilfe ist Task 79) (aus 69; hängt an 75) Bots kommen nur rund 1 km weit (15 km Luftlinie); auf der Linie ab 2200 m eine Strecke von 1925 m ohne Mast (Lage passt zum Central Park, nicht geprüft). Zuerst einen Weg um die Lücke suchen. Lange Suche: abschnittsweise, im Hintergrund.
   - Fertig, wenn: wie 75, für die Nordspitze.
-- [ ] **79. Nordspitze: Halt für die letzten Meter:** (aus 78; Grundsatz 3 und 4) Westlich von x = -1850 bei z ≈ -14850 gibt es weder Masten noch hohe Gebäude. Dort erfundene Masten bis an den Zielpunkt setzen (`src/world/poles.js` oder `towerPoles`), alte Welt per URL-Schalter. Danach weitersuchen: `WEITER=1 SUCHE=nord` setzt auf den 27 gespeicherten Abschnitten auf (liegen die neuen Masten abseits davon, bleiben sie gültig), und `open` bei `nord` in `tests/island-route.test.js` entfernen.
+- [x] **79. Nordspitze: Halt für die letzten Meter:** (2026-12-05; `parkPoles` in `src/world/poles.js`: 14 freie Masten, alte Welt `?inwood=a`; feste Eingaben fliegen in 459,8 s ohne Neustart bis 150 m an den Zielpunkt; von noch keinem Menschen geflogen) (aus 78; Grundsatz 3 und 4) Westlich von x = -1850 bei z ≈ -14850 gibt es weder Masten noch hohe Gebäude. Dort erfundene Masten bis an den Zielpunkt setzen (`src/world/poles.js` oder `towerPoles`), alte Welt per URL-Schalter. Danach weitersuchen: `WEITER=1 SUCHE=nord` setzt auf den 27 gespeicherten Abschnitten auf (liegen die neuen Masten abseits davon, bleiben sie gültig), und `open` bei `nord` in `tests/island-route.test.js` entfernen.
   - Fertig, wenn: wie 75, für die Nordspitze; Bilder weit/mittel/nah der Masten; Wahl unter „Geschmacksentscheidungen“; `npm run check` grün.
 
 ### Bots, die dazulernen

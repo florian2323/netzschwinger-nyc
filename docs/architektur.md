@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-05, mit Task 69 (Messskript Inselenden).
+Stand: 2026-12-05, mit Task 79 (freie Masten an der Nordspitze).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -134,6 +134,7 @@ flowchart TD
 
   city --> bbin
   city --> movement
+  city -.freie Masten.-> deco
   movement --> gravity & rope
   rope --> gravity
   web --> movement
@@ -286,7 +287,7 @@ Belegt durch `docs/tokens.md`: bis 2026-12-04 nur Opus, Haiku in zwei Sitzungen 
 | wie viel er allein darf | „Autonomie“ in `directives/task-lauf.md`, Grenzen in `CLAUDE.md`, Rechte in `.claude/settings.json` |
 | ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
 | eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
-| das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c`, alte Abprallregel `?abprall=a`, Seil ohne Ausrichten und Abbiegen `?kreuzung=a` |
+| das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c`, alte Abprallregel `?abprall=a`, Seil ohne Ausrichten und Abbiegen `?kreuzung=a`, ohne freie Masten an der Nordspitze `?inwood=a` (`parkPoles` in `src/world/poles.js`) |
 | den Ton | Konstanten und `WIND_STYLES` in `src/ui/sound.js`; zum Ausprobieren `?ton=a|b` (Wind), `?klang=a|b` (Zielklänge), im Spiel Taste M |
 | Läufe starten | einmalig `scripts/dauerbetrieb-einrichten.sh` (Dienst); `scripts/dauerbetrieb.sh --probe` zeigt, was als Nächstes käme |
 | Läufe anhalten | `touch STOP` im Projektordner (hält nach dem laufenden Lauf, auch nach Neustart) |

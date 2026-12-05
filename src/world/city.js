@@ -2,6 +2,7 @@
 // und Antenne aus OSM (data/osm/0_0.json), die Tuerme und Widerlager der Bruecken (data/bridges/bridges.json), und der Startpunkt.
 import { top } from '../player/movement.js';
 import osmCenter from '../../data/osm/0_0.json';
+import { parkPoles } from './poles.js';
 import { decodeBuildings } from './buildings-bin.js';
 import { GOTHIC, towerBlocks, towerBoxes, towerPoles as polesOfTower } from './tower-shape.js';
 import bridgeData from '../../data/bridges/bridges.json';
@@ -35,7 +36,8 @@ const esb = osmCenter.filter(isEsb).map((b) => ({ ...b, year: 1931, use: 'office
 // Ersetzt durch Sockel, Pfeiler und Riegel aus tower-shape.js, die Boegen bleiben frei.
 const towerSupports = [];
 const gothicTowers = [];
-export const towerPoles = []; // Masten der Tuerme mit Spitzboegen (zu poles.js dazu)
+// Masten ausserhalb der Fassaden (zu polePositions dazu): freie Masten an der Nordspitze, unten die der Brueckentuerme
+export const towerPoles = parkPoles();
 for (const bridge of bridgeData.bridges.filter((b) => GOTHIC.includes(b.name))) {
   bridge.towers.forEach((tower, i) => {
     const blocks = towerBlocks(bridgeData.supports, tower);

@@ -54,6 +54,32 @@ export function polePositions(buildings, near) {
   return out;
 }
 
+// Erfundene freistehende Masten (Arm auf einem Pfosten) an der Nordspitze: Westlich von x = -1850 steht dort nichts, was
+// das Seil haelt (Task 79). Eine Reihe vom letzten hohen Halt bis zum Zielpunkt, abwechselnd links und rechts des Wegs.
+const PARK_FROM = { x: -1800, z: -14750 };
+const PARK_TO = { x: -2549, z: -14931 }; // Zielpunkt Inwood (scripts/island-ends.mjs)
+const PARK_FIRST = 90; // m ab PARK_FROM
+const PARK_SPACING = 50; // m
+const PARK_SIDE = 18; // m, Spitze neben der Wegmitte
+export const PARK_HEIGHT = 60; // m
+
+// ?inwood=a: alte Welt ohne diese Masten
+export function parkPoles(search = globalThis.location?.search ?? '') {
+  if (new URLSearchParams(search).get('inwood') === 'a') return [];
+  const length = Math.hypot(PARK_TO.x - PARK_FROM.x, PARK_TO.z - PARK_FROM.z);
+  const out = [];
+  for (let s = PARK_FIRST, i = 0; s <= length; s += PARK_SPACING, i++) {
+    const dz = i % 2 ? 1 : -1; // Arm zeigt zur Wegmitte (der Weg laeuft fast entlang x)
+    out.push({
+      x: PARK_FROM.x + ((PARK_TO.x - PARK_FROM.x) * s) / length,
+      y: PARK_HEIGHT,
+      z: PARK_FROM.z + ((PARK_TO.z - PARK_FROM.z) * s) / length - dz * PARK_SIDE,
+      dx: 0, dz, post: true,
+    });
+  }
+  return out;
+}
+
 export function createPoles(poles) {
   const material = new THREE.MeshStandardMaterial({ color: 0xd8dde3, metalness: 0.5, roughness: 0.35 }); // hell, hebt sich von den Fassaden ab
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(THICKNESS, THICKNESS, POLE_LENGTH), material, poles.length);
@@ -66,5 +92,17 @@ export function createPoles(poles) {
   // Kein Schattenwurf: 30 000 Masten in der Schattenkarte machten jedes Neuzeichnen der Schatten (alle 25 m Bewegung)
   // etwa 70-mal so teuer, das Bild ruckelte beim Schwingen ab und zu (Florian; gemessen 96 statt 1,4 ms je Bild)
   mesh.computeBoundingSphere();
+  const free = poles.filter((p) => p.post);
+  if (free.length) { // Pfosten vom Boden bis zum Arm, nur Grafik (wie die Arme ohne Zusammenstoss)
+    const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(THICKNESS * 2, 1, THICKNESS * 2), material, free.length);
+    const scale = new THREE.Matrix4();
+    free.forEach((p, i) => {
+      const height = p.y + THICKNESS / 2;
+      scale.makeScale(1, height, 1).setPosition(p.x - p.dx * POLE_LENGTH, height / 2, p.z - p.dz * POLE_LENGTH);
+      posts.setMatrixAt(i, scale);
+    });
+    posts.computeBoundingSphere();
+    mesh.add(posts);
+  }
   return mesh;
 }
