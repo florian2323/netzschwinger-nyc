@@ -73,6 +73,8 @@ export function search(stops, save, reached = touches) {
         per.set(cell, (per.get(cell) ?? 0) + 1);
         return per.get(cell) <= 6;
       }).slice(0, WIDTH);
+      // Zwischenstand langer Suchen: wo steht der aussichtsreichste Versuch?
+      if (depth % 25 === 24 && beam.length) { const p = beam[0].state.player; console.log(`Eingabe ${depth + 1}: noch ${Math.round(Math.hypot(g.x - p.x, g.z - p.z))} m, bei (${Math.round(p.x)}, ${Math.round(p.z)}), Hoehe ${Math.round(p.y)} m`); }
     }
     console.log(g.name, done ? `erreicht nach ${done.path.length} Eingaben` : 'NICHT erreicht');
     if (!done) return null;
