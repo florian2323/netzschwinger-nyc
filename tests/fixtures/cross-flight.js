@@ -1,16 +1,18 @@
-// Fester Testflug ueber die 5th Avenue (Task 68): W gehalten, Faden automatisch (schiessen im Fallen, loslassen im
+// Fester Testflug ueber eine Strasse (Task 68, weitere Strassen Task 81): W gehalten, Faden automatisch (schiessen im Fallen, loslassen im
 // Steigen hinter dem Anker), Blick immer in die Wunschrichtung. Physik und Reihenfolge wie src/main.js.
 import { update, PHYSICS_DT as DT } from '../../src/player/movement.js';
 import { findAnchor, pivot, MAX_WEB_DISTANCE } from '../../src/player/web.js';
 import { releaseBoost, takeUp, align, turn, SWING_PUSH, RELEASE_BOOST } from '../../src/physics/rope.js';
 
 export const AVENUE_X = 80; // m, Mitte der 5th Avenue; Fahrt nach Norden (-z)
+// start.dir: Anfangsrichtung wie look (rad von Norden), ohne Angabe Norden
 const EYE = 1.8;
 
 // plan(s, t) -> { look: Blickrichtung als Winkel von Norden (rad, positiv = nach Osten), side: -1 | 0 | 1 }
 // Ergebnis: Liste der Lagen { x, y, z, vx, vz, t }, endet bei Absturz oder wenn done(s) wahr ist
 export function fly({ near, poles }, { start, plan, done, up = 0.8, release = 0.5, speed = 20, kreuzung, seconds = 40 }) {
-  let s = { x: start.x, y: start.y, z: start.z, vx: 0, vy: 0, vz: -speed };
+  const dir0 = start.dir ?? 0;
+  let s = { x: start.x, y: start.y, z: start.z, vx: speed * Math.sin(dir0), vy: 0, vz: -speed * Math.cos(dir0) };
   let rope = null;
   let wait = 0;
   const track = [];

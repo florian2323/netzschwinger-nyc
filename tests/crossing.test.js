@@ -12,6 +12,84 @@ const BLOCK = 80; // m von Querstrasse zu Querstrasse
 const STARTS = [500, 300, 100, -100, -300].flatMap((z) => [60, 80].map((y) => ({ x: AVENUE_X, y, z })));
 const heading = (p) => (Math.atan2(p.vx, -p.vz) * 180) / Math.PI; // 0 = Norden, positiv = Osten
 
+// Weitere Strecken (Task 81). dir: Fahrtrichtung (rad von Norden), len: Weg ueber mindestens 5 Querstrassen (auf der
+// 42nd Street liegen die Avenues weit auseinander), at(a): Punkt a Meter weiter auf der Strassenmitte, offs: Startstellen.
+// short / wide: Starts "a/Hoehe", die heute die Grenze verfehlen (zu frueh am Boden / Kurve laenger als 160 m).
+const BROADWAY = Math.atan(-0.32); // rad, leicht nach Westen
+const ROUTES = [
+  { name: 'Park Avenue', dir: 0, len: 400, at: (a) => ({ x: 392, z: 500 - a }), offs: [0, 100, 200, 300, 400],
+    short: ['0/60', '400/60'], wide: ['300/60', '400/80'] },
+  { name: '42nd Street Ost', dir: Math.PI / 2, len: 920, at: (a) => ({ x: -540 + a, z: -686 }), offs: [0, 20, 40, 60, 80],
+    short: [], wide: ['0/60', '0/80', '40/80'] },
+  { name: '42nd Street West', dir: -Math.PI / 2, len: 920, at: (a) => ({ x: 420 - a, z: -686 }), offs: [0, 20, 40, 60, 80],
+    short: [], wide: ['20/80', '60/60'] },
+  { name: 'Broadway', dir: BROADWAY, len: 400, at: (a) => ({ x: -236 + Math.sin(BROADWAY) * a, z: -Math.cos(BROADWAY) * a }),
+    offs: [-100, -50, 0, 50, 100], short: [], wide: ['-50/60', '0/60', '100/80'] },
+];
+
+describe('Seil an Kreuzungen auf weiteren Strassen', () => {
+  const near = createGrid(buildings);
+  const world = { near, poles: [...polePositions(buildings, near), ...towerPoles] };
+  // Steht auf den naechsten 80 m in Flugrichtung ein Haus in Flughoehe?
+  const facade = (s) => {
+    const h = Math.atan2(s.vx, -s.vz);
+    for (let d = 0; d <= 80; d += 2) {
+      const x = s.x + Math.sin(h) * d;
+      const z = s.z - Math.cos(h) * d;
+      if (near(x, z, 5).some((b) => Math.abs(b.x - x) < b.width / 2 && Math.abs(b.z - z) < b.depth / 2
+        && (b.base ?? 0) < s.y && (b.base ?? 0) + b.height > s.y)) return d;
+    }
+    return null;
+  };
+
+  it.each(ROUTES)('$name: geradeaus und 90 Grad', { timeout: 120000 }, ({ name, dir, len, at, offs, short, wide }) => {
+    for (const off of offs) {
+      for (const y of [60, 80]) {
+        const start = { ...at(off), y, dir };
+        const id = `${off}/${y}`;
+        const along = (p) => (p.x - start.x) * Math.sin(dir) - (p.z - start.z) * Math.cos(dir);
+        const rel = (p) => {
+          const d = Math.atan2(p.vx, -p.vz) - dir;
+          return (Math.atan2(Math.sin(d), Math.cos(d)) * 180) / Math.PI;
+        };
+
+        const track = fly(world, { start, seconds: 80, plan: () => ({ look: dir, side: 0 }), done: (s) => along(s) > len + 20 });
+        const far = along(track.at(-1));
+        const dev = Math.max(...track.map((p) => Math.abs(rel(p))));
+
+        let from = null;
+        let way = 0;
+        let last = start;
+        let turned = null;
+        let end = null;
+        fly(world, {
+          start,
+          seconds: 30,
+          plan: (s) => ({ look: Math.atan2(s.vx, -s.vz), side: along(s) > BLOCK || from !== null ? 1 : 0 }),
+          done: (s) => {
+            way += Math.hypot(s.x - last.x, s.z - last.z);
+            last = s;
+            if (from === null && along(s) > BLOCK) from = way;
+            if (from !== null && rel(s) >= 90) { turned = way - from; end = s; }
+            return end !== null;
+          },
+        });
+
+        if (process.env.TABELLE) {
+          const wall = end && facade(end);
+          console.log(`| ${name} | ${id} | ${far.toFixed(0)} m / ${dev.toFixed(0)}° | ${turned === null ? 'nicht' : `${turned.toFixed(0)} m`} | ${!end ? '-' : wall === null ? 'frei' : `Haus in ${wall} m`} |`);
+        }
+        expect(dev, `${name} ${id}`).toBeLessThanOrEqual(10);
+        if (!short.includes(id)) expect(far, `${name} ${id}`).toBeGreaterThanOrEqual(len);
+        if (!wide.includes(id)) {
+          expect(turned, `Kurve ${name} ${id}`).not.toBeNull();
+          expect(turned, `Kurve ${name} ${id}`).toBeLessThanOrEqual(2 * BLOCK);
+        }
+      }
+    }
+  });
+});
+
 describe('Seil an Kreuzungen', () => {
   const near = createGrid(buildings);
   const world = { near, poles: [...polePositions(buildings, near), ...towerPoles] };
