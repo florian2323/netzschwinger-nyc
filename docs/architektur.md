@@ -288,12 +288,13 @@ Belegt durch `docs/tokens.md`: bis 2026-12-04 nur Opus, Haiku in zwei Sitzungen 
 | wie viel er allein darf | „Autonomie“ in `directives/task-lauf.md`, Grenzen in `CLAUDE.md`, Rechte in `.claude/settings.json` |
 | ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
 | eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
-| das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c`, alte Abprallregeln `?abprall=a` (erste) und `?abprall=b` (vor Task 80), Seil ohne Ausrichten und Abbiegen `?kreuzung=a`, Abbiegen nur am Seil `?kurve=a`, ohne freie Masten an der Nordspitze `?inwood=a` (`parkPoles` in `src/world/poles.js`) |
+| das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c`, alte Abprallregeln `?abprall=a` (erste) und `?abprall=b` (vor Task 80), Seil ohne Ausrichten und Abbiegen `?kreuzung=a`, Abbiegen nur am Seil `?kurve=a`, ohne Fangen über der Straße `?boden=a`, ohne freie Masten an der Nordspitze `?inwood=a` (`parkPoles` in `src/world/poles.js`) |
 | den Ton | Konstanten und `WIND_STYLES` in `src/ui/sound.js`; zum Ausprobieren `?ton=a|b` (Wind), `?klang=a|b` (Zielklänge), im Spiel Taste M |
 | Läufe starten | einmalig `scripts/dauerbetrieb-einrichten.sh` (Dienst); `scripts/dauerbetrieb.sh --probe` zeigt, was als Nächstes käme |
 | Läufe anhalten | `touch STOP` im Projektordner (hält nach dem laufenden Lauf, auch nach Neustart) |
 | wieder anwerfen | `rm STOP && launchctl kickstart gui/$(id -u)/de.netzschwinger.dauerbetrieb` |
 | Dienst ganz entfernen | `scripts/dauerbetrieb-einrichten.sh --weg` |
 | Modell oder Budget je Lauf | `MODELL_TASK`, `MODELL_STEUER`, `BUDGET_USD` in `scripts/dauerbetrieb.sh` oder beim Start setzen |
+| sehen, was auf Florian wartet, und abhaken | Pult https://claude.ai/artifact/FpZoLjeukszR9o567owmLY (Seite `docs/pult/index.html`, Daten in der Datenbank der Seite; der Kontroll-Lauf gleicht mit „Wartet auf Florian“ in `TASKS.md` ab, `directives/task-lauf.md`) |
 | sehen, was die Läufe gemacht und gekostet haben | `docs/laeufe.tsv` |
 | was veröffentlicht wird | jeder Push auf `main` geht live (`.github/workflows/pages.yml`) |

@@ -3,7 +3,7 @@
 // Eingabe: { forward, right } je -1..1, yaw = Blickrichtung (rad, 0 = Blick nach -z).
 // rope: { x, y, z, length } solange ein Faden haengt, sonst null.
 // tune: { swing, gravity, bounce } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus), Schwerkraft in m/s^2
-// und bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b).
+// catch (false = kein Fangen ueber der Strasse, siehe CATCH_FLOOR) und bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b).
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, swingPush } from '../physics/rope.js';
@@ -29,6 +29,11 @@ const WALL_STOP_MIN_SPEED = 5; // m/s: langsamer zaehlt das Bremsen wie bei dies
 const KEEP_FULL = 0.7; // Anteil entlang der Wand am Tempo (etwa 45 Grad), ab dem das Polster das Tempo ganz erhaelt
 const KEEP_FROM = 0.2; // darunter (fast frontal, ab etwa 78 Grad) bremst es nur
 const STEER = 25; // 1/s, wie kraeftig das Polster direkt an der Wand umlenkt (nach aussen hin weniger)
+// Fangen ueber der Strasse (Task 84): Ist das Seil laenger, als sein Punkt hoch ist, fuehrt der Bogen in den Boden. Am Seil
+// sinkt man darum hoechstens mit CATCH_RATE je Meter ueber CATCH_FLOOR, weich auslaufend; das lockere Seil greift
+// takeUp (rope.js) nach. Es wird nur Tempo weggenommen. tune.catch = false: bisherige Regel (?boden=a)
+export const CATCH_FLOOR = 5; // m
+const CATCH_RATE = 1.5; // 1/s: aus 30 m/s Fall greift es etwa 25 m ueber der Strasse
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
 export const top = (b) => (b.base ?? 0) + b.height;
@@ -209,6 +214,9 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   const sameRope = rope && state.ropeAt && state.ropeAt.x === rope.x && state.ropeAt.y === rope.y && state.ropeAt.z === rope.z;
   const wallStop = sameRope && state.wallStop;
   if (rope && swing > 0 && !wallStop) next = swingPush(next, rope, dt, swing, undefined, gravity);
+  if (rope && tune.catch !== false && rope.y - rope.length < CATCH_FLOOR) {
+    next = { ...next, vy: Math.max(next.vy, -CATCH_RATE * Math.max(next.y - CATCH_FLOOR, 0)) };
+  }
   const hBefore = Math.hypot(next.vx, next.vz);
   if (!grounded) next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope);
 

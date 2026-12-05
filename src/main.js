@@ -53,7 +53,8 @@ const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Losl
 // ?abprall=a: erste Abprallregel (Task 67), ?abprall=b: die aus Task 67, vor Task 80
 // ?kreuzung=a: Seil wie frueher, ohne Ausrichten auf die Flugbahn und ohne Abbiegen mit A/D (Task 68)
 // ?kurve=a: Abbiegen nur am Seil, ohne Weiterdrehen in der Luft (Task 83)
-const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a' };
+// ?boden=a: ein zu langes Seil faengt nicht ueber der Strasse (Task 84)
+const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', catch: params.get('boden') !== 'a' };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut

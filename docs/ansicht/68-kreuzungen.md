@@ -91,3 +91,14 @@ Verbleibende drei (nachgemessen: in allen greift während der Kurve das Polster 
 | 42nd Street West | 60/60 | nicht | 248 m |
 
 Die 5th Avenue (Task 68) bleibt innerhalb der Grenzen. Noch von niemandem gespielt.
+
+## Zu langes Seil über der Straße (Task 84, 2026-12-05)
+
+Regel: Führt der Bogen unter 5 m (Seil länger als sein Punkt hoch ist, minus 5 m), sinkt die Figur am Seil höchstens mit 1,5/s je Meter über dieser Höhe; es wird nur Tempo weggenommen. Aus 30 m/s Fall greift das rund 25 m über der Straße. Bisherige Regel: `?boden=a`. Gilt auch für die Bots.
+
+| Park Avenue, geradeaus | vorher | nachher |
+|---|---|---|
+| Start 0/60 | 294 m, am Boden | 420 m |
+| Start 400/60 | 383 m, am Boden | 420 m |
+
+Alle 40 Flüge auf den weiteren Straßen kommen über die ganze Strecke. Kurven länger als 160 m: weiter dieselben 3; Haus in Flughöhe nach der Kurve: weiter 12 von 40 (an anderen Starts). Die Tabellen oben sind die Stände von damals. Die aufgezeichneten Flüge zur Süd- und Nordspitze flogen mit zu langem Seil knapp über der Straße und wurden neu gesucht. Noch von niemandem gespielt.
