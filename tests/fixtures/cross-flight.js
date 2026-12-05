@@ -10,7 +10,7 @@ const EYE = 1.8;
 
 // plan(s, t) -> { look: Blickrichtung als Winkel von Norden (rad, positiv = nach Osten), side: -1 | 0 | 1 }
 // Ergebnis: Liste der Lagen { x, y, z, vx, vz, t }, endet bei Absturz oder wenn done(s) wahr ist
-export function fly({ near, poles }, { start, plan, done, up = 0.8, release = 0.5, speed = 20, kreuzung, kurve, seconds = 40 }) {
+export function fly({ near, poles }, { start, plan, done, up = 0.8, release = 0.5, speed = 20, kreuzung, kurve, ecke, seconds = 40 }) {
   const dir0 = start.dir ?? 0;
   let s = { x: start.x, y: start.y, z: start.z, vx: speed * Math.sin(dir0), vy: 0, vz: -speed * Math.cos(dir0) };
   let rope = null;
@@ -47,7 +47,7 @@ export function fly({ near, poles }, { start, plan, done, up = 0.8, release = 0.
         wait = 0.2;
       }
     }
-    s = update(s, { forward: 1, right: side, yaw }, DT, near(s.x, s.z, 10), start, rope, { swing: SWING_PUSH });
+    s = update(s, { forward: 1, right: side, yaw }, DT, near(s.x, s.z, 10), start, rope, { swing: SWING_PUSH, ecke });
     if (s.restarted) break;
     track.push({ x: s.x, y: s.y, z: s.z, vx: s.vx, vy: s.vy, vz: s.vz, t, r: rope && { x: rope.x, y: rope.y, z: rope.z, length: rope.length } });
     if (done(s)) break;

@@ -56,3 +56,18 @@ Festhängen steigt von 6 auf 9: Bei 65° nimmt schon das natürliche Rutschen 58
 ## Task 95: Einholen mit Kollision (2026-12-05)
 
 Standard und `?wand=b` unverändert (alle Werte oben): Keine Lage des Pakets holt ein. Eigene Lagen in `tests/reel-wall.test.js` (20 an Kanten, Ecken und Treppenfassaden, fünfmal Leertaste): vorher steckt die Figur in 17 davon länger als zwei Physikschritte in einem Quader, nachher in keiner.
+
+## Task 87: `?ecke=b`, Achteck-Polster an Ecken (2026-12-05)
+
+Nur als Schalter; Standard und `?wand=b` unverändert. Breite der Schräge: 1,5 m (`CORNER_CUT`, Ausgangswert beibehalten).
+
+| Lage | Flüge | Festhängen | Herumreißen | Schweben |
+|---|---|---|---|---|
+| Blockecke | 39 | 18 (100 %) | 0 (0°) | 0 |
+| Wandtreffer | 27 | 6 (91 %) | 21 (81°) | 0 |
+| Kreuzung | 10 | 0 (17 %) | 0 (0°) | 0 |
+| Seil durchs Haus | 1 | 0 | 0 | 1 (6,0 s) |
+
+- **Blockecke:** Festhängen 39 → 18. Die 21 Flüge mit Versatz 0–1,5 m kommen vorbei, die 18 mit 1,75–3 m treffen die Wand (so gewollt).
+- **Herumreißen** an der Blockecke war schon vorher 0 und bleibt 0.
+- Weitere Lagen (schräger Anflug, Treppenfassade, enge Gasse) in `tests/corner.test.js`.

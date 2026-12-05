@@ -22,3 +22,12 @@ Hier trägt ein Lauf ein, was er nicht lösen darf oder kann. Format und Ablauf:
 - **Varianten:** gewählt: „Tempo danach“ messen (45°: 100 % → 71 %), weil es genau den Extraschub zeigt. Nicht gewählt: Task blockieren.
 - **Entscheidung:** technisch im Lauf entschieden (2026-12-05).
 
+
+## 2026-12-05 – Task 87, Kriterium „weniger Herumreißen an Ecken“
+
+- **Art:** Regel
+- **Status:** erledigt
+- **Was nicht passt:** Das Testflug-Paket soll an Ecken weniger „Herumreißen“ zählen.
+- **Gefunden:** An der Blockecke zählt schon der Standard 0 von 39 (`docs/ansicht/85-testflug.md`), weniger geht nicht.
+- **Varianten:** gewählt: bei 0 bleiben, zusätzlich Richtungsänderung höchstens 2° testen (`tests/corner.test.js`). Nicht gewählt: Task blockieren.
+- **Entscheidung:** technisch im Lauf entschieden (2026-12-05).

@@ -4,7 +4,7 @@
 // rope: { x, y, z, length } solange ein Faden haengt, sonst null.
 // tune: { swing, gravity, bounce } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus), Schwerkraft in m/s^2
 // catch (false = kein Fangen ueber der Strasse, siehe CATCH_FLOOR) und bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b);
-// wand: 'b' = Polster ohne Extraschub (?wand=b).
+// wand: 'b' = Polster ohne Extraschub (?wand=b); ecke: 'b' = an knapp gestreiften Hausecken seitlich vorbei (?ecke=b).
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, reel, swingPush } from '../physics/rope.js';
@@ -38,6 +38,7 @@ const CATCH_RATE = 1.5; // 1/s: aus 30 m/s Fall greift es etwa 25 m ueber der St
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
 export const top = (b) => (b.base ?? 0) + b.height;
+const buildingKey = (b) => b.id.replace(/-\d+$/, ''); // Teile eines Gebaeudes heissen <gebaeude>-<n>
 const over = (b, x, z) => Math.abs(x - b.x) <= b.width / 2 + RADIUS && Math.abs(z - b.z) <= b.depth / 2 + RADIUS;
 
 // Hoechstes Dach unter (x, z), das nicht ueber den Fuessen liegt; sonst der Boden (0).
@@ -84,7 +85,7 @@ export function reelIn(buildings, state, rope, factor, g) {
 // gebremst (Florian, Task 55; gemessen 30 Grad an einer 45-Grad-Treppe: 25 -> 17 m/s).
 // plain (?wand=b, Task 86): kein Extraschub. Nur der Anteil zur Wand hin wird weggenommen, entlang bleibt, was ohnehin
 // entlang ging; Anflugwinkel und Seil durchs Haus spielen dann keine Rolle.
-export function cushion(buildings, s, dt, rope = null, plain = false) {
+export function cushion(buildings, s, dt, rope = null, plain = false, skip = null) {
   let { vx, vz } = s;
   let acted = false;
   let entryKeep = Infinity;
@@ -97,7 +98,8 @@ export function cushion(buildings, s, dt, rope = null, plain = false) {
     const d = Math.hypot(s.x - cx, s.z - cz);
     const gap = d - RADIUS;
     if (d === 0 || gap >= CUSHION) continue;
-    const key = b.id.replace(/-\d+$/, '');
+    const key = buildingKey(b);
+    if (skip?.has(key)) continue; // an dieser Ecke wird vorbeigeschoben (cornerPass)
     const w = (1 - Math.max(gap, 0) / CUSHION) ** 2; // nahe Quader zaehlen mehr
     const wall = walls.get(key) ?? { sx: 0, sz: 0, gap: Infinity, boxes: [] };
     wall.sx += ((s.x - cx) / d) * w;
@@ -141,23 +143,75 @@ export function cushion(buildings, s, dt, rope = null, plain = false) {
   return { ...s, vx, vz, cushionKeep: acted ? (s.cushionKeep ?? entryKeep) : undefined, cushionHit: acted ? hit : undefined };
 }
 
+// Eckenkorrektur (?ecke=b, Florians Idee, Task 87): Von oben ist das Polster ein Achteck. Streift die Flugbahn ein Haus nur
+// knapp (Mitte der Figur hoechstens CORNER_CUT hinter der Hausflucht), wird die Figur quer zur Flugrichtung an der Ecke
+// vorbeigeschoben; das Tempo bleibt unveraendert. Gemessen wird quer ueber alle nahen Quader des Gebaeudes, so zaehlt an
+// Treppenfassaden die Ecke des Hauses, nicht jeder Stufe. Wer tiefer drin ist, trifft die Wand.
+export const CORNER_CUT = 1.5; // m
+const CORNER_AHEAD = 8; // m vor der Ecke beginnt das Schieben (etwas vor dem Polster)
+const CORNER_DONE = 0.5; // m vor der Ecke ist man ganz daneben
+const CORNER_SPARE = 0.02; // m Luft neben der Ecke
+// Ergebnis: { x, z } verschoben und passing = Gebaeude, an denen das Polster nicht wirken soll
+export function cornerPass(buildings, s, dt) {
+  const passing = new Set();
+  let { x, z } = s;
+  const speed = Math.hypot(s.vx, s.vz);
+  if (speed === 0) return { x, z, passing };
+  const ux = s.vx / speed;
+  const uz = s.vz / speed;
+  const px = -uz; // quer zur Flugrichtung
+  const pz = ux;
+  const houses = new Map(); // Gebaeude -> { lo, hi (Ausdehnung quer zur Flugbahn), dist (bis zum ersten Treffer) }
+  for (const b of buildings) {
+    if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue;
+    const mid = (b.x - s.x) * px + (b.z - s.z) * pz;
+    const half = (b.width / 2 + RADIUS) * Math.abs(px) + (b.depth / 2 + RADIUS) * Math.abs(pz);
+    const key = buildingKey(b);
+    const house = houses.get(key) ?? { lo: Infinity, hi: -Infinity, dist: Infinity };
+    house.lo = Math.min(house.lo, mid - half);
+    house.hi = Math.max(house.hi, mid + half);
+    house.dist = Math.min(house.dist, pathEntry(s.x, s.z, ux, uz, b, LOOK_AHEAD));
+    houses.set(key, house);
+  }
+  for (const [key, { lo, hi, dist }] of houses) {
+    if (dist === Infinity) continue; // die Flugbahn trifft das Haus nicht
+    const side = hi < -lo ? hi + CORNER_SPARE : lo - CORNER_SPARE; // kuerzerer Weg vorbei
+    if (Math.abs(side) > CORNER_CUT + RADIUS + 2 * CORNER_SPARE) continue;
+    // nur wenn neben der Ecke wirklich Platz ist (kein Nachbarhaus)
+    if (blocked(buildings, s.x + ux * dist + px * side, s.z + uz * dist + pz * side, s.y)) continue;
+    passing.add(key);
+    if (dist > CORNER_AHEAD) continue;
+    const way = speed * dt;
+    const share = way / Math.max(dist - CORNER_DONE, way);
+    const nx = x + px * side * share;
+    const nz = z + pz * side * share;
+    if (!blocked(buildings, nx, nz, s.y)) { x = nx; z = nz; }
+  }
+  return { x, z, passing };
+}
+
+// Weg in m, bis der Strahl ab (x, z) in Richtung (ux, uz, Laenge 1) den um RADIUS vergroesserten Grundriss trifft,
+// hoechstens max; sonst Infinity
+function pathEntry(x, z, ux, uz, b, max) {
+  let t0 = 0;
+  let t1 = max;
+  for (const [p, v, lo, hi] of [[x, ux, b.x - b.width / 2 - RADIUS, b.x + b.width / 2 + RADIUS], [z, uz, b.z - b.depth / 2 - RADIUS, b.z + b.depth / 2 + RADIUS]]) {
+    if (v === 0) { if (p < lo || p > hi) return Infinity; continue; }
+    const a = (lo - p) / v;
+    const c = (hi - p) / v;
+    t0 = Math.max(t0, Math.min(a, c));
+    t1 = Math.min(t1, Math.max(a, c));
+    if (t0 > t1) return Infinity;
+  }
+  return t0;
+}
+
 // Trifft der Strahl ab (x, z) in Richtung (vx, vz) den um RADIUS vergroesserten Grundriss innerhalb von LOOK_AHEAD?
 // (lang genug fuer flache Anfluege: bei 30 Grad liegt die Wand in 6 m Abstand 12 m voraus)
 const LOOK_AHEAD = 30; // m
 function pathHits(x, z, vx, vz, b) {
   const speed = Math.hypot(vx, vz);
-  if (speed === 0) return false;
-  let t0 = 0;
-  let t1 = LOOK_AHEAD / speed;
-  for (const [p, v, lo, hi] of [[x, vx, b.x - b.width / 2 - RADIUS, b.x + b.width / 2 + RADIUS], [z, vz, b.z - b.depth / 2 - RADIUS, b.z + b.depth / 2 + RADIUS]]) {
-    if (v === 0) { if (p < lo || p > hi) return false; continue; }
-    const a = (lo - p) / v;
-    const c = (hi - p) / v;
-    t0 = Math.max(t0, Math.min(a, c));
-    t1 = Math.min(t1, Math.max(a, c));
-    if (t0 > t1) return false;
-  }
-  return true;
+  return speed > 0 && pathEntry(x, z, vx / speed, vz / speed, b, LOOK_AHEAD) !== Infinity;
 }
 
 // Schneidet die Strecke p -> q das Innere des Quaders (etwas verkleinert, Streifen an der Kante zaehlt nicht)?
@@ -237,7 +291,15 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
     next = { ...next, vy: Math.max(next.vy, -CATCH_RATE * Math.max(next.y - CATCH_FLOOR, 0)) };
   }
   const hBefore = Math.hypot(next.vx, next.vz);
-  if (!grounded) next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b');
+  if (!grounded) {
+    let passing = null;
+    if (tune.ecke === 'b') {
+      const corner = cornerPass(buildings, next, dt);
+      next = { ...next, x: corner.x, z: corner.z };
+      passing = corner.passing;
+    }
+    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b', passing);
+  }
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
   if (next.y > state.y && blocked(buildings, state.x, state.z, next.y) && !blocked(buildings, state.x, state.z, state.y)) {
