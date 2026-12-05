@@ -66,6 +66,7 @@ Abgeleitet aus Florians bisherigen Entscheidungen (in Klammern Beispiele, nicht 
 9. **Messen statt raten.** Gefühlte Fehler mit Bots und Kennzahlen belegen, vorher/nachher vergleichen. Bots spielen nach denselben Regeln wie der Spieler. (Mondsprung, Abprallen)
 10. **Eigenständig.** Eigene Figur, eigener Stil; nichts Geschütztes nachbauen.
 11. **Fortschritt vor Perfektion.** Spielbar und gut genug jetzt, besser später.
+12. **Schwingen muss fetzen.** Es soll Spaß machen und sich wie Spiderman anfühlen; Feinabstimmung statt Hilfen stapeln. Kein Festhängen an Kanten, Ecken und Wänden; kein Richtungswechsel, den der Spieler nicht versteht; nie in der Luft stecken bleiben. Zielen ist Sache des Spielers: Schüsse werden nicht korrigiert, um die Ecke kommt nur, wer genau zielt; kleine Ungenauigkeiten der Flugbahn an Ecken werden verziehen. Frontal gegen ein Haus ist selbst schuld, aber man hängt nicht ewig. Gilt beim Schwingen vor den Grundsätzen 3, 4 und 8. (Florian 2026-12-05 nach Tasks 67–84; Feinabstimmung ab Task 85)
 
 ### Kontroll-Lauf (alle 5 Commits)
 Prüft die Arbeit der Task-Läufe seit der letzten Kontrolle (Zeile „Letzte Kontrolle: <Commit>“ unter „Zur Ansicht“ in `TASKS.md`). Baut selbst nichts Neues.
