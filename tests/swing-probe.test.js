@@ -47,6 +47,7 @@ function symptoms(track) {
 let wand; // Schalter ?wand=, je Test gesetzt
 let ecke; // Schalter ?ecke=, ebenso
 let schweben; // Schalter ?schweben=, ebenso
+let bounce; // Schalter ?abprall=, ebenso
 
 // Freier Flug in den Haeusern `near`, ohne Tasten
 function glide(near, start, seconds, rope = null) {
@@ -55,7 +56,7 @@ function glide(near, start, seconds, rope = null) {
   const track = [{ ...s, r, stand: false }];
   for (let t = 0; t < seconds; t += DT) {
     if (r) r = takeUp(s, r); // wie src/main.js
-    s = update(s, STILL, DT, near(s.x, s.z, 40), start, r, { swing: SWING_PUSH, wand, ecke, schweben });
+    s = update(s, STILL, DT, near(s.x, s.z, 40), start, r, { swing: SWING_PUSH, wand, ecke, schweben, bounce });
     if (s.restarted) break;
     if (s.cut) r = null; // wie src/main.js
     track.push({ ...s, r, stand: standing(near(s.x, s.z, 40), s) });
@@ -90,7 +91,7 @@ function crossings() {
   const near = createGrid(buildings);
   const world = { near, poles: [...polePositions(buildings, near), ...towerPoles] };
   return [500, 300, 100, -100, -300].flatMap((z) => [60, 80].map((y) => {
-    const track = fly(world, { ecke, schweben, start: { x: AVENUE_X, y, z }, plan: () => ({ look: 0, side: 0 }), done: (s) => s.z < z - 420 });
+    const track = fly(world, { wand, ecke, schweben, bounce, start: { x: AVENUE_X, y, z }, plan: () => ({ look: 0, side: 0 }), done: (s) => s.z < z - 420 });
     return { z, y, ...symptoms(track.map((p) => ({ ...p, stand: standing(near(p.x, p.z, 10), p) }))) };
   }));
 }
@@ -129,11 +130,15 @@ const count = (rows) => ({
 const max = (rows, key) => Math.max(...rows.map((r) => r[key]));
 
 const SWITCHES = [['Standard', {}, LIMIT], ['wand=b', { wand: 'b' }, LIMIT_B], ['ecke=b', { ecke: 'b' }, LIMIT_E],
-  ['schweben=b', { schweben: 'b' }, LIMIT_S]];
+  ['schweben=b', { schweben: 'b' }, LIMIT_S],
+  // ?abprall=d (Task 90): allein und mit allen neuen Schaltern zusammen, gleiche Grenzen wie ohne
+  ['abprall=d', { bounce: 'd' }, LIMIT],
+  ['alle b', { wand: 'b', ecke: 'b', schweben: 'b' }, { ...LIMIT_B, Blockecke: LIMIT_E.Blockecke, 'Seil durchs Haus': LIMIT_S['Seil durchs Haus'] }],
+  ['alle b, abprall=d', { wand: 'b', ecke: 'b', schweben: 'b', bounce: 'd' }, { ...LIMIT_B, Blockecke: LIMIT_E.Blockecke, 'Seil durchs Haus': LIMIT_S['Seil durchs Haus'] }]];
 const CASES = SWITCHES.flatMap(([label, set, limits]) => Object.keys(SCENES).map((name) => [name, label, set, limits]));
 
 it.each(CASES)('%s (%s): nicht schlechter als gemessen', { timeout: 120000 }, (name, label, set, limits) => {
-  ({ wand, ecke, schweben } = set);
+  ({ wand, ecke, schweben, bounce } = set);
   const limit = limits[name];
   const rows = SCENES[name]();
   const found = count(rows);

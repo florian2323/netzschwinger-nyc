@@ -3,7 +3,8 @@
 // Eingabe: { forward, right } je -1..1, yaw = Blickrichtung (rad, 0 = Blick nach -z).
 // rope: { x, y, z, length } solange ein Faden haengt, sonst null.
 // tune: { swing, gravity, bounce } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus), Schwerkraft in m/s^2
-// catch (false = kein Fangen ueber der Strasse, siehe CATCH_FLOOR) und bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b);
+// catch (false = kein Fangen ueber der Strasse, siehe CATCH_FLOOR) und bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b),
+// 'd' = fester kleiner Stoss ohne Winkelregeln (?abprall=d, Task 90);
 // wand: 'b' = Polster ohne Extraschub (?wand=b); ecke: 'b' = an knapp gestreiften Hausecken seitlich vorbei (?ecke=b);
 // schweben: 'b' = ein Seil durch ein Haus loest sich, wenn man an ihm fast steht (?schweben=b); dann traegt das Ergebnis
 // cut: true (der Aufrufer loest den Faden).
@@ -322,6 +323,7 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   const away = (v, moved, along) => {
     if (grounded) return 0;
     if (bounce === 'a') return -Math.sign(v) * PUSH_OFF;
+    if (bounce === 'd') return -Math.sign(moved) * PUSH_STAND; // immer gleich, egal wie schnell man entlang der Wand ist
     const old = bounce === 'b'; // Regel aus Task 67: im Stand 2 m/s, sonst bis 25 Grad
     const speed = Math.abs(along) < PUSH_ALONG_MIN ? (old ? PUSH_OFF : PUSH_STAND)
       : Math.min(PUSH_OFF, Math.abs(along) * (old ? PUSH_ANGLE_67 : PUSH_ANGLE));

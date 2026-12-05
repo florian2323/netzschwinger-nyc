@@ -84,3 +84,26 @@ Nur als Schalter; Standard und die anderen Schalter unverändert. Regel: Läuft 
 | Seil durchs Haus | 1 | 0 | 0 | 0 (0,5 s) |
 
 **„Im Gebäude“:** Die Figur selbst steckte in keinem Schritt in einem Quader (Strecken- und Inselflüge im Standard, 6 Bots je 120 s mit und ohne Schalter). Die Kamera der Hinter-Sicht (Taste V) kann dagegen im Haus liegen: Figur mit dem Rücken zur Wand, Kamera 0,49 m darin (Task 96).
+
+## Task 90: `?abprall=d`, fester kleiner Abstoß (2026-12-05)
+
+Nur als Schalter; Standard und die anderen Schalter unverändert. Regel: Wer in der Luft eine Wand berührt, wird immer mit 0,5 m/s (`PUSH_STAND`) von ihr gelöst. Standard: je nach Tempo entlang der Wand 0,5 bis 2 m/s (höchstens 15° von der Wand weg).
+
+„alle b“ = `?wand=b&ecke=b&schweben=b`, der Stand nach Task 88.
+
+| Lage | Flüge | Festhängen: Standard / `d` | Herumreißen: Standard / `d` | Schweben: Standard / `d` |
+|---|---|---|---|---|
+| Blockecke | 39 | 39 / 39 | 0 / 0 | 0 / 0 |
+| Wandtreffer | 27 | 6 / 6 | 21 / 21 | 0 / 0 |
+| Kreuzung | 10 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Seil durchs Haus | 1 | 0 / 0 | 0 / 0 | 1 / 1 |
+
+| Lage | Flüge | Festhängen: alle b / mit `d` | Herumreißen: alle b / mit `d` | Schweben: alle b / mit `d` |
+|---|---|---|---|---|
+| Blockecke | 39 | 18 / 18 | 0 / 0 | 0 / 0 |
+| Wandtreffer | 27 | 9 / 9 | 21 / 21 | 0 / 0 |
+| Kreuzung | 10 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Seil durchs Haus | 1 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+- Abprall-Test (`tests/bounce.test.js`, Grenze wie Task 67): mit `d` kein überraschender Anflug, weder an der flachen Wand (größter Winkel 30°, genau an der Grenze) noch an Ecke und echten Fassaden (höchstens 25°).
+- Die Zählwerte sind gleich: Das Paket zeigt keinen Unterschied zwischen beiden Regeln, es belegt nur „nicht schlechter“. Ob man mit `d` an Wänden eher klebt, ist nicht gemessen und von niemandem gespielt.

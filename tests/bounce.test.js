@@ -48,13 +48,16 @@ const surprising = (rows) => rows.filter((r) => r.turn > 30 || r.gain > 3);
 it('kein Anflug prallt ueberraschend ab', () => {
   const before = measure('a');
   const after = measure();
+  const fixed = measure('d');
   if (process.env.TABELLE) {
     const cell = (r) => `${r.turn.toFixed(0)}° / ${(Math.round(r.gain * 10) / 10 || 0).toFixed(1)} m`;
     const lines = after.map((r, i) => `| ${r.forward ? 'W' : '-'} | ${r.withRope ? 'ja' : 'nein'} | ${r.v} | ${r.deg}° | ${cell(before[i])} | ${cell(r)} |`);
+    console.log(`?abprall=d: ueberraschend ${surprising(fixed).length}, groesster Winkel ${Math.max(...fixed.map((r) => r.turn)).toFixed(0)}`);
     console.log([`ueberraschend vorher ${surprising(before).length}, nachher ${surprising(after).length} von ${after.length}`, ...lines].join('\n'));
   }
   expect(after.length).toBe(108);
   expect(surprising(after)).toEqual([]);
+  expect(surprising(fixed)).toEqual([]); // ?abprall=d (Task 90)
   expect(surprising(before).length).toBeGreaterThan(0); // Gegenprobe: die alte Regel faellt durch
 });
 
@@ -131,7 +134,7 @@ const REAL = {
   'gerade nyc1015859': along('z', -1, -182, -31, 23),
 };
 
-it('Hausecke und echte Gebaeude: kein Anflug prallt ueberraschend ab', { timeout: 240000 }, () => {
+it('Hausecke und echte Gebaeude: kein Anflug prallt ueberraschend ab', { timeout: 420000 }, () => {
   const city = createGrid(buildings);
   const scenes = [
     ...[-1.5, 0, 1.5].map((shift) => [`Ecke ${shift} m`, cornerHouse, corner(shift)]),
@@ -144,10 +147,13 @@ it('Hausecke und echte Gebaeude: kein Anflug prallt ueberraschend ab', { timeout
     const first = series(near, wallFor, 'a');
     const before = series(near, wallFor, 'b'); // Stand vor Task 80
     const after = series(near, wallFor);
+    const fixed = series(near, wallFor, 'd'); // ?abprall=d (Task 90)
     const worst = (rows, key) => (Math.max(...rows.map((r) => r[key])) || 0).toFixed(key === 'turn' ? 0 : 1);
     lines.push(`| ${name} | ${after.filter((r) => r.touched).length} | ${surprising(first).length} | ${surprising(before).length} | ${surprising(after).length} | ${worst(before, 'turn')}° / ${worst(before, 'gain')} m | ${worst(after, 'turn')}° / ${worst(after, 'gain')} m |`);
     failedBefore += surprising(before).length;
     bad.push(...surprising(after).map((r) => ({ name, ...r })));
+    bad.push(...surprising(fixed).map((r) => ({ name, bounce: 'd', ...r })));
+    if (process.env.TABELLE) console.log(`?abprall=d | ${name} | ${fixed.filter((r) => r.touched).length} | ${surprising(fixed).length} | ${worst(fixed, 'turn')}° / ${worst(fixed, 'gain')} m |`);
     expect(after.filter((r) => r.touched).length).toBeGreaterThan(after.length / 2); // Gegenprobe: die Wand wird wirklich getroffen
   }
   if (process.env.TABELLE) console.log(lines.join('\n'));
