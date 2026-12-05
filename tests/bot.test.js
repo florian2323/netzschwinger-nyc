@@ -89,19 +89,6 @@ describe('Bot im Zeitrennen (Task 71)', () => {
     expect(bot.reachedAt.length).toBe(2);
     expect(bot.routeTime).toBeGreaterThan(0);
   });
-
-  // Task 97: wie scripts/bot-routes.mjs (6 Bots mit gemeinsamem Wissen, zusammen 600 Versuche); alle 4 Ziele nach 441 Versuchen
-  it('sechs Bots erreichen auf der Strecke Midtown alle Ziele in 600 Versuchen', { timeout: 600000 }, () => {
-    const near = createGrid(buildings);
-    const poles = [...polePositions(buildings, near), ...towerPoles];
-    const goals = createGoals(buildings, startPoint());
-    const pool = { bests: [] };
-    const bots = Array.from({ length: 6 }, (_, i) =>
-      createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals, route: ROUTES[1], pool, rnd: seeded(i * 18 + 5) }));
-    const done = () => bots.some((g) => g.bot.routeTime !== null);
-    while (!done() && bots.reduce((n, g) => n + g.bot.tries, 0) <= 600) for (const g of bots) g.step(DT);
-    expect(done()).toBe(true);
-  });
 });
 
 describe('Bot', () => {

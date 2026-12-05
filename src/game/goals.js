@@ -68,7 +68,9 @@ export function createTracker(goals) {
       if (reached.has(i)) return;
       const hit = g.through
         ? prev && Math.sign(prev.x - g.x) !== Math.sign(s.x - g.x) && Math.hypot(s.y - g.y, s.z - g.z) <= THROUGH_RADIUS
-        : Math.hypot(s.x - g.x, s.z - g.z) <= GOAL_RADIUS && Math.abs(s.y - g.y) <= GOAL_HEIGHT;
+        : g.radius // Gebiet ohne Dach (Inselenden): es zaehlt nur die Lage von oben
+          ? Math.hypot(s.x - g.x, s.z - g.z) <= g.radius
+          : Math.hypot(s.x - g.x, s.z - g.z) <= GOAL_RADIUS && Math.abs(s.y - g.y) <= GOAL_HEIGHT;
       if (hit) { reached.add(i); fresh.push(i); }
     });
     prev = { x: s.x, y: s.y, z: s.z };

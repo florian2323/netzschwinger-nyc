@@ -1,31 +1,26 @@
-// Tasks 75-78: ein Inselende ist schwingend erreichbar. Der Test spielt eine aufgezeichnete Eingabefolge
-// (tests/fixtures/island-<id>.json, Format wie bei tests/race-route.test.js) vom ESB-Start bis RADIUS an den Zielpunkt.
-// Lange Wege haben Zwischenziele (via): je Abschnitt eine Eingabefolge (legs), die Blickrichtung gilt dem Zwischenziel.
+// Tasks 75-78 und 94: ein Inselende ist schwingend erreichbar, vom ESB-Start bis RADIUS an den Zielpunkt
+// (tests/fixtures/islands.js). Ost und West fliegen Bots (tests/fixtures/route-bots.js).
+// Ausnahmen Sued und Nord (RECORDED): Dafuer spielt der Test eine aufgezeichnete Eingabefolge (tests/fixtures/island-<id>.json,
+// Format wie bei tests/race-route.test.js). Lange Wege haben Zwischenziele (via): je Abschnitt eine Eingabefolge (legs).
 // WEITER=1 setzt eine abgebrochene Suche beim letzten gespeicherten Abschnitt fort.
-// Nach Aenderungen an Physik, Masten oder Gebaeuden neu suchen:
+// Nach Aenderungen an Physik, Masten oder Gebaeuden diese Folgen neu suchen:
 //   SUCHE=<id> npx vitest run tests/island-route.test.js --pool=vmThreads --disableConsoleIntercept
 // Findet die Suche keinen Weg, ist das kein Beweis, dass es keinen gibt: dann WIDTH erhoehen.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PHYSICS_DT, blocked } from '../src/player/movement.js';
-import { toLocal } from '../scripts/osm-geo.mjs';
+import { ENDS, RADIUS, targetOf, stopsOf } from './fixtures/islands.js';
+import { flyBots } from './fixtures/route-bots.js';
 import { play } from './fixtures/route-play.js';
 import { world, begin, search } from './fixtures/route-search.js';
 
-const RADIUS = 150; // m waagerecht, wie scripts/island-ends.mjs
-// Zielpunkte wie in scripts/island-ends.mjs; y nur fuer die Bewertung der Suche (Hoehe halten)
-const ENDS = [{ id: 'ost', lat: 40.7487, lon: -73.9680 }, { id: 'west', lat: 40.7625, lon: -74.0020 },
-  { id: 'sued', lat: 40.7033, lon: -74.0170 },
-  // Nord: Zwischenziele (x, z) westlich um den Central Park, entlang eines Wegs mit Masten (einzige Luecke 200 m bei z = -14300)
-  // Die letzten Meter tragen die freien Masten (parkPoles, Task 79)
-  { id: 'nord', lat: 40.8770, lon: -73.9262, via: [[-450, -550], [-700, -1150], [-700, -1750], [-750, -2350], [-750, -2950],
-    [-750, -3550], [-750, -4150], [-750, -4750], [-800, -5350], [-800, -5950], [-800, -6550], [-800, -7150], [-700, -7750],
-    [-300, -8250], [-150, -8850], [-600, -9200], [-1100, -9700], [-1600, -10200], [-1700, -10800], [-1800, -11400],
-    [-1350, -12000], [-1400, -12700], [-1630, -12950], [-1630, -13250], [-1500, -13800], [-1500, -14400], [-1800, -14750]] }];
-const targetOf = (end) => ({ ...toLocal(end.lat, end.lon), y: 60, name: end.id });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const within = (g) => (p) => !p.restarted && dist(p, g) <= RADIUS;
-const stopsOf = (end) => [...(end.via ?? []).map(([x, z]) => ({ x, z, y: 60, name: `${end.id} (${x}, ${z})` })), targetOf(end)];
+// Enden, die die Bots noch nicht schaffen, mit Grund: dafuer bleibt die aufgezeichnete Eingabefolge
+const RECORDED = {
+  sued: 'Bots kommen in 40 Minuten Rechenzeit nicht ueber 7 von 10 Zwischenzielen hinaus (Task 94)',
+  nord: 'Bots kommen in 40 Minuten Rechenzeit nicht ueber 11 von 28 Zwischenzielen hinaus (Task 94)',
+};
 const fixture = (id) => new URL(`./fixtures/island-${id}.json`, import.meta.url);
 const read = (id) => { const data = JSON.parse(readFileSync(fixture(id))); return data.legs ?? [data.inputs]; };
 
@@ -36,7 +31,15 @@ describe('Inselenden', () => {
     expect(search(stopsOf(end), save, within, process.env.WEITER ? read(end.id) : [])).not.toBeNull();
   });
 
-  it.each(ENDS)('$id: feste Eingaben fliegen vom ESB ans Ende', { timeout: 60000 }, (end) => {
+  it.each(ENDS.filter((e) => !RECORDED[e.id]))('$id: Bots fliegen vom ESB ans Ende', { timeout: 900000 }, (end) => {
+    const stops = stopsOf(end);
+    const run = flyBots({ id: end.id, stops: stops.map((g) => g.name) }, stops);
+    console.log(`${end.id}: ${run.done ? 'erreicht' : 'nicht erreicht'}, Versuch ${run.tries}, ${run.time?.toFixed(1)} s`);
+    expect(run.done, `${run.passed} Ziele`).toBe(true);
+    expect(run.inside).toBe(0);
+  });
+
+  it.each(ENDS.filter((e) => RECORDED[e.id]))('$id (Ausnahme): feste Eingaben fliegen vom ESB ans Ende', { timeout: 60000 }, (end) => {
     const legs = read(end.id);
     const stops = stopsOf(end);
     expect(legs.length).toBe(stops.length);
