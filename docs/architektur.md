@@ -102,7 +102,7 @@ flowchart TD
   end
 
   subgraph game["game/ – Spielregeln"]
-    bot[bot.js<br/>lernender Bot]
+    bot[bot.js<br/>lernender Bot,<br/>gespeichertes Wissen]
     goals[goals.js<br/>Ziele + Fortschritt]
     race[race.js<br/>Zeitrennen, Bestzeit]
     ghost[ghost.js<br/>Geist der Bestzeit]
@@ -150,6 +150,7 @@ flowchart TD
 
 Wichtig zum Verstehen:
 - **Bot und Spieler teilen dieselbe Physik** (`movement.update`, `rope`, `web.autoPole`). Ein Bot ist ein Spieler ohne Hände. Darum kann man Spielgefühl mit Bots messen.
+- **Bot-Wissen bleibt im Browser:** Bei jeder Verbesserung speichert `bot.js` die besten Einstellungen in `localStorage` (mit Versionsnummer, höchstens 8 Einträge); beim nächsten Start machen die Bots dort weiter. Kaputte oder alte Daten ergeben frisches Lernen.
 - **`grid.js` ist der Engpass-Schutz:** Die Physik fragt pro Schritt nur die Gebäude im Umkreis von 10 m ab, nie alle 140 000.
 - **Daten kommen fertig an:** `city.js` lädt `public/buildings.bin` und die JSON-Dateien, ersetzt NYC-Blöcke durch Wahrzeichen (`REPLACED`) und liefert eine Liste von Quadern.
 

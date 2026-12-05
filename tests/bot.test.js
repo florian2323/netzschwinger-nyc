@@ -3,10 +3,68 @@ import { describe, it, expect } from 'vitest';
 import { buildings, startPoint, towerPoles } from '../src/world/city.js';
 import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
-import { createBot } from '../src/game/bot.js';
+import { createBot, loadPool, savePool } from '../src/game/bot.js';
 import { createGoals } from '../src/game/goals.js';
 import { PHYSICS_DT as DT } from '../src/player/movement.js';
 import { SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
+
+const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const memoryStorage = () => {
+  const data = new Map();
+  return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+};
+
+describe('Bot-Wissen ueber die Sitzung hinaus (Task 70)', () => {
+  const trial = { heading: 0.2, aimUp: 0.7, fall: 0.2, hold: 0.6, drift: 0.1, firstYaw: 0, firstFall: 1, climb: 0.5, letGo: 6 };
+  const entry = (score, extra = {}) => ({ trial: { ...trial, ...extra }, score, drifts: [0.25, 0.75] });
+  const world = { start: { x: 0, y: 300, z: 0 }, near: () => [], poles: [] };
+
+  it('speichern und neu laden: die Bots starten mit den gespeicherten Einstellungen, bei weniger Bots bleibt der Rest', () => {
+    const storage = memoryStorage();
+    savePool({ bests: [entry(10, { hold: 0.4 }), entry(30, { hold: 0.9 })] }, storage);
+    const pool = loadPool(storage);
+    const { bot } = createBot({ ...world, pool });
+    expect(bot.trial).toEqual({ ...trial, hold: 0.9 }); // der erste Bot bekommt das Beste
+    savePool(pool, storage); // ein Bot, noch kein Versuch zu Ende: nichts geht verloren
+    expect(loadPool(storage).memory.map((e) => e.trial.hold).sort()).toEqual([0.4, 0.9]);
+  });
+
+  it('kaputte, alte oder gesperrte Daten ergeben frisches Lernen', () => {
+    const stored = (value) => ({ getItem: () => value });
+    const json = (version, bests) => JSON.stringify({ version, bests });
+    for (const value of [null, 'kein json', 'null', json(0, [entry(1)]), json(1, 'x'), json(1, [null]), json(1, [entry(1, { hold: 99 })]),
+      json(1, [entry(1, { aimUp: null })]), json(1, [{ trial, score: 1 }]), json(1, Array(9).fill(entry(1)))]) {
+      expect(loadPool(stored(value)).memory, String(value)).toEqual([]);
+    }
+    expect(loadPool({ getItem: () => { throw new Error('gesperrt'); } }).memory).toEqual([]);
+    expect(loadPool(stored(json(1, [entry(1)]))).memory).toHaveLength(1);
+    expect(() => savePool({ bests: [entry(1)] }, { setItem: () => { throw new Error('voll'); } })).not.toThrow();
+  });
+
+  // Ueber die Startwerte 5, 11, 23, 37, 41, 59 gemessen (2026-12-05): wo die erste Sitzung ein Ziel erreicht (5, 23, 41, 59),
+  // braucht die zweite dafuer 1 Versuch (vorher 5, 2, 4, 1). Hier fest mit 23.
+  it('die zweite Sitzung erreicht das erste Ziel in weniger Versuchen als die erste', { timeout: 120000 }, () => {
+    const near = createGrid(buildings);
+    const poles = [...polePositions(buildings, near), ...towerPoles];
+    const goals = createGoals(buildings, startPoint());
+    const storage = memoryStorage();
+    const session = (seed) => {
+      const pool = loadPool(storage);
+      pool.changed = () => savePool(pool, storage);
+      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals, rnd: seeded(seed), pool });
+      let tries = null;
+      for (let i = 0; i < 600 / DT && (tries === null || bot.tries === tries); i++) { // bis der erfolgreiche Versuch zu Ende ist
+        step(DT);
+        if (tries === null && bot.goals) tries = bot.tries;
+      }
+      return tries;
+    };
+    const first = session(23);
+    const second = session(1023);
+    expect(first).toBeGreaterThan(1);
+    expect(second).toBeLessThan(first);
+  });
+});
 
 describe('Bot', () => {
   it('startet auf dem ESB, schwingt und lernt', { timeout: 120000 }, () => {

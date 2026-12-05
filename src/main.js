@@ -23,7 +23,7 @@ import { loadAvatar } from './game/avatar.js';
 import { update, jump, standing, PHYSICS_DT } from './player/movement.js';
 import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
-import { createBot } from './game/bot.js';
+import { createBot, loadPool, savePool } from './game/bot.js';
 import { createGoals, createTracker } from './game/goals.js';
 import { createRace, loadBest, raceTime, ROUTES } from './game/race.js';
 import { createGhostRun, ghostPose } from './game/ghost.js';
@@ -80,7 +80,8 @@ const goalTracker = createTracker(goals);
 // Taste B: Kamera folgt dem naechsten Bot, nach dem letzten zurueck zu einem selbst. ?bot=aus schaltet sie ab, ?bots=5 die Anzahl.
 const BOT = params.get('bot') !== 'aus';
 const BOT_COUNT = BOT ? Math.max(1, Math.min(8, Number(params.get('bots')) || 3)) : 0;
-const botPool = { bests: [] }; // Bots tauschen ihre besten Einstellungen (Task 46)
+const botPool = loadPool(); // Bots tauschen ihre besten Einstellungen (Task 46) und behalten sie ueber die Sitzung (Task 70)
+botPool.changed = () => savePool(botPool);
 const ghosts = Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals, pool: botPool })); // starten wie man selbst oben auf dem ESB
 let watched = -1; // Index des Bots, dem die Kamera folgt; -1 = eigene Figur
 let watching = false;

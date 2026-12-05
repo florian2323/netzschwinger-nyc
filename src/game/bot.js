@@ -31,6 +31,12 @@ const STALE = 6; // Versuche ohne Verbesserung, danach etwas ganz Neues
 const SHARE = 0.1; // Anteil der Versuche, die mit dem Besten eines anderen Bots starten
 const SEARCH = 160; // m, Gebaeude in diesem Umkreis zaehlen fuer die Sicht auf Masten
 
+// Gespeichertes Wissen (Task 70)
+const KEY = 'netzschwinger.bots';
+const VERSION = 1; // erhoehen, wenn sich die Bedeutung der Einstellungen aendert: dann lernen die Bots frisch
+const MAX_SAVED = 8; // Eintraege, so viele wie hoechstens Bots (?bots)
+const MAX_DRIFTS = 200; // gemerkte Zufallswerte je Eintrag (einer je Loslassen)
+
 // Einstellungen, die er lernt, mit ihren Grenzen
 const RANGES = {
   heading: [-Infinity, Infinity], // rad, Flugrichtung beim Absprung (mit Zielen: Abweichung von der Richtung zum Ziel)
@@ -45,9 +51,37 @@ const RANGES = {
 };
 const clamp = (k, v) => Math.max(RANGES[k][0], Math.min(RANGES[k][1], v));
 
+const usable = (e) => Number.isFinite(e?.score) && e.score >= 0 &&
+  Array.isArray(e.drifts) && e.drifts.length <= MAX_DRIFTS && e.drifts.every((v) => v >= 0 && v <= 1) &&
+  Object.entries(RANGES).every(([k, [min, max]]) => Number.isFinite(e.trial?.[k]) && e.trial[k] >= min && e.trial[k] <= max);
+
+// Pool mit dem Wissen frueherer Sitzungen (memory: [{ trial, score, drifts }], bestes zuerst). Fehlende, kaputte oder alte Daten und
+// gesperrter Speicher ergeben einen leeren Pool: frisches Lernen.
+export function loadPool(storage = globalThis.localStorage) {
+  try {
+    const data = JSON.parse(storage?.getItem(KEY) ?? 'null');
+    const ok = data?.version === VERSION && Array.isArray(data.bests) && data.bests.length <= MAX_SAVED && data.bests.every(usable);
+    return { bests: [], memory: ok ? data.bests : [] };
+  } catch {
+    return { bests: [], memory: [] };
+  }
+}
+
+// Beste Einstellungen aller Bots; was in dieser Sitzung kein Bot uebernommen hat (weniger Bots), bleibt erhalten
+export function savePool(pool, storage = globalThis.localStorage) {
+  const bests = [...pool.bests.filter((o) => o.trial), ...(pool.memory ?? []).slice(pool.bests.length)]
+    .map(({ trial, score, drifts }) => ({ trial, score, drifts }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, MAX_SAVED);
+  try {
+    storage?.setItem(KEY, JSON.stringify({ version: VERSION, bests }));
+  } catch { /* voll oder gesperrt: dann gilt das Wissen nur fuer diese Sitzung */ }
+}
+
 // start: Startpunkt { x, y, z } (Fuesse); near(x, z, r): Gebaeude in der Naehe (grid.js); tune wie bei update();
 // jump: Sprung beim Loslassen in m/s; goals: Ziele aus createGoals (optional)
-// pool: gemeinsames Objekt mehrerer Bots ({ bests: [] }), um beste Einstellungen zu tauschen (optional)
+// pool: gemeinsames Objekt mehrerer Bots ({ bests: [] } oder loadPool()), um beste Einstellungen zu tauschen (optional);
+// mit pool.memory beginnt der erste Versuch mit gespeicherten Einstellungen, pool.changed() meldet jede Verbesserung
 export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null }) {
   const tracker = createTracker(goals);
   const bot = {
@@ -58,7 +92,11 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     time: 0, reachedAt: [], // Sekunden seit dem Start; reachedAt[k]: wann er zum ersten Mal k + 1 Ziele in einem Versuch hatte
     cells: new Set(), stale: 0, backShots: 0, first: true, // Neugier: Zellen im Versuch; Versuche ohne Besserung; Schuesse nach hinten; erster Schuss steht aus
   };
-  const me = { trial: null, score: 0 };
+  // Wissen aus einer frueheren Sitzung: Einstellungen samt den Zufallswerten (drift) des besten Versuchs, damit er wieder
+  // denselben Weg fliegt. Die Punktzahl wird neu erflogen: Nach Aenderungen an Welt oder Physik bleibt nichts Unerreichbares stehen
+  const memory = pool?.memory?.length ? pool.memory[pool.bests.length % pool.memory.length] : null;
+  const me = { trial: memory?.trial ?? null, drifts: memory?.drifts ?? [], score: 0 };
+  let drifts = [], replay = []; // Zufallswerte des laufenden Versuchs; die gespeicherten, die er wiederholt
   pool?.bests.push(me);
 
   const flat = (g) => { const s = bot.state ?? bot.start; return Math.hypot(g.x - s.x, g.z - s.z); };
@@ -105,12 +143,16 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   function spawn() {
     if (bot.trial && bot.score > bot.bestScore) {
       bot.best = bot.trial; bot.bestScore = bot.score; bot.bestGoals = bot.goals; bot.stale = 0;
-      me.trial = bot.best; me.score = bot.bestScore;
+      me.trial = bot.best; me.score = bot.bestScore; me.drifts = drifts;
+      pool?.changed?.();
     } else if (bot.trial) bot.stale++;
     bot.tries++;
     const other = pool && rnd() < SHARE ? pool.bests.filter((o) => o !== me && o.score > bot.bestScore).sort((a, b) => b.score - a.score)[0] : null;
-    if (bot.stale >= STALE) { bot.trial = fresh(); bot.stale = 0; } // festgefahren: etwas ganz Neues
+    if (bot.tries === 1 && memory) bot.trial = memory.trial;
+    else if (bot.stale >= STALE) { bot.trial = fresh(); bot.stale = 0; } // festgefahren: etwas ganz Neues
     else bot.trial = other ? mutate(other.trial) : bot.best ? mutate(bot.best) : fresh();
+    replay = bot.tries === 1 && memory ? memory.drifts : [];
+    drifts = [];
     bot.cells.clear();
     bot.still = 0;
     bot.score = 0;
@@ -150,7 +192,9 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.state = releaseBoost(bot.state, jump, bot.rope);
     bot.rope = null;
     bot.wait = bot.trial.fall;
-    bot.heading = (goals.length ? course() : bot.heading) + (rnd() - 0.5) * 2 * bot.trial.drift;
+    const noise = replay[drifts.length] ?? rnd();
+    if (drifts.length < MAX_DRIFTS) drifts.push(noise);
+    bot.heading = (goals.length ? course() : bot.heading) + (noise - 0.5) * 2 * bot.trial.drift;
   }
 
   function step(dt) {
