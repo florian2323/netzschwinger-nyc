@@ -137,8 +137,10 @@ export function align(state, point, look) {
 // Abbiegen: A (side < 0) oder D (side > 0) dreht Flugrichtung und Drehpunkt gemeinsam um die Figur. Tempo, Hoehe und
 // Seillaenge bleiben, es entsteht keine Energie. Eine am Seil angefangene Kurve (state.turning) dreht ohne Seil weiter,
 // solange dieselbe Taste gehalten bleibt (Task 83); wer erst in der Luft drueckt, verschiebt sich nur wie bisher.
-// carry = false: nur am Seil (?kurve=a)
+// carry = false: nur am Seil (?kurve=a). Liegt das Seil um eine Hauskante (rope.parent, wrap.js), dreht nichts: der Knick
+// ist die Kante und wandert nicht.
 export function turn(state, rope, side, dt, carry = true) {
+  if (rope?.parent) return { state, rope };
   const dir = Math.sign(side);
   const going = carry && dir !== 0 && (rope !== null || state.turning === dir);
   if (state.turning && !going) state = { ...state, turning: 0 };

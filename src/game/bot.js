@@ -13,6 +13,7 @@ import { createTracker } from './goals.js';
 import { update } from '../player/movement.js';
 import { autoPole, pivot } from '../player/web.js';
 import { align, releaseBoost, takeUp } from '../physics/rope.js';
+import { wrapStep } from '../physics/wrap.js';
 
 const STILL = { forward: 0, right: 0, yaw: 0 };
 const EYE = 1.8; // m
@@ -210,9 +211,11 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
       if ((bot.held > bot.trial.hold && rising && ahead > 0) || bot.held > MAX_HOLD || over()) release();
     }
     if (bot.rope) bot.rope = takeUp(bot.state, bot.rope);
+    const prev = bot.state;
     bot.state = update(bot.state, steer(), dt, near(bot.state.x, bot.state.z, 10), bot.start, bot.rope, tune);
     if (bot.state.restarted) { spawn(); return; }
     if (bot.state.cut) { bot.rope = null; bot.wait = bot.trial.fall; } // Seil durchs Haus (?schweben=b)
+    if (tune.seil === 'b' && bot.rope) ({ state: bot.state, rope: bot.rope } = wrapStep(near, prev, bot.state, bot.rope));
     const moving = Math.hypot(bot.state.vx, bot.state.vy, bot.state.vz) > 1;
     bot.still = moving || (bot.state.vy === 0 && !bot.rope) ? 0 : (bot.still ?? 0) + dt; // auf dem Dach regeln Landung und Laufen
     if (bot.still > STUCK) { spawn(); return; }

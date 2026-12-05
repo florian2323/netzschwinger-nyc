@@ -6,6 +6,7 @@
 import { it, expect } from 'vitest';
 import { update, standing, PHYSICS_DT as DT } from '../src/player/movement.js';
 import { takeUp, SWING_PUSH } from '../src/physics/rope.js';
+import { wrapStep } from '../src/physics/wrap.js';
 import { buildings, towerPoles } from '../src/world/city.js';
 import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
@@ -48,6 +49,7 @@ let wand; // Schalter ?wand=, je Test gesetzt
 let ecke; // Schalter ?ecke=, ebenso
 let schweben; // Schalter ?schweben=, ebenso
 let bounce; // Schalter ?abprall=, ebenso
+let seil; // Schalter ?seil=, ebenso
 
 // Freier Flug in den Haeusern `near`, ohne Tasten
 function glide(near, start, seconds, rope = null) {
@@ -56,9 +58,11 @@ function glide(near, start, seconds, rope = null) {
   const track = [{ ...s, r, stand: false }];
   for (let t = 0; t < seconds; t += DT) {
     if (r) r = takeUp(s, r); // wie src/main.js
+    const prev = s;
     s = update(s, STILL, DT, near(s.x, s.z, 40), start, r, { swing: SWING_PUSH, wand, ecke, schweben, bounce });
     if (s.restarted) break;
     if (s.cut) r = null; // wie src/main.js
+    if (seil === 'b' && r) ({ state: s, rope: r } = wrapStep(near, prev, s, r));
     track.push({ ...s, r, stand: standing(near(s.x, s.z, 40), s) });
   }
   return track;
@@ -91,7 +95,7 @@ function crossings() {
   const near = createGrid(buildings);
   const world = { near, poles: [...polePositions(buildings, near), ...towerPoles] };
   return [500, 300, 100, -100, -300].flatMap((z) => [60, 80].map((y) => {
-    const track = fly(world, { wand, ecke, schweben, bounce, start: { x: AVENUE_X, y, z }, plan: () => ({ look: 0, side: 0 }), done: (s) => s.z < z - 420 });
+    const track = fly(world, { wand, ecke, schweben, bounce, seil, start: { x: AVENUE_X, y, z }, plan: () => ({ look: 0, side: 0 }), done: (s) => s.z < z - 420 });
     return { z, y, ...symptoms(track.map((p) => ({ ...p, stand: standing(near(p.x, p.z, 10), p) }))) };
   }));
 }
@@ -131,6 +135,8 @@ const max = (rows, key) => Math.max(...rows.map((r) => r[key]));
 
 const SWITCHES = [['Standard', {}, LIMIT], ['wand=b', { wand: 'b' }, LIMIT_B], ['ecke=b', { ecke: 'b' }, LIMIT_E],
   ['schweben=b', { schweben: 'b' }, LIMIT_S],
+  ['seil=b', { seil: 'b' }, LIMIT], // Task 92
+  ['alle b mit seil', { wand: 'b', ecke: 'b', schweben: 'b', seil: 'b' }, { ...LIMIT_B, Blockecke: LIMIT_E.Blockecke, 'Seil durchs Haus': LIMIT_S['Seil durchs Haus'] }],
   // ?abprall=d (Task 90): allein und mit allen neuen Schaltern zusammen, gleiche Grenzen wie ohne
   ['abprall=d', { bounce: 'd' }, LIMIT],
   ['alle b', { wand: 'b', ecke: 'b', schweben: 'b' }, { ...LIMIT_B, Blockecke: LIMIT_E.Blockecke, 'Seil durchs Haus': LIMIT_S['Seil durchs Haus'] }],
@@ -138,7 +144,7 @@ const SWITCHES = [['Standard', {}, LIMIT], ['wand=b', { wand: 'b' }, LIMIT_B], [
 const CASES = SWITCHES.flatMap(([label, set, limits]) => Object.keys(SCENES).map((name) => [name, label, set, limits]));
 
 it.each(CASES)('%s (%s): nicht schlechter als gemessen', { timeout: 120000 }, (name, label, set, limits) => {
-  ({ wand, ecke, schweben, bounce } = set);
+  ({ wand, ecke, schweben, bounce, seil } = set);
   const limit = limits[name];
   const rows = SCENES[name]();
   const found = count(rows);

@@ -107,3 +107,18 @@ Nur als Schalter; Standard und die anderen Schalter unverändert. Regel: Wer in 
 
 - Abprall-Test (`tests/bounce.test.js`, Grenze wie Task 67): mit `d` kein überraschender Anflug, weder an der flachen Wand (größter Winkel 30°, genau an der Grenze) noch an Ecke und echten Fassaden (höchstens 25°).
 - Die Zählwerte sind gleich: Das Paket zeigt keinen Unterschied zwischen beiden Regeln, es belegt nur „nicht schlechter“. Ob man mit `d` an Wänden eher klebt, ist nicht gemessen und von niemandem gespielt.
+
+## Task 92: `?seil=b`, Seil um Hauskanten im Spiel (2026-12-05)
+
+Nur als Schalter; Standard und die anderen Schalter unverändert.
+
+| Lage | Flüge | Festhängen: `seil=b` / alle b mit `seil` | Herumreißen: `seil=b` / alle b mit `seil` | Schweben: `seil=b` / alle b mit `seil` |
+|---|---|---|---|---|
+| Blockecke | 39 | 39 / 18 | 0 / 0 | 0 / 0 |
+| Wandtreffer | 27 | 6 / 9 | 21 / 21 | 0 / 0 |
+| Kreuzung | 10 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Seil durchs Haus | 1 | 0 / 0 | 0 / 0 | 1 / 0 |
+
+- Die Zählwerte sind dieselben wie ohne `seil`. Das Paket hat keine Lage, in der sich ein Seil erst im Flug um eine Ecke legt; bei „Seil durchs Haus“ läuft das Seil schon beim Start durchs Haus, dort legt sich nichts um eine Kante (`schweben=b` wird also weiter gebraucht).
+- Bots in der Stadt (`tests/wrap.test.js`, 3 Bots je 60 s mit `seil=b`): 552 Schritte mit Knick, kein Fehler, in den Stichproben (alle 0,1 s) nie in einem Quader.
+- Bild: `docs/ansicht/92-seil-ecke.png` (Faden knickt an der Hausecke).

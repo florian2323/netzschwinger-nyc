@@ -119,3 +119,21 @@ export function wrap(near, prev, next, rope) {
   }
   return rope;
 }
+
+// Ein Schritt im Spiel und bei den Bots (?seil=b, Task 92), nach update(): state ist das Ergebnis, prev die Figur davor.
+// Entsteht oder loest sich ein Knick, zieht ropeAt mit: sonst hielte update() ihn fuer ein neues Seil und vergaesse das
+// Bremsmass wallStop (Schwung-Zug nach Hauskontakt).
+export function wrapStep(near, prev, state, rope) {
+  const wrapped = wrap(near, prev, state, rope);
+  if (wrapped === rope) return { state, rope };
+  return { state: { ...state, ropeAt: { x: wrapped.x, y: wrapped.y, z: wrapped.z } }, rope: wrapped };
+}
+
+// Punkte, ueber die der Faden von der Figur aus gezeichnet wird: die Knicke, zuletzt der Treffer
+export function ropePath(rope) {
+  const points = [];
+  let r = rope;
+  for (; r.parent; r = r.parent) points.push(r);
+  points.push(r.hit ?? r);
+  return points;
+}

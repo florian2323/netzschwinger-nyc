@@ -1,7 +1,13 @@
 // Seil um Hauskanten (Task 91)
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { wrap, crosses } from '../src/physics/wrap.js';
+import { wrap, crosses, wrapStep, ropePath } from '../src/physics/wrap.js';
+import { turn, SWING_PUSH } from '../src/physics/rope.js';
+import { createBot } from '../src/game/bot.js';
+import { createGoals } from '../src/game/goals.js';
+import { buildings, towerPoles, startPoint } from '../src/world/city.js';
+import { polePositions } from '../src/world/poles.js';
+import { blocked } from '../src/player/movement.js';
 import { createGrid } from '../src/world/grid.js';
 import { update, PHYSICS_DT as DT } from '../src/player/movement.js';
 
@@ -119,4 +125,42 @@ describe('Seil um Hauskanten', () => {
     expect(withKnot).toBeLessThan(0.2);
     expect(wide).toBeLessThan(0.2);
   });
+
+  it('im Spiel (Task 92): der Faden geht ueber den Knick zum Treffer, ropeAt zieht mit, A/D laesst den Knick stehen', () => {
+    const hit = { x: -7, y: 100, z: 10 };
+    const prev = { ...a, vx: 20, vy: 0, vz: 0, wallStop: true, ropeAt: anchor };
+    let state = prev;
+    let rope = { ...ropeTo(b), hit };
+    for (let i = 1; i <= 175 && !rope.parent; i++) {
+      const next = { ...state, x: a.x + i * 0.2 };
+      ({ state, rope } = wrapStep(near, state, next, rope));
+    }
+    expect(state.ropeAt).toEqual({ x: rope.x, y: rope.y, z: rope.z }); // sonst vergaesse update() wallStop
+    expect(state.wallStop).toBe(true);
+    expect(ropePath(rope)).toEqual([rope, hit]);
+    expect(ropePath(rope.parent)).toEqual([hit]);
+    expect(turn(state, rope, 1, DT)).toEqual({ state, rope });
+  });
+
+  it('Bots fliegen mit ?seil=b in der Stadt: Knicke kommen vor, kein Fehler, nie in einem Quader', () => {
+    const grid = createGrid(buildings);
+    const poles = [...polePositions(buildings, grid), ...towerPoles];
+    const start = startPoint();
+    const goals = createGoals(buildings, start);
+    let knotted = 0;
+    for (let seed = 1; seed <= 3; seed++) {
+      let n = seed;
+      const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+      const { bot, step } = createBot({ start, near: grid, poles, goals, rnd, jump: 5, tune: { swing: SWING_PUSH, flow: true, carry: true, seil: 'b' } });
+      for (let i = 0; i < 60 / DT; i++) {
+        step(DT);
+        const s = bot.state;
+        expect(Number.isFinite(s.x + s.y + s.z)).toBe(true);
+        if (bot.rope?.parent) knotted++;
+        if (i % 12 === 0) expect(blocked(grid(s.x, s.z, 10), s.x, s.z, s.y)).toBe(false);
+      }
+    }
+    console.log(`Bots mit seil=b: ${knotted} Schritte mit Knick`);
+    expect(knotted).toBeGreaterThan(0);
+  }, 120000);
 });

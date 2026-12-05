@@ -31,6 +31,7 @@ import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
 import { releaseBoost, takeUp, align, turn, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
+import { wrapStep, ropePath } from './physics/wrap.js';
 
 const EYE_HEIGHT = 1.8; // Meter ueber den Fuessen
 const START = startPoint();
@@ -55,8 +56,9 @@ const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Losl
 // ?kurve=a: Abbiegen nur am Seil, ohne Weiterdrehen in der Luft (Task 83)
 // ?boden=a: ein zu langes Seil faengt nicht ueber der Strasse (Task 84)
 // ?wand=b: Polster vor Waenden ohne Extraschub, man rutscht nur mit dem Tempo entlang der Wand weiter (Task 86)
+// ?seil=b: das Seil legt sich um Hauskanten, man schwingt dann um die Kante (Task 92)
 // ?ecke=b: wer eine Hausecke nur knapp streift, wird bei gleicher Flugrichtung seitlich vorbeigeschoben (Task 87)
-const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', catch: params.get('boden') !== 'a', wand: params.get('wand'), ecke: params.get('ecke'), schweben: params.get('schweben') };
+const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', catch: params.get('boden') !== 'a', wand: params.get('wand'), ecke: params.get('ecke'), schweben: params.get('schweben'), seil: params.get('seil') };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
@@ -152,8 +154,11 @@ window.addEventListener('keydown', (e) => { if (e.code === 'Escape') pause(); })
 window.netzschwinger = {
   play: () => { resume(); addPolesAndLamps(); }, // Menue schliessen
   sound: () => sound.state(),
-  state: () => ({ paused, player, botTime: ghosts[0]?.bot.time ?? 0 }),
-  place: (x, y, z) => { resume(); addPolesAndLamps(); player = { ...START, x, y, z }; camera.position.set(x, y + EYE_HEIGHT, z); },
+  state: () => ({ paused, player, botTime: ghosts[0]?.bot.time ?? 0, knots: rope ? ropePath(rope).length - 1 : 0 }),
+  place: (x, y, z, vx = 0, vy = 0, vz = 0) => { resume(); addPolesAndLamps(); fixedView = null; player = { ...START, x, y, z, vx, vy, vz }; camera.position.set(x, y + EYE_HEIGHT, z); },
+  tie: (x, y, z) => { rope = { x, y, z, hit: { x, y, z }, length: Math.hypot(x - player.x, y - player.y, z - player.z) }; }, // Seil an einen festen Punkt
+  // Spiel anhalten und von (x, y, z) auf (lx, ly, lz) schauen, Figur und Faden bleiben im Bild
+  freeze: (x, y, z, lx, ly, lz) => { paused = true; pending = 0; fixedView = { from: [x, y, z], to: [lx, ly, lz] }; },
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
@@ -299,6 +304,35 @@ const web = new THREE.Mesh(
 );
 web.frustumCulled = false; // der Faden aendert sich jedes Bild, seine Huelle wird nicht nachgefuehrt
 scene.add(web);
+// Liegt das Seil um Hauskanten (?seil=b), folgen auf das erste Stueck (Hand bis Knick) gleich dicke Stuecke bis zum Treffer
+const KNOT_PIECES = 6; // mehr Knicke werden nicht gezeichnet
+function createPieces(radius, material) {
+  const geometry = new THREE.CylinderGeometry(radius, radius, 1, 6).translate(0, 0.5, 0);
+  return Array.from({ length: KNOT_PIECES }, () => {
+    const piece = new THREE.Mesh(geometry, material);
+    piece.frustumCulled = false;
+    piece.visible = false;
+    scene.add(piece);
+    return piece;
+  });
+}
+const webPieces = createPieces(WEB_RADIUS, web.material);
+const pieceEnd = new THREE.Vector3();
+function stretch(mesh, from, to) {
+  mesh.position.copy(from);
+  pieceEnd.set(to.x, to.y, to.z).sub(from);
+  mesh.scale.set(1, pieceEnd.length(), 1);
+  mesh.quaternion.setFromUnitVectors(UP, pieceEnd.normalize());
+}
+// first beginnt an der Hand (Position schon gesetzt); points = ropePath(rope) oder null
+function drawThread(first, pieces, points) {
+  first.visible = points !== null;
+  if (points) stretch(first, first.position, points[0]);
+  pieces.forEach((piece, i) => {
+    piece.visible = points !== null && i + 1 < points.length;
+    if (piece.visible) stretch(piece, new THREE.Vector3(points[i].x, points[i].y, points[i].z), points[i + 1]);
+  });
+}
 // Leuchtender Mast: zeigt vor dem Klick, welchen Mast der automatische Anker nehmen wuerde
 const marker = new THREE.Mesh(
   new THREE.BoxGeometry(1.2, 1.2, POLE_LENGTH + 0.4),
@@ -321,7 +355,6 @@ function updateMarker(now) {
 }
 const HAND_BELOW_EYE = 0.4; // m, der Faden beginnt etwas unter dem Auge, sonst sieht man ihn nicht
 const UP = new THREE.Vector3(0, 1, 0);
-const toHit = new THREE.Vector3();
 
 // Bots: je eine Netzschwinger-Figur mit eigenem Design (?figur= setzt eins fuer alle) und Faden in seiner Erkennungsfarbe,
 // dazu eine Tafel oben rechts: Versuche, beste Ziele und wann jeder zum ersten Mal wie viele Ziele geschafft hat
@@ -337,9 +370,8 @@ const botLooks = ghosts.map((g, i) => {
   const line = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: styleMark(botStyle(i)) }));
   line.frustumCulled = false;
   scene.add(body, line);
-  return { body, line };
+  return { body, line, pieces: createPieces(0.05, line.material) };
 });
-const toBotHit = new THREE.Vector3();
 const BOT_HIDE_NEAR = 8; // m um den Start, in denen Bots unsichtbar bleiben
 const FOLLOW_BACK = 8; // m hinter dem Bot
 const FOLLOW_UP = 3; // m ueber ihm
@@ -355,18 +387,13 @@ function botBoard() {
 
 function drawBot(i, state) {
   const { bot } = ghosts[i];
-  const { body, line } = botLooks[i];
-  const r = bot.rope;
-  poseFigure(body, state, r && r.hit);
+  const { body, line, pieces } = botLooks[i];
+  const points = bot.rope && ropePath(bot.rope);
+  poseFigure(body, state, points && points[0]);
   // Am Start nicht vor der eigenen Nase (Task 42): erst zeichnen, wenn der Bot ein Stueck weg ist, ausser man schaut ihm zu
   body.visible = watched === i || Math.hypot(state.x - START.x, state.y - START.y, state.z - START.z) > BOT_HIDE_NEAR;
-  line.visible = r !== null;
-  if (r) {
-    line.position.set(state.x, state.y + 1.4, state.z);
-    toBotHit.set(r.hit.x, r.hit.y, r.hit.z).sub(line.position);
-    line.scale.set(1, toBotHit.length(), 1);
-    line.quaternion.setFromUnitVectors(UP, toBotHit.normalize());
-  }
+  if (points) line.position.set(state.x, state.y + 1.4, state.z);
+  drawThread(line, pieces, points);
   if (watched !== i) return;
   // Kamera hinter dem Bot in seiner Flugrichtung, sanft nachgefuehrt
   const h = Math.hypot(state.vx, state.vz);
@@ -387,12 +414,13 @@ function rebuildOwnBody() {
 }
 rebuildOwnBody();
 let behind = false; // Hinter-Sicht an?
+let fixedView = null; // feste Kamera fuer Screenshots (Testzugang freeze)
 window.addEventListener('keydown', (e) => { if (e.code === 'KeyV' && !e.repeat) behind = !behind; });
 const lookDir = new THREE.Vector3();
 function drawOwnBody(shown) {
   ownBody.visible = behind && !watching;
   if (!ownBody.visible) return;
-  poseFigure(ownBody, shown, rope && rope.hit);
+  poseFigure(ownBody, shown, rope && ropePath(rope)[0]);
   camera.getWorldDirection(lookDir);
   const c = followCamera(shown, lookDir, near(shown.x, shown.z, 12));
   camera.position.set(c.x, c.y, c.z);
@@ -413,13 +441,12 @@ function drawGhost(lag) {
 }
 
 function drawWeb() {
-  web.visible = rope !== null;
-  if (!rope) return;
-  if (behind && !watching) web.position.set(player.x, player.y + 1.4, player.z); // an der Hand der Figur
-  else web.position.set(camera.position.x, camera.position.y - HAND_BELOW_EYE, camera.position.z);
-  toHit.set(rope.hit.x, rope.hit.y, rope.hit.z).sub(web.position);
-  web.scale.set(1, toHit.length(), 1);
-  web.quaternion.setFromUnitVectors(UP, toHit.normalize());
+  const points = rope && ropePath(rope);
+  if (points) {
+    if ((behind && !watching) || fixedView) web.position.set(player.x, player.y + 1.4, player.z); // an der Hand der Figur
+    else web.position.set(camera.position.x, camera.position.y - HAND_BELOW_EYE, camera.position.z);
+  }
+  drawThread(web, webPieces, points);
 }
 
 window.addEventListener('resize', () => {
@@ -469,6 +496,7 @@ function frame() {
       if (TUNE.flow && !standing(near(player.x, player.z, NEAR), player)) ({ state: player, rope } = turn(player, rope, input.right, PHYSICS_DT, TUNE.carry));
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted || player.cut) release(false); // cut: Seil durchs Haus (?schweben=b)
+      if (TUNE.seil === 'b' && rope) ({ state: player, rope } = wrapStep(near, prevPlayer, player, rope));
       sound.thud(impactSpeed(prevPlayer, player));
       if (racing) {
         const targetChanged = route.step(player, PHYSICS_DT);
@@ -486,6 +514,12 @@ function frame() {
   const shown = between(prevPlayer, player, t);
   if (!watching) camera.position.set(shown.x, shown.y + EYE_HEIGHT, shown.z);
   drawOwnBody(shown); // Hinter-Sicht: Kamera hinter die Figur
+  if (fixedView) {
+    camera.position.set(...fixedView.from);
+    camera.lookAt(...fixedView.to);
+    ownBody.visible = true;
+    poseFigure(ownBody, player, rope && ropePath(rope)[0]);
+  }
   ghosts.forEach((g, i) => drawBot(i, between(prevBots[i], g.bot.state, t)));
   if (BOT && performance.now() - hudAt > 250) { hudAt = performance.now(); botHud.innerHTML = botBoard(); } // nur eigene Zahlen und Farben, kein fremder Text
   sky.position.copy(camera.position);
