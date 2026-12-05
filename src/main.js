@@ -165,6 +165,10 @@ window.netzschwinger = {
   behind: (on = !behind) => { behind = on; return behind; }, // Hinter-Sicht (Taste V)
   watch: () => { resume(); addPolesAndLamps(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
+  // Bot-Wissen pruefen (Task 82): Bots ohne Zeichnen um so viele Sekunden weiterrechnen (ohne Grafikkarte waere Zuschauen zu langsam)
+  learn: (seconds) => { addPolesAndLamps(); for (let t = 0; t < seconds; t += PHYSICS_DT) for (const g of ghosts) g.step(PHYSICS_DT); },
+  // geladenes Wissen aus der frueheren Sitzung und was die Bots gerade fliegen
+  bots: () => ({ memory: botPool.memory, flying: ghosts.map(({ bot }) => ({ tries: bot.tries, score: bot.bestScore, trial: bot.trial })) }),
   race: (id) => (id ? selectRoute(id) : toggleRace()), // Zeitrennen (Taste T) oder Auswahl wie im Menue
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
   // Kennzahlen eines Bildes von (x, y, z) mit Blick auf (lx, ly, lz): Zeichenaufrufe, Dreiecke, Renderzeit (scripts/perf.mjs)

@@ -106,6 +106,7 @@ Veröffentlichen (Task 21; ab dann veröffentlicht jeder Push, vorher fragen), n
 - Bauen: `npm run build`
 - Browserprüfung: `npm run check:browser` (baut, öffnet Chrome ohne Fenster, Exit 1 bei Konsolenfehlern, Screenshot nach `dist/screenshot.png`)
 - Leistung (Zeichenaufrufe, Dreiecke an drei Stellen, mit und ohne Details): `node scripts/perf.mjs`
+- Zwei Seitenaufrufe nacheinander (was bleibt im Speicher des Browsers?): `node scripts/browser-check.mjs --eval "<js>" --reload "<js>"`; Werte vom ersten zum zweiten Aufruf über `sessionStorage`. Testzugang für die Bots: `learn(sekunden)` rechnet sie ohne Zeichnen weiter, `bots()` zeigt Wissen und Flug (Beispiel: `docs/ansicht/82-bot-wissen.md`)
 - Browserprüfung mit Aktion: `node scripts/browser-check.mjs --eval "window.netzschwinger.place(0, 381, -10.5)"` (Testzugang `window.netzschwinger` in `src/main.js`: `place`, `look`, `shoot`, `release`)
 
 ## Learnings

@@ -3,6 +3,7 @@
 // Aufruf: npm run check:browser [-- <screenshot.png>] [--eval "<js>"] [--query "<a=b>"]   Exit-Code 1 bei Fehlern.
 // --eval fuehrt nach dem Laden JavaScript in der Seite aus (z. B. window.netzschwinger.shoot(0, -1, -1))
 // und gibt das Ergebnis aus; der Screenshot entsteht danach.
+// --reload laedt danach neu (gleiches Chrome-Profil, localStorage bleibt) und fuehrt dieses JavaScript im zweiten Aufruf aus.
 import { build, preview } from 'vite';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -17,6 +18,8 @@ const CHROME = process.env.CHROME_PATH ?? CHROME_DEFAULT;
 const args = process.argv.slice(2);
 const evalAt = args.indexOf('--eval');
 const EVAL = evalAt >= 0 ? args.splice(evalAt, 2)[1] : null;
+const reloadAt = args.indexOf('--reload');
+const RELOAD = reloadAt >= 0 ? args.splice(reloadAt, 2)[1] : null;
 const queryAt = args.indexOf('--query');
 const QUERY = queryAt >= 0 ? args.splice(queryAt, 2)[1] : ''; // z. B. --query fassade=b haengt ?fassade=b an die Adresse
 const SHOT = resolve(args[0] ?? 'dist/screenshot.png');
@@ -60,11 +63,23 @@ try {
   await send('Page.enable');
   await send('Page.navigate', { url: QUERY ? `${url}?${QUERY}` : url });
   await new Promise((r) => setTimeout(r, WAIT_MS));
-  if (EVAL) {
-    const res = await send('Runtime.evaluate', { expression: EVAL, returnByValue: true, awaitPromise: true });
-    if (res.exceptionDetails) errors.push(`--eval: ${res.exceptionDetails.exception?.description ?? res.exceptionDetails.text}`);
-    else console.log(`--eval: ${JSON.stringify(res.result.value)}`);
+  const run = async (label, expression) => {
+    const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (res.exceptionDetails) errors.push(`${label}: ${res.exceptionDetails.exception?.description ?? res.exceptionDetails.text}`);
+    else console.log(`${label}: ${JSON.stringify(res.result.value)}`);
     await new Promise((r) => setTimeout(r, 500));
+  };
+  if (EVAL) await run('--eval', EVAL);
+  if (RELOAD) {
+    await run('--reload vorbereiten', 'window.oldPage = true');
+    await send('Page.reload');
+    // warten, bis die neue Seite fertig geladen ist (hoechstens 60 s), sonst fehlt window.netzschwinger noch
+    for (let i = 0; i < 300; i++) {
+      const res = await send('Runtime.evaluate', { expression: '!window.oldPage && !!window.netzschwinger?.readyMs', returnByValue: true });
+      if (res?.result?.value) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    await run('--reload', RELOAD);
   }
   const shot = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(SHOT, Buffer.from(shot.data, 'base64'));

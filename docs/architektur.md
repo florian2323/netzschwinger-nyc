@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-05, mit Task 94 (Strecken-Tests fliegen Bots).
+Stand: 2026-12-05, mit Task 82 (Bot-Wissen im Browser nachgeprüft).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -75,7 +75,7 @@ flowchart TD
 
 Regel: Umgerechnete Dateien nie von Hand ändern, nur die Regel im Skript (`directives/osm-kachel.md`).
 
-Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf dem festen Testflug, spielt die Eingabefolge `tests/fixtures/route-midtown.json` mit `tests/fixtures/route-play.js` ab), `island-ends.mjs` (Bots fliegen vom ESB zu den vier Inselenden), `bot-routes.mjs` (Bots fliegen die Strecken des Zeitrennens), `metrics.mjs` (Tokens und Kosten, siehe 7).
+Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot; mit `--reload` ein zweiter Seitenaufruf mit demselben Speicher), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf dem festen Testflug, spielt die Eingabefolge `tests/fixtures/route-midtown.json` mit `tests/fixtures/route-play.js` ab), `island-ends.mjs` (Bots fliegen vom ESB zu den vier Inselenden), `bot-routes.mjs` (Bots fliegen die Strecken des Zeitrennens), `metrics.mjs` (Tokens und Kosten, siehe 7).
 
 Strecken-Tests (`tests/race-route.test.js`, `tests/island-route.test.js`): Bots mit festem Zufall fliegen Strecken und Inselenden (`tests/fixtures/route-bots.js`, Zielpunkte `islands.js`); nach Physikänderungen ist nichts neu zu suchen. Ausnahmen mit aufgezeichneten Eingaben (Suche mit `SUCHE=<id>`): Downtown, Südspitze, Nordspitze.
 
