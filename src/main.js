@@ -88,7 +88,24 @@ const BOT = params.get('bot') !== 'aus';
 const BOT_COUNT = BOT ? Math.max(1, Math.min(8, Number(params.get('bots')) || 3)) : 0;
 const botPool = loadPool(); // Bots tauschen ihre besten Einstellungen (Task 46) und behalten sie ueber die Sitzung (Task 70)
 botPool.changed = () => savePool(botPool);
-const ghosts = Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals, pool: botPool })); // starten wie man selbst oben auf dem ESB
+const makeBots = (pool, route) => Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals, pool, route })); // starten wie man selbst oben auf dem ESB
+const freeBots = makeBots(botPool, null);
+let ghosts = freeBots; // die Bots, die gerade fliegen
+// Im Zeitrennen (Task 101) fliegen sie die Strecke des Spielers, mit eigenem gespeicherten Wissen je Strecke (Task 100); ihre
+// Bestzeit zaehlt nicht. Sie machen beim naechsten Rennen dort weiter, wo sie waren; ?botstart=b: sie starten jedes Mal mit einem selbst
+const BOTS_RESTART = params.get('botstart') === 'b';
+const routeCrews = new Map(); // je Strecken-Id { route, pool, bots }
+let crew = null; // die der laufenden Strecke; null = freie Ziele
+function flyBots(def) {
+  if (def && (BOTS_RESTART || !routeCrews.has(def.id))) {
+    const pool = loadPool(undefined, def.id);
+    pool.changed = () => savePool(pool);
+    routeCrews.set(def.id, { route: def, pool, bots: makeBots(pool, def) });
+  }
+  crew = def ? routeCrews.get(def.id) : null;
+  ghosts = crew?.bots ?? freeBots;
+  prevBots = []; // nicht zwischen zwei verschiedenen Bots zeichnen
+}
 let watched = -1; // Index des Bots, dem die Kamera folgt; -1 = eigene Figur
 let watching = false;
 window.addEventListener('keydown', (e) => {
@@ -167,8 +184,11 @@ window.netzschwinger = {
   release: () => release(),
   // Bot-Wissen pruefen (Task 82): Bots ohne Zeichnen um so viele Sekunden weiterrechnen (ohne Grafikkarte waere Zuschauen zu langsam)
   learn: (seconds) => { addPolesAndLamps(); for (let t = 0; t < seconds; t += PHYSICS_DT) for (const g of ghosts) g.step(PHYSICS_DT); },
-  // geladenes Wissen aus der frueheren Sitzung und was die Bots gerade fliegen
-  bots: () => ({ memory: botPool.memory, flying: ghosts.map(({ bot }) => ({ tries: bot.tries, score: bot.bestScore, trial: bot.trial })) }),
+  // geladenes Wissen aus der frueheren Sitzung und was die Bots gerade fliegen; im Rennen dazu Strecke und ihre Abschnitte
+  bots: () => ({
+    memory: botPool.memory, route: crew?.route.id ?? null, legs: crew?.pool.legs ?? null,
+    flying: ghosts.map(({ bot }) => ({ tries: bot.tries, score: bot.bestScore, trial: bot.trial, goals: bot.goals, best: bot.reachedAt.length })),
+  }),
   race: (id) => (id ? selectRoute(id) : toggleRace()), // Zeitrennen (Taste T) oder Auswahl wie im Menue
   sharpTiles: sharpCount, // Luftbild-Kacheln, die gerade scharf geladen sind
   // Kennzahlen eines Bildes von (x, y, z) mit Blick auf (lx, ly, lz): Zeichenaufrufe, Dreiecke, Renderzeit (scripts/perf.mjs)
@@ -278,8 +298,10 @@ function selectRoute(id) {
 }
 function setRacing(on) {
   racing = on;
+  const def = ROUTES.find((r) => r.id === routeId);
+  flyBots(racing ? def : null);
   if (racing) {
-    route = createRace(ROUTES.find((r) => r.id === routeId), goals, START); // neu: Uhr auf 0, Bestzeit dieser Strecke
+    route = createRace(def, goals, START); // neu: Uhr auf 0, Bestzeit dieser Strecke
     ghostRun = createGhostRun(routeId, route);
     release(false);
     player = { ...START };
@@ -385,8 +407,9 @@ const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).pad
 function botBoard() {
   return ghosts.map(({ bot }, i) => {
     const times = bot.reachedAt.map(clockText).join(' ') || '-';
-    return `${watched === i ? '>' : ' '}<span style="color:${styleMark(botStyle(i))}">■</span> Bot ${i + 1}: Versuch ${bot.tries} · bester ${bot.bestGoals}/${goals.length} · Ziele nach ${times}`;
-  }).concat(` B: zuschauen · ${clockText(ghosts[0]?.bot.time ?? 0)} gelernt`).join('\n'); // Zeilen der Tafel (white-space: pre)
+    const best = crew ? `${bot.reachedAt.length}/${crew.route.stops.length}` : `${bot.bestGoals}/${goals.length}`;
+    return `${watched === i ? '>' : ' '}<span style="color:${styleMark(botStyle(i))}">■</span> Bot ${i + 1}: Versuch ${bot.tries} · bester ${best} · Ziele nach ${times}`;
+  }).concat(` B: zuschauen · ${crew ? `${crew.route.name} · ` : ''}${clockText(ghosts[0]?.bot.time ?? 0)} gelernt`).join('\n'); // Zeilen der Tafel (white-space: pre)
 }
 
 function drawBot(i, state) {
