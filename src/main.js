@@ -50,7 +50,7 @@ const FEELS = {
 const FEEL = FEELS[params.get('gefuehl')] ?? FEELS.a;
 const SWING = params.get('schwung') === 'aus' ? 0 : FEEL.swing; // Schwung-Zug am Seil in m/s^2
 const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Loslassen in m/s
-// ?abprall=a: alte Abprallregel zum Vergleichen (Task 67)
+// ?abprall=a: erste Abprallregel (Task 67), ?abprall=b: die aus Task 67, vor Task 80
 // ?kreuzung=a: Seil wie frueher, ohne Ausrichten auf die Flugbahn und ohne Abbiegen mit A/D (Task 68)
 const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a' };
 

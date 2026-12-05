@@ -16,6 +16,7 @@ Gilt, wenn: `src/` oder `tests/` geändert wird.
 - Pointer Lock funktioniert erst nach einem Klick in die Seite.
 
 ## Learnings
+- Schräge Fassaden sind Treppen: Was je Quader wirkt (Abstoß), rechnet gegen die Stufe, nicht gegen die schräge Wand. Regeln an Wänden auch an echten schrägen Fassaden und an Hauskanten messen, nicht nur an der flachen Testwand. Jede Änderung an `movement.js` kann aufgezeichnete Flüge brechen: Fixture auf die Abschnitte vor dem Bruch kürzen und mit `WEITER=1` neu suchen (2026-12-05, Task 80).
 - Rechenzeit unterwegs mit `node scripts/bench.mjs` messen (fester Flug mit 3 Bots). Ausreisser der Anker-Wahl kamen von `firstHit` ueber die ganze Stadt: grosse Listen werden jetzt in `src/player/web.js` in Kacheln sortiert. Sie gehen davon aus, dass sich die Gebaeudeliste nicht aendert (nur die Laenge wird geprueft; 2026-12-04, Task 63).
 - Erst messen, wann etwas zum ersten Mal passiert: Ein „Ausreisser mitten im Flug“ war der erste Schuss, der den Suchindex baute (148 ms im Browser). Was einmalig teuer ist, beim Start vorbereiten (`prepareAnchors`; 2026-12-04, Task 66).
 - Vitest mit Standard-Pool (forks/threads) liess ab 2026-12-01 jede Testdatei mit „Cannot read properties of undefined (reading 'config')“ scheitern, ohne Aenderung an Paketen, Node oder Code; Cache und Sandbox waren es nicht. Behoben mit `--pool=vmThreads` in `package.json`. Ursache unbekannt; taucht es mit anderem Pool wieder auf, dort weitersuchen.

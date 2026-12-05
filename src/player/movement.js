@@ -3,7 +3,7 @@
 // Eingabe: { forward, right } je -1..1, yaw = Blickrichtung (rad, 0 = Blick nach -z).
 // rope: { x, y, z, length } solange ein Faden haengt, sonst null.
 // tune: { swing, gravity, bounce } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus), Schwerkraft in m/s^2
-// und bounce: 'a' = alte Abprallregel (?abprall=a).
+// und bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b).
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, swingPush } from '../physics/rope.js';
@@ -18,7 +18,10 @@ export const EDGE_JUMP_UP = 6; // m/s: wer ueber eine Dachkante laeuft, springt 
 export const EDGE_JUMP_SPEED = 12; // m/s waagerecht beim Absprung, schneller als Laufen: gibt Schwung fuer den ersten Faden
 const EDGE_DROP = 1; // m: erst bei so viel Tiefe dahinter ist es eine Kante, kleine Stufen geht man einfach hinunter
 export const PUSH_OFF = 2; // m/s, Notfall: beruehrt man in der Luft doch eine Wand, loest man sich so schnell von ihr
-const PUSH_ANGLE = Math.tan((25 * Math.PI) / 180); // der Abstoss dreht die Flugrichtung hoechstens so weit von der Wand weg
+const PUSH_ANGLE = Math.tan((15 * Math.PI) / 180); // der Abstoss dreht die Flugrichtung hoechstens so weit von der Wand weg
+// 15 statt 25 Grad: schraege Fassaden sind Treppen, abgestossen wird von der Stufe, dazu kommen bis 14 Grad Schraege (Task 80)
+export const PUSH_STAND = 0.5; // m/s: so loest man sich, wenn entlang der Wand nichts uebrig ist (frontal, Hauskante; Task 80)
+const PUSH_ANGLE_67 = Math.tan((25 * Math.PI) / 180); // ?abprall=b
 const PUSH_ALONG_MIN = 0.5; // m/s: darunter steht man entlang der Wand praktisch, dann zaehlt keine Richtung
 export const CUSHION = 6; // m, so weit vor einer Wand beginnt das Polster
 const WALL_STOP = 0.25; // Anteil des Tempos, den Haeuser an einem Seil wegbremsen duerfen, bevor der Schwung-Zug fuer dieses Seil endet
@@ -218,11 +221,14 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   // In der Luft loest man sich leicht von ihr, statt zu kleben (das Polster oben verhindert die meisten Beruehrungen)
   // Abgestossen wird gegen die versuchte Bewegung: nach dem Tempo gerichtet, drehte der zweite Schritt (WASD drueckt weiter in
   // die Wand) den Abstoss wieder hinein, und das Polster machte daraus Tempo (gemessen 12 -> 16 m/s). Bei wenig Tempo entlang
-  // der Wand warf der feste Abstoss einen quer weg (gemessen 44 Grad), deshalb ist er an dieses Tempo gebunden (Task 67)
+  // der Wand warf der feste Abstoss einen quer weg (gemessen 44 Grad), deshalb ist er an dieses Tempo gebunden (Task 67).
+  // An Hauskanten und schraegen Fassaden reichte das nicht (Task 80), daher PUSH_ANGLE und PUSH_STAND
   const away = (v, moved, along) => {
     if (grounded) return 0;
     if (bounce === 'a') return -Math.sign(v) * PUSH_OFF;
-    const speed = Math.abs(along) < PUSH_ALONG_MIN ? PUSH_OFF : Math.min(PUSH_OFF, Math.abs(along) * PUSH_ANGLE);
+    const old = bounce === 'b'; // Regel aus Task 67: im Stand 2 m/s, sonst bis 25 Grad
+    const speed = Math.abs(along) < PUSH_ALONG_MIN ? (old ? PUSH_OFF : PUSH_STAND)
+      : Math.min(PUSH_OFF, Math.abs(along) * (old ? PUSH_ANGLE_67 : PUSH_ANGLE));
     return -Math.sign(moved) * speed;
   };
   if (blocked(buildings, next.x, state.z, state.y)) next = { ...next, x: state.x, vx: away(next.vx, next.x - state.x, next.vz) };
