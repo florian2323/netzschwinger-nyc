@@ -33,3 +33,18 @@ vollen Flug.
 - Die 15 ist empfindlich (gemessen: 8 und 30 ergeben 1 von 4); ein fester Zufall, also eine Stichprobe je Wert.
 - Ein einzelner Bot, Startwerte 5, 11, 23, 37, 41, 59, 30 Minuten: beide Ziele der kurzen Strecke 23 und 41 (vorher nur 41),
   aber 41 braucht jetzt 1455 statt 846 s.
+
+## Task 98 (2026-12-05): Downtown geschafft
+
+| Strecke | Ziele erreicht | zuerst in Versuch | Versuche | beste Zeit |
+|---|---|---|---:|---|
+| Midtown kurz | 2 von 2 | 32, 43 | 600 | 219,5 s |
+| Midtown | 4 von 4 | 287, 407, 423, 441 | 600 | 401,8 s |
+| Downtown lang | 3 von 3 | 13, 281, 338 | 600 | 624,2 s |
+
+- Ursache: Vom Flatiron bis One World Trade Center sind es 3,7 km ohne Zwischenstand. In einem Lauf mit 600 Versuchen
+  endeten von 315 Versuchen nach dem Flatiron 121 direkt dort, der beste kam bis 2,2 km vor das Ziel.
+- Jetzt halten die Bots auf Abschnitten ab 2 km Zwischenstände fest (beim Loslassen, 200 m näher am Ziel, über 60 m
+  Höhe) und verwerfen den letzten nach 100 Versuchen ohne neuen. Midtown und Midtown kurz haben keinen so langen Abschnitt.
+- Die Werte sind eine Stichprobe mit festem Zufall. Andere Einstellungen (Abstand / Höhe / Verwerfen): 300/40/120,
+  300/80/60 und 400/100/80 hatten nach 300 bis 400 Versuchen kaum Fortschritt (nicht weiter laufen gelassen).

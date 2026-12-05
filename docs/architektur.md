@@ -77,7 +77,7 @@ Regel: Umgerechnete Dateien nie von Hand ändern, nur die Regel im Skript (`dire
 
 Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot; mit `--reload` ein zweiter Seitenaufruf mit demselben Speicher), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf dem festen Testflug, spielt die Eingabefolge `tests/fixtures/route-midtown.json` mit `tests/fixtures/route-play.js` ab), `island-ends.mjs` (Bots fliegen vom ESB zu den vier Inselenden), `bot-routes.mjs` (Bots fliegen die Strecken des Zeitrennens), `metrics.mjs` (Tokens und Kosten, siehe 7).
 
-Strecken-Tests (`tests/race-route.test.js`, `tests/island-route.test.js`): Bots mit festem Zufall fliegen Strecken und Inselenden (`tests/fixtures/route-bots.js`, Zielpunkte `islands.js`); nach Physikänderungen ist nichts neu zu suchen. Ausnahmen mit aufgezeichneten Eingaben (Suche mit `SUCHE=<id>`): Downtown, Südspitze, Nordspitze.
+Strecken-Tests (`tests/race-route.test.js`, `tests/island-route.test.js`): Bots mit festem Zufall fliegen Strecken und Inselenden (`tests/fixtures/route-bots.js`, Zielpunkte `islands.js`); nach Physikänderungen ist nichts neu zu suchen. Ausnahmen mit aufgezeichneten Eingaben (Suche mit `SUCHE=<id>`): Südspitze, Nordspitze.
 
 ---
 
@@ -155,7 +155,7 @@ flowchart TD
 Wichtig zum Verstehen:
 - **Bot und Spieler teilen dieselbe Physik** (`movement.update`, `rope`, `web.autoPole`). Ein Bot ist ein Spieler ohne Hände. Darum kann man Spielgefühl mit Bots messen.
 - **Bot-Wissen bleibt im Browser:** Bei jeder Verbesserung speichert `bot.js` die besten Einstellungen in `localStorage` (mit Versionsnummer, höchstens 8 Einträge); beim nächsten Start machen die Bots dort weiter. Kaputte oder alte Daten ergeben frisches Lernen.
-- **Strecken lernen die Bots abschnittsweise** (nur `createBot` mit `route`): Der Weg zu einem erstmals erreichten Ziel wird mit Einstellungen und Zufallswerten festgehalten (`pool.legs`, für alle Bots) und genau nachgeflogen; verändert wird nur der offene Abschnitt. Nicht gespeichert.
+- **Strecken lernen die Bots abschnittsweise** (nur `createBot` mit `route`): Der Weg zu einem erstmals erreichten Ziel wird mit Einstellungen und Zufallswerten festgehalten (`pool.legs`, für alle Bots) und genau nachgeflogen; verändert wird nur der offene Abschnitt. Auf Abschnitten ab 2 km kommen Zwischenstände alle 200 m dazu; führt von dort in 100 Versuchen nichts weiter, wird der letzte verworfen. Nicht gespeichert.
 - **`grid.js` ist der Engpass-Schutz:** Die Physik fragt pro Schritt nur die Gebäude im Umkreis von 10 m ab, nie alle 140 000.
 - **Daten kommen fertig an:** `city.js` lädt `public/buildings.bin` und die JSON-Dateien, ersetzt NYC-Blöcke durch Wahrzeichen (`REPLACED`) und liefert eine Liste von Quadern.
 
