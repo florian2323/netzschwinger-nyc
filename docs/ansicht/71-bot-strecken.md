@@ -48,3 +48,25 @@ vollen Flug.
   Höhe) und verwerfen den letzten nach 100 Versuchen ohne neuen. Midtown und Midtown kurz haben keinen so langen Abschnitt.
 - Die Werte sind eine Stichprobe mit festem Zufall. Andere Einstellungen (Abstand / Höhe / Verwerfen): 300/40/120,
   300/80/60 und 400/100/80 hatten nach 300 bis 400 Versuchen kaum Fortschritt (nicht weiter laufen gelassen).
+
+## Task 100 (2026-12-05): Strecken-Wissen über die Sitzung hinaus
+
+`node scripts/bot-routes.mjs 600` fliegt je Strecke jetzt zwei Sitzungen: die erste frisch, die zweite mit dem
+gespeicherten Wissen der ersten (anderer Zufall, Ende, sobald alle Ziele erreicht sind). Die drei Strecken liefen
+gleichzeitig, je in einem eigenen Prozess.
+
+| Strecke | Sitzung 1: Ziele zuerst in Versuch | Sitzung 2 | beste Zeit 1 / 2 |
+|---|---|---|---|
+| Midtown kurz | 32, 43 | 6, 6 | 353,1 / 353,1 s |
+| Midtown | 287, 407, 423, 441 | 6, 6, 6, 6 | 442,2 / 528,3 s |
+| Downtown lang | 13, 281, 338 | 6, 6, 6 | 627,2 / 627,2 s |
+
+- „Versuch 6“ ist der erste Flug jedes der 6 Bots: Sie fliegen die gespeicherte Strecke sofort nach.
+- Jetzt wird auch der letzte Abschnitt festgehalten. Dadurch verbessern die Bots ihre Zeit nach dem ersten Durchkommen
+  kaum noch (kurz vorher 219,5 s, jetzt 353,1 s; Midtown vorher 401,8 s), und alle fliegen denselben Weg.
+- Midtown, Sitzung 2: gespeichert ist der zuerst gelungene Weg, nicht der schnellste der ersten Sitzung (Erklärung aus dem
+  Code, nicht nachgemessen).
+- Geänderte Physik (Schwung-Zug 3,8 statt 4, Strecke „Midtown kurz“, ein Bot): Beide gespeicherten Abschnitte führen nicht
+  mehr ans Ziel und werden verworfen. Neu gelernt hat er die Strecke mit Startwert 23 nach 2209 s; mit 41, 5 und 59 nicht
+  innerhalb von 1 Stunde Spielzeit. Der Test nimmt 23.
+- Speichern im Browser selbst ist nicht nachgeprüft (nur Node), und im Spiel nutzt es noch niemand (Task 101).

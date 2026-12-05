@@ -45,6 +45,11 @@ const KEY = 'netzschwinger.bots';
 const VERSION = 1; // erhoehen, wenn sich die Bedeutung der Einstellungen aendert: dann lernen die Bots frisch
 const MAX_SAVED = 8; // Eintraege, so viele wie hoechstens Bots (?bots)
 const MAX_DRIFTS = 200; // gemerkte Zufallswerte je Eintrag (einer je Loslassen)
+// Strecken-Wissen (Task 100): festgehaltene Abschnitte, je Strecke ein eigener Schluessel
+const ROUTE_KEY = 'netzschwinger.bots.route.';
+const ROUTE_VERSION = 1;
+const MAX_LEGS = 60; // Abschnitte und Zwischenstaende je Strecke (laengste Strecke: rund 20)
+const MAX_LEG_DRIFTS = 500; // Zufallswerte je Abschnitt
 
 // Einstellungen, die er lernt, mit ihren Grenzen
 const RANGES = {
@@ -60,38 +65,63 @@ const RANGES = {
 };
 const clamp = (k, v) => Math.max(RANGES[k][0], Math.min(RANGES[k][1], v));
 
-const usable = (e) => Number.isFinite(e?.score) && e.score >= 0 &&
-  Array.isArray(e.drifts) && e.drifts.length <= MAX_DRIFTS && e.drifts.every((v) => v >= 0 && v <= 1) &&
-  Object.entries(RANGES).every(([k, [min, max]]) => Number.isFinite(e.trial?.[k]) && e.trial[k] >= min && e.trial[k] <= max);
+const usableDrifts = (d, max) => Array.isArray(d) && d.length <= max && d.every((v) => v >= 0 && v <= 1);
+const usableTrial = (t) => Object.entries(RANGES).every(([k, [min, max]]) => Number.isFinite(t?.[k]) && t[k] >= min && t[k] <= max);
+const usable = (e) => Number.isFinite(e?.score) && e.score >= 0 && usableDrifts(e.drifts, MAX_DRIFTS) && usableTrial(e.trial);
+const usableLeg = (l) => Number.isFinite(l?.score) && l.score >= 0 && usableDrifts(l.drifts, MAX_LEG_DRIFTS) && usableTrial(l.trial) &&
+  (l.mark === undefined || (Number.isFinite(l.mark) && l.mark >= 0));
 
-// Pool mit dem Wissen frueherer Sitzungen (memory: [{ trial, score, drifts }], bestes zuerst). Fehlende, kaputte oder alte Daten und
-// gesperrter Speicher ergeben einen leeren Pool: frisches Lernen.
-export function loadPool(storage = globalThis.localStorage) {
+function read(storage, key) {
   try {
-    const data = JSON.parse(storage?.getItem(KEY) ?? 'null');
-    const ok = data?.version === VERSION && Array.isArray(data.bests) && data.bests.length <= MAX_SAVED && data.bests.every(usable);
-    return { bests: [], memory: ok ? data.bests : [] };
+    return JSON.parse(storage?.getItem(key) ?? 'null');
   } catch {
-    return { bests: [], memory: [] };
+    return null;
   }
 }
 
-// Beste Einstellungen aller Bots; was in dieser Sitzung kein Bot uebernommen hat (weniger Bots), bleibt erhalten
+function write(storage, key, value) {
+  try {
+    storage?.setItem(key, JSON.stringify(value));
+  } catch { /* voll oder gesperrt: dann gilt das Wissen nur fuer diese Sitzung */ }
+}
+
+// Pool mit dem Wissen frueherer Sitzungen (memory: [{ trial, score, drifts }], bestes zuerst). Fehlende, kaputte oder alte Daten und
+// gesperrter Speicher ergeben einen leeren Pool: frisches Lernen.
+// routeId: Pool fuer eine Strecke, mit ihren festgehaltenen Abschnitten (legs) statt des Wissens der freien Ziele
+export function loadPool(storage = globalThis.localStorage, routeId = null) {
+  if (routeId) {
+    const data = read(storage, ROUTE_KEY + routeId);
+    const ok = data?.version === ROUTE_VERSION && Array.isArray(data.legs) && data.legs.length <= MAX_LEGS && data.legs.every(usableLeg);
+    // loaded: noch nicht nachgeflogen; fuehrt der Abschnitt nicht mehr ans Ziel, wird er verworfen
+    return { bests: [], memory: [], route: routeId, legs: ok ? data.legs.map((l) => ({ ...l, loaded: true })) : [] };
+  }
+  const data = read(storage, KEY);
+  const ok = data?.version === VERSION && Array.isArray(data.bests) && data.bests.length <= MAX_SAVED && data.bests.every(usable);
+  return { bests: [], memory: ok ? data.bests : [] };
+}
+
+// Beste Einstellungen aller Bots; was in dieser Sitzung kein Bot uebernommen hat (weniger Bots), bleibt erhalten.
+// Strecken-Pool: nur die Abschnitte (bis zum ersten zu grossen; der Anfang bleibt fuer sich gueltig)
 export function savePool(pool, storage = globalThis.localStorage) {
+  if (pool.route) {
+    const all = pool.legs.slice(0, MAX_LEGS);
+    const big = all.findIndex((l) => l.drifts.length > MAX_LEG_DRIFTS);
+    const legs = (big < 0 ? all : all.slice(0, big)).map(({ trial, drifts, score, mark }) => ({ trial, drifts, score, mark }));
+    write(storage, ROUTE_KEY + pool.route, { version: ROUTE_VERSION, legs });
+    return;
+  }
   const bests = [...pool.bests.filter((o) => o.trial), ...(pool.memory ?? []).slice(pool.bests.length)]
     .map(({ trial, score, drifts }) => ({ trial, score, drifts }))
     .sort((a, b) => b.score - a.score)
     .slice(0, MAX_SAVED);
-  try {
-    storage?.setItem(KEY, JSON.stringify({ version: VERSION, bests }));
-  } catch { /* voll oder gesperrt: dann gilt das Wissen nur fuer diese Sitzung */ }
+  write(storage, KEY, { version: VERSION, bests });
 }
 
 // start: Startpunkt { x, y, z } (Fuesse); near(x, z, r): Gebaeude in der Naehe (grid.js); tune wie bei update();
 // jump: Sprung beim Loslassen in m/s; goals: Ziele aus createGoals (optional)
 // pool: gemeinsames Objekt mehrerer Bots ({ bests: [] } oder loadPool()), um beste Einstellungen zu tauschen (optional);
-// route: Strecke aus race.js statt der freien Ziele, mit den Regeln des Zeitrennens (Task 71); braucht eigenen oder keinen Pool,
-// weil sich die Bewertungen nicht mit denen der freien Ziele vergleichen lassen
+// route: Strecke aus race.js statt der freien Ziele, mit den Regeln des Zeitrennens (Task 71); braucht eigenen
+// (loadPool(storage, route.id)) oder keinen Pool, weil sich die Bewertungen nicht mit denen der freien Ziele vergleichen lassen
 // Auf einer Strecke lernt er abschnittsweise (Task 97): Wie er ein Ziel zum ersten Mal erreicht hat, wird festgehalten (pool.legs,
 // fuer alle Bots) und danach genau nachgeflogen; veraendert wird nur der offene Abschnitt. Sonst zerstoert jede Aenderung auch
 // den gelungenen Anfang (Midtown: nur 3 von 600 Versuchen kamen wieder durch den ersten Ring). Auf sehr langen Abschnitten haelt er
@@ -194,10 +224,12 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     legs.push({ trial: bot.trial, drifts: drifts.slice(legFrom), ...entry });
     locked = legs.slice();
     advance(bot.trial);
+    pool?.changed?.();
   }
 
   // Abschnitt zu Ende (Ziel oder Zwischenstand): weiter mit dem naechsten festgehaltenen, sonst mit dem offenen
   function next() {
+    if (locked[section]) delete locked[section].loaded; // nachgeflogen: gilt
     section++;
     legFrom = drifts.length;
     bot.trial = locked[section]?.trial ?? open;
@@ -205,14 +237,23 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
 
   // Gerade ein Ziel der Strecke erreicht; war es neu, wird der Weg dorthin festgehalten
   function passed(k) {
-    if (k < route.stops.length) lock({ score: k * GOAL_POINTS });
+    lock({ score: k * GOAL_POINTS }); // auch den letzten: die naechste Sitzung fliegt die ganze Strecke (Task 100)
     next();
   }
 
   // Beim Loslassen: Zwischenstand eines festgehaltenen Wegs erreicht, oder auf langem Abschnitt weit genug fuer einen neuen
   function mark() {
     const done = locked[section];
-    if (done) { if (done.mark !== undefined && drifts.length - legFrom === done.drifts.length) next(); return; }
+    if (done) {
+      if (done.mark === undefined || drifts.length - legFrom !== done.drifts.length) return;
+      // geladener Zwischenstand: nach so vielen Schwuengen auch wirklich so weit? Sonst nicht weiterzaehlen (spawn verwirft ihn)
+      if (done.loaded) {
+        const g = goals[race.target], s = bot.state;
+        if (Math.hypot(g.x - s.x, g.y - s.y, g.z - s.z) > done.mark + MARK_STEP / 2) return;
+      }
+      next();
+      return;
+    }
     if (!leg || leg.passed !== race.passed || leg.from < LONG_LEG || bot.state.y < MARK_HEIGHT) return;
     const g = goals[race.target], s = bot.state;
     const d = Math.hypot(g.x - s.x, g.y - s.y, g.z - s.z);
@@ -232,6 +273,12 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     if (legs.at(-1)?.mark !== undefined && legs.at(-1) === known && bot.tries - since > DEAD_END) { // Sackgasse
       legs.pop();
       advance(known.trial);
+      pool?.changed?.();
+    }
+    // Geladener Abschnitt fuehrte nicht ans Ziel (z. B. Physik geaendert): ihn und alle danach verwerfen (Task 100)
+    if (bot.trial && locked[section]?.loaded && legs[section] === locked[section]) {
+      legs.length = section;
+      pool.changed?.();
     }
     if ((legs.at(-1) ?? null) !== known) advance(legs.at(-1)?.trial ?? bot.trial); // ein Bot ist weiter gekommen (oder zurueck)
     const other = pool && rnd() < SHARE ? pool.bests.filter((o) => o !== me && o.score > bot.bestScore).sort((a, b) => b.score - a.score)[0] : null;
