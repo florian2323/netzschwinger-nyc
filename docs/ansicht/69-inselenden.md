@@ -28,3 +28,4 @@ Start (1, -1), Höhe 443 m. 3 Bots, 100 Versuche je Bot und Ende, erreicht: 150 
 ## Nachtrag: Strahlsuche
 
 - **Ost (Task 75, 2026-12-05):** erreichbar. Feste Eingaben (`tests/fixtures/island-ost.json`) fliegen vom ESB in 21,6 s ohne Neustart bis 150 m an den Zielpunkt (`tests/island-route.test.js`). Der Fehlschlag oben lag also am Bot, nicht an der Welt. Wie schwer der Flug für einen Menschen ist, ist nicht gemessen.
+- **West (Task 76, 2026-12-05):** erreichbar. Feste Eingaben (`tests/fixtures/island-west.json`) fliegen vom ESB in 30,0 s ohne Neustart bis 150 m an den Zielpunkt (Suche rund 7 min, Standardbreite). Auch hier lag es am Bot, nicht an der Welt. Wie schwer der Flug für einen Menschen ist, ist nicht gemessen.

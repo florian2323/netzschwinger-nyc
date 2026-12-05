@@ -12,7 +12,7 @@ import { world, begin, search } from './fixtures/route-search.js';
 
 const RADIUS = 150; // m waagerecht, wie scripts/island-ends.mjs
 // Zielpunkte wie in scripts/island-ends.mjs; y nur fuer die Bewertung der Suche (Hoehe halten)
-const ENDS = [{ id: 'ost', lat: 40.7487, lon: -73.9680 }];
+const ENDS = [{ id: 'ost', lat: 40.7487, lon: -73.9680 }, { id: 'west', lat: 40.7625, lon: -74.0020 }];
 const targetOf = (end) => ({ ...toLocal(end.lat, end.lon), y: 60, name: end.id });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const within = (g) => (p) => !p.restarted && dist(p, g) <= RADIUS;
