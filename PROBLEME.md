@@ -31,3 +31,12 @@ Hier trägt ein Lauf ein, was er nicht lösen darf oder kann. Format und Ablauf:
 - **Gefunden:** An der Blockecke zählt schon der Standard 0 von 39 (`docs/ansicht/85-testflug.md`), weniger geht nicht.
 - **Varianten:** gewählt: bei 0 bleiben, zusätzlich Richtungsänderung höchstens 2° testen (`tests/corner.test.js`). Nicht gewählt: Task blockieren.
 - **Entscheidung:** technisch im Lauf entschieden (2026-12-05).
+
+## 2026-12-06 – Task 102, Bots schaffen die Nordspitze nicht
+
+- **Art:** Geschmack (Ziel: wie viel Aufwand ist das wert?)
+- **Status:** offen
+- **Was nicht passt:** Die Bots erreichen die Nordspitze in der Rechenzeit eines Tests nicht.
+- **Gefunden:** Ursache der Stillstände belegt, vier Änderungen am Bot gemessen, keine kommt an; beste Variante nach 35 Minuten noch rund 7,6 km von 15 km entfernt (`docs/ansicht/102-bot-nordspitze.md`). `npm run check` dauert schon über 20 Minuten (Learning in `directives/code.md`); ein Nord-Flug der Bots käme nach diesen Werten mit weit über einer Stunde dazu (geschätzt).
+- **Varianten:** (1) Ausnahme behalten: Nord fliegt weiter die aufgezeichnete Eingabefolge (Vorschlag; kostet nichts, nach Physikänderungen aber stundenlange Neusuche). (2) Bots außerhalb von `npm run check` stundenlang lernen lassen (offen, ob sie je ankommen). (3) Bot grundlegend klüger machen, z. B. Einstellungen je Schwung statt je Abschnitt (mehrere Läufe, Erfolg offen).
+- **Entscheidung:** offen
