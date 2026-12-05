@@ -77,17 +77,30 @@ describe('Bot im Zeitrennen (Task 71)', () => {
     expect(bot.goals).toBe(0);
   });
 
-  // Gemessen 2026-12-05 mit den Startwerten 5, 11, 23, 37, 41, 59 und je einem Bot in 30 Minuten Spielzeit: nur 41 schafft
-  // beide Ziele (nach 846 s), drei weitere das erste. Alle drei Strecken: scripts/bot-routes.mjs
+  // Gemessen 2026-12-05 (Task 97) mit den Startwerten 5, 11, 23, 37, 41, 59 und je einem Bot in 30 Minuten Spielzeit: 23 und 41
+  // schaffen beide Ziele (41 nach 1455 s), zwei weitere das erste. Alle drei Strecken: scripts/bot-routes.mjs
   it('ein Bot erreicht auf Strecke 1 das zweite Ziel', { timeout: 120000 }, () => {
     const near = createGrid(buildings);
     const poles = [...polePositions(buildings, near), ...towerPoles];
     const goals = createGoals(buildings, startPoint());
     const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals, route: ROUTES[0], rnd: seeded(41) });
-    for (let i = 0; i < 1200 / DT && bot.routeTime === null; i++) step(DT);
+    for (let i = 0; i < 1800 / DT && bot.routeTime === null; i++) step(DT);
     expect(createRace(ROUTES[0], goals, startPoint(), null).stops).toHaveLength(2);
     expect(bot.reachedAt.length).toBe(2);
     expect(bot.routeTime).toBeGreaterThan(0);
+  });
+
+  // Task 97: wie scripts/bot-routes.mjs (6 Bots mit gemeinsamem Wissen, zusammen 600 Versuche); alle 4 Ziele nach 441 Versuchen
+  it('sechs Bots erreichen auf der Strecke Midtown alle Ziele in 600 Versuchen', { timeout: 600000 }, () => {
+    const near = createGrid(buildings);
+    const poles = [...polePositions(buildings, near), ...towerPoles];
+    const goals = createGoals(buildings, startPoint());
+    const pool = { bests: [] };
+    const bots = Array.from({ length: 6 }, (_, i) =>
+      createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals, route: ROUTES[1], pool, rnd: seeded(i * 18 + 5) }));
+    const done = () => bots.some((g) => g.bot.routeTime !== null);
+    while (!done() && bots.reduce((n, g) => n + g.bot.tries, 0) <= 600) for (const g of bots) g.step(DT);
+    expect(done()).toBe(true);
   });
 });
 

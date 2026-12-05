@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-05, mit Task 71 (`bot.js` kann die Strecken des Zeitrennens fliegen, Messung `bot-routes.mjs`).
+Stand: 2026-12-05, mit Task 97 (Bots lernen die Strecken des Zeitrennens abschnittsweise).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -153,6 +153,7 @@ flowchart TD
 Wichtig zum Verstehen:
 - **Bot und Spieler teilen dieselbe Physik** (`movement.update`, `rope`, `web.autoPole`). Ein Bot ist ein Spieler ohne Hände. Darum kann man Spielgefühl mit Bots messen.
 - **Bot-Wissen bleibt im Browser:** Bei jeder Verbesserung speichert `bot.js` die besten Einstellungen in `localStorage` (mit Versionsnummer, höchstens 8 Einträge); beim nächsten Start machen die Bots dort weiter. Kaputte oder alte Daten ergeben frisches Lernen.
+- **Strecken lernen die Bots abschnittsweise** (nur `createBot` mit `route`): Der Weg zu einem erstmals erreichten Ziel wird mit Einstellungen und Zufallswerten festgehalten (`pool.legs`, für alle Bots) und genau nachgeflogen; verändert wird nur der offene Abschnitt. Nicht gespeichert.
 - **`grid.js` ist der Engpass-Schutz:** Die Physik fragt pro Schritt nur die Gebäude im Umkreis von 10 m ab, nie alle 140 000.
 - **Daten kommen fertig an:** `city.js` lädt `public/buildings.bin` und die JSON-Dateien, ersetzt NYC-Blöcke durch Wahrzeichen (`REPLACED`) und liefert eine Liste von Quadern.
 

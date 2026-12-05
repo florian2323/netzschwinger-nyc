@@ -31,6 +31,8 @@ const NOVELTY = 3; // m Weite je neu besuchter Zelle
 const CELL = 40; // m Kantenlaenge einer Zelle fuer die Neugier
 const STALE = 6; // Versuche ohne Verbesserung, danach etwas ganz Neues
 const SHARE = 0.1; // Anteil der Versuche, die mit dem Besten eines anderen Bots starten
+const CLIMB_AIM = 100; // m waagerecht: so nah an einem hoeheren Streckenziel schiesst er genau darauf
+const DIRECT_AFTER = 15; // Versuche am selben Abschnitt, danach probiert er den direkten Schuss
 const SEARCH = 160; // m, Gebaeude in diesem Umkreis zaehlen fuer die Sicht auf Masten
 
 // Gespeichertes Wissen (Task 70)
@@ -85,6 +87,9 @@ export function savePool(pool, storage = globalThis.localStorage) {
 // pool: gemeinsames Objekt mehrerer Bots ({ bests: [] } oder loadPool()), um beste Einstellungen zu tauschen (optional);
 // route: Strecke aus race.js statt der freien Ziele, mit den Regeln des Zeitrennens (Task 71); braucht eigenen oder keinen Pool,
 // weil sich die Bewertungen nicht mit denen der freien Ziele vergleichen lassen
+// Auf einer Strecke lernt er abschnittsweise (Task 97): Wie er ein Ziel zum ersten Mal erreicht hat, wird festgehalten (pool.legs,
+// fuer alle Bots) und danach genau nachgeflogen; veraendert wird nur der offene Abschnitt. Sonst zerstoert jede Aenderung auch
+// den gelungenen Anfang (Midtown: nur 3 von 600 Versuchen kamen wieder durch den ersten Ring).
 // mit pool.memory beginnt der erste Versuch mit gespeicherten Einstellungen, pool.changed() meldet jede Verbesserung
 export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null }) {
   const tracker = createTracker(goals);
@@ -115,6 +120,11 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     return (race.passed + leg.best / leg.from) * GOAL_POINTS;
   };
   pool?.bests.push(me);
+  const legs = pool ? (pool.legs ??= []) : []; // Strecke: festgehaltene Abschnitte { trial, drifts }
+  let locked = [], legFrom = 0; // Abschnitte, die dieser Versuch nachfliegt; erster Zufallswert des laufenden Abschnitts
+  let open = null; // Einstellungen fuer den offenen Abschnitt
+  let known = 0; // so viele Abschnitte kannte er, als er zuletzt lernte
+  let since = 0; // Versuch, seit dem er am offenen Abschnitt lernt
 
   const flat = (g) => { const s = bot.state ?? bot.start; return Math.hypot(g.x - s.x, g.z - s.z); };
   const nextGoal = () => { // naechstes offenes Ziel, null ohne Ziele
@@ -142,10 +152,14 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   const fresh = () => ({
     heading: goals.length ? (rnd() - 0.5) * 1.2 : rnd() * Math.PI * 2, aimUp: 0.5 + rnd() * 0.5, fall: 0.1 + rnd() * 0.4,
     hold: 0.4 + rnd() * 0.6, drift: rnd() * 0.3, firstYaw: (rnd() - 0.5) * 2 * Math.PI, firstFall: 0.1 + rnd() * 3, climb: rnd() * 2, letGo: rnd() * 12,
+    ...direct(),
   });
+  // Nur auf Strecken: sonst bleibt die Zufallsfolge der freien Ziele unveraendert
+  const direct = (before) => race && bot.tries - since > DIRECT_AFTER ? { direct: before === undefined || rnd() < 0.15 ? rnd() < 0.5 : before } : {};
   function mutate(p) {
     if (rnd() < 0.15) return fresh(); // ab und zu etwas ganz Neues probieren
     return {
+      ...direct(p.direct),
       heading: goals.length ? Math.max(-1, Math.min(1, p.heading + (rnd() - 0.5) * 0.4)) : p.heading + (rnd() - 0.5) * 0.6,
       aimUp: clamp('aimUp', p.aimUp * (0.8 + rnd() * 0.4)),
       fall: clamp('fall', p.fall + (rnd() - 0.5) * 0.15),
@@ -158,6 +172,26 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     };
   }
 
+  // Neuer offener Abschnitt: was fuer die frueheren gut war, zaehlt hier nicht als Bestes. from: Vorlage fuer den laufenden Versuch
+  function advance(from) {
+    known = legs.length;
+    since = bot.tries;
+    bot.best = null; bot.bestScore = known * GOAL_POINTS; bot.stale = 0;
+    open = mutate(from);
+  }
+
+  // Gerade ein Ziel der Strecke erreicht: weiter mit dem naechsten festgehaltenen Abschnitt, sonst mit dem offenen; war das Ziel
+  // neu, wird der Weg dorthin festgehalten (nicht, wenn inzwischen ein anderer Bot einen anderen Weg festgehalten hat)
+  function passed(k) {
+    if (k === locked.length + 1 && legs.length === locked.length && k < route.stops.length) {
+      legs.push({ trial: bot.trial, drifts: drifts.slice(legFrom) });
+      locked = legs.slice();
+      advance(bot.trial);
+    }
+    legFrom = drifts.length;
+    bot.trial = locked[k]?.trial ?? open;
+  }
+
   function spawn() {
     if (bot.trial && bot.score > bot.bestScore) {
       bot.best = bot.trial; bot.bestScore = bot.score; bot.bestGoals = bot.goals; bot.stale = 0;
@@ -165,12 +199,17 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
       pool?.changed?.();
     } else if (bot.trial) bot.stale++;
     bot.tries++;
+    if (legs.length > known) advance(legs.at(-1).trial); // ein anderer Bot ist weiter gekommen
     const other = pool && rnd() < SHARE ? pool.bests.filter((o) => o !== me && o.score > bot.bestScore).sort((a, b) => b.score - a.score)[0] : null;
     if (bot.tries === 1 && memory) bot.trial = memory.trial;
     else if (bot.stale >= STALE) { bot.trial = fresh(); bot.stale = 0; } // festgefahren: etwas ganz Neues
     else bot.trial = other ? mutate(other.trial) : bot.best ? mutate(bot.best) : fresh();
-    replay = bot.tries === 1 && memory ? memory.drifts : [];
+    locked = legs.slice();
+    open = bot.trial;
+    if (locked.length) bot.trial = locked[0].trial;
+    replay = locked.length ? locked.flatMap((l) => l.drifts) : bot.tries === 1 && memory ? memory.drifts : [];
     drifts = [];
+    legFrom = 0;
     bot.cells.clear();
     bot.still = 0;
     bot.score = 0;
@@ -193,8 +232,16 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     const goal = nextGoal();
     const up = bot.trial.aimUp + (goal && s.y < goal.y ? bot.trial.climb : 0);
     const yaw = bot.heading + (bot.first ? bot.trial.firstYaw : 0);
-    const h = Math.hypot(1, up);
-    const dir = { x: Math.cos(yaw) / h, y: up / h, z: Math.sin(yaw) / h };
+    let h = Math.hypot(1, up);
+    let dir = { x: Math.cos(yaw) / h, y: up / h, z: Math.sin(yaw) / h };
+    // Strecke, nah am Ziel und darunter: genau aufs Ziel schiessen und so am Turm hochschwingen (Task 97; sonst prallte er am
+    // Chrysler Building in 100 bis 160 m Hoehe gegen die Wand, das Ziel liegt auf 282 m). Er probiert das erst,
+    // wenn er an einem Abschnitt laenger haengt (trial.direct): auf der kurzen Strecke stoert es
+    if (bot.trial.direct && goal && !goal.through && s.y < goal.y && flat(goal) < CLIMB_AIM) {
+      const d = { x: goal.x - s.x, y: goal.y - s.y, z: goal.z - s.z };
+      h = Math.hypot(d.x, d.y, d.z);
+      dir = { x: d.x / h, y: d.y / h, z: d.z / h };
+    }
     const hit = autoPole({ x: s.x, y: s.y + EYE, z: s.z }, dir, near(s.x, s.z, SEARCH), poles);
     if (!hit) { bot.wait = RETRY; return; }
     const p = tune.flow === false ? pivot(hit) : align(s, pivot(hit), dir); // dieselbe Regel wie beim Spieler (Task 68)
@@ -239,7 +286,8 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.still = moving || (bot.state.vy === 0 && !bot.rope) ? 0 : (bot.still ?? 0) + dt; // auf dem Dach regeln Landung und Laufen
     if (bot.still > STUCK) { spawn(); return; }
     bot.far = Math.max(bot.far, Math.hypot(bot.state.x - bot.start.x, bot.state.z - bot.start.z));
-    if (race) race.step(bot.state, dt); else tracker.check(bot.state);
+    if (!race) tracker.check(bot.state);
+    else if (race.step(bot.state, dt)) passed(race.passed);
     bot.goals = race ? race.passed : tracker.reached.size;
     while (bot.reachedAt.length < bot.goals) bot.reachedAt.push(bot.time);
     bot.cells.add(`${Math.floor(bot.state.x / CELL)},${Math.floor(bot.state.z / CELL)}`);
