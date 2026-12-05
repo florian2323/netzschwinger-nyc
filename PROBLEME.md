@@ -12,3 +12,13 @@ Hier trägt ein Lauf ein, was er nicht lösen darf oder kann. Format und Ablauf:
   - 2 Überschneidungen über 1 m in Kachel 1_0 (`osm265260926`/`osm265260956-4`, `osm265274858-7`/`osm265274863`).
 - **Stand:** Rohdaten der 15 Kacheln liegen lokal in `data/osm/raw/` (nicht committet); das Laden der übrigen läuft weiter, `npm run osm` holt Fehlendes nach.
 - **Entscheidung:** Boden ±700 m (technisch, 0c3d250). Überschneidungen kamen von der 95-%-Abkürzung der Umrechnung (ganzes Rechteck ragt bei schrägen Gebäuden in den Nachbarn); Quelle gewechselt auf NYC Open Data, dort immer aufs 1-m-Raster, echte Überlagerungen der Quelldaten: höheres Gebäude gewinnt. Regeln in `scripts/nyc-convert.mjs`, Learning in `directives/osm-kachel.md`.
+
+## 2026-12-05 – Task 86, Kriterium „weniger Herumreißen“
+
+- **Art:** Regel
+- **Status:** erledigt
+- **Was nicht passt:** Ohne Extraschub soll das Testflug-Paket bei Wandtreffern weniger „Herumreißen“ zählen.
+- **Gefunden:** Mit `?wand=b` unverändert 21 von 27 (`tests/swing-probe.test.js`): Wer an der Wand weiterrutscht, fliegt parallel zu ihr, die Richtung dreht um den Anflugwinkel.
+- **Varianten:** gewählt: „Tempo danach“ messen (45°: 100 % → 71 %), weil es genau den Extraschub zeigt. Nicht gewählt: Task blockieren.
+- **Entscheidung:** technisch im Lauf entschieden (2026-12-05).
+

@@ -44,6 +44,8 @@ function symptoms(track) {
   return { loss, turn, float };
 }
 
+let wand; // Schalter ?wand=, je Test gesetzt
+
 // Freier Flug in den Haeusern `near`, ohne Tasten
 function glide(near, start, seconds, rope = null) {
   let s = start;
@@ -51,7 +53,7 @@ function glide(near, start, seconds, rope = null) {
   const track = [{ ...s, r, stand: false }];
   for (let t = 0; t < seconds; t += DT) {
     if (r) r = takeUp(s, r); // wie src/main.js
-    s = update(s, STILL, DT, near(s.x, s.z, 40), start, r, { swing: SWING_PUSH });
+    s = update(s, STILL, DT, near(s.x, s.z, 40), start, r, { swing: SWING_PUSH, wand });
     if (s.restarted) break;
     track.push({ ...s, r, stand: standing(near(s.x, s.z, 40), s) });
   }
@@ -106,6 +108,9 @@ const LIMIT = {
   Kreuzung: { flights: 10, stuck: 0, jerk: 0, hover: 0 },
   'Seil durchs Haus': { flights: 1, stuck: 0, jerk: 0, hover: 1 },
 };
+// ?wand=b (Task 86, kein Extraschub): mehr „Festhaengen“, weil das natuerliche Rutschen ab 65 Grad ueber die Haelfte nimmt;
+// den Unterschied zum Standard zeigt „Tempo danach“ (tests/movement.test.js, docs/ansicht/85-testflug.md)
+const LIMIT_B = { ...LIMIT, Wandtreffer: { flights: 27, stuck: 9, jerk: 21, hover: 0 } };
 const SCENES = { Blockecke: corners, Wandtreffer: walls, Kreuzung: crossings, 'Seil durchs Haus': through };
 
 const count = (rows) => ({
@@ -116,15 +121,19 @@ const count = (rows) => ({
 });
 const max = (rows, key) => Math.max(...rows.map((r) => r[key]));
 
-it.each(Object.keys(SCENES))('%s: nicht schlechter als gemessen', { timeout: 120000 }, (name) => {
+const CASES = [undefined, 'b'].flatMap((w) => Object.keys(SCENES).map((name) => [name, w ?? 'Standard', w]));
+
+it.each(CASES)('%s (wand=%s): nicht schlechter als gemessen', { timeout: 120000 }, (name, label, variant) => {
+  wand = variant;
+  const limit = (variant === 'b' ? LIMIT_B : LIMIT)[name];
   const rows = SCENES[name]();
   const found = count(rows);
   if (process.env.TABELLE) {
-    console.log(`| ${name} | ${found.flights} | ${found.stuck} (${(max(rows, 'loss') * 100).toFixed(0)} %) | ${found.jerk} (${max(rows, 'turn').toFixed(0)}°) | ${found.hover} (${max(rows, 'float').toFixed(1)} s) |`);
-    for (const r of rows) console.log(name, JSON.stringify(r, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
+    console.log(`| ${label} | ${name} | ${found.flights} | ${found.stuck} (${(max(rows, 'loss') * 100).toFixed(0)} %) | ${found.jerk} (${max(rows, 'turn').toFixed(0)}°) | ${found.hover} (${max(rows, 'float').toFixed(1)} s) |`);
+    for (const r of rows) console.log(label, name, JSON.stringify(r, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
   }
-  expect(found.flights).toBe(LIMIT[name].flights);
-  for (const key of ['stuck', 'jerk', 'hover']) expect(found[key], key).toBeLessThanOrEqual(LIMIT[name][key]);
+  expect(found.flights).toBe(limit.flights);
+  for (const key of ['stuck', 'jerk', 'hover']) expect(found[key], key).toBeLessThanOrEqual(limit[key]);
 });
 
 // Gegenprobe: die Zaehler schlagen an, wenn es das Symptom gibt, und schweigen beim ungestoerten Flug

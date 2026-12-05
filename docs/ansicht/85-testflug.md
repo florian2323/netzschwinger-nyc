@@ -33,3 +33,22 @@ Zahl der Flüge mit Symptom, in Klammern der schlimmste Wert.
 | natürliches Rutschen (cos, gerechnet) | 100 % | 97 % | 91 % | 82 % | 71 % | 57 % | 42 % | 26 % | 9 % |
 
 **Grenze der Messung:** Wer eine Wand trifft und an ihr weiterrutscht, fliegt danach parallel zu ihr, die Richtung dreht also immer um etwa den Anflugwinkel. Die Zahl „Herumreißen“ bei Wandtreffern ändert sich deshalb kaum, wenn nur der Extraschub entfällt (Task 86); den Unterschied zeigt „Tempo danach“.
+
+## Task 86: `?wand=b`, kein Extraschub (2026-12-05)
+
+Nur als Schalter; der Standard ist unverändert (Tabellen oben).
+
+| Lage | Flüge | Festhängen | Herumreißen | Schweben |
+|---|---|---|---|---|
+| Blockecke | 39 | 39 (100 %) | 0 (0°) | 0 |
+| Wandtreffer | 27 | 9 (91 %) | 21 (81°) | 0 |
+| Kreuzung | 10 | 0 (17 %) | 0 (0°) | 0 |
+| Seil durchs Haus | 1 | 0 | 0 | 1 (6,0 s) |
+
+| Anflug zur Wand (25 m/s) | 5° | 15° | 25° | 35° | 45° | 55° | 65° | 75° | 85° |
+|---|---|---|---|---|---|---|---|---|---|
+| Tempo danach, Standard | 100 % | 100 % | 100 % | 100 % | 100 % | 91 % | 74 % | 41 % | 9 % |
+| Tempo danach, `?wand=b` | 100 % | 97 % | 91 % | 82 % | 71 % | 57 % | 42 % | 26 % | 9 % |
+
+Festhängen steigt von 6 auf 9: Bei 65° nimmt schon das natürliche Rutschen 58 % des Tempos.
+

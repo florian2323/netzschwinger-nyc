@@ -3,7 +3,8 @@
 // Eingabe: { forward, right } je -1..1, yaw = Blickrichtung (rad, 0 = Blick nach -z).
 // rope: { x, y, z, length } solange ein Faden haengt, sonst null.
 // tune: { swing, gravity, bounce } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus), Schwerkraft in m/s^2
-// catch (false = kein Fangen ueber der Strasse, siehe CATCH_FLOOR) und bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b).
+// catch (false = kein Fangen ueber der Strasse, siehe CATCH_FLOOR) und bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b);
+// wand: 'b' = Polster ohne Extraschub (?wand=b).
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, swingPush } from '../physics/rope.js';
@@ -65,7 +66,9 @@ export function blocked(buildings, x, z, feetY) {
 // Ein Gebaeude aus vielen Quadern (schraege Fassaden sind Treppen) zaehlt als eine Wand: Richtung gemittelt ueber seine
 // nahen Quader, das Polster wirkt je Gebaeude einmal. An jeder Treppenstufe einzeln traf man frontal auf und wurde
 // gebremst (Florian, Task 55; gemessen 30 Grad an einer 45-Grad-Treppe: 25 -> 17 m/s).
-export function cushion(buildings, s, dt, rope = null) {
+// plain (?wand=b, Task 86): kein Extraschub. Nur der Anteil zur Wand hin wird weggenommen, entlang bleibt, was ohnehin
+// entlang ging; Anflugwinkel und Seil durchs Haus spielen dann keine Rolle.
+export function cushion(buildings, s, dt, rope = null, plain = false) {
   let { vx, vz } = s;
   let acted = false;
   let entryKeep = Infinity;
@@ -113,7 +116,7 @@ export function cushion(buildings, s, dt, rope = null) {
     entryKeep = Math.min(entryKeep, angleKeep);
     acted = true;
     hit = Math.max(hit, -vn);
-    const keep = through ? 0 : (s.cushionKeep ?? angleKeep);
+    const keep = plain || through ? 0 : (s.cushionKeep ?? angleKeep);
     const full = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 1;
     const f = 1 + (full - 1) * keep; // Rest geht entlang der Wand
     vx = left * nx + tx * f;
@@ -218,7 +221,7 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
     next = { ...next, vy: Math.max(next.vy, -CATCH_RATE * Math.max(next.y - CATCH_FLOOR, 0)) };
   }
   const hBefore = Math.hypot(next.vx, next.vz);
-  if (!grounded) next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope);
+  if (!grounded) next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b');
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
   if (next.y > state.y && blocked(buildings, state.x, state.z, next.y) && !blocked(buildings, state.x, state.z, state.y)) {

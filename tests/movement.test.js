@@ -158,6 +158,19 @@ describe('Polster vor Waenden', () => {
     expect(seen.at(-1).z).toBeLessThan(-105); // ist an der ganzen Fassade vorbeigekommen
   });
 
+  it('?wand=b: bei 5 bis 85 Grad entlang der Wand nie mehr Tempo als vorher, nur das natuerliche Rutschen', () => {
+    const flat = [{ id: 'w', x: 0, z: -50, width: 2000, depth: 100, height: 400 }]; // Wand bei z = 0
+    for (const v of [15, 25, 35]) for (let deg = 5; deg <= 85; deg += 10) {
+      const a = (deg * Math.PI) / 180;
+      let s = { x: 0, y: 300, z: 8, vx: Math.cos(a) * v, vy: 0, vz: -Math.sin(a) * v };
+      for (let t = 0; t < 8 / (Math.sin(a) * v) + 1; t += DT) {
+        s = update(s, STILL, DT, flat, START, null, { wand: 'b' });
+        expect(s.vx, `${deg} Grad, ${v} m/s`).toBeLessThanOrEqual(Math.cos(a) * v + 1e-9);
+      }
+      expect(s.vx, `${deg} Grad, ${v} m/s`).toBeCloseTo(Math.cos(a) * v, 6);
+    }
+  });
+
   it('weit weg von Waenden: keine Wirkung', () => {
     const s = { x: 0, y: 150, z: -40, vx: 3, vy: 0, vz: -4 };
     expect(cushion(buildings, s, DT)).toEqual(s);
