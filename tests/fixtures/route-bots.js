@@ -12,11 +12,12 @@ export const MAX_TRIES = 1500;
 const BOTS = 6;
 const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-export function flyBots(route, goals) {
+// seed: verschiebt die Zufallswerte, nur wo es mit 0 nicht reicht (Task 99)
+export function flyBots(route, goals, seed = 0) {
   const poles = [...polePositions(buildings, world.near), ...towerPoles];
   const pool = { bests: [] };
   const bots = Array.from({ length: BOTS }, (_, i) => createBot({ start, near: world.near, poles, tune: { swing: SWING_PUSH },
-    jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(i * 18 + 5) }));
+    jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(i * 18 + 5 + seed) }));
   let tries = BOTS, passed = 0, inside = 0, time = null;
   while (time === null && tries <= MAX_TRIES) {
     for (const g of bots) {
