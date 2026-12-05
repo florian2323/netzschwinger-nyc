@@ -1,0 +1,35 @@
+# Testflug-Paket Schwingen (Task 85)
+
+Feste Lagen mit der echten Physik, `tests/swing-probe.test.js` (dort `TABELLE=1` für die Einzelwerte). Die Tasks 86–93 schreiben hier eine Spalte bzw. Tabelle je Stand fort.
+
+**Symptome** (je Flug ja/nein):
+- **Festhängen:** waagerechtes Tempo fällt in 0,5 s um mehr als die Hälfte (nur wenn vorher mindestens 5 m/s).
+- **Herumreißen:** Flugrichtung dreht in 0,5 s um mehr als 10°, ohne neues Seil (über 1 m/s; keine Seitwärtstaste).
+- **Schweben:** am Seil länger als 1 s unter 2 m/s, nicht auf einem Dach.
+
+**Lagen:**
+- **Blockecke** (39): nach Norden an der Südostecke eines Blocks, Tempo 15/25/35 m/s, ohne Seil und Tasten. Versatz 0–3 m in 0,25-m-Schritten = so weit liegt die **Mitte** der Figur hinter der Hausflucht (bei 0 ragt der Körper schon 0,3 m hinein).
+- **Wandtreffer** (27): flache Wand, 5°–85° zur Wand in 10°-Schritten, drei Tempi, ohne Seil und Tasten.
+- **Kreuzung** (10): 5th Avenue geradeaus über 5 Querstraßen, Seil automatisch am Mast, nur W.
+- **Seil durchs Haus** (1): Haus 20×20×100 m, Anker 1 m vor der Westwand auf 90 m, Figur 4 m vor der Ostwand auf 60 m, 6 s.
+
+## Stand vor Task 86 (2026-12-05)
+
+Zahl der Flüge mit Symptom, in Klammern der schlimmste Wert.
+
+| Lage | Flüge | Festhängen | Herumreißen | Schweben |
+|---|---|---|---|---|
+| Blockecke | 39 | 39 (100 %) | 0 (0°) | 0 |
+| Wandtreffer | 27 | 6 (91 %) | 21 (81°) | 0 |
+| Kreuzung | 10 | 0 (17 %) | 0 (0°) | 0 |
+| Seil durchs Haus | 1 | 0 | 0 | 1 (6,0 s) |
+
+- **Blockecke:** In allen 39 Flügen bleibt die Figur stehen, auch beim kleinsten Versatz: Die Wand voraus zählt als frontal.
+- **Wandtreffer:** Festhängen nur bei 75° und 85°. Herumreißen ab 25°.
+
+| Anflug zur Wand | 5° | 15° | 25° | 35° | 45° | 55° | 65° | 75° | 85° |
+|---|---|---|---|---|---|---|---|---|---|
+| Tempo danach (vom Anflugtempo) | 100 % | 100 % | 100 % | 100 % | 100 % | 91 % | 74 % | 41 % | 9 % |
+| natürliches Rutschen (cos, gerechnet) | 100 % | 97 % | 91 % | 82 % | 71 % | 57 % | 42 % | 26 % | 9 % |
+
+**Grenze der Messung:** Wer eine Wand trifft und an ihr weiterrutscht, fliegt danach parallel zu ihr, die Richtung dreht also immer um etwa den Anflugwinkel. Die Zahl „Herumreißen“ bei Wandtreffern ändert sich deshalb kaum, wenn nur der Extraschub entfällt (Task 86); den Unterschied zeigt „Tempo danach“.
