@@ -6,6 +6,7 @@ import { buildings, towerPoles } from '../src/world/city.js';
 import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
 import { align, turn, ALIGN_MIN_SPEED, TURN_RATE } from '../src/physics/rope.js';
+import { update } from '../src/player/movement.js';
 import { fly, AVENUE_X } from './fixtures/cross-flight.js';
 
 const BLOCK = 80; // m von Querstrasse zu Querstrasse
@@ -14,17 +15,18 @@ const heading = (p) => (Math.atan2(p.vx, -p.vz) * 180) / Math.PI; // 0 = Norden,
 
 // Weitere Strecken (Task 81). dir: Fahrtrichtung (rad von Norden), len: Weg ueber mindestens 5 Querstrassen (auf der
 // 42nd Street liegen die Avenues weit auseinander), at(a): Punkt a Meter weiter auf der Strassenmitte, offs: Startstellen.
-// short / wide: Starts "a/Hoehe", die heute die Grenze verfehlen (zu frueh am Boden / Kurve laenger als 160 m).
+// short / wide: Starts "a/Hoehe", die heute die Grenze verfehlen (zu frueh am Boden / Kurve laenger als 160 m,
+// weil sie auf ein Haus zeigt und das Polster bremst).
 const BROADWAY = Math.atan(-0.32); // rad, leicht nach Westen
 const ROUTES = [
   { name: 'Park Avenue', dir: 0, len: 400, at: (a) => ({ x: 392, z: 500 - a }), offs: [0, 100, 200, 300, 400],
-    short: ['0/60', '400/60'], wide: ['300/60', '400/80'] },
+    short: ['0/60', '400/60'], wide: ['300/60'] },
   { name: '42nd Street Ost', dir: Math.PI / 2, len: 920, at: (a) => ({ x: -540 + a, z: -686 }), offs: [0, 20, 40, 60, 80],
-    short: [], wide: ['0/60', '0/80', '40/80'] },
+    short: [], wide: ['40/60'] },
   { name: '42nd Street West', dir: -Math.PI / 2, len: 920, at: (a) => ({ x: 420 - a, z: -686 }), offs: [0, 20, 40, 60, 80],
-    short: [], wide: ['20/80', '60/60'] },
+    short: [], wide: ['60/60'] },
   { name: 'Broadway', dir: BROADWAY, len: 400, at: (a) => ({ x: -236 + Math.sin(BROADWAY) * a, z: -Math.cos(BROADWAY) * a }),
-    offs: [-100, -50, 0, 50, 100], short: [], wide: ['-50/60', '0/60', '100/80'] },
+    offs: [-100, -50, 0, 50, 100], short: [], wide: [] },
 ];
 
 describe('Seil an Kreuzungen auf weiteren Strassen', () => {
@@ -145,6 +147,19 @@ describe('Seil an Kreuzungen', () => {
     const side = { x: 50, y: 90, z: -20 };
     expect(align(state, side, { x: 0, z: -1 })).toBe(side);
     expect(align({ ...state, vz: -(ALIGN_MIN_SPEED - 1) }, pole, { x: 0, z: -1 })).toBe(pole);
+  });
+
+  it('eine am Seil angefangene Kurve dreht ohne Seil weiter, solange die Taste bleibt (Task 83)', () => {
+    const rope = { ...pole, length: Math.hypot(7, 40, 40) };
+    const dt = Math.PI / 4 / TURN_RATE; // 45 Grad
+    const begun = turn(state, rope, 1, dt).state;
+    expect(turn(begun, null, 1, dt).state.vx).toBeCloseTo(20); // weitere 45 Grad: nach Osten
+    expect(turn(begun, null, 1, dt, false).state.vx).toBeCloseTo(begun.vx); // ?kurve=a
+    const let_go = turn(begun, null, 0, dt).state;
+    expect(turn(let_go, null, 1, dt).state.vx).toBeCloseTo(begun.vx); // losgelassen: Kurve vorbei
+    expect(turn(begun, null, -1, dt).state.vx).toBeCloseTo(begun.vx); // andere Taste
+    // update() reicht die angefangene Kurve in der Luft weiter
+    expect(update(begun, { forward: 0, right: 1, yaw: 0 }, 1 / 120, [], state).turning).toBe(1);
   });
 
   it('Abbiegen aendert weder Tempo noch Seillaenge', () => {

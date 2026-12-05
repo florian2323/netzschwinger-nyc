@@ -72,3 +72,22 @@ Je Strecke 10 Starts (5 Stellen, 60 und 80 m hoch), gleiche Regeln wie oben; nic
 | Broadway | 50/80 | 420 m / 0° | 138 m | Haus in 78 m |
 | Broadway | 100/60 | 420 m / 0° | 83 m | Haus in 78 m |
 | Broadway | 100/80 | 420 m / 0° | 183 m | frei |
+
+## Kurve ohne gespanntes Seil (Task 83, 2026-12-05)
+
+Regel: Eine am Seil mit A oder D angefangene Kurve dreht ohne Seil mit 60°/s weiter, solange dieselbe Taste gehalten bleibt. Loslassen der Taste oder Landen beendet sie; wer A/D erst in der Luft drückt, verschiebt sich nur wie bisher. Bisherige Regel: `?kurve=a`. Gleiche Strecken und Starts wie bei Task 81.
+
+| 40 Flüge, weitere Straßen | vorher | nachher |
+|---|---|---|
+| 90° länger als 160 m oder nicht geschafft | 10 | 3 |
+| Haus in Flughöhe in 80 m nach der Kurve | 11 von 39 | 12 von 40 |
+
+Verbleibende drei (nachgemessen: in allen greift während der Kurve das Polster vor einem Haus, die Richtung springt um rund 100 bis 160° und das waagerechte Tempo fällt auf 1 bis 2 m/s):
+
+| Strecke | Start | vorher | nachher |
+|---|---|---|---|
+| Park Avenue | 300/60 | 363 m | 201 m |
+| 42nd Street Ost | 40/60 | 83 m | 182 m (neu über der Grenze) |
+| 42nd Street West | 60/60 | nicht | 248 m |
+
+Die 5th Avenue (Task 68) bleibt innerhalb der Grenzen. Noch von niemandem gespielt.

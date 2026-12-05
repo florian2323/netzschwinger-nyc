@@ -135,18 +135,25 @@ export function align(state, point, look) {
 }
 
 // Abbiegen: A (side < 0) oder D (side > 0) dreht Flugrichtung und Drehpunkt gemeinsam um die Figur. Tempo, Hoehe und
-// Seillaenge bleiben, es entsteht keine Energie.
-export function turn(state, rope, side, dt) {
-  if (!rope || !side) return { state, rope };
-  const a = Math.sign(side) * TURN_RATE * dt;
+// Seillaenge bleiben, es entsteht keine Energie. Eine am Seil angefangene Kurve (state.turning) dreht ohne Seil weiter,
+// solange dieselbe Taste gehalten bleibt (Task 83); wer erst in der Luft drueckt, verschiebt sich nur wie bisher.
+// carry = false: nur am Seil (?kurve=a)
+export function turn(state, rope, side, dt, carry = true) {
+  const dir = Math.sign(side);
+  const going = carry && dir !== 0 && (rope !== null || state.turning === dir);
+  if (state.turning && !going) state = { ...state, turning: 0 };
+  if (!dir || (!rope && !going)) return { state, rope };
+  const a = dir * TURN_RATE * dt;
   const cos = Math.cos(a);
   const sin = Math.sin(a);
+  const flown = { ...state, vx: state.vx * cos - state.vz * sin, vz: state.vx * sin + state.vz * cos, turning: carry ? dir : 0 };
+  if (!rope) return { state: flown, rope };
   const dx = rope.x - state.x;
   const dz = rope.z - state.z;
   const turned = { ...rope, x: state.x + dx * cos - dz * sin, z: state.z + dx * sin + dz * cos };
   return {
     rope: turned,
     // ropeAt mitdrehen: sonst hielte update() das gedrehte Seil fuer ein neues
-    state: { ...state, vx: state.vx * cos - state.vz * sin, vz: state.vx * sin + state.vz * cos, ropeAt: { x: turned.x, y: turned.y, z: turned.z } },
+    state: { ...flown, ropeAt: { x: turned.x, y: turned.y, z: turned.z } },
   };
 }

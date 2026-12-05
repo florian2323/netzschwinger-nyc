@@ -52,7 +52,8 @@ const SWING = params.get('schwung') === 'aus' ? 0 : FEEL.swing; // Schwung-Zug a
 const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Loslassen in m/s
 // ?abprall=a: erste Abprallregel (Task 67), ?abprall=b: die aus Task 67, vor Task 80
 // ?kreuzung=a: Seil wie frueher, ohne Ausrichten auf die Flugbahn und ohne Abbiegen mit A/D (Task 68)
-const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a' };
+// ?kurve=a: Abbiegen nur am Seil, ohne Weiterdrehen in der Luft (Task 83)
+const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a' };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
@@ -462,7 +463,7 @@ function frame() {
     if (!watching) { // beim Zuschauen wartet die eigene Figur
       if (jumpWanted) { player = jump(player, near(player.x, player.z, NEAR)); jumpWanted = false; }
       if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen
-      if (TUNE.flow && !standing(near(player.x, player.z, NEAR), player)) ({ state: player, rope } = turn(player, rope, input.right, PHYSICS_DT));
+      if (TUNE.flow && !standing(near(player.x, player.z, NEAR), player)) ({ state: player, rope } = turn(player, rope, input.right, PHYSICS_DT, TUNE.carry));
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted) release(false);
       sound.thud(impactSpeed(prevPlayer, player));
