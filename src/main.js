@@ -5,7 +5,7 @@ import { buildings, bridges, startPoint, GROUND, ESB_ID, towerPoles } from './wo
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
 import { mergeByMaterial } from './world/merge.js';
-import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, createLiberty, createFlatiron, FLATIRON, landmarkStyleFromUrl } from './world/landmarks.js';
+import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, createLiberty, createFlatiron, FLATIRON, createHudsonYards, HUDSON_YARDS, createMsg, MSG, landmarkStyleFromUrl } from './world/landmarks.js';
 import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createGrid } from './world/grid.js';
@@ -256,6 +256,12 @@ if (landmarkStyleFromUrl() === 'b') { // Wahrzeichen-Details, ?wahrzeichen=a: sc
   const flatironParts = buildings.filter((b) => b.id.startsWith(`${FLATIRON}-`));
   scene.add(mergeByMaterial(createFlatiron(flatironParts)));
   hideBlocks(city, buildings, flatironParts.map((b) => b.id));
+  const hudsonParts = buildings.filter((b) => b.id.startsWith(`${HUDSON_YARDS}-`));
+  scene.add(mergeByMaterial(createHudsonYards(hudsonParts)));
+  hideBlocks(city, buildings, hudsonParts.map((b) => b.id));
+  const msgParts = buildings.filter((b) => b.id.startsWith(`${MSG}-`));
+  scene.add(mergeByMaterial(createMsg(msgParts)));
+  hideBlocks(city, buildings, msgParts.map((b) => b.id));
 }
 if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, Fachwerk, abends Lichter (?bruecke=a: schlicht)
   const details = createBridgeDetails(bridges, buildings.filter((b) => b.use === 'bridge'), lightFromUrl() === 'abend');

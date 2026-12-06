@@ -240,3 +240,53 @@ export function createFlatiron(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// Hudson Yards (30 Hudson Yards, nyc1088961): Glasturm, dessen Dach zum Hudson (Westen) hin abfaellt. Die treppenfoermigen Quader aus
+// NYC Open Data bleiben fuer die Physik; ueber der Dachschraege liegt nur noch Luft (Messung: Abfall 40 m bei 386 m Hoehe).
+// Madison Square Garden (nyc1082908): die Quader bilden eine Kreistreppe; gezeichnet wird eine runde Trommel mit hellem Dachring.
+export const HUDSON_YARDS = 'nyc1088961';
+export const MSG = 'nyc1082908';
+const ROOF_DROP = 40; // m: Dach an der Westkante tiefer als an der Ostkante
+
+const bounds = (parts) => {
+  const b = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
+  for (const p of parts) {
+    b.x0 = Math.min(b.x0, p.x - p.width / 2); b.x1 = Math.max(b.x1, p.x + p.width / 2);
+    b.z0 = Math.min(b.z0, p.z - p.depth / 2); b.z1 = Math.max(b.z1, p.z + p.depth / 2);
+  }
+  return b;
+};
+
+export function createHudsonYards(parts) {
+  const group = new THREE.Group();
+  const { x0, x1, z0, z1 } = bounds(parts);
+  const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
+  const glass = new THREE.MeshStandardMaterial({ color: 0x6fa6c4, metalness: 0.4, roughness: 0.15, emissive: 0x10283a, flatShading: true });
+  const geo = new THREE.BoxGeometry(x1 - x0 - 0.8, height, z1 - z0 - 0.8);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0 && pos.getX(i) < 0) pos.setY(i, pos.getY(i) - ROOF_DROP); // Westkante senken
+  geo.computeVertexNormals();
+  const tower = new THREE.Mesh(geo, glass);
+  tower.position.set((x0 + x1) / 2, height / 2, (z0 + z1) / 2);
+  group.add(tower);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}
+
+export function createMsg(parts) {
+  const group = new THREE.Group();
+  const { x0, x1, z0, z1 } = bounds(parts);
+  const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
+  const r = Math.min(x1 - x0, z1 - z0) / 2 - 1;
+  const cx = (x0 + x1) / 2;
+  const cz = (z0 + z1) / 2;
+  const wall = new THREE.MeshStandardMaterial({ color: 0xb8aea0, roughness: 0.8 });
+  const roof = new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.7 });
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(r, r, height, 48), wall);
+  drum.position.set(cx, height / 2, cz);
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, 3, 48), roof); // Dachrand
+  ring.position.set(cx, height + 1.5, cz);
+  group.add(drum, ring);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}
