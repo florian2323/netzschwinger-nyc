@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T22:53:09.585Z",
+ "generated": "2026-12-06T23:12:14.703Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5233,6 +5233,82 @@
     "green": 4
    },
    "costUsd": 0.5465798000000001
+  },
+  {
+   "id": "d2a12fc3-fa38-4591-b2a3-11c4da82448c",
+   "start": "2026-12-06T22:53:12.947Z",
+   "end": "2026-12-06T22:54:11.866Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 41932,
+    "cacheRead": 384898,
+    "output": 4011
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 41932,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 41932,
+     "cacheRead": 384898,
+     "output": 4011
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.4927356
+  },
+  {
+   "id": "ae1c2c82-9c28-4cc5-a507-7fe8f7d9f37b",
+   "start": "2026-12-06T22:54:18.946Z",
+   "end": "2026-12-06T23:12:09.519Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 43,
+   "toolCalls": 43,
+   "tools": {
+    "Bash": 35,
+    "Read": 7,
+    "Monitor": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 86,
+    "cacheWrite": 76720,
+    "cacheRead": 2789734,
+    "output": 14854
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 43,
+     "input": 86,
+     "cacheWrite": 76720,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 76720,
+     "cacheRead": 2789734,
+     "output": 14854
+    }
+   },
+   "checks": {
+    "runs": 11,
+    "green": 10
+   },
+   "costUsd": 0.7345654
   }
  ],
  "history": [
@@ -7563,6 +7639,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 19
+  },
+  {
+   "hash": "66cb1f5",
+   "date": "2026-12-06T23:54:05+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 19
+  },
+  {
+   "hash": "b609291",
+   "date": "2026-12-07T00:12:03+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 19
   }
  ],
  "commits": [
@@ -9310,6 +9402,18 @@
    "hash": "61a577e",
    "date": "2026-12-06T23:52:59+01:00",
    "subject": "Task 131: Sichtgrenze 0,68 der Blatthöhe als Hilfslinie im Gesichtsblatt (gemessen: Streifen 0,5 und 0,6 sichtbar, 0,7 nur Splitter, 0,8 verdeckt). Entscheidung: Mundlinie bleibt bei 0,65 wie die eingebauten Gesichter, Blatt nicht gestaucht (Grundsatz 7, 9); check grün",
+   "fix": false
+  },
+  {
+   "hash": "66cb1f5",
+   "date": "2026-12-06T23:54:05+01:00",
+   "subject": "Taskliste: neu 132 (Abnahme Ziel 4 nach 130 und 131: Kinderzeichnung aus 129 mit Mund auf 0,65 neu aufnehmen, Anteil „dunkel“ je Bild messen). Grund: 130 war abgehakt, obwohl die verlangten Bilder und die Messung fehlen; Vermerk an 130 ergänzt. Eingeordnet nach 131 im Abschnitt Avatare (Grundsatz 5 vor 7, also nach 126/127). Ziel 3 und Bots warten weiter auf Florian (93, 102, 121); damit 5 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "b609291",
+   "date": "2026-12-07T00:12:03+01:00",
+   "subject": "Task 132: Abnahme Ziel 4 nach 130 und 131, Kinderzeichnung im Spiel nachgemessen (dunkel 22 % → 0,1 bis 0,3 %; Zeichen hinten, Streifen, Augen, Mund auf 0,65 erkennbar, Mund klein). Schwungbild ist wegen freeze ein Standbild (vermerkt, kein neuer Task); check grün",
    "fix": false
   }
  ],
