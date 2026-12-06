@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T15:55:39.847Z",
+ "generated": "2026-12-06T16:21:11.602Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4223,43 +4223,45 @@
   {
    "id": "635108d2-a001-497c-800a-2e317e2eb4ab",
    "start": "2026-12-06T14:59:37.116Z",
-   "end": "2026-12-06T15:52:35.810Z",
+   "end": "2026-12-06T16:11:05.072Z",
    "models": [
     "claude-opus-5-5"
    ],
-   "answers": 45,
-   "toolCalls": 43,
+   "answers": 56,
+   "toolCalls": 53,
    "tools": {
-    "Bash": 34,
+    "Bash": 41,
     "Artifact": 2,
     "ToolSearch": 1,
     "ArtifactData": 5,
-    "Edit": 1
+    "Edit": 2,
+    "Skill": 1,
+    "Write": 1
    },
-   "prompts": 5,
+   "prompts": 8,
    "subagents": 0,
    "tokens": {
-    "input": 102,
-    "cacheWrite": 142493,
-    "cacheRead": 5138593,
-    "output": 35940
+    "input": 132,
+    "cacheWrite": 164313,
+    "cacheRead": 7140396,
+    "output": 53145
    },
    "byModel": {
     "claude-opus-5-5": {
-     "answers": 45,
-     "input": 102,
-     "cacheWrite": 142493,
+     "answers": 56,
+     "input": 132,
+     "cacheWrite": 164313,
      "cacheWrite5m": 0,
-     "cacheWrite1h": 142493,
-     "cacheRead": 5138593,
-     "output": 35940
+     "cacheWrite1h": 164313,
+     "cacheRead": 7140396,
+     "output": 53145
     }
    },
    "checks": {
-    "runs": 1,
-    "green": 1
+    "runs": 3,
+    "green": 3
    },
-   "costUsd": 2.8868706
+   "costUsd": 3.8060112000000004
   },
   {
    "id": "9fff6ca2-87ca-46e5-84a1-a1e02fa56062",
@@ -4300,6 +4302,125 @@
     "green": 3
    },
    "costUsd": 0.3386077
+  },
+  {
+   "id": "fd7ddae0-956b-4cde-bbd5-56506f73be3c",
+   "start": "2026-12-06T15:55:43.182Z",
+   "end": "2026-12-06T16:20:10.541Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 26,
+   "toolCalls": 26,
+   "tools": {
+    "Bash": 21,
+    "Read": 1,
+    "ToolSearch": 3,
+    "Edit": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 52,
+    "cacheWrite": 80102,
+    "cacheRead": 1737150,
+    "output": 9855
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 26,
+     "input": 52,
+     "cacheWrite": 80102,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 80102,
+     "cacheRead": 1737150,
+     "output": 9855
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 8
+   },
+   "costUsd": 1.185554
+  },
+  {
+   "id": "2288cb7c-a599-4ba2-a72d-cf88070518b8",
+   "start": "2026-12-06T16:10:14.160Z",
+   "end": "2026-12-06T16:10:55.069Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 7,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 4,
+    "Artifact": 3,
+    "Read": 1,
+    "Edit": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 14,
+    "cacheWrite": 36894,
+    "cacheRead": 315971,
+    "output": 2401
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 7,
+     "input": 14,
+     "cacheWrite": 36894,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 36894,
+     "cacheRead": 315971,
+     "output": 2401
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.4064222
+  },
+  {
+   "id": "1a5a4a9d-877e-42b4-ac8b-e57b54224a0c",
+   "start": "2026-12-06T16:20:16.597Z",
+   "end": "2026-12-06T16:21:08.665Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 14,
+   "tools": {
+    "Bash": 8,
+    "Read": 4,
+    "Edit": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 53791,
+    "cacheRead": 543769,
+    "output": 4828
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 53791,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 53791,
+     "cacheRead": 543769,
+     "output": 4828
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.6357378
   }
  ],
  "history": [
@@ -6446,6 +6567,22 @@
    "directives": 6,
    "learnings": 53,
    "scripts": 17
+  },
+  {
+   "hash": "798b0ea",
+   "date": "2026-12-06T17:19:46+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 17
+  },
+  {
+   "hash": "6a48cf6",
+   "date": "2026-12-06T17:21:03+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 17
   }
  ],
  "commits": [
@@ -8055,6 +8192,18 @@
    "hash": "384e7d3",
    "date": "2026-12-06T16:55:31+01:00",
    "subject": "Task 117: Rundblick-Abnahme Ziel 2: vier Bilder von der ESB-Spitze, Bild gegen Test je Richtung (jede Richtung mindestens 2 erkennbar, Ost und West knapp); Pult-Eintrag als Zeile unter „Wartet auf Florian“, weil ArtifactData in diesem Lauf fehlte",
+   "fix": false
+  },
+  {
+   "hash": "798b0ea",
+   "date": "2026-12-06T17:19:46+01:00",
+   "subject": "Kontrolle bis 384e7d3: check und check:bots grün, Tasks 117–119 und Aufräum-Sitzung geprüft",
+   "fix": false
+  },
+  {
+   "hash": "6a48cf6",
+   "date": "2026-12-06T17:21:03+01:00",
+   "subject": "Taskliste: neu 121 (Südspitze mit mehreren Startwerten statt Glücks-Startwert 4000) und 122 (Strecken-Test wieder unter 15 Minuten), beide aus der Kontrolle bis 384e7d3; kein weiteres Wahrzeichen Ost/West, weil Florians Frage zu 117 offen ist",
    "fix": false
   }
  ],
