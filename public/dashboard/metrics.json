@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T23:12:14.703Z",
+ "generated": "2026-12-06T23:40:39.712Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5309,6 +5309,45 @@
     "green": 10
    },
    "costUsd": 0.7345654
+  },
+  {
+   "id": "982f2982-a0da-491a-b256-d4961ac8d74e",
+   "start": "2026-12-06T23:12:17.986Z",
+   "end": "2026-12-06T23:40:35.725Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 21,
+   "tools": {
+    "Bash": 18,
+    "Read": 2,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 62742,
+    "cacheRead": 1159752,
+    "output": 6286
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 62742,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62742,
+     "cacheRead": 1159752,
+     "output": 6286
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.8597664
   }
  ],
  "history": [
@@ -7655,6 +7694,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 19
+  },
+  {
+   "hash": "2cd9f65",
+   "date": "2026-12-07T00:40:05+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 19
   }
  ],
  "commits": [
@@ -9414,6 +9461,12 @@
    "hash": "b609291",
    "date": "2026-12-07T00:12:03+01:00",
    "subject": "Task 132: Abnahme Ziel 4 nach 130 und 131, Kinderzeichnung im Spiel nachgemessen (dunkel 22 % → 0,1 bis 0,3 %; Zeichen hinten, Streifen, Augen, Mund auf 0,65 erkennbar, Mund klein). Schwungbild ist wegen freeze ein Standbild (vermerkt, kein neuer Task); check grün",
+   "fix": false
+  },
+  {
+   "hash": "2cd9f65",
+   "date": "2026-12-07T00:40:05+01:00",
+   "subject": "Kontrolle bis b609291: check und check:bots grün, Tasks 130, 131, 132 geprüft; 130 ohne Attrappen-Test, Wirkung in 132 im Spiel gemessen, kein neuer Task; Pult weiter nicht erreichbar (ArtifactData fehlt)",
    "fix": false
   }
  ],
