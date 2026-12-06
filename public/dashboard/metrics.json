@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T18:27:56.841Z",
+ "generated": "2026-12-06T18:55:05.776Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4537,6 +4537,46 @@
     "green": 8
    },
    "costUsd": 0.29636559999999995
+  },
+  {
+   "id": "1a0e070d-125e-427e-9b53-dd3c0acecc8a",
+   "start": "2026-12-06T18:27:59.655Z",
+   "end": "2026-12-06T18:55:01.537Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 23,
+   "toolCalls": 22,
+   "tools": {
+    "Bash": 18,
+    "ToolSearch": 2,
+    "Monitor": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 46,
+    "cacheWrite": 115149,
+    "cacheRead": 1161463,
+    "output": 6703
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 23,
+     "input": 46,
+     "cacheWrite": 115149,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 115149,
+     "cacheRead": 1161463,
+     "output": 6703
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 1.2877286000000001
   }
  ],
  "history": [
@@ -6723,6 +6763,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "94b20c9",
+   "date": "2026-12-06T19:54:51+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8362,6 +8410,12 @@
    "hash": "1b47c4e",
    "date": "2026-12-06T19:27:47+01:00",
    "subject": "Task 122 gemessen: Strecken-Test 16,4 min vor Task 118, 16,7 min jetzt; 118/119 haben ihn nicht verlängert (nur 'kurz' 44 auf 103 Versuche), Zeitgrenze-Verdopplung unnötig; nichts gelockert",
+   "fix": false
+  },
+  {
+   "hash": "94b20c9",
+   "date": "2026-12-06T19:54:51+01:00",
+   "subject": "Kontrolle bis 1b47c4e: check und check:bots grün, Tasks 121 (⛔) und 122 geprüft; Zeitgrenze Strecken-Test zurück auf 900 s (122 belegt höchstens 575 s je Test), bot-island-seeds.mjs in Architektur",
    "fix": false
   }
  ],
