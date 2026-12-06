@@ -52,9 +52,9 @@ export function guides(target) {
   if (target === 'face') {
     const g = FACE_GUIDE;
     return {
-      lines: [[g.centerX, 0, g.centerX, 1]],
+      lines: [[g.centerX, 0, g.centerX, 1], [0, g.visibleY, 1, g.visibleY]], // untere Linie: Sichtgrenze (Task 131)
       ovals: [[g.centerX - g.eyeDx, g.eyeY, 0.06, 0.04], [g.centerX + g.eyeDx, g.eyeY, 0.06, 0.04], [g.centerX, g.mouthY, 0.12, 0.04]],
-      labels: [['Augen', 0.02, g.eyeY - 0.07], ['Nase', 0.02, g.noseY + 0.02], ['Mund', 0.02, g.mouthY + 0.07], ['oben', 0.5, 0.05]],
+      labels: [['Augen', 0.02, g.eyeY - 0.07], ['Nase', 0.02, g.noseY + 0.02], ['Mund', 0.02, g.mouthY + 0.07], ['oben', 0.5, 0.05], ['darunter verdeckt', 0.98, g.visibleY + 0.05]],
     };
   }
   // Anzug: linke Haelfte Vorderseite, rechte Rueckseite; Arme und Beine tragen denselben Streifen, einmal rundherum
@@ -72,7 +72,7 @@ export function paintGuides(ctx, target, size = SHEET_SIZE) {
   ctx.setLineDash([]);
   ctx.font = `${Math.round(size / 20)}px sans-serif`;
   ctx.textBaseline = 'middle';
-  for (const [t, x, y] of gd.labels) { ctx.textAlign = x === 0.02 ? 'left' : 'center'; ctx.fillText(t, x * size, y * size); }
+  for (const [t, x, y] of gd.labels) { ctx.textAlign = x === 0.02 ? 'left' : x === 0.98 ? 'right' : 'center'; ctx.fillText(t, x * size, y * size); }
 }
 
 // PNG-Data-URL fuer den Avatar; null = leer. Wird das Bild zu gross fuer den Avatar, kleiner neu rechnen.
