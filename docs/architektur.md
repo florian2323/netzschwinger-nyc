@@ -75,7 +75,7 @@ flowchart TD
 
 Regel: Umgerechnete Dateien nie von Hand ändern, nur die Regel im Skript (`directives/osm-kachel.md`).
 
-Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot; mit `--reload` ein zweiter Seitenaufruf mit demselben Speicher), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf dem festen Testflug, spielt die Eingabefolge `tests/fixtures/route-midtown.json` mit `tests/fixtures/route-play.js` ab), `island-ends.mjs` (Bots fliegen vom ESB zu den vier Inselenden), `bot-routes.mjs` (Bots fliegen die Strecken des Zeitrennens), `bot-relearn.mjs` (wie oft ein Bot nach geänderter Physik neu ans Ziel kommt), `metrics.mjs` (Tokens und Kosten, siehe 7).
+Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot; mit `--reload` ein zweiter Seitenaufruf mit demselben Speicher), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf dem festen Testflug, spielt die Eingabefolge `tests/fixtures/route-midtown.json` mit `tests/fixtures/route-play.js` ab), `island-ends.mjs` (Bots fliegen vom ESB zu den vier Inselenden), `bot-routes.mjs` (Bots fliegen die Strecken des Zeitrennens), `bot-relearn.mjs` (wie oft ein Bot nach geänderter Physik neu ans Ziel kommt), `bot-island-seeds.mjs` (wie oft Bots je Startwert ein Inselende erreichen), `metrics.mjs` (Tokens und Kosten, siehe 7).
 
 Zwei Prüfbefehle: `npm run check` (alle Tests außer den drei Dateien mit langen Flügen, Gebäude, Browser) und `npm run check:bots` (`tests/bot.test.js`, `race-route.test.js`, `island-route.test.js`; rund 25 Minuten). Den zweiten fährt der Kontroll-Lauf vor jedem Push, ein Task-Lauf nur bei Änderungen an Bot oder Physik.
 

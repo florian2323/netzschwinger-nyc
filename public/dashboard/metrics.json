@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T17:53:54.381Z",
+ "generated": "2026-12-06T18:27:56.841Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4497,6 +4497,46 @@
     "green": 0
    },
    "costUsd": 0.6123566
+  },
+  {
+   "id": "19a92bc4-7677-41aa-aaee-b7bcfb871cd8",
+   "start": "2026-12-06T17:53:57.935Z",
+   "end": "2026-12-06T18:27:52.998Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 18,
+   "toolCalls": 17,
+   "tools": {
+    "Read": 1,
+    "Bash": 14,
+    "Monitor": 1,
+    "TaskStop": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 36,
+    "cacheWrite": 40884,
+    "cacheRead": 749676,
+    "output": 5779
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 18,
+     "input": 36,
+     "cacheWrite": 40884,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 40884,
+     "cacheRead": 749676,
+     "output": 5779
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 8
+   },
+   "costUsd": 0.29636559999999995
   }
  ],
  "history": [
@@ -6675,6 +6715,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "1b47c4e",
+   "date": "2026-12-06T19:27:47+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8308,6 +8356,12 @@
    "hash": "2eae7d4",
    "date": "2026-12-06T18:53:34+01:00",
    "subject": "Vorlage 2026-12-06: Geschmacksentscheidungen seit 2026-12-05 gemeldet; Pult nicht abgeglichen (ArtifactData nicht auffindbar)",
+   "fix": false
+  },
+  {
+   "hash": "1b47c4e",
+   "date": "2026-12-06T19:27:47+01:00",
+   "subject": "Task 122 gemessen: Strecken-Test 16,4 min vor Task 118, 16,7 min jetzt; 118/119 haben ihn nicht verlängert (nur 'kurz' 44 auf 103 Versuche), Zeitgrenze-Verdopplung unnötig; nichts gelockert",
    "fix": false
   }
  ],

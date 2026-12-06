@@ -19,7 +19,7 @@ describe('Strecken', () => {
     expect(search(stopsOf(route), save)).not.toBeNull();
   });
 
-  it.each(ROUTES)('$id: Bots erreichen alle Ziele', { timeout: 1800000 }, (route) => {
+  it.each(ROUTES)('$id: Bots erreichen alle Ziele', { timeout: 900000 }, (route) => {
     const run = flyBots(route, goals);
     console.log(`${route.id}: ${run.passed}/${route.stops.length} Ziele, Versuch ${run.tries}, ${run.time?.toFixed(1)} s`);
     expect(run.done, `${run.passed} Ziele`).toBe(true);
