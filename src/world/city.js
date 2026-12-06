@@ -39,6 +39,29 @@ function hudsonCore({ x0, x1, z0, z1, steps, drop, height }) {
     height: height - (drop * (steps - 1 - i)) / (steps - 1), source: 'nyc', year: 2018, use: 'residential', floors: 68,
   }));
 }
+// Aufsaetze (Task 118): NYC Open Data gibt nur den Klotz bis zum Dach. Metropolitan Life Tower (183 m, Laterne) und New York Life
+// Building (143 m, goldene Pyramide) bekommen gestufte Quader obendrauf, in der Mitte des groessten Quaders; sie zaehlen als Physik.
+// Stufen: [Breite, Tiefe, Hoehe] von unten nach oben. Ids <gebaeude>-100, -101 ... (gleiche Gruppe wie der Klotz, sonst meldet die
+// Gebaeudepruefung eine Ueberschneidung; Nummern ab 100 sind Aufsaetze).
+export const MET_LIFE_ID = 'nyc1016741';
+export const NY_LIFE_ID = 'nyc1016880';
+function crown(list, id, steps) {
+  const parts = list.filter((b) => b.id.startsWith(`${id}-`));
+  if (!parts.length) return [];
+  const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
+  let base = Math.max(...parts.map(top));
+  return steps.map(([width, depth, height], i) => {
+    const part = { id: `${id}-${100 + i}`, x: main.x, z: main.z, width, depth, base, height, source: 'nyc', year: main.year, use: main.use, floors: 1 };
+    base += height;
+    return part;
+  });
+}
+// Ein Quader ohne Nummer (id ohne "-") bekommt "-0", damit Wahrzeichen ihre Teile am Praefix "<id>-" finden
+const numbered = (list) => list.map((b) => (b.id === MET_LIFE_ID || b.id === NY_LIFE_ID ? { ...b, id: `${b.id}-0` } : b));
+const crowns = (list) => [
+  ...crown(list, MET_LIFE_ID, [[20, 16, 8], [14, 11, 8], [8, 6, 10]]),
+  ...crown(list, NY_LIFE_ID, [[34, 34, 8], [26, 26, 8], [18, 18, 8], [10, 10, 8]]),
+];
 const replaced = (b) => REPLACED.some((id) => b.id === id || b.id.startsWith(`${id}-`));
 // ESB: OSM kennt Baujahr und Nutzung nicht, ohne sie waere die Fassade Backstein statt Kalkstein (facade.js)
 const esb = osmCenter.filter(isEsb).map((b) => ({ ...b, year: 1931, use: 'office' }));
@@ -57,7 +80,7 @@ for (const bridge of bridgeData.bridges.filter((b) => GOTHIC.includes(b.name))) 
   });
 }
 const supports = bridgeData.supports.filter((b) => !towerSupports.includes(b));
-export const buildings = [...esb, ...nyc.filter((b) => !replaced(b)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...liberty, ...supports, ...gothicTowers];
+export const buildings = [...esb, ...numbered(nyc.filter((b) => !replaced(b))), ...crowns(numbered(nyc)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...liberty, ...supports, ...gothicTowers];
 export const bridges = bridgeData.bridges; // Fahrbahnen und Tragseile, nur Grafik (src/world/bridges.js)
 
 // Start: Mitte des hoechsten Stuecks des Empire State Building (die Antennenspitze)

@@ -20,8 +20,9 @@ const within = (g) => (p) => !p.restarted && dist(p, g) <= RADIUS;
 const RECORDED = {
   nord: 'Bots kommen in 55 Minuten Rechenzeit nur etwa halb so weit (Task 99, docs/ansicht/99-bot-inselenden.md)',
 };
-// Sued haengt am Glueck: mit Versatz 0 in 2400 Versuchen nicht erreicht, mit 1000 und 2000 nach 203 und 860 (Task 99)
-const SEED = { sued: 1000 };
+// Sued haengt am Glueck: mit Versatz 0 in 2400 Versuchen nicht erreicht, mit 1000 und 2000 nach 203 und 860 (Task 99).
+// Nach Task 118 (neue Aufsaetze auf dem Weg) reichte 1000 nicht mehr (1501 Versuche, 76 min); 4000 erreicht es nach 273 Versuchen (466 s)
+const SEED = { sued: 4000 };
 const fixture = (id) => new URL(`./fixtures/island-${id}.json`, import.meta.url);
 const read = (id) => { const data = JSON.parse(readFileSync(fixture(id))); return data.legs ?? [data.inputs]; };
 

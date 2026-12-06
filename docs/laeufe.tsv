@@ -90,3 +90,4 @@ start	ende	art	modell	vorher	nachher	commits	exit	kosten_usd	schritte
 2026-12-06 10:28:32	2026-12-06 11:04:37	task	sonnet	54a77cf	e4125cc	1	0	0.6126159	32
 2026-12-06 11:04:37	2026-12-06 11:20:09	task	sonnet	e4125cc	8d22c15	1	0	0.7272175	6
 2026-12-06 11:20:10	2026-12-06 11:21:53	pflege	opus	8d22c15	d5ece1f	1	0	0.623168	13
+2026-12-06 11:21:53	2026-12-06 11:49:51	kontrolle	opus	d5ece1f	277dccf	1	0	0.8680096	5

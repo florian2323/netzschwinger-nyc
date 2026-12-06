@@ -368,3 +368,58 @@ export function createDailyNews(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// Metropolitan Life Tower (nyc1016741, 1909, 1 Madison Ave; Task 118): weisser Marmorschaft mit vier Uhren und goldener Laterne.
+// Die Laterne besteht aus eigenen Quadern (-100 bis -102, siehe city.js); Schaft und Laterne sind die Huelle, die Uhren stehen 0,3 m vor.
+export const MET_LIFE = 'nyc1016741';
+
+export function createMetLife(parts) {
+  const group = new THREE.Group();
+  const shaft = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
+  const marble = new THREE.MeshStandardMaterial({ color: 0xf1ece0, roughness: 0.7 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe0b440, roughness: 0.35, metalness: 0.5, emissive: 0x4a3508 });
+  const face = new THREE.MeshStandardMaterial({ color: 0xfff6dc, roughness: 0.5, emissive: 0x3a3320 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.6 });
+  addBoxes(group, parts.filter((p) => p === shaft), marble);
+  addBoxes(group, parts.filter((p) => p !== shaft), gold);
+  const y = (shaft.base ?? 0) + shaft.height * 0.78; // Uhren ueber dem Hauptschaft
+  const R = 5;
+  for (const [dx, dz, ry] of [[0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]]) {
+    const half = (dx ? shaft.width : shaft.depth) / 2;
+    const clock = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.3, 24), face);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.7, R + 0.7, 0.2, 24), dark);
+    for (const m of [disc, rim]) m.rotation.x = Math.PI / 2;
+    rim.position.z = -0.05;
+    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.5, R * 0.8, 0.1), dark);
+    hand.position.set(0, R * 0.35, 0.2);
+    const hand2 = new THREE.Mesh(new THREE.BoxGeometry(R * 0.6, 0.5, 0.1), dark);
+    hand2.position.set(R * 0.25, 0, 0.2);
+    clock.add(rim, disc, hand, hand2);
+    clock.rotation.y = ry;
+    clock.position.set(shaft.x + dx * (half + 0.15), y, shaft.z + dz * (half + 0.15));
+    group.add(clock);
+  }
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}
+
+// New York Life Building (nyc1016880, 1928, 51 Madison Ave; Task 118): heller Kalksteinblock, oben eine goldene Stufenpyramide
+// (eigene Quader -100 bis -103, siehe city.js) und ein goldenes Gesims ueber dem Block.
+export const NY_LIFE = 'nyc1016880';
+
+const isCrown = (p) => Number(p.id.split('-').at(-1)) >= 100; // Aufsatz-Quader (city.js)
+
+export function createNyLife(parts) {
+  const group = new THREE.Group();
+  const block = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
+  const stone = new THREE.MeshStandardMaterial({ color: 0xd9d0bb, roughness: 0.8 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe0b440, roughness: 0.35, metalness: 0.5, emissive: 0x4a3508 });
+  addBoxes(group, parts.filter((p) => !isCrown(p)), stone);
+  addBoxes(group, parts.filter(isCrown), gold);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(block.width + 0.6, 2, block.depth + 0.6), gold);
+  band.position.set(block.x, (block.base ?? 0) + block.height - 3, block.z); // knapp unter dem Dach, die Dachfläche bleibt Stein
+  group.add(band);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}
