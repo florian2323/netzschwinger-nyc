@@ -340,3 +340,31 @@ export function createRockefeller(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// Daily News Building (nyc1037546, 145 m, 1928, 220 E 42nd St; Task 116): hellweisse Backsteinpfeiler mit dunklen Fensterstreifen dazwischen,
+// bei den echten Daten ein 145-m-Block aus vier Quadern. Die Quader bleiben die gezeichnete Form (Huelle = Physik); die senkrechten
+// Streifen stehen 0,2 m vor den beiden Breitseiten des groessten Quaders, dazu ein dunkles Dachband.
+export const DAILY_NEWS = 'nyc1037546';
+
+export function createDailyNews(parts) {
+  const group = new THREE.Group();
+  const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
+  const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
+  const brick = new THREE.MeshStandardMaterial({ color: 0xece4d0, roughness: 0.8 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.6 });
+  addBoxes(group, parts, brick);
+  const STEP = 8; // m zwischen den Streifen
+  const count = Math.floor(main.width / STEP);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < count; i++) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(3, height - 6, 0.4), dark);
+      strip.position.set(main.x - main.width / 2 + (i + 0.5) * (main.width / count), height / 2 + 1, main.z + side * (main.depth / 2 + 0.1));
+      group.add(strip);
+    }
+  }
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(main.width + 0.6, 3, main.depth + 0.6), dark);
+  cap.position.set(main.x, height - 1.5, main.z);
+  group.add(cap);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}

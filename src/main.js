@@ -5,7 +5,7 @@ import { buildings, bridges, startPoint, GROUND, ESB_ID, towerPoles } from './wo
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
 import { mergeByMaterial } from './world/merge.js';
-import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, createLiberty, createFlatiron, FLATIRON, createHudsonYards, HUDSON_YARDS, createMsg, MSG, createUno, UNO, createRockefeller, ROCKEFELLER, landmarkStyleFromUrl } from './world/landmarks.js';
+import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, createLiberty, createFlatiron, FLATIRON, createHudsonYards, HUDSON_YARDS, createMsg, MSG, createUno, UNO, createRockefeller, ROCKEFELLER, createDailyNews, DAILY_NEWS, landmarkStyleFromUrl } from './world/landmarks.js';
 import { createPark } from './world/park.js';
 import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
@@ -269,6 +269,9 @@ if (landmarkStyleFromUrl() === 'b') { // Wahrzeichen-Details, ?wahrzeichen=a: sc
   const rockParts = buildings.filter((b) => b.id.startsWith(`${ROCKEFELLER}-`));
   scene.add(mergeByMaterial(createRockefeller(rockParts)));
   hideBlocks(city, buildings, rockParts.map((b) => b.id));
+  const newsParts = buildings.filter((b) => b.id.startsWith(`${DAILY_NEWS}-`));
+  scene.add(mergeByMaterial(createDailyNews(newsParts)));
+  hideBlocks(city, buildings, newsParts.map((b) => b.id));
   scene.add(createPark()); // Central Park als Farbfläche, die der Dunst nicht löscht
 }
 if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, Fachwerk, abends Lichter (?bruecke=a: schlicht)

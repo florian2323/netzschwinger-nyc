@@ -49,3 +49,5 @@ Nach Task 114 (Dunst eingerechnet, `fogRange` aus `src/world/sky.js`, Grenze 67 
 | Süd | Flatiron Building (8 %) | One WTC (95 %), Brooklyn Bridge (98 %), Williamsburg Bridge (79 %); Manhattan Bridge verdeckt, Freiheitsstatue zu klein |
 | West | Madison Square Garden (5 %), Hudson Yards (18 %) | — |
 Abweichung zu Task 113 (Süd 4 → 1, Nord 3 → 2): Der Dunst endet bei 4800 m; Wahrzeichen jenseits von rund 3,5 km tragen schon über zwei Drittel davon. Das passt zu den Bildern (One WTC und die Brücken blass), die Untergrenzen sind darum ehrlich gesenkt (Nord 2, Ost 2, Süd 1, West 2). Süd ist jetzt die schwächste Richtung. Entscheidung für Florian ist das nicht, nur Messung.
+
+Nach Task 116: Ost 3 (UNO-Hauptquartier 20 %, Daily News Building 13 %, Queensboro Bridge 59 %), Untergrenze Ost 3. Bild `116-rundblick-ost.png`: das Daily News Building ist im Rundblick klein zwischen den Hochhäusern der East Side, aus der Nähe (`116-news-*.png`) gut zu erkennen.
