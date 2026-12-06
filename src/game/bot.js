@@ -50,6 +50,9 @@ const ROUTE_KEY = 'netzschwinger.bots.route.';
 const ROUTE_VERSION = 1;
 const MAX_LEGS = 60; // Abschnitte und Zwischenstaende je Strecke (laengste Strecke: rund 20)
 const MAX_LEG_DRIFTS = 500; // Zufallswerte je Abschnitt
+// Schnellster Weg (Task 103): Anteil der Versuche, die eine ganz geschaffte Strecke abwandeln. Der Rest fliegt sie nach,
+// damit im Zeitrennen weiter Bots ankommen
+const IMPROVE = 0.5;
 
 // Einstellungen, die er lernt, mit ihren Grenzen
 const RANGES = {
@@ -69,7 +72,8 @@ const usableDrifts = (d, max) => Array.isArray(d) && d.length <= max && d.every(
 const usableTrial = (t) => Object.entries(RANGES).every(([k, [min, max]]) => Number.isFinite(t?.[k]) && t[k] >= min && t[k] <= max);
 const usable = (e) => Number.isFinite(e?.score) && e.score >= 0 && usableDrifts(e.drifts, MAX_DRIFTS) && usableTrial(e.trial);
 const usableLeg = (l) => Number.isFinite(l?.score) && l.score >= 0 && usableDrifts(l.drifts, MAX_LEG_DRIFTS) && usableTrial(l.trial) &&
-  (l.mark === undefined || (Number.isFinite(l.mark) && l.mark >= 0));
+  (l.mark === undefined || (Number.isFinite(l.mark) && l.mark >= 0)) &&
+  (l.time === undefined || (Number.isFinite(l.time) && l.time >= 0));
 
 function read(storage, key) {
   try {
@@ -106,7 +110,7 @@ export function savePool(pool, storage = globalThis.localStorage) {
   if (pool.route) {
     const all = pool.legs.slice(0, MAX_LEGS);
     const big = all.findIndex((l) => l.drifts.length > MAX_LEG_DRIFTS);
-    const legs = (big < 0 ? all : all.slice(0, big)).map(({ trial, drifts, score, mark }) => ({ trial, drifts, score, mark }));
+    const legs = (big < 0 ? all : all.slice(0, big)).map(({ trial, drifts, score, mark, time }) => ({ trial, drifts, score, mark, time }));
     write(storage, ROUTE_KEY + pool.route, { version: ROUTE_VERSION, legs });
     return;
   }
@@ -126,6 +130,9 @@ export function savePool(pool, storage = globalThis.localStorage) {
 // fuer alle Bots) und danach genau nachgeflogen; veraendert wird nur der offene Abschnitt. Sonst zerstoert jede Aenderung auch
 // den gelungenen Anfang (Midtown: nur 3 von 600 Versuchen kamen wieder durch den ersten Ring). Auf sehr langen Abschnitten haelt er
 // auch Zwischenstaende fest (Task 98, LONG_LEG) und verwirft den letzten wieder, wenn es von dort nicht weitergeht.
+// Ist die ganze Strecke geschafft, wandelt ein Teil der Versuche einen Abschnitt ab (Task 103). Kommt so ein Versuch schneller
+// ans letzte Ziel, ersetzt er den festgehaltenen Weg ab diesem Abschnitt. Nur bis ans Ende zaehlt: ein schnellerer Abschnitt
+// in der Mitte endet woanders, und die folgenden passten nicht mehr
 // mit pool.memory beginnt der erste Versuch mit gespeicherten Einstellungen, pool.changed() meldet jede Verbesserung
 export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null }) {
   const tracker = createTracker(goals);
@@ -163,6 +170,8 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   let open = null; // Einstellungen fuer den offenen Abschnitt
   let known = null; // letzter festgehaltener Abschnitt, als er zuletzt lernte
   let since = 0; // Versuch, seit dem er am offenen Abschnitt lernt
+  let variant = null; // abgewandelter Abschnitt dieses Versuchs { at, trial, drifts: so viele Zufallswerte uebernommen er }
+  let flown = []; // was dieser Versuch ab dem abgewandelten Abschnitt geflogen ist (je Index in locked)
 
   const flat = (g) => { const s = bot.state ?? bot.start; return Math.hypot(g.x - s.x, g.z - s.z); };
   const nextGoal = () => { // naechstes offenes Ziel, null ohne Ziele
@@ -232,12 +241,49 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     if (locked[section]) delete locked[section].loaded; // nachgeflogen: gilt
     section++;
     legFrom = drifts.length;
-    bot.trial = locked[section]?.trial ?? open;
+    bot.trial = trialOf(section);
+  }
+
+  const trialOf = (i) => (i === variant?.at ? variant.trial : locked[i]?.trial ?? open);
+
+  // Zufallswert des naechsten Loslassens: aus dem festgehaltenen Abschnitt, sonst neu
+  function noiseNow() {
+    if (!race) return replay[drifts.length] ?? rnd();
+    const i = drifts.length - legFrom;
+    const kept = section === variant?.at ? variant.drifts : locked[section]?.drifts;
+    return kept?.[i] ?? rnd();
+  }
+
+  // Ganze Strecke festgehalten und nachgeflogen: Soll dieser Versuch einen Abschnitt abwandeln? Nur Abschnitte von Ziel zu
+  // Ziel, Zwischenstaende haengen an der genauen Zahl der Schwuenge. Entweder dieselben Einstellungen und ab irgendeinem
+  // Schwung neue Zufallswerte, oder andere Einstellungen
+  function vary() {
+    const done = race && locked.at(-1)?.score >= race.stops.length * GOAL_POINTS;
+    if (!done || bot.tries === 1 || locked.some((l) => l.loaded) || locked.at(-1).time === undefined || rnd() >= IMPROVE) return null;
+    const free = locked.map((l, i) => i).filter((i) => locked[i].mark === undefined && (i === 0 || locked[i - 1].mark === undefined));
+    if (!free.length) return null;
+    const at = free[Math.floor(rnd() * free.length)];
+    const { trial, drifts: kept } = locked[at];
+    return rnd() < 0.5 ? { at, trial, drifts: kept.slice(0, Math.floor(rnd() * kept.length)) } : { at, trial: mutate(trial), drifts: [] };
+  }
+
+  // Abgewandelter Versuch am letzten Ziel: war er schneller und gilt der Weg noch, den er abgewandelt hat, ersetzt er ihn
+  function improve() {
+    const same = legs.length === locked.length && locked.every((l, i) => legs[i] === l);
+    if (!same || race.time >= locked.at(-1).time || flown.some((l) => l.drifts.length > MAX_LEG_DRIFTS)) return;
+    locked.forEach((l, i) => { if (flown[i]) legs[i] = flown[i]; });
+    pool?.changed?.();
   }
 
   // Gerade ein Ziel der Strecke erreicht; war es neu, wird der Weg dorthin festgehalten
   function passed(k) {
-    lock({ score: k * GOAL_POINTS }); // auch den letzten: die naechste Sitzung fliegt die ganze Strecke (Task 100)
+    const done = locked[section];
+    if (!done) lock({ score: k * GOAL_POINTS, time: race.time }); // auch den letzten: die naechste Sitzung fliegt die ganze Strecke (Task 100)
+    else if (!variant || section < variant.at) done.time = race.time;
+    else {
+      flown[section] = { trial: bot.trial, drifts: drifts.slice(legFrom), score: done.score, time: race.time };
+      if (race.done) improve();
+    }
     next();
   }
 
@@ -288,8 +334,10 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     locked = legs.slice();
     section = 0;
     open = bot.trial;
-    if (locked.length) bot.trial = locked[0].trial;
-    replay = locked.length ? locked.flatMap((l) => l.drifts) : bot.tries === 1 && memory ? memory.drifts : [];
+    variant = vary();
+    flown = [];
+    if (locked.length) bot.trial = trialOf(0);
+    replay = bot.tries === 1 && memory ? memory.drifts : [];
     drifts = [];
     legFrom = 0;
     bot.cells.clear();
@@ -341,7 +389,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.state = releaseBoost(bot.state, jump, bot.rope);
     bot.rope = null;
     bot.wait = bot.trial.fall;
-    const noise = replay[drifts.length] ?? rnd();
+    const noise = noiseNow();
     if (race || drifts.length < MAX_DRIFTS) drifts.push(noise); // Strecke: jeder Wert zaehlt zum Nachfliegen, nichts davon wird gespeichert
     bot.heading = (goals.length ? course() : bot.heading) + (noise - 0.5) * 2 * bot.trial.drift;
     if (race) mark();
@@ -375,6 +423,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     while (bot.reachedAt.length < bot.goals) bot.reachedAt.push(bot.time);
     bot.cells.add(`${Math.floor(bot.state.x / CELL)},${Math.floor(bot.state.z / CELL)}`);
     bot.score = race ? routeScore() : bot.goals * GOAL_POINTS + bot.far + bot.cells.size * NOVELTY;
+    if (variant && !race.done && race.time >= locked.at(-1).time) { spawn(); return; } // kann nicht mehr schneller werden
     if (race?.done) { // Strecke geschafft: Zeit merken, naechster Versuch
       bot.routeTime = Math.min(bot.routeTime ?? Infinity, race.time);
       spawn();

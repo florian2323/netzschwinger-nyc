@@ -70,3 +70,20 @@ gleichzeitig, je in einem eigenen Prozess.
   mehr ans Ziel und werden verworfen. Neu gelernt hat er die Strecke mit Startwert 23 nach 2209 s; mit 41, 5 und 59 nicht
   innerhalb von 1 Stunde Spielzeit. Der Test nimmt 23.
 - Speichern im Browser selbst ist nicht nachgeprüft (nur Node), und im Spiel nutzt es noch niemand (Task 101).
+
+## Task 103 (2026-12-06): schnellster Weg
+
+`node scripts/bot-routes.mjs 600 kurz` und `… midtown`, vorher und nachher mit gleicher Versuchszahl und gleichem Zufall.
+
+| Strecke | Ziele erreicht (vorher und nachher) | beste Zeit vorher, Sitzung 1 / 2 | beste Zeit nachher, Sitzung 1 / 2 |
+|---|---|---|---|
+| Midtown kurz | 2 von 2 | 353,1 / 353,1 s | 198,4 / 198,4 s |
+| Midtown | 4 von 4 | 442,2 / 528,3 s | 428,3 / 428,3 s |
+
+- Ist die ganze Strecke geschafft, wandelt die Hälfte der Versuche einen Abschnitt ab; die andere fliegt den schnellsten Weg
+  nach, damit im Zeitrennen weiter Bots ankommen (Wert 0,5 gesetzt, andere Werte nicht gemessen).
+- Ersetzt wird nur, wenn der Versuch schneller am **letzten** Ziel ist. Ein schnellerer Abschnitt in der Mitte allein zählt
+  nicht: Er endet woanders, und die festgehaltenen Abschnitte danach passten nicht mehr.
+- Abschnitte mit Zwischenständen (Downtown, Flatiron bis One World Trade Center) werden nicht abgewandelt. Downtown ist
+  nicht neu gemessen.
+- Die Versuchszahlen bis zum ersten Durchkommen sind unverändert. Die Werte sind eine Stichprobe mit festem Zufall.

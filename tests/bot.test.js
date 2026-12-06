@@ -190,3 +190,46 @@ describe('Bot', () => {
     expect(improved).toBeGreaterThanOrEqual(3); // lernt: bei mindestens der Haelfte wird der beste Weg besser als der erste
   });
 });
+
+describe('Schnellster Weg (Task 103)', () => {
+  // Sechs Bots mit gemeinsamem Wissen und den Zufallswerten von scripts/bot-routes.mjs, Strecke 1, bis zur ersten Verbesserung (spaetestens 600 Versuche)
+  it('nach dem ersten Durchkommen ersetzt nur ein schnellerer Versuch den festgehaltenen Weg', { timeout: 600000 }, () => {
+    const near = createGrid(buildings);
+    const poles = [...polePositions(buildings, near), ...towerPoles];
+    const goals = createGoals(buildings, startPoint());
+    const storage = memoryStorage();
+    const pool = loadPool(storage, ROUTES[0].id);
+    const stops = ROUTES[0].stops.length;
+    const complete = () => pool.legs.at(-1)?.score >= stops * 1000;
+    const kept = []; // Zeit ans letzte Ziel bei jeder Aenderung des ganzen Wegs
+    let saved = null; // der Weg nach der letzten Aenderung
+    pool.changed = () => {
+      savePool(pool, storage);
+      // changed() meldet auch persoenliche Bestwerte eines Bots: nur ein anderer Weg zaehlt
+      if (!complete() || saved?.every((l, i) => l === pool.legs[i])) return;
+      kept.push(pool.legs.at(-1).time);
+      saved = pool.legs.slice();
+    };
+    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH },
+      jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(i * 18 + 5) }));
+    let tries = 6;
+    let unchanged = 0; // beendete Versuche nach dem ersten Durchkommen, die den Weg stehen liessen
+    while (tries <= 600 && !(kept.length > 1 && unchanged > 2)) {
+      for (const g of bots) {
+        const before = g.bot.tries;
+        const changes = kept.length;
+        g.step(DT);
+        if (g.bot.tries === before) continue;
+        tries++;
+        if (saved && kept.length === changes) {
+          unchanged++;
+          expect(pool.legs.every((l, i) => l === saved[i]) && pool.legs.length === saved.length).toBe(true);
+        }
+      }
+    }
+    expect(kept.length).toBeGreaterThan(1); // mindestens einmal verbessert
+    for (let i = 1; i < kept.length; i++) expect(kept[i]).toBeLessThan(kept[i - 1]);
+    expect(unchanged).toBeGreaterThan(2); // langsamere und gescheiterte Versuche
+    expect(loadPool(storage, ROUTES[0].id).legs.at(-1).time).toBe(kept.at(-1)); // gespeichert ist der schnellste
+  });
+});
