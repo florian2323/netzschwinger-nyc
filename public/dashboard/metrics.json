@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T16:21:11.602Z",
+ "generated": "2026-12-06T17:52:52.785Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4421,6 +4421,44 @@
     "green": 0
    },
    "costUsd": 0.6357378
+  },
+  {
+   "id": "ea4858c0-d887-46a8-97a9-32e88f0a3a88",
+   "start": "2026-12-06T16:21:13.662Z",
+   "end": "2026-12-06T17:52:47.979Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 19,
+   "toolCalls": 16,
+   "tools": {
+    "Read": 1,
+    "Bash": 15
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 49556,
+    "cacheRead": 863296,
+    "output": 7482
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 49556,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 49556,
+     "cacheRead": 863296,
+     "output": 7482
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.3594496
   }
  ],
  "history": [
@@ -6583,6 +6621,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 17
+  },
+  {
+   "hash": "5abe611",
+   "date": "2026-12-06T18:52:43+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8204,6 +8250,12 @@
    "hash": "6a48cf6",
    "date": "2026-12-06T17:21:03+01:00",
    "subject": "Taskliste: neu 121 (Südspitze mit mehreren Startwerten statt Glücks-Startwert 4000) und 122 (Strecken-Test wieder unter 15 Minuten), beide aus der Kontrolle bis 384e7d3; kein weiteres Wahrzeichen Ost/West, weil Florians Frage zu 117 offen ist",
+   "fix": false
+  },
+  {
+   "hash": "5abe611",
+   "date": "2026-12-06T18:52:43+01:00",
+   "subject": "Task 121 gemessen, nicht erledigt: Südspitze kommt mit 7 von 12 Startwerten an (je 1500 Versuche), Test bleibt auf Startwert 4000; Task blockiert bis geklärt ist, wo die fünf scheitern; Skript scripts/bot-island-seeds.mjs",
    "fix": false
   }
  ],
