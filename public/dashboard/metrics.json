@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T20:33:16.485Z",
+ "generated": "2026-12-06T20:50:39.509Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4843,6 +4843,44 @@
     "green": 1
    },
    "costUsd": 0.2016518
+  },
+  {
+   "id": "535769a4-fd19-4c7b-ad81-531b4093e797",
+   "start": "2026-12-06T20:33:19.286Z",
+   "end": "2026-12-06T20:50:34.873Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 30,
+   "toolCalls": 31,
+   "tools": {
+    "Read": 4,
+    "Bash": 27
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 60,
+    "cacheWrite": 74532,
+    "cacheRead": 1993724,
+    "output": 18399
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 30,
+     "input": 60,
+     "cacheWrite": 74532,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 74532,
+     "cacheRead": 1993724,
+     "output": 18399
+    }
+   },
+   "checks": {
+    "runs": 12,
+    "green": 9
+   },
+   "costUsd": 0.6816104000000001
   }
  ],
  "history": [
@@ -7093,6 +7131,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "a348b52",
+   "date": "2026-12-06T21:50:28+01:00",
+   "tests": 261,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8780,6 +8826,12 @@
    "hash": "c4ca64a",
    "date": "2026-12-06T21:33:08+01:00",
    "subject": "Task 124: Gesichtszeichnung liegt auf der vorderen Kopfhälfte statt rund um den Kopf (placeFaceDrawing), Anzugblatt: links Vorder-, rechts Rückseite. Entscheidung: Haut ringsum, weil ein quadratisches Blatt auf der Vollkugel das Gesicht verzerren würde",
+   "fix": false
+  },
+  {
+   "hash": "a348b52",
+   "date": "2026-12-06T21:50:28+01:00",
+   "subject": "Task 74: Zeichenblatt im Editor (Gesicht/Anzug, Farben, Dicken, Radierer, Rückgängig, Leeren); Figur zeigt die Zeichnung sofort, gespeicherte erscheint beim Öffnen als Untergrund. Entscheidung: zehn feste kräftige Farben statt freier Farbwahl, weil Kinder schnell malen wollen (Grundsatz 7)",
    "fix": false
   }
  ],
