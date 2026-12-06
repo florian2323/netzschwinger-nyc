@@ -53,6 +53,8 @@ const MAX_LEG_DRIFTS = 500; // Zufallswerte je Abschnitt
 // Schnellster Weg (Task 103): Anteil der Versuche, die eine ganz geschaffte Strecke abwandeln. Der Rest fliegt sie nach,
 // damit im Zeitrennen weiter Bots ankommen
 const IMPROVE = 0.5;
+// Neulernen (Task 104): Anteil der Versuche, die am offenen Abschnitt die verworfene Fassung abwandeln
+const FROM_OLD = 0.5;
 
 // Einstellungen, die er lernt, mit ihren Grenzen
 const RANGES = {
@@ -171,6 +173,8 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   let known = null; // letzter festgehaltener Abschnitt, als er zuletzt lernte
   let since = 0; // Versuch, seit dem er am offenen Abschnitt lernt
   let variant = null; // abgewandelter Abschnitt dieses Versuchs { at, trial, drifts: so viele Zufallswerte uebernommen er }
+  const old = pool ? (pool.old ??= []) : []; // verworfene geladene Abschnitte (je Index), Vorlage zum Neulernen (Task 104)
+  let guess = null; // abgewandelte verworfene Fassung, die dieser Versuch am offenen Abschnitt fliegt { at, trial, drifts }
   let flown = []; // was dieser Versuch ab dem abgewandelten Abschnitt geflogen ist (je Index in locked)
 
   const flat = (g) => { const s = bot.state ?? bot.start; return Math.hypot(g.x - s.x, g.z - s.z); };
@@ -250,9 +254,14 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   function noiseNow() {
     if (!race) return replay[drifts.length] ?? rnd();
     const i = drifts.length - legFrom;
-    const kept = section === variant?.at ? variant.drifts : locked[section]?.drifts;
+    const kept = section === variant?.at ? variant.drifts : section === guess?.at ? guess.drifts : locked[section]?.drifts;
     return kept?.[i] ?? rnd();
   }
+
+  // Abwandlung eines frueheren Abschnitts: dieselben Einstellungen und ab irgendeinem Schwung neue Zufallswerte, oder
+  // andere Einstellungen mit den Zufallswerten others
+  const changed = ({ trial, drifts: kept }, others) =>
+    rnd() < 0.5 ? { trial, drifts: kept.slice(0, Math.floor(rnd() * kept.length)) } : { trial: mutate(trial), drifts: others };
 
   // Ganze Strecke festgehalten und nachgeflogen: Soll dieser Versuch einen Abschnitt abwandeln? Nur Abschnitte von Ziel zu
   // Ziel, Zwischenstaende haengen an der genauen Zahl der Schwuenge. Entweder dieselben Einstellungen und ab irgendeinem
@@ -263,8 +272,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     const free = locked.map((l, i) => i).filter((i) => locked[i].mark === undefined && (i === 0 || locked[i - 1].mark === undefined));
     if (!free.length) return null;
     const at = free[Math.floor(rnd() * free.length)];
-    const { trial, drifts: kept } = locked[at];
-    return rnd() < 0.5 ? { at, trial, drifts: kept.slice(0, Math.floor(rnd() * kept.length)) } : { at, trial: mutate(trial), drifts: [] };
+    return { at, ...changed(locked[at], []) };
   }
 
   // Abgewandelter Versuch am letzten Ziel: war er schneller und gilt der Weg noch, den er abgewandelt hat, ersetzt er ihn
@@ -323,6 +331,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     }
     // Geladener Abschnitt fuehrte nicht ans Ziel (z. B. Physik geaendert): ihn und alle danach verwerfen (Task 100)
     if (bot.trial && locked[section]?.loaded && legs[section] === locked[section]) {
+      legs.slice(section).forEach((l, i) => { old[section + i] = l; });
       legs.length = section;
       pool.changed?.();
     }
@@ -335,8 +344,11 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     section = 0;
     open = bot.trial;
     variant = vary();
+    const before = old[locked.length];
+    guess = before && rnd() < FROM_OLD ? { at: locked.length, ...changed(before, before.drifts) } : null;
+    if (guess) open = guess.trial;
     flown = [];
-    if (locked.length) bot.trial = trialOf(0);
+    bot.trial = trialOf(0);
     replay = bot.tries === 1 && memory ? memory.drifts : [];
     drifts = [];
     legFrom = 0;

@@ -94,9 +94,9 @@ describe('Strecken-Wissen ueber die Sitzung hinaus (Task 100)', () => {
     const poles = [...polePositions(buildings, near), ...towerPoles];
     const goals = createGoals(buildings, startPoint());
     const storage = memoryStorage();
-    const session = (seed, swing, data = storage) => {
-      const pool = loadPool(data, ROUTES[0].id);
-      pool.changed = () => savePool(pool, data);
+    const session = (seed, swing) => {
+      const pool = loadPool(storage, ROUTES[0].id);
+      pool.changed = () => savePool(pool, storage);
       const loaded = pool.legs.slice();
       const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing }, jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(seed) });
       for (let i = 0; i < 3600 / DT && bot.routeTime === null; i++) step(DT);
@@ -113,11 +113,16 @@ describe('Strecken-Wissen ueber die Sitzung hinaus (Task 100)', () => {
 
     const copy = memoryStorage();
     copy.setItem(`netzschwinger.bots.route.${ROUTES[0].id}`, saved);
-    // Ein einzelner Bot haengt am Glueck: gemessen 2026-12-05 schafft er es danach mit Startwert 23 (2209 s), mit 41, 5, 59 nicht in 1 h
-    const changed = session(23, 3.8, copy);
-    expect(changed.loaded.length).toBeGreaterThan(0);
-    for (const old of changed.loaded) expect(changed.pool.legs).not.toContain(old); // fuehrten nicht mehr ans Ziel: verworfen
-    expect(changed.bot.routeTime).toBeGreaterThan(0);
+    // Ein einzelner Bot haengt am Glueck (Task 104: 15 von 24 Startwerten, docs/ansicht/104-neulernen.md). Darum wie im Spiel:
+    // sechs Bots mit gemeinsamem Wissen und den Zufallswerten von scripts/bot-routes.mjs, bis einer am Ziel ist
+    const pool = loadPool(copy, ROUTES[0].id);
+    const loaded = pool.legs.slice();
+    expect(loaded.length).toBeGreaterThan(0);
+    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: { swing: 3.8 },
+      jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(i * 18 + 5) }));
+    for (let i = 0; i < 3600 / DT && bots.every((g) => g.bot.routeTime === null); i++) bots.forEach((g) => g.step(DT));
+    for (const old of loaded) expect(pool.legs).not.toContain(old); // fuehrten nicht mehr ans Ziel: verworfen
+    expect(bots.some((g) => g.bot.routeTime !== null)).toBe(true);
   });
 });
 
