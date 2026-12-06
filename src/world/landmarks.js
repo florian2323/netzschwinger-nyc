@@ -423,3 +423,17 @@ export function createNyLife(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// Bank of America Tower (nyc1087268, 2009, 1 Bryant Park; Task 119): Glasturm mit Kristallkrone und langer Nadel. Die Krone besteht aus
+// eigenen Quadern (-100 bis -103, siehe city.js), der Rest ist der Klotz aus den NYC-Daten, hier als helles Glas gezeichnet.
+export const BOA = 'nyc1087268';
+
+export function createBankOfAmerica(parts) {
+  const group = new THREE.Group();
+  const glass = new THREE.MeshStandardMaterial({ color: 0xa9d0e4, metalness: 0.5, roughness: 0.12, emissive: 0x16303f, flatShading: true });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xe8eef2, metalness: 0.7, roughness: 0.25, emissive: 0x2a3238 });
+  addBoxes(group, parts.filter((p) => !isCrown(p)), glass);
+  addBoxes(group, parts.filter(isCrown), steel);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}

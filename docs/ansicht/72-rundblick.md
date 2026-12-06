@@ -53,3 +53,5 @@ Abweichung zu Task 113 (Süd 4 → 1, Nord 3 → 2): Der Dunst endet bei 4800 m;
 Nach Task 116: Ost 3 (UNO-Hauptquartier 20 %, Daily News Building 13 %, Queensboro Bridge 59 %), Untergrenze Ost 3. Bild `116-rundblick-ost.png`: das Daily News Building ist im Rundblick klein zwischen den Hochhäusern der East Side, aus der Nähe (`116-news-*.png`) gut zu erkennen.
 
 Nach Task 118: Süd 3 (Flatiron Building 8 %, Metropolitan Life Tower 6 %, New York Life Building 2 %; One WTC, Brücken weiter im Dunst), Untergrenze Süd 3. Bilder `118-met-*.png` und `118-nylife-nah.png`.
+
+Nach Task 119: Nord 3 (Chrysler Building 8 %, Rockefeller Center 18 %, Bank of America Tower 5 %; Central Park 94 % im Dunst), Untergrenze Nord 3. Bilder `119-boa-*.png`.

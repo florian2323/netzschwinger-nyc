@@ -45,13 +45,14 @@ function hudsonCore({ x0, x1, z0, z1, steps, drop, height }) {
 // Gebaeudepruefung eine Ueberschneidung; Nummern ab 100 sind Aufsaetze).
 export const MET_LIFE_ID = 'nyc1016741';
 export const NY_LIFE_ID = 'nyc1016880';
-function crown(list, id, steps) {
+export const BOA_ID = 'nyc1087268'; // Bank of America Tower, 1 Bryant Park (Task 119): Dach 271 m, Spitze rund 366 m
+function crown(list, id, steps, dx = 0) {
   const parts = list.filter((b) => b.id.startsWith(`${id}-`));
   if (!parts.length) return [];
   const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
   let base = Math.max(...parts.map(top));
   return steps.map(([width, depth, height], i) => {
-    const part = { id: `${id}-${100 + i}`, x: main.x, z: main.z, width, depth, base, height, source: 'nyc', year: main.year, use: main.use, floors: 1 };
+    const part = { id: `${id}-${100 + i}`, x: main.x + dx, z: main.z, width, depth, base, height, source: 'nyc', year: main.year, use: main.use, floors: 1 };
     base += height;
     return part;
   });
@@ -61,6 +62,7 @@ const numbered = (list) => list.map((b) => (b.id === MET_LIFE_ID || b.id === NY_
 const crowns = (list) => [
   ...crown(list, MET_LIFE_ID, [[20, 16, 8], [14, 11, 8], [8, 6, 10]]),
   ...crown(list, NY_LIFE_ID, [[34, 34, 8], [26, 26, 8], [18, 18, 8], [10, 10, 8]]),
+  ...crown(list, BOA_ID, [[36, 24, 10], [18, 12, 14], [8, 6, 20], [3, 3, 50]], 45), // Kristallkrone, dann die schlanke Spitze; 45 m ostlich der Mitte, damit das Ziel (goals.js, -314/-733) auf dem freien Dach bleibt
 ];
 const replaced = (b) => REPLACED.some((id) => b.id === id || b.id.startsWith(`${id}-`));
 // ESB: OSM kennt Baujahr und Nutzung nicht, ohne sie waere die Fassade Backstein statt Kalkstein (facade.js)
