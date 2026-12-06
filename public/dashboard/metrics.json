@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T21:22:43.423Z",
+ "generated": "2026-12-06T21:46:30.616Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4958,6 +4958,84 @@
     "green": 4
    },
    "costUsd": 0.9331224
+  },
+  {
+   "id": "e1c10bdf-1cdc-4ab9-8943-b31e475cf184",
+   "start": "2026-12-06T21:22:47.460Z",
+   "end": "2026-12-06T21:32:58.310Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 26,
+   "toolCalls": 26,
+   "tools": {
+    "Bash": 21,
+    "bash": 1,
+    "Read": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 52,
+    "cacheWrite": 55139,
+    "cacheRead": 1206388,
+    "output": 13308
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 26,
+     "input": 52,
+     "cacheWrite": 55139,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 55139,
+     "cacheRead": 1206388,
+     "output": 13308
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 6
+   },
+   "costUsd": 0.4743788
+  },
+  {
+   "id": "2afc1e2f-7d35-4e42-836f-f592e4469291",
+   "start": "2026-12-06T21:33:06.723Z",
+   "end": "2026-12-06T21:46:25.340Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 25,
+   "toolCalls": 27,
+   "tools": {
+    "Bash": 22,
+    "Read": 3,
+    "Edit": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 50,
+    "cacheWrite": 66716,
+    "cacheRead": 1429783,
+    "output": 9983
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 25,
+     "input": 50,
+     "cacheWrite": 66716,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 66716,
+     "cacheRead": 1429783,
+     "output": 9983
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 8
+   },
+   "costUsd": 0.5097723000000001
   }
  ],
  "history": [
@@ -7232,6 +7310,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "62da128",
+   "date": "2026-12-06T22:32:53+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
+  },
+  {
+   "hash": "20e6d21",
+   "date": "2026-12-06T22:46:20+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8937,6 +9031,18 @@
    "hash": "9ab5abd",
    "date": "2026-12-06T22:22:27+01:00",
    "subject": "Kontrolle bis 81c2282: check und check:bots grün, Tasks 124 und 74 geprüft; fehlende Bilder zu 124 (vorn/hinten) nachgeholt, Lage stimmt; Pult weiter nicht erreichbar (ArtifactData fehlt)",
+   "fix": false
+  },
+  {
+   "hash": "62da128",
+   "date": "2026-12-06T22:32:53+01:00",
+   "subject": "Task 107: Hilfslinien auf dem Zeichenblatt (Gesicht: Augen, Nase, Mund aus den Maßen des Gesichts; Anzug: Vorne/Hinten), nur zur Ansicht, nicht gespeichert. Entscheidung: kein Umriss von Körperteilen, weil alle denselben Streifen tragen (Grundsatz 3, 7)",
+   "fix": false
+  },
+  {
+   "hash": "20e6d21",
+   "date": "2026-12-06T22:46:20+01:00",
+   "subject": "Task 125: New Yorker Hotel mit rotem Schriftband als Westblick-Wahrzeichen (Stufen als Quader, West 2 auf 3). Entscheidung: Hotel statt Intrepid, weil nah, ohne Dunst und rot auf den ersten Blick (Grundsatz 7, 5)",
    "fix": false
   }
  ],
