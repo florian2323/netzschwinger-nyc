@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T20:03:22.367Z",
+ "generated": "2026-12-06T20:31:01.036Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4728,6 +4728,46 @@
     "green": 4
    },
    "costUsd": 0.2752162
+  },
+  {
+   "id": "f0150615-52d1-4968-b6f7-6748123f9da8",
+   "start": "2026-12-06T20:03:25.662Z",
+   "end": "2026-12-06T20:30:56.664Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 16,
+   "tools": {
+    "Bash": 10,
+    "Read": 2,
+    "ToolSearch": 2,
+    "ScheduleWakeup": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 61549,
+    "cacheRead": 860052,
+    "output": 6343
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 61549,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 61549,
+     "cacheRead": 860052,
+     "output": 6343
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.7913904
   }
  ],
  "history": [
@@ -6954,6 +6994,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "134d457",
+   "date": "2026-12-06T21:30:43+01:00",
+   "tests": 255,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8623,6 +8671,12 @@
    "hash": "1d724ab",
    "date": "2026-12-06T21:03:13+01:00",
    "subject": "Task 73: Avatar bekommt optionale Zeichnungen (Gesicht, Anzug) als PNG-Data-URL, höchstens 60000 Zeichen, sonst keine; createFigure legt sie statt Gesicht/Muster auf; Testzugang netzschwinger.avatar. Entscheidung: Prüfung per Regex auf PNG-Data-URL, weil nur das sicher als Textur geladen wird",
+   "fix": false
+  },
+  {
+   "hash": "134d457",
+   "date": "2026-12-06T21:30:43+01:00",
+   "subject": "Kontrolle bis 1d724ab: check und check:bots grün, Tasks 123 und 73 geprüft; Verweis von 121 auf die Messung aus 123 nachgetragen; Pult weiter nicht erreichbar (ArtifactData fehlt)",
    "fix": false
   }
  ],
