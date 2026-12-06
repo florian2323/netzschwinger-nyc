@@ -64,12 +64,15 @@ function patternTexture({ base, mark, pattern }) {
 }
 
 // Zeichnung (Data-URL) als Textur: das Bild laedt asynchron, bis dahin bleibt die Textur leer und `fallback` gilt
-function drawingTexture(url, skin) { // skin: Gesichtsblatt, sonst Anzugblatt
+function drawingTexture(url, skin, base) { // skin: Gesichtsblatt; sonst Anzugblatt, freie Stellen in `base` (sonst waeren sie schwarz)
   const t = new THREE.Texture();
   t.colorSpace = THREE.SRGBColorSpace;
   const img = new Image();
   img.onload = () => {
-    if (skin) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; placeFaceDrawing(c.getContext('2d'), img, skin); t.image = c; } else t.image = img;
+    if (skin) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; placeFaceDrawing(c.getContext('2d'), img, skin); t.image = c; } else {
+      const c = document.createElement('canvas'); c.width = img.naturalWidth || 256; c.height = img.naturalHeight || 256;
+      const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); t.image = c;
+    }
     t.needsUpdate = true;
   };
   img.src = url;
@@ -81,7 +84,7 @@ function drawingTexture(url, skin) { // skin: Gesichtsblatt, sonst Anzugblatt
 export function createFigure(input = 'a') {
   const avatar = typeof input === 'string' ? botAvatar(input) : normalizeAvatar(input);
   const st = avatar.suit;
-  const suit = new THREE.MeshStandardMaterial({ map: avatar.drawing.suit ? drawingTexture(avatar.drawing.suit) : patternTexture(st), roughness: 0.55 });
+  const suit = new THREE.MeshStandardMaterial({ map: avatar.drawing.suit ? drawingTexture(avatar.drawing.suit, null, st.base) : patternTexture(st), roughness: 0.55 });
   const ends = new THREE.MeshStandardMaterial({ color: st.ends, roughness: 0.5 });
   const visor = new THREE.MeshStandardMaterial({ color: st.visor, emissive: st.visor, emissiveIntensity: 0.6, metalness: 0.3, roughness: 0.2 });
   const g = new THREE.Group();

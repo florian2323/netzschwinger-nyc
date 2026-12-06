@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T22:09:34.762Z",
+ "generated": "2026-12-06T22:38:30.246Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5114,6 +5114,46 @@
     "green": 7
    },
    "costUsd": 0.8149457
+  },
+  {
+   "id": "b5c9ff6e-01ec-4407-82fb-576b485b4be0",
+   "start": "2026-12-06T22:09:37.959Z",
+   "end": "2026-12-06T22:38:23.963Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 26,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 18,
+    "Read": 3,
+    "ToolSearch": 2,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 52,
+    "cacheWrite": 70462,
+    "cacheRead": 1643365,
+    "output": 5672
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 26,
+     "input": 52,
+     "cacheWrite": 70462,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 70462,
+     "cacheRead": 1643365,
+     "output": 5672
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 1.006017
   }
  ],
  "history": [
@@ -7420,6 +7460,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 19
+  },
+  {
+   "hash": "c28af39",
+   "date": "2026-12-06T23:37:56+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 19
   }
  ],
  "commits": [
@@ -9149,6 +9197,12 @@
    "hash": "b6cca4e",
    "date": "2026-12-06T23:09:23+01:00",
    "subject": "Task 129: Abnahme Ziel 4, Kinderzeichnung im Spiel gemessen (Zeichen hinten, Streifen und Augen erkennbar; freie Anzugstellen schwarz → 130, unterer Gesichtsteil verdeckt → 131). Entscheidung: Rechteck von Hand statt Bilddifferenz, weil die Hinter-Sicht die Kamera verschiebt (Grundsatz 9)",
+   "fix": false
+  },
+  {
+   "hash": "c28af39",
+   "date": "2026-12-06T23:37:56+01:00",
+   "subject": "Kontrolle bis b6cca4e: check und check:bots grün, Tasks 107, 125, 129 geprüft, nichts nachzubessern; Pult weiter nicht erreichbar (ArtifactData fehlt)",
    "fix": false
   }
  ],
