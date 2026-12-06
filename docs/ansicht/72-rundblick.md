@@ -36,3 +36,5 @@ im Dunst kaum zu erkennen. Der Engpass dort ist also der Dunst, nicht Lücken im
 Untergrenzen im Test: Nord 1, Ost 1, Süd 4, West 0 (dürfen nur steigen).
 
 Nach Task 110: West 2 (Hudson Yards, Madison Square Garden; beide standen schon als Quader in den Daten, nur nicht in der Liste), Untergrenze West 2.
+
+Nach Task 112: Nord 3 (Chrysler Building, Rockefeller Center, Central Park als Bodenfläche mit Reservoir), Untergrenze Nord 3. Vom ESB aus ist der Park erst ab etwa 3 km frei sichtbar (näher verdecken ihn Midtown-Türme).

@@ -313,3 +313,27 @@ export function createUno(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// Rockefeller Center, 30 Rockefeller Plaza (GE Building, nyc1076262, 254 m): Kalksteinscheibe mit Rücksprüngen und dunkler Krone.
+// Die Quader bleiben fuer die Physik; die Rücksprünge sind klein (höchstens 8 m), damit man nicht an unsichtbaren Wänden hängt.
+export const ROCKEFELLER = 'nyc1076262';
+const TIERS = [[0, 0, 0], [140, 4, 2], [200, 8, 4]]; // ab Höhe (m), Einzug je Seite in x und in z
+
+export function createRockefeller(parts) {
+  const group = new THREE.Group();
+  const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
+  const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
+  const stone = new THREE.MeshStandardMaterial({ color: 0xd9d0bb, roughness: 0.85 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x3d4350, roughness: 0.5, metalness: 0.3 });
+  TIERS.forEach(([from, ix, iz], i) => {
+    const to = i + 1 < TIERS.length ? TIERS[i + 1][0] : height;
+    const tier = new THREE.Mesh(new THREE.BoxGeometry(main.width - 2 * ix, to - from, main.depth - 2 * iz), stone);
+    tier.position.set(main.x, (from + to) / 2, main.z);
+    group.add(tier);
+  });
+  const crown = new THREE.Mesh(new THREE.BoxGeometry(main.width * 0.3, 10, main.depth * 0.5), dark); // Schriftband und Dachaufbau
+  crown.position.set(main.x, height + 5, main.z);
+  group.add(crown);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}
