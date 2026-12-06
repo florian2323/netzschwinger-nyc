@@ -45,6 +45,7 @@ function hudsonCore({ x0, x1, z0, z1, steps, drop, height }) {
 // Gebaeudepruefung eine Ueberschneidung; Nummern ab 100 sind Aufsaetze).
 export const MET_LIFE_ID = 'nyc1016741';
 export const NY_LIFE_ID = 'nyc1016880';
+export const NEW_YORKER_ID = 'nyc1013561'; // New Yorker Hotel, 8th Ave/34th St (Task 125): Dach 134,5 m, bekommt Stufen und das rote Leuchtschriftband
 export const BOA_ID = 'nyc1087268'; // Bank of America Tower, 1 Bryant Park (Task 119): Dach 271 m, Spitze rund 366 m
 function crown(list, id, steps, dx = 0) {
   const parts = list.filter((b) => b.id.startsWith(`${id}-`));
@@ -58,10 +59,11 @@ function crown(list, id, steps, dx = 0) {
   });
 }
 // Ein Quader ohne Nummer (id ohne "-") bekommt "-0", damit Wahrzeichen ihre Teile am Praefix "<id>-" finden
-const numbered = (list) => list.map((b) => (b.id === MET_LIFE_ID || b.id === NY_LIFE_ID ? { ...b, id: `${b.id}-0` } : b));
+const numbered = (list) => list.map((b) => (b.id === MET_LIFE_ID || b.id === NY_LIFE_ID || b.id === NEW_YORKER_ID ? { ...b, id: `${b.id}-0` } : b));
 const crowns = (list) => [
   ...crown(list, MET_LIFE_ID, [[20, 16, 8], [14, 11, 8], [8, 6, 10]]),
   ...crown(list, NY_LIFE_ID, [[34, 34, 8], [26, 26, 8], [18, 18, 8], [10, 10, 8]]),
+  ...crown(list, NEW_YORKER_ID, [[42, 46, 8], [30, 34, 16], [18, 20, 8], [3, 3, 26]]), // zweite Stufe (-101) ist das Schriftband
   ...crown(list, BOA_ID, [[36, 24, 10], [18, 12, 14], [8, 6, 20], [3, 3, 50]], 45), // Kristallkrone, dann die schlanke Spitze; 45 m ostlich der Mitte, damit das Ziel (goals.js, -314/-733) auf dem freien Dach bleibt
 ];
 const replaced = (b) => REPLACED.some((id) => b.id === id || b.id.startsWith(`${id}-`));

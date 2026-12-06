@@ -67,3 +67,6 @@ Bilder `117-rundblick-nord.png`, `-ost.png`, `-sued.png`, `-west.png` (gleiche A
 | West | 2 (Madison Square Garden, Hudson Yards) | schlanke Hochhäuser in der Mitte (Hudson Yards, geraten); dunkles Dach links davon (Madison Square Garden, geraten); keines ist so unverwechselbar wie Chrysler oder One WTC | 2, knapp |
 
 Abweichung Test gegen Bild: Test Ost 3, im Bild 2 (Queensboro bleibt im Dunst unlesbar, 59 %); Süd im Bild One WTC statt Flatiron. Kein neuer 🎨-Task: jede Richtung zeigt mindestens 2. Ost und West sind die schwächsten; will Florian dort mehr, wäre ein auffälliges Wahrzeichen der nächste Schritt (Ost: Roosevelt-Island-Seilbahn, West: Empire-Stadt-Schiffe an den Hudson-Piers, beides nicht geprüft).
+
+## Nach Task 125 (2026-12-06)
+West zählt jetzt 3 (Hudson Yards, Madison Square Garden, New Yorker Hotel; Test, Untergrenze West 3). Im neuen Bild `125-rundblick-west.png` fällt das rote Schriftband des New Yorker Hotels unten in der Mitte ohne Vergrößerung auf.

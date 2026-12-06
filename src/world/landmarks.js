@@ -437,3 +437,17 @@ export function createBankOfAmerica(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// New Yorker Hotel (nyc1013561, 1930, 8th Avenue/34th Street; Task 125): heller Art-deco-Turm mit Stufen und dem roten Leuchtschriftband
+// ueber dem Dach. Stufen sind eigene Quader (-100 bis -103, siehe city.js); die zweite (-101) ist das rote Band und leuchtet.
+export const NEW_YORKER = 'nyc1013561';
+
+export function createNewYorker(parts) {
+  const group = new THREE.Group();
+  const stone = new THREE.MeshStandardMaterial({ color: 0xcfc3a8, roughness: 0.8 });
+  const sign = new THREE.MeshStandardMaterial({ color: 0xe0242a, roughness: 0.4, emissive: 0xc01418, emissiveIntensity: 0.9 });
+  addBoxes(group, parts.filter((p) => !isCrown(p) || !p.id.endsWith('-101')), stone);
+  addBoxes(group, parts.filter((p) => p.id.endsWith('-101')), sign);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}
