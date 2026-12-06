@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T23:40:39.712Z",
+ "generated": "2026-12-06T23:53:05.868Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5348,6 +5348,83 @@
     "green": 2
    },
    "costUsd": 0.8597664
+  },
+  {
+   "id": "c5638cfc-9e1c-4590-a307-ea6811d94213",
+   "start": "2026-12-06T23:40:42.925Z",
+   "end": "2026-12-06T23:41:50.546Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 11
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 50377,
+    "cacheRead": 501757,
+    "output": 5023
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 50377,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 50377,
+     "cacheRead": 501757,
+     "output": 5023
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6039234
+  },
+  {
+   "id": "1d467720-e119-4550-a037-2818d9509f03",
+   "start": "2026-12-06T23:41:57.745Z",
+   "end": "2026-12-06T23:53:00.809Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 43,
+   "toolCalls": 42,
+   "tools": {
+    "Bash": 37,
+    "Read": 3,
+    "Monitor": 1,
+    "TaskStop": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 86,
+    "cacheWrite": 61498,
+    "cacheRead": 2367872,
+    "output": 13066
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 43,
+     "input": 86,
+     "cacheWrite": 61498,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 61498,
+     "cacheRead": 2367872,
+     "output": 13066
+    }
+   },
+   "checks": {
+    "runs": 17,
+    "green": 16
+   },
+   "costUsd": 0.6136111999999999
   }
  ],
  "history": [
@@ -7702,6 +7779,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 19
+  },
+  {
+   "hash": "65c7221",
+   "date": "2026-12-07T00:41:45+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 19
+  },
+  {
+   "hash": "1568891",
+   "date": "2026-12-07T00:52:55+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
   }
  ],
  "commits": [
@@ -9467,6 +9560,18 @@
    "hash": "2cd9f65",
    "date": "2026-12-07T00:40:05+01:00",
    "subject": "Kontrolle bis b609291: check und check:bots grün, Tasks 130, 131, 132 geprüft; 130 ohne Attrappen-Test, Wirkung in 132 im Spiel gemessen, kein neuer Task; Pult weiter nicht erreichbar (ArtifactData fehlt)",
+   "fix": false
+  },
+  {
+   "hash": "65c7221",
+   "date": "2026-12-07T00:41:45+01:00",
+   "subject": "Taskliste: neu 133 (Strecken-Wissen der Bots im Browser auf kurz, midtown, downtown nachprüfen: nach Neuladen alle Ziele im 1. Versuch?). Grund: Ziel 1 nur in Node für alle drei Strecken belegt (100), im Browser nur kurz mit 1 von 2 Zielen (101); seither 103, 106 und Schwung-Feinabstimmung. Eingeordnet nach 128 unter Bots. Ziel 3 und Bots warten weiter auf Florian (93, 102, 121); damit 5 machbare Tasks (126, 127, 128, 133, 120)",
+   "fix": false
+  },
+  {
+   "hash": "1568891",
+   "date": "2026-12-07T00:52:55+01:00",
+   "subject": "Task 126: UNO-Hauptquartier heller (Minzglas, weiße leuchtende Stirnseiten, 7 m dick); Helligkeitsunterschied im ESB-Ostbild 6,5 auf 26,3 (scripts/uno-messen.mjs). Entscheidung: Glas und Stirnseiten zusammen aufhellen, weil vom ESB die Glasfläche überwiegt (Grundsatz 7, 5); check grün",
    "fix": false
   }
  ],
