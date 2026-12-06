@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T19:54:32.124Z",
+ "generated": "2026-12-06T20:03:22.367Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4653,6 +4653,81 @@
     "green": 0
    },
    "costUsd": 0.42779340000000005
+  },
+  {
+   "id": "0377e36f-1698-4f64-9bf5-95de3e4e2f5b",
+   "start": "2026-12-06T19:54:35.211Z",
+   "end": "2026-12-06T19:55:51.987Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 13,
+   "tools": {
+    "Bash": 13
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 49600,
+    "cacheRead": 621551,
+    "output": 5684
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 49600,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 49600,
+     "cacheRead": 621551,
+     "output": 5684
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6349022
+  },
+  {
+   "id": "5d80a100-89a1-473d-bb6c-c9a46747ebbd",
+   "start": "2026-12-06T19:55:58.919Z",
+   "end": "2026-12-06T20:03:17.325Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 15,
+   "tools": {
+    "Bash": 14,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 39241,
+    "cacheRead": 634682,
+    "output": 5472
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 39241,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 39241,
+     "cacheRead": 634682,
+     "output": 5472
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.2752162
   }
  ],
  "history": [
@@ -6863,6 +6938,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "3678e85",
+   "date": "2026-12-06T20:55:46+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
+  },
+  {
+   "hash": "1d724ab",
+   "date": "2026-12-06T21:03:13+01:00",
+   "tests": 255,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8520,6 +8611,18 @@
    "hash": "bac988f",
    "date": "2026-12-06T20:54:21+01:00",
    "subject": "Task 123 gemessen: die fünf gescheiterten Südspitze-Startwerte hängen an fünf verschiedenen Stellen (meist 200 Versuche in einer Zelle auf der Straße), wie an der Nordspitze; Skript bot-island-seeds.mjs wertet jetzt bester Stand und Enden aus, Bot unverändert",
+   "fix": false
+  },
+  {
+   "hash": "3678e85",
+   "date": "2026-12-06T20:55:46+01:00",
+   "subject": "Taskliste: neu 124 (Zeichnung sitzt richtig auf Kopf und Rumpf: Kugel-/Kapsel-Textur würde ein Gesicht um den ganzen Kopf ziehen; prüfbar per Punkt-Test vor Zeichenblatt 74); damit 5 machbare Tasks, Bots/Schwingen/Wahrzeichen warten weiter auf Florian (102, 93, 117)",
+   "fix": false
+  },
+  {
+   "hash": "1d724ab",
+   "date": "2026-12-06T21:03:13+01:00",
+   "subject": "Task 73: Avatar bekommt optionale Zeichnungen (Gesicht, Anzug) als PNG-Data-URL, höchstens 60000 Zeichen, sonst keine; createFigure legt sie statt Gesicht/Muster auf; Testzugang netzschwinger.avatar. Entscheidung: Prüfung per Regex auf PNG-Data-URL, weil nur das sicher als Textur geladen wird",
    "fix": false
   }
  ],

@@ -26,3 +26,7 @@ ist also ein günstiger, kein typischer Fall.
 **Nicht gemacht:** Wo die fünf gescheiterten Läufe hängen bleiben (welcher Aufsatz, welcher Abschnitt), ist nicht untersucht;
 mit nur einem Ziel meldet das Skript dafür keinen Zwischenstand. Der Test bleibt bei Startwert 4000, denn ohne ausgesuchten
 Startwert wäre er in rund 40 % der Fälle rot, und mehr Versuche kosten Stunden (Task 122 will den Test kürzer, nicht länger).
+
+## Nachtrag (Task 123)
+
+Wo die fünf gescheiterten Startwerte hängen (Tabelle je Startwert, bester Stand, häufigste Endart und Zelle): `docs/ansicht/123-suedspitze-haengen.md`. Kurz: fünf verschiedene Stellen, keine gemeinsame Lücke.
