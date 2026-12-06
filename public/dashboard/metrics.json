@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T18:55:05.776Z",
+ "generated": "2026-12-06T18:56:32.775Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4577,6 +4577,43 @@
     "green": 2
    },
    "costUsd": 1.2877286000000001
+  },
+  {
+   "id": "c7d7cb88-08db-4978-9cf4-5926c36f7086",
+   "start": "2026-12-06T18:55:08.992Z",
+   "end": "2026-12-06T18:56:29.144Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 10,
+   "tools": {
+    "Bash": 10
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 54748,
+    "cacheRead": 477863,
+    "output": 5579
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 54748,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 54748,
+     "cacheRead": 477863,
+     "output": 5579
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6452245999999999
   }
  ],
  "history": [
@@ -6771,6 +6808,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "9fad169",
+   "date": "2026-12-06T19:56:21+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8416,6 +8461,12 @@
    "hash": "94b20c9",
    "date": "2026-12-06T19:54:51+01:00",
    "subject": "Kontrolle bis 1b47c4e: check und check:bots grün, Tasks 121 (⛔) und 122 geprüft; Zeitgrenze Strecken-Test zurück auf 900 s (122 belegt höchstens 575 s je Test), bot-island-seeds.mjs in Architektur",
+   "fix": false
+  },
+  {
+   "hash": "9fad169",
+   "date": "2026-12-06T19:56:21+01:00",
+   "subject": "Taskliste: neu 123 (Südspitze, wo die fünf gescheiterten Startwerte aus 121 hängen, nur messen, Bot unverändert wegen offener Frage zu 102); damit 5 machbare Tasks, weiteres wartet auf Florian (93, 102, 117)",
    "fix": false
   }
  ],
