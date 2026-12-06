@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T22:44:03.188Z",
+ "generated": "2026-12-06T22:53:09.585Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5193,6 +5193,46 @@
     "green": 2
    },
    "costUsd": 0.2719276
+  },
+  {
+   "id": "3c786216-a653-4c97-b763-d47e752198cd",
+   "start": "2026-12-06T22:44:06.492Z",
+   "end": "2026-12-06T22:53:04.325Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 24,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 19,
+    "Read": 4,
+    "bash_placeholder": 1,
+    "Monitor": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 48,
+    "cacheWrite": 70499,
+    "cacheRead": 1485578,
+    "output": 11593
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 24,
+     "input": 48,
+     "cacheWrite": 70499,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 70499,
+     "cacheRead": 1485578,
+     "output": 11593
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.5465798000000001
   }
  ],
  "history": [
@@ -7515,6 +7555,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 19
+  },
+  {
+   "hash": "61a577e",
+   "date": "2026-12-06T23:52:59+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 19
   }
  ],
  "commits": [
@@ -9256,6 +9304,12 @@
    "hash": "88d11e5",
    "date": "2026-12-06T23:43:54+01:00",
    "subject": "Task 130: freie Stellen der Anzugzeichnung in Anzugfarbe statt schwarz (Zeichnung über suit.base gelegt). Entscheidung: gleiche Lösung wie beim Gesicht (Grundsatz 7); check grün, Sichtprüfung im Spiel offen",
+   "fix": false
+  },
+  {
+   "hash": "61a577e",
+   "date": "2026-12-06T23:52:59+01:00",
+   "subject": "Task 131: Sichtgrenze 0,68 der Blatthöhe als Hilfslinie im Gesichtsblatt (gemessen: Streifen 0,5 und 0,6 sichtbar, 0,7 nur Splitter, 0,8 verdeckt). Entscheidung: Mundlinie bleibt bei 0,65 wie die eingebauten Gesichter, Blatt nicht gestaucht (Grundsatz 7, 9); check grün",
    "fix": false
   }
  ],
