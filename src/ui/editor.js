@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { createFigure } from '../world/figure.js';
 import { loadAvatar, saveAvatar, FACE_PARTS, PATTERNS } from '../game/avatar.js';
 import { PART_NAMES } from '../world/face.js';
+import { createSheetUI } from './zeichenblatt.js';
 
 const BUTTON = 'flex:1;padding:12px 0;border:0;border-radius:10px;font:bold 18px sans-serif;color:#fff;cursor:pointer;';
 const SWAY = 0.6; // rad: schwenkt so weit um die Vorderseite (ganz herum sah man das Gesicht nur ein Viertel der Zeit)
@@ -185,15 +186,32 @@ export function createEditor({ onClose }) {
     refresh.push(() => { input.value = avatar.suit[key]; });
     labelled(text, input);
   }
-  const update = () => refresh.forEach((f) => f());
+  // Zeichenblatt (Task 74): freie Zeichnung fuer Gesicht oder Anzug, die Figur zeigt sie sofort
+  const drawBox = document.createElement('div');
+  drawBox.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:10px;';
+  const drawHead = document.createElement('h3');
+  drawHead.textContent = 'Selbst zeichnen';
+  drawHead.style.cssText = faceHead.style.cssText;
+  const sheetBackground = (name) => (name === 'face' ? avatar.colors.skin : avatar.suit.base);
+  const sheet = createSheetUI({
+    onChange(name, url) {
+      avatar = { ...avatar, drawing: { ...avatar.drawing, [name]: url } };
+      view3d(name === 'face' ? 'face' : 'body');
+      rebuild();
+    },
+    onTarget(name) { view3d(name === 'face' ? 'face' : 'body'); sheet.background(sheetBackground(name)); },
+  });
+  drawBox.append(drawHead, sheet.element);
+  const update = () => { refresh.forEach((f) => f()); sheet.background(sheetBackground(sheet.target)); };
   empty.remove();
-  sections.append(faceBox, bodyBox);
+  sections.append(faceBox, bodyBox, drawBox);
 
   return {
     open() {
       view3d('face');
       if (!renderer) { renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true, alpha: true }); renderer.setPixelRatio(1); }
       avatar = loadAvatar();
+      sheet.reset(avatar.drawing);
       rebuild();
       update();
       root.style.display = 'block';
@@ -206,5 +224,6 @@ export function createEditor({ onClose }) {
     // Fuer Task 37/38: Abschnitt in der Leiste; change(neuerAvatar) zeichnet die Vorschau neu
     addSection(element) { empty.remove(); sections.append(element); },
     change(next) { avatar = next; rebuild(); },
+    sheet, // Testzugang: sheet.model(name).begin/add, sheet.setTarget
   };
 }

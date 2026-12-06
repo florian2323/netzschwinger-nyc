@@ -127,6 +127,7 @@ flowchart TD
   subgraph ui["ui/"]
     menu[menu.js<br/>Startmenü, Streckenwahl]
     editor[editor.js<br/>Avatar-Editor]
+    zeichenblatt[zeichenblatt.js<br/>Zeichenblatt]
     wayfinder[wayfinder.js<br/>Pfeil zum nächsten Ziel]
     sound[sound.js<br/>Ton: Seil, Wind, Aufprall, Ziele]
   end
@@ -147,7 +148,8 @@ flowchart TD
   bot --> movement & web & rope & wrap & goals & race
   goals --> movement
   race --> goals
-  editor --> figure & avatar
+  editor --> figure & avatar & zeichenblatt
+  zeichenblatt --> avatar
   figure --> avatar
   marks --> goals
   deco -.poles.-> movement

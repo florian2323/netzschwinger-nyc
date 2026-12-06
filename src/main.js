@@ -183,6 +183,7 @@ window.netzschwinger = {
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
   avatar: (a) => { saveAvatar(a); rebuildOwnBody(); return loadAvatar(); }, // Avatar setzen (Tests, z. B. mit Zeichnung)
+  editor, // Editor oeffnen und per editor.sheet zeichnen (Test, Task 74)
   behind: (on = !behind) => { behind = on; return behind; }, // Hinter-Sicht (Taste V)
   watch: () => { resume(); addPolesAndLamps(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),

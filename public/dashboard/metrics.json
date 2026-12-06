@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T20:31:01.036Z",
+ "generated": "2026-12-06T20:33:16.485Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4768,6 +4768,81 @@
     "green": 2
    },
    "costUsd": 0.7913904
+  },
+  {
+   "id": "af0dce14-c918-46e5-9ceb-d1a84241f104",
+   "start": "2026-12-06T20:31:04.005Z",
+   "end": "2026-12-06T20:32:20.926Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 11
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 50399,
+    "cacheRead": 504546,
+    "output": 5605
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 50399,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 50399,
+     "cacheRead": 504546,
+     "output": 5605
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6162972
+  },
+  {
+   "id": "7bca0bd5-42cc-4a93-b6b6-5c89a1307696",
+   "start": "2026-12-06T20:32:27.516Z",
+   "end": "2026-12-06T20:33:12.803Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 8,
+   "toolCalls": 8,
+   "tools": {
+    "Bash": 7,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 16,
+    "cacheWrite": 32457,
+    "cacheRead": 255418,
+    "output": 4625
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 8,
+     "input": 16,
+     "cacheWrite": 32457,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 32457,
+     "cacheRead": 255418,
+     "output": 4625
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.2016518
   }
  ],
  "history": [
@@ -7002,6 +7077,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "2f377f7",
+   "date": "2026-12-06T21:32:13+01:00",
+   "tests": 255,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
+  },
+  {
+   "hash": "c4ca64a",
+   "date": "2026-12-06T21:33:08+01:00",
+   "tests": 256,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8677,6 +8768,18 @@
    "hash": "134d457",
    "date": "2026-12-06T21:30:43+01:00",
    "subject": "Kontrolle bis 1d724ab: check und check:bots grün, Tasks 123 und 73 geprüft; Verweis von 121 auf die Messung aus 123 nachgetragen; Pult weiter nicht erreichbar (ArtifactData fehlt)",
+   "fix": false
+  },
+  {
+   "hash": "2f377f7",
+   "date": "2026-12-06T21:32:13+01:00",
+   "subject": "Taskliste: neu 125 (Westblick: ein unverwechselbares Wahrzeichen) und 126 (Ostblick: UNO lesbar), beide aus der Abnahme 117, wo Ost und West nur knapp und teils geraten waren; damit 6 machbare Tasks. Abschnitt „Avatare selbst gestalten“ vor „Unverkennbar New York“ gezogen: Ziel 4 ist offen, Ziel 2 erreicht, und 124 (Grundsatz 2) soll vor den 🎨-Feinheiten (Grundsatz 5) drankommen. Bots, Schwingen-Standard und Nordspitze warten weiter auf Florian (102, 93)",
+   "fix": false
+  },
+  {
+   "hash": "c4ca64a",
+   "date": "2026-12-06T21:33:08+01:00",
+   "subject": "Task 124: Gesichtszeichnung liegt auf der vorderen Kopfhälfte statt rund um den Kopf (placeFaceDrawing), Anzugblatt: links Vorder-, rechts Rückseite. Entscheidung: Haut ringsum, weil ein quadratisches Blatt auf der Vollkugel das Gesicht verzerren würde",
    "fix": false
   }
  ],
