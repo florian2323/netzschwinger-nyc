@@ -86,9 +86,11 @@ const goalTracker = createTracker(goals);
 // Taste B: Kamera folgt dem naechsten Bot, nach dem letzten zurueck zu einem selbst. ?bot=aus schaltet sie ab, ?bots=5 die Anzahl.
 const BOT = params.get('bot') !== 'aus';
 const BOT_COUNT = BOT ? Math.max(1, Math.min(8, Number(params.get('bots')) || 3)) : 0;
+// ?botnach=0.5: Anteil der Versuche, die den schnellsten Weg nur nachfliegen (Task 106); der Rest probiert Neues
+const IMPROVE = params.has('botnach') ? 1 - Math.max(0, Math.min(1, Number(params.get('botnach')))) : undefined;
 const botPool = loadPool(); // Bots tauschen ihre besten Einstellungen (Task 46) und behalten sie ueber die Sitzung (Task 70)
 botPool.changed = () => savePool(botPool);
-const makeBots = (pool, route) => Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals, pool, route })); // starten wie man selbst oben auf dem ESB
+const makeBots = (pool, route) => Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals, pool, route, improve: IMPROVE })); // starten wie man selbst oben auf dem ESB
 const freeBots = makeBots(botPool, null);
 let ghosts = freeBots; // die Bots, die gerade fliegen
 // Im Zeitrennen (Task 101) fliegen sie die Strecke des Spielers, mit eigenem gespeicherten Wissen je Strecke (Task 100); ihre

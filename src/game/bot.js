@@ -136,7 +136,7 @@ export function savePool(pool, storage = globalThis.localStorage) {
 // ans letzte Ziel, ersetzt er den festgehaltenen Weg ab diesem Abschnitt. Nur bis ans Ende zaehlt: ein schnellerer Abschnitt
 // in der Mitte endet woanders, und die folgenden passten nicht mehr
 // mit pool.memory beginnt der erste Versuch mit gespeicherten Einstellungen, pool.changed() meldet jede Verbesserung
-export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null }) {
+export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null, improve: improveShare = IMPROVE }) {
   const tracker = createTracker(goals);
   const race = route && createRace(route, goals, { ...start }, null); // ohne Speicher: Bots setzen keine Bestzeit des Spielers
   const bot = {
@@ -145,6 +145,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     tries: 0, trial: null, best: null, bestScore: 0, score: 0, far: 0, // Lernen: Versuche, Einstellungen, Bewertung, Weite in m
     goals: 0, bestGoals: 0, // erreichte Ziele im aktuellen und im besten Versuch
     time: 0, reachedAt: [], // Sekunden seit dem Start; reachedAt[k]: wann er zum ersten Mal k + 1 Ziele in einem Versuch hatte
+    arrivals: 0, // Versuche, die die ganze Strecke geschafft haben
     routeTime: null, // schnellste Zeit ueber die ganze Strecke (s)
     cells: new Set(), stale: 0, backShots: 0, first: true, // Neugier: Zellen im Versuch; Versuche ohne Besserung; Schuesse nach hinten; erster Schuss steht aus
   };
@@ -268,7 +269,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   // Schwung neue Zufallswerte, oder andere Einstellungen
   function vary() {
     const done = race && locked.at(-1)?.score >= race.stops.length * GOAL_POINTS;
-    if (!done || bot.tries === 1 || locked.some((l) => l.loaded) || locked.at(-1).time === undefined || rnd() >= IMPROVE) return null;
+    if (!done || bot.tries === 1 || locked.some((l) => l.loaded) || locked.at(-1).time === undefined || rnd() >= improveShare) return null;
     const free = locked.map((l, i) => i).filter((i) => locked[i].mark === undefined && (i === 0 || locked[i - 1].mark === undefined));
     if (!free.length) return null;
     const at = free[Math.floor(rnd() * free.length)];
@@ -437,6 +438,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.score = race ? routeScore() : bot.goals * GOAL_POINTS + bot.far + bot.cells.size * NOVELTY;
     if (variant && !race.done && race.time >= locked.at(-1).time) { spawn(); return; } // kann nicht mehr schneller werden
     if (race?.done) { // Strecke geschafft: Zeit merken, naechster Versuch
+      bot.arrivals++;
       bot.routeTime = Math.min(bot.routeTime ?? Infinity, race.time);
       spawn();
       return;

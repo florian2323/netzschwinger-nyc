@@ -87,3 +87,18 @@ gleichzeitig, je in einem eigenen Prozess.
 - Abschnitte mit Zwischenständen (Downtown, Flatiron bis One World Trade Center) werden nicht abgewandelt. Downtown ist
   nicht neu gemessen.
 - Die Versuchszahlen bis zum ersten Durchkommen sind unverändert. Die Werte sind eine Stichprobe mit festem Zufall.
+
+## Task 106 (2026-12-06): Anteil der Versuche, die abwandeln
+
+`IMPROVE=<Wert> node scripts/bot-routes.mjs 600 <strecke>`, 6 Bots, fester Zufall, je Wert eine Stichprobe. „Angekommen“ nach
+dem ersten Durchkommen (kurz ab Versuch 43, midtown ab 441), Sitzung 1. Wert = Anteil der Versuche, die abwandeln; der Rest fliegt nach.
+
+| Wert | kurz: angekommen / beste Zeit | midtown: angekommen / beste Zeit |
+|---|---|---|
+| 0,25 | 436 von 558 (78 %) / 268,1 s | 135 von 160 (84 %) / 407,1 s |
+| 0,5 (Standard) | 331 von 558 (59 %) / 198,4 s | 100 von 160 (62 %) / 428,3 s |
+| 0,75 | 246 von 558 (44 %) / 185,8 s | 76 von 160 (47 %) / 394,1 s |
+
+- 0,75 unterschreitet die Hälfte angekommener Bots auf beiden Strecken; 0,25 ist deutlich langsamer (kurz 268 s). Bei 0,5 kommen
+  über die Hälfte an, die Zeit liegt dazwischen: bleibt Standard. Die Zeiten sind je eine Stichprobe (midtown streut: 0,25 vor 0,5).
+- Schalter `?botnach=<Anteil>` = Anteil, der nur nachfliegt (`botnach=0.75` entspricht 0,25 oben). Nicht im Spiel ausprobiert.
