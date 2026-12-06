@@ -241,12 +241,12 @@ export function createFlatiron(parts) {
   return group;
 }
 
-// Hudson Yards (30 Hudson Yards, nyc1088961): Glasturm, dessen Dach zum Hudson (Westen) hin abfaellt. Die treppenfoermigen Quader aus
-// NYC Open Data bleiben fuer die Physik; ueber der Dachschraege liegt nur noch Luft (Messung: Abfall 40 m bei 386 m Hoehe).
+// Hudson Yards (30 Hudson Yards, nyc1088961): schlanker Glasturm, dessen Dach in Stufen zum Hudson (Westen) hin abfaellt. Die Quader (HUDSON_CORE
+// in city.js, Task 115) sind genau die gezeichnete Form: kein Glas ohne Quader, keine unsichtbare Wand. Die 9 Quader aus NYC Open Data
+// deckten 115 x 165 m ab und liessen das Dach flach.
 // Madison Square Garden (nyc1082908): die Quader bilden eine Kreistreppe; gezeichnet wird eine runde Trommel mit hellem Dachring.
 export const HUDSON_YARDS = 'nyc1088961';
 export const MSG = 'nyc1082908';
-const ROOF_DROP = 40; // m: Dach an der Westkante tiefer als an der Ostkante
 
 const bounds = (parts) => {
   const b = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
@@ -257,18 +257,19 @@ const bounds = (parts) => {
   return b;
 };
 
+// Ein Quader je Teil, genau in dessen Mass (Huelle = Physik)
+function addBoxes(group, parts, material) {
+  for (const p of parts) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(p.width, p.height, p.depth), material);
+    box.position.set(p.x, (p.base ?? 0) + p.height / 2, p.z);
+    group.add(box);
+  }
+}
+
 export function createHudsonYards(parts) {
   const group = new THREE.Group();
-  const { x0, x1, z0, z1 } = bounds(parts);
-  const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
   const glass = new THREE.MeshStandardMaterial({ color: 0x6fa6c4, metalness: 0.4, roughness: 0.15, emissive: 0x10283a, flatShading: true });
-  const geo = new THREE.BoxGeometry(x1 - x0 - 0.8, height, z1 - z0 - 0.8);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0 && pos.getX(i) < 0) pos.setY(i, pos.getY(i) - ROOF_DROP); // Westkante senken
-  geo.computeVertexNormals();
-  const tower = new THREE.Mesh(geo, glass);
-  tower.position.set((x0 + x1) / 2, height / 2, (z0 + z1) / 2);
-  group.add(tower);
+  addBoxes(group, parts, glass);
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
@@ -292,32 +293,34 @@ export function createMsg(parts) {
 }
 
 // UNO-Sekretariat (nyc1038758, 154 m = 505 ft passt zum echten Hochhaus): gruene Glasscheibe mit weissen Marmorstirnseiten.
-// Die Quader aus NYC Open Data bleiben fuer die Physik; gezeichnet wird eine glatte Scheibe auf dem groessten Quader.
+// Die Quader aus NYC Open Data bleiben fuer die Physik; die Scheibe deckt den groessten Quader, die schmalen Randquader sind Marmorrippen
+// (Task 115: vorher unsichtbare Waende).
 export const UNO = 'nyc1038758';
 
 export function createUno(parts) {
   const group = new THREE.Group();
   const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
-  const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
   const glass = new THREE.MeshStandardMaterial({ color: 0x5f9c8c, metalness: 0.5, roughness: 0.15, emissive: 0x0c2a24 });
   const marble = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.6 });
   const END = 4; // m: Dicke der Marmorstirnwand
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(main.width - 2 * END, height, main.depth), glass);
-  slab.position.set(main.x, height / 2, main.z);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(main.width - 2 * END, main.height, main.depth), glass);
+  slab.position.set(main.x, (main.base ?? 0) + main.height / 2, main.z);
   group.add(slab);
   for (const side of [-1, 1]) {
-    const end = new THREE.Mesh(new THREE.BoxGeometry(END, height + 4, main.depth - 2), marble);
-    end.position.set(main.x + side * (main.width / 2 - END / 2), height / 2 + 2, main.z);
+    const end = new THREE.Mesh(new THREE.BoxGeometry(END, main.height, main.depth), marble);
+    end.position.set(main.x + side * (main.width / 2 - END / 2), (main.base ?? 0) + main.height / 2, main.z);
     group.add(end);
   }
+  addBoxes(group, parts.filter((p) => p !== main), marble);
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
 
-// Rockefeller Center, 30 Rockefeller Plaza (GE Building, nyc1076262, 254 m): Kalksteinscheibe mit Rücksprüngen und dunkler Krone.
-// Die Quader bleiben fuer die Physik; die Rücksprünge sind klein (höchstens 8 m), damit man nicht an unsichtbaren Wänden hängt.
+// Rockefeller Center, 30 Rockefeller Plaza (GE Building, nyc1076262, 254 m): Kalksteinscheibe mit Gesimsbändern und dunkler Krone.
+// Die Quader bleiben fuer die Physik und sind die gezeichnete Form (Task 115): die Rücksprünge aus 112 waren unsichtbare Wände, jetzt zeigen
+// schmale Bänder die Stufenhöhen, die Scheibe selbst springt nicht zurück.
 export const ROCKEFELLER = 'nyc1076262';
-const TIERS = [[0, 0, 0], [140, 4, 2], [200, 8, 4]]; // ab Höhe (m), Einzug je Seite in x und in z
+const BANDS = [140, 200]; // m: Höhen der Gesimsbänder
 
 export function createRockefeller(parts) {
   const group = new THREE.Group();
@@ -325,12 +328,12 @@ export function createRockefeller(parts) {
   const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
   const stone = new THREE.MeshStandardMaterial({ color: 0xd9d0bb, roughness: 0.85 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x3d4350, roughness: 0.5, metalness: 0.3 });
-  TIERS.forEach(([from, ix, iz], i) => {
-    const to = i + 1 < TIERS.length ? TIERS[i + 1][0] : height;
-    const tier = new THREE.Mesh(new THREE.BoxGeometry(main.width - 2 * ix, to - from, main.depth - 2 * iz), stone);
-    tier.position.set(main.x, (from + to) / 2, main.z);
-    group.add(tier);
-  });
+  addBoxes(group, parts, stone);
+  for (const y of BANDS) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(main.width + 0.6, 3, main.depth + 0.6), dark);
+    band.position.set(main.x, y, main.z);
+    group.add(band);
+  }
   const crown = new THREE.Mesh(new THREE.BoxGeometry(main.width * 0.3, 10, main.depth * 0.5), dark); // Schriftband und Dachaufbau
   crown.position.set(main.x, height + 5, main.z);
   group.add(crown);

@@ -28,7 +28,17 @@ export const ESB_ID = 'osm34633854'; // Empire State Building in OSM
 
 const isEsb = (b) => b.id === ESB_ID || b.id.startsWith(`${ESB_ID}-`);
 // Wahrzeichen von Hand (data/landmarks/): ersetzen die Bloecke aus NYC Open Data, die dort nur ein Klotz bis zum Dach sind
-const REPLACED = ['nyc1036156', 'nyc1088469', 'nyc1000002', 'nyc1087229']; // Chrysler, One WTC, Freiheitsstatue mit Anbau
+const REPLACED = ['nyc1036156', 'nyc1088469', 'nyc1000002', 'nyc1087229', 'nyc1088961']; // Chrysler, One WTC, Freiheitsstatue mit Anbau, 30 Hudson Yards
+// 30 Hudson Yards (Task 115): NYC Open Data gibt 9 Quader gleicher Hoehe ueber 115 x 165 m (breit, Dach flach). Ersetzt durch den
+// schlanken Hochhausteil (60 x 80 m), dessen Dach in Stufen zum Hudson (Westen) abfaellt; gezeichnet werden genau diese Quader.
+export const HUDSON_CORE = { x0: -1428, x1: -1368, z0: 90, z1: 170, steps: 8, drop: 40, height: 385.6 };
+function hudsonCore({ x0, x1, z0, z1, steps, drop, height }) {
+  const w = (x1 - x0) / steps;
+  return Array.from({ length: steps }, (_, i) => ({
+    id: `nyc1088961-s${i}`, x: x0 + w * (i + 0.5), z: (z0 + z1) / 2, width: w, depth: z1 - z0,
+    height: height - (drop * (steps - 1 - i)) / (steps - 1), source: 'nyc', year: 2018, use: 'residential', floors: 68,
+  }));
+}
 const replaced = (b) => REPLACED.some((id) => b.id === id || b.id.startsWith(`${id}-`));
 // ESB: OSM kennt Baujahr und Nutzung nicht, ohne sie waere die Fassade Backstein statt Kalkstein (facade.js)
 const esb = osmCenter.filter(isEsb).map((b) => ({ ...b, year: 1931, use: 'office' }));
@@ -47,7 +57,7 @@ for (const bridge of bridgeData.bridges.filter((b) => GOTHIC.includes(b.name))) 
   });
 }
 const supports = bridgeData.supports.filter((b) => !towerSupports.includes(b));
-export const buildings = [...esb, ...nyc.filter((b) => !replaced(b)), ...chrysler, ...oneWtc, ...liberty, ...supports, ...gothicTowers];
+export const buildings = [...esb, ...nyc.filter((b) => !replaced(b)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...liberty, ...supports, ...gothicTowers];
 export const bridges = bridgeData.bridges; // Fahrbahnen und Tragseile, nur Grafik (src/world/bridges.js)
 
 // Start: Mitte des hoechsten Stuecks des Empire State Building (die Antennenspitze)

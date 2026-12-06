@@ -2,7 +2,9 @@
 import { describe, it, expect } from 'vitest';
 import { buildings, startPoint } from '../src/world/city.js';
 import { createGoals } from '../src/game/goals.js';
+import * as THREE from 'three';
 import { top } from '../src/player/movement.js';
+import { HUDSON_YARDS, UNO, ROCKEFELLER, createHudsonYards, createUno, createRockefeller } from '../src/world/landmarks.js';
 
 describe('Chrysler Building', () => {
   const parts = buildings.filter((b) => b.id.startsWith('chrysler-'));
@@ -97,5 +99,55 @@ describe('ESB-Leuchtband ohne Flackern (Task 51)', () => {
       for (const r of roofs) expect(Math.abs(y - r), `Huelle ${y} auf Dach ${r}`).toBeGreaterThan(0.02);
       for (const [j, z] of levels.entries()) if (i !== j) expect(Math.abs(y - z), `${y} und ${z}`).toBeGreaterThan(0.02);
     }
+  });
+});
+
+// Task 115: gezeichnete Huelle und Quader (Physik) decken sich: keine unsichtbare Wand, kein Glas ohne Quader
+describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () => {
+  const TOL = 0.5; // m: Gesimsbaender stehen 0,3 m vor
+  const cases = [
+    ['Hudson Yards', HUDSON_YARDS, createHudsonYards],
+    ['UNO', UNO, createUno],
+    ['Rockefeller', ROCKEFELLER, createRockefeller],
+  ];
+  const inside = (p, x, y, z, tol) => Math.abs(x - p.x) <= p.width / 2 + tol && Math.abs(z - p.z) <= p.depth / 2 + tol && y >= (p.base ?? 0) - tol && y <= top(p) + tol;
+  const samples = (x0, x1, y0, y1, z0, z1) => {
+    const pts = [];
+    for (const fx of [0.02, 0.5, 0.98]) for (const fy of [0.02, 0.5, 0.98]) for (const fz of [0.02, 0.5, 0.98]) {
+      pts.push([x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy, z0 + (z1 - z0) * fz]);
+    }
+    return pts;
+  };
+  for (const [name, id, create] of cases) {
+    it(`${name}: jeder Quader liegt unter der Huelle, jede Huelle ueber den Quadern`, () => {
+      const parts = buildings.filter((b) => b.id.startsWith(`${id}-`));
+      const group = create(parts);
+      const boxes = [];
+      group.updateMatrixWorld(true);
+      group.traverse((m) => { if (m.isMesh) boxes.push(new THREE.Box3().setFromObject(m)); });
+      const hull = (x, y, z) => boxes.some((b) => x >= b.min.x - 1e-6 && x <= b.max.x + 1e-6 && y >= b.min.y - 1e-6 && y <= b.max.y + 1e-6 && z >= b.min.z - 1e-6 && z <= b.max.z + 1e-6);
+      for (const p of parts) { // Quader ohne Huelle = unsichtbare Wand
+        for (const [x, y, z] of samples(p.x - p.width / 2, p.x + p.width / 2, p.base ?? 0, top(p), p.z - p.depth / 2, p.z + p.depth / 2)) {
+          expect(hull(x, y, z), `${p.id} bei ${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}`).toBe(true);
+        }
+      }
+      for (const b of boxes.filter((q) => q.min.y < Math.max(...parts.map(top)))) { // Huelle ohne Quader = Glas zum Durchfliegen
+        const yMax = Math.min(b.max.y, Math.max(...parts.map(top)));
+        for (const [x, y, z] of samples(b.min.x, b.max.x, b.min.y, yMax, b.min.z, b.max.z)) {
+          expect(parts.some((p) => inside(p, x, y, z, TOL)), `Huelle bei ${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}`).toBe(true);
+        }
+      }
+    });
+  }
+
+  it('Hudson Yards: schlank (Grundflaeche hoechstens 60 x 80 m) und das Dach faellt nach Westen ab', () => {
+    const parts = buildings.filter((b) => b.id.startsWith(`${HUDSON_YARDS}-`));
+    const xs = parts.map((p) => p.x).sort((a, b) => a - b);
+    const west = parts.find((p) => p.x === xs[0]);
+    const east = parts.find((p) => p.x === xs.at(-1));
+    expect(Math.max(...parts.map((p) => p.x + p.width / 2)) - Math.min(...parts.map((p) => p.x - p.width / 2))).toBeLessThanOrEqual(60.01);
+    expect(Math.max(...parts.map((p) => p.depth))).toBeLessThanOrEqual(80.01);
+    expect(top(east) - top(west)).toBeGreaterThanOrEqual(35);
+    expect(top(east)).toBeCloseTo(385.6, 1);
   });
 });
