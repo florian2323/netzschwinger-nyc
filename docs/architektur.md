@@ -119,7 +119,7 @@ flowchart TD
     bbin[buildings-bin.js]
     buildings[buildings.js<br/>Quader → Meshes, Detailstufen]
     grid[grid.js<br/>Gebäude in der Nähe finden]
-    deco[facade · windows · merge<br/>landmarks · tower-shape<br/>bridges · bridge-details<br/>lamps · poles · sky · ortho]
+    deco[facade · windows · merge<br/>landmarks · tower-shape<br/>bridges · bridge-details<br/>lamps · poles · park · sky · ortho]
     figure[figure.js + face.js<br/>Figur und Gesicht]
     marks[goal-marks.js]
   end
