@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T15:40:08.101Z",
+ "generated": "2026-12-06T15:55:39.847Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4223,42 +4223,83 @@
   {
    "id": "635108d2-a001-497c-800a-2e317e2eb4ab",
    "start": "2026-12-06T14:59:37.116Z",
-   "end": "2026-12-06T15:40:00.036Z",
+   "end": "2026-12-06T15:52:35.810Z",
    "models": [
     "claude-opus-5-5"
    ],
-   "answers": 29,
-   "toolCalls": 29,
+   "answers": 45,
+   "toolCalls": 43,
    "tools": {
-    "Bash": 22,
+    "Bash": 34,
     "Artifact": 2,
     "ToolSearch": 1,
-    "ArtifactData": 4
+    "ArtifactData": 5,
+    "Edit": 1
    },
-   "prompts": 4,
+   "prompts": 5,
    "subagents": 0,
    "tokens": {
-    "input": 68,
-    "cacheWrite": 120709,
-    "cacheRead": 2666660,
-    "output": 21691
+    "input": 102,
+    "cacheWrite": 142493,
+    "cacheRead": 5138593,
+    "output": 35940
    },
    "byModel": {
     "claude-opus-5-5": {
-     "answers": 29,
-     "input": 68,
-     "cacheWrite": 120709,
+     "answers": 45,
+     "input": 102,
+     "cacheWrite": 142493,
      "cacheWrite5m": 0,
-     "cacheWrite1h": 120709,
-     "cacheRead": 2666660,
-     "output": 21691
+     "cacheWrite1h": 142493,
+     "cacheRead": 5138593,
+     "output": 35940
     }
    },
    "checks": {
-    "runs": 0,
-    "green": 0
+    "runs": 1,
+    "green": 1
    },
-   "costUsd": 1.933096
+   "costUsd": 2.8868706
+  },
+  {
+   "id": "9fff6ca2-87ca-46e5-84a1-a1e02fa56062",
+   "start": "2026-12-06T15:45:04.938Z",
+   "end": "2026-12-06T15:55:36.219Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 22,
+   "tools": {
+    "Bash": 14,
+    "TaskStop": 1,
+    "Read": 6,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 49102,
+    "cacheRead": 744017,
+    "output": 6773
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 49102,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 49102,
+     "cacheRead": 744017,
+     "output": 6773
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 3
+   },
+   "costUsd": 0.3386077
   }
  ],
  "history": [
@@ -6389,6 +6430,22 @@
    "directives": 6,
    "learnings": 53,
    "scripts": 17
+  },
+  {
+   "hash": "fd9d7fc",
+   "date": "2026-12-06T16:44:44+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
+  },
+  {
+   "hash": "384e7d3",
+   "date": "2026-12-06T16:55:31+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
   }
  ],
  "commits": [
@@ -7986,6 +8043,18 @@
    "hash": "541dfc8",
    "date": "2026-12-06T16:39:09+01:00",
    "subject": "Task 119: Nordblick: Bank of America Tower (Glasschaft, Kristallkrone, 94-m-Nadel) als drittes Wahrzeichen; Krone als eigene Quader 45 m neben dem Ziel (in der Mitte stand das Ziel auf der Nadelspitze, Bots kamen nicht mehr hin); Nord 2 auf 3, Untergrenze angehoben; Zeitgrenze Strecken-Test 900 auf 1800 s (Wanduhr, Ergebnis gleich); Times Square und MetLife Building verworfen",
+   "fix": false
+  },
+  {
+   "hash": "fd9d7fc",
+   "date": "2026-12-06T16:44:44+01:00",
+   "subject": "Aufräumen: tokens.md weg, Dashboard nach jedem Lauf, Pult wieder erreichbar, Pult-Antworten übernommen",
+   "fix": false
+  },
+  {
+   "hash": "384e7d3",
+   "date": "2026-12-06T16:55:31+01:00",
+   "subject": "Task 117: Rundblick-Abnahme Ziel 2: vier Bilder von der ESB-Spitze, Bild gegen Test je Richtung (jede Richtung mindestens 2 erkennbar, Ost und West knapp); Pult-Eintrag als Zeile unter „Wartet auf Florian“, weil ArtifactData in diesem Lauf fehlte",
    "fix": false
   }
  ],
