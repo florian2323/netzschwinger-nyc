@@ -61,7 +61,7 @@ export function createSky(scene, radius) {
   sky.renderOrder = -1;
   scene.add(sky);
 
-  scene.fog = new THREE.Fog(HORIZON.clone().lerp(MIDDLE, 0.3), radius * 0.15, radius * 0.9); // Dunst in der Ferne
+  scene.fog = new THREE.Fog(HORIZON.clone().lerp(MIDDLE, 0.3), radius * 0.15, radius * 1.2); // Dunst in der Ferne; Ende hinter der Sichtweite (5000 m), damit Brücken in 4 bis 5 km lesbar bleiben (Task 113)
   scene.add(new THREE.HemisphereLight(...LIGHT.sky)); // Licht vom Himmel; hell genug, dass Schattenseiten lesbar bleiben
   const sun = new THREE.DirectionalLight(...LIGHT.light);
   sun.position.copy(SUN_DIRECTION).multiplyScalar(1000);
