@@ -1,0 +1,80 @@
+// Rundblick vom Empire State Building (Task 109, Ziel 2 "Unverkennbar New York"): welche Wahrzeichen liegen je Himmelsrichtung im Blick?
+// Nord = -z, Ost = +x, Sued = +z, West = -x (Spielraster), vier 90-Grad-Sektoren um die Antennenspitze.
+// Im Blick heisst: nicht von Bloecken verdeckt und gross genug. Dunst zaehlt hier nicht (das zeigen nur die Bilder, docs/ansicht/72-*).
+import { describe, it, expect } from 'vitest';
+import { buildings, bridges, startPoint } from '../src/world/city.js';
+import { FLATIRON } from '../src/world/landmarks.js';
+import { top } from '../src/player/movement.js';
+
+// Grenzwert: ein Daumennagel am ausgestreckten Arm misst rund 1,5 Grad; auf dem Bild (60 Grad Blickfeld) ist das ein Fuenfundzwanzigstel
+// der Breite. Wir verlangen die Haelfte: 0,75 Grad, damit auch ein schmaler Turm noch zaehlt.
+const MIN_DEGREES = 0.75;
+const eye = startPoint();
+
+const parts = (prefix) => buildings.filter((b) => b.id.startsWith(prefix));
+const peak = (list) => list.reduce((a, b) => (top(b) > top(a) ? b : a));
+// Ziel: Spitze eines Wahrzeichens und seine groesste Ausdehnung (Hoehe, bei Bruecken auch Laenge)
+function tower(name, prefix) {
+  const p = peak(parts(prefix));
+  return { name, x: p.x, y: top(p), z: p.z, size: top(p), skip: prefix };
+}
+function bridge(b) {
+  const t = b.towers[0] ?? { ...b.deck[Math.floor(b.deck.length / 2)], top: b.deck[1].y + 14 };
+  const a = b.deck[0];
+  const e = b.deck.at(-1);
+  return { name: b.name, x: t.x, y: t.top, z: t.z, size: Math.max(t.top, Math.hypot(e.x - a.x, e.z - a.z) / 4), skip: null };
+}
+const landmarks = [
+  tower('Chrysler Building', 'chrysler-'),
+  tower('One World Trade Center', 'one-wtc-'),
+  tower('Freiheitsstatue', 'liberty-'),
+  tower('Flatiron Building', FLATIRON),
+  ...bridges.map(bridge),
+];
+
+// Strecke Auge -> Ziel schneidet einen Quader? (Slab-Test)
+function hits(b, p) {
+  let t0 = 0;
+  let t1 = 1;
+  const axes = [['x', b.x - b.width / 2, b.x + b.width / 2], ['y', b.base ?? 0, top(b)], ['z', b.z - b.depth / 2, b.z + b.depth / 2]];
+  for (const [k, lo, hi] of axes) {
+    const d = p[k] - eye[k];
+    if (Math.abs(d) < 1e-9) { if (eye[k] < lo || eye[k] > hi) return false; continue; }
+    let a = (lo - eye[k]) / d;
+    let c = (hi - eye[k]) / d;
+    if (a > c) [a, c] = [c, a];
+    t0 = Math.max(t0, a);
+    t1 = Math.min(t1, c);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+const isEsb = (b) => b.id.startsWith('osm34633854');
+// Quader, in dem das Ziel selbst steckt (Turmspitze in ihrem eigenen Turm, Brueckenpfeiler): verdeckt nicht
+const holds = (b, p) => Math.abs(p.x - b.x) <= b.width / 2 + 2 && Math.abs(p.z - b.z) <= b.depth / 2 + 2 && p.y >= (b.base ?? 0) - 2 && p.y <= top(b) + 2;
+const direction = (l) => { const dx = l.x - eye.x; const dz = l.z - eye.z; return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'Ost' : 'West') : (dz > 0 ? 'Sued' : 'Nord'); };
+
+function seen(l) {
+  const degrees = (Math.atan2(l.size, Math.hypot(l.x - eye.x, l.z - eye.z)) * 180) / Math.PI;
+  const blocker = buildings.find((b) => !isEsb(b) && !(l.skip && b.id.startsWith(l.skip)) && !holds(b, l) && hits(b, l));
+  return { degrees, big: degrees >= MIN_DEGREES, blocker: blocker?.id ?? null };
+}
+
+const byDirection = { Nord: [], Ost: [], Sued: [], West: [] };
+for (const l of landmarks) {
+  const s = seen(l);
+  if (s.big && !s.blocker) byDirection[direction(l)].push(l.name);
+}
+
+// Untergrenze je Richtung: die heutige Zahl, darf nur steigen (Messung 2026-12-06, siehe docs/ansicht/72-rundblick.md)
+const MINIMUM = { Nord: 1, Ost: 1, Sued: 4, West: 0 };
+
+describe('Rundblick vom Empire State Building', () => {
+  it('insgesamt mindestens sechs Wahrzeichen im Blick', () => {
+    expect(Object.values(byDirection).flat().length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('keine Richtung faellt unter ihre Untergrenze', () => {
+    for (const [dir, min] of Object.entries(MINIMUM)) expect(byDirection[dir].length, dir).toBeGreaterThanOrEqual(min);
+  });
+});

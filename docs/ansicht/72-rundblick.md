@@ -19,3 +19,18 @@ Rangfolge (schwächste zuerst): West (0 erkennbar) vor Ost (0) vor Nord (1) vor 
 Geratenes: Ob die Brücken und die Statue im Bild wirklich fehlen oder nur im Dunst verschwinden, ist an den Bildern
 allein nicht zu trennen; das misst Task 109. Lagen der fehlenden Bauten sind aus dem Gedächtnis geschätzt, vor dem Bau
 mit Koordinaten aus den OSM-Daten belegen.
+
+## Messung (Task 109, `tests/rundblick.test.js`, 2026-12-06)
+Von der Antennenspitze, Ziel = Spitze (Brücken: Turmspitze, Queensboro Fahrbahnmitte + 14 m), im Blick = nicht von Quadern
+verdeckt und mindestens 0,75° groß (halber Daumennagel am ausgestreckten Arm; Dunst zählt nicht):
+
+| Richtung | im Blick (Test) | verdeckt oder zu klein |
+|---|---|---|
+| Nord | Chrysler Building | George Washington Bridge (verdeckt von `nyc1090180-2`) |
+| Ost | Queensboro Bridge | — |
+| Süd | One WTC, Flatiron Building, Brooklyn Bridge, Williamsburg Bridge | Manhattan Bridge (verdeckt von `nyc1089771-15`), Freiheitsstatue (0,56°, zu klein) |
+| West | keines | George Washington Bridge liegt im Nordsektor (Nordwest, Blick aus der Mitte des Nordsektors geht über den Rand) |
+
+Abweichungen zu den Bildern: Der Test sieht Flatiron, Brooklyn, Williamsburg und Queensboro frei, auf den Bildern waren sie
+im Dunst kaum zu erkennen. Der Engpass dort ist also der Dunst, nicht Lücken im Bau; das sollte Task 113 prüfen.
+Untergrenzen im Test: Nord 1, Ost 1, Süd 4, West 0 (dürfen nur steigen).
