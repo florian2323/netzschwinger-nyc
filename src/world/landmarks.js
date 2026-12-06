@@ -290,3 +290,26 @@ export function createMsg(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// UNO-Sekretariat (nyc1038758, 154 m = 505 ft passt zum echten Hochhaus): gruene Glasscheibe mit weissen Marmorstirnseiten.
+// Die Quader aus NYC Open Data bleiben fuer die Physik; gezeichnet wird eine glatte Scheibe auf dem groessten Quader.
+export const UNO = 'nyc1038758';
+
+export function createUno(parts) {
+  const group = new THREE.Group();
+  const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
+  const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
+  const glass = new THREE.MeshStandardMaterial({ color: 0x5f9c8c, metalness: 0.5, roughness: 0.15, emissive: 0x0c2a24 });
+  const marble = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.6 });
+  const END = 4; // m: Dicke der Marmorstirnwand
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(main.width - 2 * END, height, main.depth), glass);
+  slab.position.set(main.x, height / 2, main.z);
+  group.add(slab);
+  for (const side of [-1, 1]) {
+    const end = new THREE.Mesh(new THREE.BoxGeometry(END, height + 4, main.depth - 2), marble);
+    end.position.set(main.x + side * (main.width / 2 - END / 2), height / 2 + 2, main.z);
+    group.add(end);
+  }
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}

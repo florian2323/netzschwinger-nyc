@@ -88,6 +88,48 @@ function truss(bridge, lines) {
   }
 }
 
+// Queensboro (Auslegerbruecke ohne Tuerme): Stahlfachwerk steigt ueber der Fahrbahn zu hohen Pfeilern an und faellt wieder ab,
+// wie die Ausleger ueber Roosevelt Island. Nur Grafik; die Physik bleibt bei der Fahrbahn.
+const CANTILEVER_PIERS = [0.3, 0.7]; // Lage der Pfeiler auf dem hohen Mittelstueck (0 = Manhattan-Ufer, 1 = Queens-Ufer)
+const CANTILEVER_RISE = 34; // m ueber der Fahrbahn
+const CANTILEVER_REACH = 170; // m vom Pfeiler bis der Ausleger wieder auf der Fahrbahn aufliegt
+const CANTILEVER_STEP = 10; // m zwischen zwei Pfosten
+function cantilever(bridge, group, material) {
+  const i = bridge.deck.findIndex((p, k) => k > 0 && p.y >= 5 && bridge.deck[k - 1].y >= 5);
+  const a = bridge.deck[Math.max(0, i - 1)];
+  const b = bridge.deck[Math.max(1, i)];
+  const len = Math.hypot(b.x - a.x, b.z - a.z);
+  const ux = (b.x - a.x) / len;
+  const uz = (b.z - a.z) / len;
+  const h = (d) => CANTILEVER_RISE * Math.max(0, 1 - (d / CANTILEVER_REACH) ** 2); // Parabel: Pfeilerhoehe -> 0
+  for (const pier of CANTILEVER_PIERS) {
+    const centre = len * pier;
+    for (const side of [-1, 1]) {
+      const edge = side * (bridge.width / 2 - 1);
+      const at = (s, up) => new THREE.Vector3(a.x + ux * s - uz * edge, a.y + (b.y - a.y) * (s / len) + up, a.z + uz * s + ux * edge);
+      for (let s = -CANTILEVER_REACH; s <= CANTILEVER_REACH; s += CANTILEVER_STEP) {
+        const up = h(s);
+        if (up < 1) continue;
+        const foot = at(centre + s, 0);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(1.2, up, 1.2), material); // Pfosten
+        post.position.set(foot.x, foot.y + up / 2, foot.z);
+        group.add(post);
+        const next = Math.max(h(s + CANTILEVER_STEP), 0);
+        const p0 = at(centre + s, up);
+        const p1 = at(centre + s + CANTILEVER_STEP, next);
+        const chord = new THREE.Mesh(new THREE.BoxGeometry(2, 2, p0.distanceTo(p1)), material); // Obergurt
+        chord.position.copy(p0).add(p1).multiplyScalar(0.5);
+        chord.lookAt(p1);
+        group.add(chord);
+        const diag = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, foot.distanceTo(p1)), material); // Strebe vom Fuss zum naechsten Gurtpunkt
+        diag.position.copy(foot).add(p1).multiplyScalar(0.5);
+        diag.lookAt(p1);
+        group.add(diag);
+      }
+    }
+  }
+}
+
 // Lichter entlang der Tragseile
 function cableLights(bridge, spots) {
   for (const side of [-1, 1]) {
@@ -111,6 +153,7 @@ export function createBridgeDetails(bridges, supports, evening) {
   for (const bridge of bridges) {
     const material = new THREE.MeshStandardMaterial({ color: bridge.color, roughness: 0.8 });
     rails(bridge, material, group);
+    if (bridge.cantilever) cantilever(bridge, group, material);
     if (bridge.towers.length !== 2) continue;
     if (!bridge.cantilever) truss(bridge, lines);
     if (evening) cableLights(bridge, spots);

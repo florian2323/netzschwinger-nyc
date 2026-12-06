@@ -3,7 +3,7 @@
 // Im Blick heisst: nicht von Bloecken verdeckt und gross genug. Dunst zaehlt hier nicht (das zeigen nur die Bilder, docs/ansicht/72-*).
 import { describe, it, expect } from 'vitest';
 import { buildings, bridges, startPoint } from '../src/world/city.js';
-import { FLATIRON, HUDSON_YARDS, MSG } from '../src/world/landmarks.js';
+import { FLATIRON, HUDSON_YARDS, MSG, UNO } from '../src/world/landmarks.js';
 import { top } from '../src/player/movement.js';
 
 // Grenzwert: ein Daumennagel am ausgestreckten Arm misst rund 1,5 Grad; auf dem Bild (60 Grad Blickfeld) ist das ein Fuenfundzwanzigstel
@@ -31,6 +31,7 @@ const landmarks = [
   tower('Flatiron Building', FLATIRON),
   tower('Hudson Yards', `${HUDSON_YARDS}-`),
   tower('Madison Square Garden', `${MSG}-`),
+  tower('UNO-Hauptquartier', `${UNO}-`),
   ...bridges.map(bridge),
 ];
 
@@ -69,7 +70,7 @@ for (const l of landmarks) {
 }
 
 // Untergrenze je Richtung: die heutige Zahl, darf nur steigen (Messung 2026-12-06, siehe docs/ansicht/72-rundblick.md)
-const MINIMUM = { Nord: 1, Ost: 1, Sued: 4, West: 2 };
+const MINIMUM = { Nord: 1, Ost: 2, Sued: 4, West: 2 };
 
 describe('Rundblick vom Empire State Building', () => {
   it('insgesamt mindestens sechs Wahrzeichen im Blick', () => {
