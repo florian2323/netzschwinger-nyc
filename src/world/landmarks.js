@@ -300,9 +300,9 @@ export const UNO = 'nyc1038758';
 export function createUno(parts) {
   const group = new THREE.Group();
   const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
-  const glass = new THREE.MeshStandardMaterial({ color: 0x5f9c8c, metalness: 0.5, roughness: 0.15, emissive: 0x0c2a24 });
-  const marble = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.6 });
-  const END = 4; // m: Dicke der Marmorstirnwand
+  const glass = new THREE.MeshStandardMaterial({ color: 0x8fe0cc, metalness: 0.3, roughness: 0.2, emissive: 0x2a7060 });
+  const marble = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, emissive: 0x9a9a92 }); // Task 126: leuchtet gegen das graue Stadtbild
+  const END = 7; // m: Dicke der Marmorstirnwand
   const slab = new THREE.Mesh(new THREE.BoxGeometry(main.width - 2 * END, main.height, main.depth), glass);
   slab.position.set(main.x, (main.base ?? 0) + main.height / 2, main.z);
   group.add(slab);
