@@ -1,0 +1,16 @@
+# Task 129: Zeichnung im Spiel erkennbar (2026-12-06)
+
+Testzeichnung per `window.netzschwinger.avatar(...)`, gemalt wie ein Kind: **Gesicht** zwei große schwarze Augen mit weißem Glanzpunkt (Durchmesser 44 px auf dem 256er Blatt), Lachmund in Rot, Strich 18 px; **Anzug** vier Farben (rot, gelb, grün, blau) als Querstreifen in der linken Blatthälfte (= vorn), ein großes gelbes X (Strich 18 px) in der rechten Hälfte (= hinten). Aufnahme auf dem ESB-Dach (Startpunkt), Bildschirm 1000 x 700, Hinter-Sicht (Taste V), so wie man spielt. Die Kopfzeile des Spiels zeigt „0 fps“, weil die Prüfung ohne Grafikkarte läuft; die Pose stimmt, die Bewegung nicht.
+
+Messung: `node scripts/zeichnung-messen.mjs <bild> x0 y0 x1 y1 kopf-bis-y` zählt den Anteil der Farbklassen in einem Rechteck um die Figur (Rechteck von Hand am Bild abgelesen; ein Hintergrundbild ohne Figur taugt nicht, weil die Hinter-Sicht die Kamera verschiebt). Der Hintergrund fließt mit ein (Gebäude sind auch bunt), die Zahlen sind deshalb Obergrenzen für Farben, die auch Gebäude haben (grün, blau), und für gelb und dunkel recht genau.
+
+| Bild | Figur im Bild | Gemessen (Anteil im Rechteck) | Erkennbar ohne Vergrößerung |
+|---|---|---|---|
+| `129-spiel-stand.png` (Stand, von hinten) | rund 170 px hoch | gelb 12,6 %, dunkel 22,2 %, grün/blau 0 % | **Zeichen hinten: ja**, gelbes X auf dem Rücken klar; ebenso kleine X auf Armen und Beinen (die rechte Hälfte des Blatts umhüllt auch sie). Streifen: nein (liegen vorn). Gesicht: nein (liegt vorn, von hinten nicht zu erwarten). |
+| `129-spiel-schwung.png` (am Seil, von hinten) | rund 190 px hoch | gelb 9,3 %, dunkel 14,6 %, Streifenfarben 1,7 bis 2,5 % (kommen von der Hand mit dem Seil, die nach vorn zeigt) | **Zeichen hinten: ja**, X auf dem Rücken im Schwung gut zu sehen, auch bei schräger Haltung. Streifen: nur an einem hochgehaltenen Arm. Gesicht: nein. |
+| `129-spiel-vorn.png` (Kamera vor der Figur) | rund 177 px hoch, Kopf rund 25 px | rot 8,6 %, gelb 7,2 %, grün 8,7 %, blau 6,5 % (vier Streifenfarben fast gleich stark), Kopf: dunkel 1,1 % | **Streifen: ja**, alle vier Farben auf Rumpf und Armen. **Augen: ja**, zwei dunkle Punkte mit Glanz, ohne Vergrößerung als Augen zu lesen. **Mund: nein**, nur die zwei roten Mundwinkel schauen unter dem Rumpf hervor (siehe Lücke 2). |
+
+## Lücken
+1. **Nicht bemalte Stellen des Anzugs sind schwarz**, nicht in der Anzugfarbe. Zwischen den Streifen vorn und rund um das X hinten ist die Figur schwarz (Bild stand: dunkel 22 %). Ursache (geraten, nicht geprüft): das PNG hat dort Durchsichtigkeit, die Textur der Figur nimmt nur Farbwerte, und `toDataURL` speichert durchsichtige Punkte als Schwarz; die Anzugfarbe `suit.base` liegt nicht darunter. Ein Kind, das nur Streifen malt, bekommt einen schwarzen Anzug dazu.
+2. **Der untere Teil des Gesichts verschwindet hinter dem Rumpf.** Mein Lachmund reichte bis 0,8 der Blatthöhe (Mittelpunkt 0,59, Radius 0,21), die Mundhilfslinie aus Task 107 liegt bei 0,65. Der Bogen unter etwa 0,7 ist auf der Figur vom Rumpf überdeckt oder liegt am Kinn. Zu klären: wie weit unten Gesichtsteile noch sichtbar sind, damit die Hilfslinien nur Stellen zeigen, die man im Spiel sieht.
+3. (Beobachtung, keine Lücke) Das Zeichen hinten wiederholt sich klein auf Armen und Beinen; stört die Lesbarkeit des großen X nicht.
