@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T17:52:52.785Z",
+ "generated": "2026-12-06T17:53:54.381Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4459,6 +4459,44 @@
     "green": 0
    },
    "costUsd": 0.3594496
+  },
+  {
+   "id": "5f7b6928-bacf-41fe-a81c-eb071cf6d93f",
+   "start": "2026-12-06T17:52:56.380Z",
+   "end": "2026-12-06T17:53:50.698Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 7,
+    "ToolSearch": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 56108,
+    "cacheRead": 432763,
+    "output": 3843
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 56108,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 56108,
+     "cacheRead": 432763,
+     "output": 3843
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.6123566
   }
  ],
  "history": [
@@ -6629,6 +6667,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "2eae7d4",
+   "date": "2026-12-06T18:53:34+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8256,6 +8302,12 @@
    "hash": "5abe611",
    "date": "2026-12-06T18:52:43+01:00",
    "subject": "Task 121 gemessen, nicht erledigt: Südspitze kommt mit 7 von 12 Startwerten an (je 1500 Versuche), Test bleibt auf Startwert 4000; Task blockiert bis geklärt ist, wo die fünf scheitern; Skript scripts/bot-island-seeds.mjs",
+   "fix": false
+  },
+  {
+   "hash": "2eae7d4",
+   "date": "2026-12-06T18:53:34+01:00",
+   "subject": "Vorlage 2026-12-06: Geschmacksentscheidungen seit 2026-12-05 gemeldet; Pult nicht abgeglichen (ArtifactData nicht auffindbar)",
    "fix": false
   }
  ],
