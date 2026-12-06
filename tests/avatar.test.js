@@ -38,4 +38,17 @@ describe('Avatar', () => {
     expect(botAvatar('b').suit).toMatchObject({ base: '#c8202a', mark: '#f4f4f4', pattern: 'stripes', ends: '#1d3fa8', visor: '#bfe6ff' });
     for (const k of BOT_STYLES) expect(normalizeAvatar(botAvatar(k))).toEqual(botAvatar(k));
   });
+
+  it('Zeichnungen: gueltige bleibt, zu grosse oder kaputte ergibt keine', () => {
+    const ok = 'data:image/png;base64,iVBORw0KGgo=';
+    const a = normalizeAvatar({ drawing: { face: ok, suit: 'data:image/png;base64,' + 'A'.repeat(70000) } });
+    expect(a.drawing.face).toBe(ok);
+    expect(a.drawing.suit).toBeNull(); // zu gross
+    const b = normalizeAvatar({ drawing: { face: 'javascript:alert(1)', suit: 'data:image/svg+xml;base64,AAAA' } });
+    expect(b.drawing).toEqual({ face: null, suit: null });
+    expect(normalizeAvatar({ drawing: { face: 5 } }).drawing.face).toBeNull();
+    const store = memory();
+    saveAvatar(a, store);
+    expect(loadAvatar(store).drawing.face).toBe(ok);
+  });
 });

@@ -4,6 +4,7 @@
 export const AVATAR_VERSION = 1;
 export const STORAGE_KEY = 'netzschwinger.avatar';
 export const PATTERNS = ['zigzag', 'stripes', 'hex', 'plain'];
+export const MAX_DRAWING_CHARS = 60000; // Data-URL einer Zeichnung (PNG, 256x256): groessere gelten als keine
 export const FACE_PARTS = { eyes: 6, brows: 5, nose: 4, mouth: 6, hair: 6, extra: 5 }; // Anzahl Formen je Teil (Task 37)
 
 export const DEFAULT_AVATAR = {
@@ -12,10 +13,12 @@ export const DEFAULT_AVATAR = {
   colors: { skin: '#e2b48c', hair: '#3a2718', eyes: '#2f5a8a' },
   body: { height: 1, build: 1 }, // Faktoren: Groesse 0,85 bis 1,15, Statur 0,8 (schmal) bis 1,3 (kraeftig)
   suit: { base: '#1d3fa8', mark: '#d7262e', pattern: 'zigzag', ends: '#d7262e', visor: '#dff3ff' },
+  drawing: { face: null, suit: null }, // freie Zeichnungen (Task 73): PNG als Data-URL oder null = gewaehltes Gesicht bzw. Muster
 };
 
 const isColor = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 const clamp = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+const drawing = (v) => (typeof v === 'string' && v.length <= MAX_DRAWING_CHARS && /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(v) ? v : null);
 const part = (v, n, d) => (Number.isInteger(v) && v >= 0 && v < n ? v : d);
 
 // Jeder Wert geprueft; unbekannte Felder fallen weg
@@ -28,7 +31,7 @@ export function normalizeAvatar(a) {
   const suit = Object.fromEntries(Object.keys(d.suit).map((k) => [k, k === 'pattern'
     ? (PATTERNS.includes(src.suit?.pattern) ? src.suit.pattern : d.suit.pattern)
     : (isColor(src.suit?.[k]) ? src.suit[k] : d.suit[k])]));
-  return { version: AVATAR_VERSION, face, colors, body, suit };
+  return { version: AVATAR_VERSION, face, colors, body, suit, drawing: { face: drawing(src.drawing?.face), suit: drawing(src.drawing?.suit) } };
 }
 
 export function loadAvatar(storage = globalThis.localStorage) {

@@ -20,7 +20,7 @@ import { createWayfinder, edgePointer, pointerText } from './ui/wayfinder.js';
 import { createSound, impactSpeed } from './ui/sound.js';
 import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
-import { loadAvatar } from './game/avatar.js';
+import { loadAvatar, saveAvatar } from './game/avatar.js';
 import { update, jump, standing, PHYSICS_DT, reelIn } from './player/movement.js';
 import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
@@ -182,6 +182,7 @@ window.netzschwinger = {
   look: (x, y, z) => camera.lookAt(x, y, z),
   shoot: (x, y, z) => shoot(new THREE.Vector3(x, y, z).normalize()),
   reel: reelOnce,
+  avatar: (a) => { saveAvatar(a); rebuildOwnBody(); return loadAvatar(); }, // Avatar setzen (Tests, z. B. mit Zeichnung)
   behind: (on = !behind) => { behind = on; return behind; }, // Hinter-Sicht (Taste V)
   watch: () => { resume(); addPolesAndLamps(); watched = ghosts.length ? 0 : -1; watching = watched >= 0; return watching; },
   release: () => release(),
