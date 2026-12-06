@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T21:46:30.616Z",
+ "generated": "2026-12-06T22:09:34.762Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5036,6 +5036,84 @@
     "green": 8
    },
    "costUsd": 0.5097723000000001
+  },
+  {
+   "id": "e6fdaa45-8eba-4083-ab41-02310c65cdef",
+   "start": "2026-12-06T21:46:33.998Z",
+   "end": "2026-12-06T21:47:44.728Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 11
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 42565,
+    "cacheRead": 481176,
+    "output": 4706
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 42565,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 42565,
+     "cacheRead": 481176,
+     "output": 4706
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5309712
+  },
+  {
+   "id": "4b502a19-229d-44f4-b5a4-9d68130ad48e",
+   "start": "2026-12-06T21:47:51.263Z",
+   "end": "2026-12-06T22:09:29.766Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 44,
+   "toolCalls": 44,
+   "tools": {
+    "Bash": 35,
+    "Read": 5,
+    "Write": 1,
+    "Monitor": 1,
+    "Edit": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 88,
+    "cacheWrite": 79462,
+    "cacheRead": 2839817,
+    "output": 21294
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 44,
+     "input": 88,
+     "cacheWrite": 79462,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 79462,
+     "cacheRead": 2839817,
+     "output": 21294
+    }
+   },
+   "checks": {
+    "runs": 9,
+    "green": 7
+   },
+   "costUsd": 0.8149457
   }
  ],
  "history": [
@@ -7326,6 +7404,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "b072ad4",
+   "date": "2026-12-06T22:47:39+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
+  },
+  {
+   "hash": "b6cca4e",
+   "date": "2026-12-06T23:09:23+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 19
   }
  ],
  "commits": [
@@ -9043,6 +9137,18 @@
    "hash": "20e6d21",
    "date": "2026-12-06T22:46:20+01:00",
    "subject": "Task 125: New Yorker Hotel mit rotem Schriftband als Westblick-Wahrzeichen (Stufen als Quader, West 2 auf 3). Entscheidung: Hotel statt Intrepid, weil nah, ohne Dunst und rot auf den ersten Blick (Grundsatz 7, 5)",
+   "fix": false
+  },
+  {
+   "hash": "b072ad4",
+   "date": "2026-12-06T22:47:39+01:00",
+   "subject": "Taskliste: neu 129 (Abnahme Ziel 4: Zeichnung in Hinter-Sicht, am Seil und von vorn aufnehmen und messen, ob sie beim Spielen erkennbar ist). Bisher nur im Editor und an der stehenden Figur von nah geprüft; eingeordnet nach 127, weil Grundsatz 5 vor 7 kommt. Ziel 3 und Bots warten auf Florian (93, 102, 121), deshalb nichts weiter geschnitten; damit 5 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "b6cca4e",
+   "date": "2026-12-06T23:09:23+01:00",
+   "subject": "Task 129: Abnahme Ziel 4, Kinderzeichnung im Spiel gemessen (Zeichen hinten, Streifen und Augen erkennbar; freie Anzugstellen schwarz → 130, unterer Gesichtsteil verdeckt → 131). Entscheidung: Rechteck von Hand statt Bilddifferenz, weil die Hinter-Sicht die Kamera verschiebt (Grundsatz 9)",
    "fix": false
   }
  ],
