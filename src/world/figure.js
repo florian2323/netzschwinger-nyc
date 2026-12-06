@@ -2,7 +2,7 @@
 // Muster als Canvas-Texturen. Acht Designs, je Bot eins (BOT_STYLES); ?figur=a..h setzt eins fuer alle.
 import * as THREE from 'three';
 import { normalizeAvatar } from '../game/avatar.js';
-import { faceCanvas, masked } from './face.js';
+import { faceCanvas, masked, placeFaceDrawing } from './face.js';
 
 // Designs: Grundfarbe, Musterfarbe, Musterart, Farbe von Haenden/Fuessen, Visier, Erkennungsfarbe
 const STYLES = {
@@ -64,11 +64,14 @@ function patternTexture({ base, mark, pattern }) {
 }
 
 // Zeichnung (Data-URL) als Textur: das Bild laedt asynchron, bis dahin bleibt die Textur leer und `fallback` gilt
-function drawingTexture(url) {
+function drawingTexture(url, skin) { // skin: Gesichtsblatt, sonst Anzugblatt
   const t = new THREE.Texture();
   t.colorSpace = THREE.SRGBColorSpace;
   const img = new Image();
-  img.onload = () => { t.image = img; t.needsUpdate = true; };
+  img.onload = () => {
+    if (skin) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; placeFaceDrawing(c.getContext('2d'), img, skin); t.image = c; } else t.image = img;
+    t.needsUpdate = true;
+  };
   img.src = url;
   return t;
 }
@@ -90,7 +93,7 @@ export function createFigure(input = 'a') {
     head.push(part(new THREE.SphereGeometry(0.15, 16, 12), suit, 0, 1.62, 0)); // Kopf
     head.push(part(new THREE.BoxGeometry(0.22, 0.07, 0.06), visor, 0, 1.64, 0.13)); // Visier
   } else { // Gesicht als Zeichnung auf dem Kopf (face.js)
-    const map = avatar.drawing.face ? drawingTexture(avatar.drawing.face) : new THREE.CanvasTexture(faceCanvas(avatar));
+    const map = avatar.drawing.face ? drawingTexture(avatar.drawing.face, avatar.colors.skin) : new THREE.CanvasTexture(faceCanvas(avatar));
     map.colorSpace = THREE.SRGBColorSpace;
     head.push(part(new THREE.SphereGeometry(0.15, 32, 24), new THREE.MeshStandardMaterial({ map, roughness: 0.7 }), 0, 1.62, 0));
   }

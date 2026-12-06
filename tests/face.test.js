@@ -29,3 +29,14 @@ describe('Gesicht', () => {
     expect(masked(normalizeAvatar({ face: { extra: 1 } }))).toBe(false);
   });
 });
+
+describe('Gesichtszeichnung (Task 124)', () => {
+  it('liegt auf der vorderen Kopfhaelfte, Haut ringsum, nicht gespiegelt', async () => {
+    const { placeFaceDrawing } = await import('../src/world/face.js');
+    const calls = [];
+    const g = { fillRect: (...a) => calls.push(['fill', ...a]), drawImage: (...a) => calls.push(['img', ...a.slice(1)]), set fillStyle(v) { calls.push(['style', v]); } };
+    placeFaceDrawing(g, {}, '#e2b48c');
+    expect(calls).toContainEqual(['fill', 0, 0, 512, 256]);
+    expect(calls).toContainEqual(['img', 0, 0, 256, 256]); // linke Haelfte (u 0 bis 0,5), Breite nicht negativ
+  });
+});

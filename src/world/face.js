@@ -9,6 +9,14 @@ export const PART_NAMES = {
   hair: ['Kurz', 'Glatze', 'Pony', 'Lang', 'Iro', 'Locken'],
   extra: ['Maske', 'Ohne', 'Brille', 'Sonnenbrille', 'Augenbinde'],
 };
+// Freie Gesichtszeichnung (Task 73/124, quadratisch): sie liegt auf der vorderen Kopfhaelfte (u 0 bis 0,5, Mitte bei u = 0,25),
+// nicht gespiegelt, oben bleibt oben; der Rest des Kopfes ist Haut. Anzugzeichnung: linke Haelfte des Blatts = Vorderseite
+// (Mitte u = 0,25 = Blick nach +z), rechte Haelfte = Rueckseite; das Blatt legt sich einmal rund um Rumpf, Arme und Beine.
+export function placeFaceDrawing(g, img, skin) {
+  g.fillStyle = skin;
+  g.fillRect(0, 0, W, H);
+  g.drawImage(img, 0, 0, W / 2, H);
+}
 export const masked = (avatar) => avatar.face.extra === 0;
 
 const W = 512;
