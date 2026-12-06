@@ -150,6 +150,7 @@ flowchart TD
   race --> goals
   editor --> figure & avatar & zeichenblatt
   zeichenblatt --> avatar
+  zeichenblatt --> face
   figure --> avatar
   marks --> goals
   deco -.poles.-> movement

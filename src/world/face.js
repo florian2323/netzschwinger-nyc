@@ -24,6 +24,9 @@ const H = 256;
 const CX = W * 0.25; // Gesichtsmitte
 const EYE_Y = H * 0.47;
 const EYE_DX = 26;
+// Lage der Gesichtsteile auf dem quadratischen Zeichenblatt (0..1), aus denselben Werten wie drawFace: die Hilfslinien des
+// Zeichenblatts (Task 107) liegen so genau dort, wo die Figur Augen und Mund hat. Blatt-x = Kopfbild-x / (W / 2).
+export const FACE_GUIDE = { eyeY: EYE_Y / H, browY: (EYE_Y - 20) / H, noseY: (EYE_Y + 22) / H, mouthY: (EYE_Y + 46) / H, eyeDx: EYE_DX / (W / 2), centerX: CX / (W / 2) };
 
 export function drawFace(g, avatar) {
   const { face, colors } = avatar;

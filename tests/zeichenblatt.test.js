@@ -1,6 +1,7 @@
 // Zeichenblatt (Task 74): Striche, Rueckgaengig, Leeren, Radierer und die Groessengrenze der Zeichnung.
 import { describe, it, expect } from 'vitest';
-import { createSheetModel, paintStrokes, exportPng, SHEET_SIZE, COLORS, WIDTHS } from '../src/ui/zeichenblatt.js';
+import { guides, paintGuides, createSheetModel, paintStrokes, exportPng, SHEET_SIZE, COLORS, WIDTHS } from '../src/ui/zeichenblatt.js';
+import { FACE_GUIDE } from '../src/world/face.js';
 import { MAX_DRAWING_CHARS, normalizeAvatar, DEFAULT_AVATAR } from '../src/game/avatar.js';
 
 // Attrappe eines 2D-Kontexts: merkt sich die Aufrufe
@@ -63,5 +64,27 @@ describe('Zeichenblatt', () => {
     const url = exportPng(m.strokes, null, () => fakeCanvas());
     const a = normalizeAvatar({ ...DEFAULT_AVATAR, drawing: { face: url, suit: null } });
     expect(a.drawing.face).toBe(url);
+  });
+
+  it('Hilfslinien (Task 107): Augen und Mund liegen dort, wo die Figur sie hat; Vorder- und Rueckseite getrennt', () => {
+    const f = guides('face');
+    const ys = f.ovals.map((o) => o[1]);
+    expect(ys[0]).toBeCloseTo(FACE_GUIDE.eyeY, 5);
+    expect(ys[2]).toBeCloseTo(FACE_GUIDE.mouthY, 5);
+    expect(FACE_GUIDE.eyeY).toBeLessThan(FACE_GUIDE.mouthY); // Augen ueber dem Mund
+    expect(f.ovals[0][0]).toBeLessThan(f.ovals[1][0]);
+    const s = guides('suit');
+    expect(s.lines.some((l) => l[0] === 0.5)).toBe(true);
+    expect(s.labels.map((l) => l[0])).toEqual(expect.arrayContaining(['Vorne', 'Hinten']));
+  });
+
+  it('Hilfslinien werden nicht mitgespeichert: Export und Striche kennen sie nicht', () => {
+    const a = fakeCanvas(); const b = fakeCanvas();
+    const m = createSheetModel(); m.begin(COLORS[2], WIDTHS[1], 0.5, FACE_GUIDE.eyeY);
+    exportPng(m.strokes, null, () => a);
+    expect(a.calls.some((c) => c[0] === 'fillText' || c[0] === 'ellipse' || c[0] === 'setLineDash')).toBe(false);
+    paintGuides(b.getContext('2d'), 'face');
+    expect(b.calls.some((c) => c[0] === 'fillText')).toBe(true); // die Attrappe sieht sie nur beim Hilfslinien-Zeichnen
+    expect(m.strokes.length).toBe(1);
   });
 });

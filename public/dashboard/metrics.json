@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T20:52:28.147Z",
+ "generated": "2026-12-06T21:22:43.423Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -4918,6 +4918,46 @@
     "green": 1
    },
    "costUsd": 0.7211406
+  },
+  {
+   "id": "6faa7db8-624b-48d9-8cf6-a2f27daeaa98",
+   "start": "2026-12-06T20:52:30.977Z",
+   "end": "2026-12-06T21:22:38.578Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 25,
+   "toolCalls": 28,
+   "tools": {
+    "Bash": 19,
+    "Read": 4,
+    "ToolSearch": 2,
+    "Monitor": 3
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 50,
+    "cacheWrite": 62039,
+    "cacheRead": 1417352,
+    "output": 7657
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 25,
+     "input": 50,
+     "cacheWrite": 62039,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62039,
+     "cacheRead": 1417352,
+     "output": 7657
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.9331224
   }
  ],
  "history": [
@@ -7184,6 +7224,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 18
+  },
+  {
+   "hash": "9ab5abd",
+   "date": "2026-12-06T22:22:27+01:00",
+   "tests": 261,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 18
   }
  ],
  "commits": [
@@ -8883,6 +8931,12 @@
    "hash": "81c2282",
    "date": "2026-12-06T21:52:15+01:00",
    "subject": "Taskliste: neu 127 (Rundblick-Abnahme nach 125 und 126, schließt Ziel 2 ab) und 128 (Südspitze: Zurückgehen bei Stillstand messen, Bot unverändert, Zahlen für Florians Wahl zu 102). Abschnitt „Bots, die dazulernen“ hinter „Unverkennbar New York“ gezogen, damit die Reihenfolge den Grundsätzen folgt (107: 3, 125–127: 5, 128: 9); damit 6 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "9ab5abd",
+   "date": "2026-12-06T22:22:27+01:00",
+   "subject": "Kontrolle bis 81c2282: check und check:bots grün, Tasks 124 und 74 geprüft; fehlende Bilder zu 124 (vorn/hinten) nachgeholt, Lage stimmt; Pult weiter nicht erreichbar (ArtifactData fehlt)",
    "fix": false
   }
  ],

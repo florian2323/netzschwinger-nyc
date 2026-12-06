@@ -1,6 +1,7 @@
 // Zeichenblatt (Task 74): freie Striche auf einem quadratischen Blatt, fuer Gesicht oder Anzug (Zeichnung -> avatar.drawing).
 // Das Modell (Striche, Rueckgaengig, Leeren, Radierer) braucht kein DOM und ist getestet; Zeichnen und Maus/Finger sind duenn darueber.
 import { MAX_DRAWING_CHARS } from '../game/avatar.js';
+import { FACE_GUIDE } from '../world/face.js';
 
 export const SHEET_SIZE = 256;
 export const COLORS = ['#111111', '#ffffff', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#f48fb1', '#6d4c41'];
@@ -45,6 +46,35 @@ export function paintStrokes(ctx, strokes, size = SHEET_SIZE, base = null) {
   ctx.globalCompositeOperation = 'source-over';
 }
 
+// Hilfslinien (Task 107): blasse Linien und Namen, nur zur Ansicht auf einer eigenen Leinwand ueber dem Blatt; sie fliessen
+// nie in paintStrokes/exportPng ein und werden darum nicht gespeichert. Koordinaten 0..1 wie die Striche.
+export function guides(target) {
+  if (target === 'face') {
+    const g = FACE_GUIDE;
+    return {
+      lines: [[g.centerX, 0, g.centerX, 1]],
+      ovals: [[g.centerX - g.eyeDx, g.eyeY, 0.06, 0.04], [g.centerX + g.eyeDx, g.eyeY, 0.06, 0.04], [g.centerX, g.mouthY, 0.12, 0.04]],
+      labels: [['Augen', 0.02, g.eyeY - 0.07], ['Nase', 0.02, g.noseY + 0.02], ['Mund', 0.02, g.mouthY + 0.07], ['oben', 0.5, 0.05]],
+    };
+  }
+  // Anzug: linke Haelfte Vorderseite, rechte Rueckseite; Arme und Beine tragen denselben Streifen, einmal rundherum
+  return { lines: [[0.5, 0, 0.5, 1], [0.25, 0, 0.25, 1], [0.75, 0, 0.75, 1]], ovals: [], labels: [['Vorne', 0.25, 0.05], ['Hinten', 0.75, 0.05], ['Mitte', 0.25, 0.97], ['Mitte', 0.75, 0.97]] };
+}
+export function paintGuides(ctx, target, size = SHEET_SIZE) {
+  const gd = guides(target);
+  ctx.clearRect(0, 0, size, size);
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  for (const [x1, y1, x2, y2] of gd.lines) { ctx.beginPath(); ctx.moveTo(x1 * size, y1 * size); ctx.lineTo(x2 * size, y2 * size); ctx.stroke(); }
+  for (const [x, y, rx, ry] of gd.ovals) { ctx.beginPath(); ctx.ellipse(x * size, y * size, rx * size, ry * size, 0, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.font = `${Math.round(size / 20)}px sans-serif`;
+  ctx.textBaseline = 'middle';
+  for (const [t, x, y] of gd.labels) { ctx.textAlign = x === 0.02 ? 'left' : 'center'; ctx.fillText(t, x * size, y * size); }
+}
+
 // PNG-Data-URL fuer den Avatar; null = leer. Wird das Bild zu gross fuer den Avatar, kleiner neu rechnen.
 export function exportPng(strokes, base = null, makeCanvas = () => document.createElement('canvas')) {
   if (!strokes.length && !base) return null;
@@ -74,6 +104,16 @@ export function createSheetUI({ onChange, onTarget }) {
   canvas.style.cssText = 'width:100%;max-width:300px;aspect-ratio:1;border-radius:10px;touch-action:none;cursor:crosshair;align-self:center;'
     + 'box-shadow:0 0 0 2px #3a3f55;';
   const ctx = canvas.getContext('2d');
+  // Hilfslinien liegen auf einer zweiten Leinwand darueber (nicht im Export, lassen Mausereignisse durch)
+  const hint = document.createElement('canvas');
+  hint.width = hint.height = SHEET_SIZE;
+  hint.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:10px;';
+  const hintCtx = hint.getContext('2d');
+  const stage = document.createElement('div');
+  stage.style.cssText = 'position:relative;width:100%;max-width:300px;align-self:center;';
+  canvas.style.maxWidth = 'none';
+  canvas.style.display = 'block';
+  stage.append(canvas, hint);
   const btn = (text, fn, css = '') => {
     const b = document.createElement('button');
     b.textContent = text;
@@ -133,12 +173,12 @@ export function createSheetUI({ onChange, onTarget }) {
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 
-  root.append(targets, canvas, colorRow, toolRow);
+  root.append(targets, stage, colorRow, toolRow);
   const api = {
     element: root,
     model: (name) => models[name],
     get target() { return target; },
-    setTarget(name) { target = name; mark(); redraw(); onTarget(name); },
+    setTarget(name) { target = name; mark(); redraw(); paintGuides(hintCtx, name); onTarget(name); },
     // background: CSS-Farbe hinter dem Blatt (Haut bzw. Anzug), nur zur Ansicht und nicht gespeichert
     background(css) { canvas.style.background = css; },
     // Beim Oeffnen: Striche leeren, gespeicherte Zeichnungen (Data-URL oder null) als Untergrund laden
@@ -149,8 +189,10 @@ export function createSheetUI({ onChange, onTarget }) {
         if (saved[k]) { const img = new Image(); img.onload = () => { bases[k] = img; redraw(); }; img.src = saved[k]; }
       }
       redraw();
+      paintGuides(hintCtx, target);
     },
   };
   mark();
+  paintGuides(hintCtx, target);
   return api;
 }
