@@ -6,7 +6,7 @@ Gilt, wenn: ein Task aus `TASKS.md` erledigt wird.
 1. Obersten offenen, nicht blockierten (⛔) Task in `TASKS.md` nehmen. Nur diesen.
 2. Akzeptanzkriterium lesen. Ist es nicht prüfbar: abbrechen (siehe unten).
 3. Umsetzen. Höchstens 1–2 Dateien plus zugehöriger Test.
-4. `npm run check` ausführen (Tests, Gebäudedaten, Browser). Rot: Ursache beheben, nicht den Test aufweichen. Den Screenshot (`dist/screenshot.png`) ansehen.
+4. `npm run check` ausführen (Tests, Gebäudedaten, Browser). Rot: Ursache beheben, nicht den Test aufweichen. Den Screenshot (`dist/screenshot.png`) ansehen. Ändert der Task Bot oder Physik (`src/game/bot.js`, `goals.js`, `race.js`, `src/player/`, `src/physics/`, Gebäude oder Masten in `src/world/` und den Daten, die drei Bot-/Streckentests oder ihre Fixtures), zusätzlich `npm run check:bots` (rund 25 Minuten, im Hintergrund).
 5. Hat sich Aufbau, Datenfluss oder Steuerung geändert: `docs/architektur.md` nachziehen (Regeln oben in der Datei).
 6. Task abhaken mit Datum und Commit, committen nach `directives/dokumentation.md`.
 
@@ -50,7 +50,7 @@ Auf dem Mac mini läuft `scripts/dauerbetrieb.sh` als launchd-Dienst (einmalig `
 Das Skript legt `STOP` selbst an, wenn nach einem Pflege-Lauf kein offener, nicht blockierter Task übrig ist (Ziel erreicht oder ohne Florian nichts mehr machbar). Sonst Datei `STOP` mit dem Grund anlegen (beendet `scripts/dauerbetrieb.sh`) und Florian Bescheid geben, wenn:
 - Version 2 erreicht ist, oder
 - drei Task-Läufe hintereinander nichts erledigt haben, oder
-- `npm run check` in zwei Kontroll-Läufen hintereinander rot bleibt.
+- `npm run check` oder `npm run check:bots` in zwei Kontroll-Läufen hintereinander rot bleibt.
 
 ### Grundsätze für künftige Entscheidungen
 Abgeleitet aus Florians bisherigen Entscheidungen (in Klammern Beispiele, nicht die Regel). Widersprechen sich zwei, gewinnt die kleinere Nummer.
@@ -70,13 +70,13 @@ Abgeleitet aus Florians bisherigen Entscheidungen (in Klammern Beispiele, nicht 
 
 ### Kontroll-Lauf (alle 5 Commits)
 Prüft die Arbeit der Task-Läufe seit der letzten Kontrolle (Zeile „Letzte Kontrolle: <Commit>“ unter „Zur Ansicht“ in `TASKS.md`). Baut selbst nichts Neues.
-1. `npm run check` auf dem aktuellen Stand, Screenshot ansehen. Rot: Ursache beheben oder den schuldigen Commit mit `git revert` zurücknehmen.
+1. `npm run check` und `npm run check:bots` auf dem aktuellen Stand, Screenshot ansehen. Rot: Ursache beheben oder den schuldigen Commit mit `git revert` zurücknehmen.
 2. Jeden neuen Commit gegen die Grundsätze prüfen: Ruckelt etwas, nimmt es dem Spieler Kontrolle, wurde ein Test aufgeweicht, mehr als ein Task gemacht, etwas gebaut, das auf Florian wartet?
 3. Stimmt `TASKS.md` mit dem Code überein (abgehakt = wirklich erledigt, jede eigene Geschmackswahl unter „Zur Ansicht“ mit Grundsatz)? Stimmen die Bilder in `docs/architektur.md` noch mit Imports und `package.json` überein?
 4. Kleines selbst richtigstellen; Größeres als ⛔ blockieren und unter „Zur Ansicht“ beschreiben. Wiederkehrende Fehler als Learning in die passende Directive.
 5. Modell-Probe auswerten (siehe „Start“). „Letzte Kontrolle“ auf den aktuellen Commit setzen, mit `docs/laeufe.tsv` committen.
 6. Pult abgleichen (Abschnitt „Pult für Florian“).
-7. Nur wenn `npm run check` jetzt grün ist: `git push` (bei großen Dateien siehe `directives/dokumentation.md`). Nie Force-Push. In 2 Sätzen melden, was geprüft und gepusht wurde.
+7. Nur wenn `npm run check` und `npm run check:bots` jetzt grün sind: `git push` (bei großen Dateien siehe `directives/dokumentation.md`). Nie Force-Push. In 2 Sätzen melden, was geprüft und gepusht wurde.
 
 ### Pult für Florian (im Kontroll-Lauf und in der Vorlage)
 Florian sieht alles, was auf ihn wartet, auf einer Seite: https://claude.ai/artifact/FpZoLjeukszR9o567owmLY (Quelle `docs/pult/index.html`, Daten in der Datenbank der Seite, Tools `mcp__claude-artifacts__db_*`; sie sind verzögert geladen: zuerst `ToolSearch` mit `select:mcp__claude-artifacts__db_list,mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_write`, dann aufrufen. Learning 2026-12-05: ein Kontroll-Lauf hielt sie ohne diesen Schritt für „nicht verfügbar“). Die Liste „Wartet auf Florian“ in `TASKS.md` bleibt die Ablage im Repo; das Pult zeigt sie zum Abhaken.
@@ -97,7 +97,8 @@ Sorgt dafür, dass immer mindestens 5 Tasks bereitliegen, die ohne Florian machb
 Veröffentlichen (Task 21; ab dann veröffentlicht jeder Push, vorher fragen), neue Abhängigkeiten, neue Directives, `CLAUDE.md`, `.claude/`, Texte unter Florians Namen (README, Task 22: Entwurf schreiben, nicht freigeben). Solche Tasks überspringen und unter „Zur Ansicht“ vermerken.
 
 ## Befehle
-- Alle Prüfungen: `npm run check` (Exit 0 = grün)
+- Prüfung jedes Laufs: `npm run check` (Exit 0 = grün; alles außer den Bot- und Streckenflügen)
+- Bot- und Streckenflüge: `npm run check:bots` (`tests/bot.test.js`, `race-route.test.js`, `island-route.test.js`; Kontroll-Lauf vor jedem Push, Task-Lauf bei Bot oder Physik; Task 105). Neue lange Bot-Tests gehören in eine dieser Dateien
 - OSM-Kacheln holen, umrechnen, prüfen: `npm run osm` (siehe `directives/osm-kachel.md`)
 - Kennzahlen: `npm run metrics` (schreibt `public/dashboard/metrics.json` und `docs/tokens.md`; ansehen unter http://localhost:5173/dashboard/index.html)
 - Tests: `npm test`

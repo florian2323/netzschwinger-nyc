@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-06, mit Task 103 (Bots behalten den schnellsten Weg).
+Stand: 2026-12-06, mit Task 105 (zwei Prüfbefehle: check und check:bots).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
@@ -36,7 +36,7 @@ flowchart LR
   G -->|npm run build| DIST[dist/]
   DIST -->|Push auf main → GitHub Action| PAGES[GitHub Pages<br/>öffentlich]
 
-  CHECK{{npm run check<br/>Tests · Gebäude · Browser}}
+  CHECK{{npm run check<br/>Tests ohne Bot-Flüge · Gebäude · Browser}}
   D -.geprüft von.-> CHECK
   G -.geprüft von.-> CHECK
 ```
@@ -76,6 +76,8 @@ flowchart TD
 Regel: Umgerechnete Dateien nie von Hand ändern, nur die Regel im Skript (`directives/osm-kachel.md`).
 
 Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot; mit `--reload` ein zweiter Seitenaufruf mit demselben Speicher), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf dem festen Testflug, spielt die Eingabefolge `tests/fixtures/route-midtown.json` mit `tests/fixtures/route-play.js` ab), `island-ends.mjs` (Bots fliegen vom ESB zu den vier Inselenden), `bot-routes.mjs` (Bots fliegen die Strecken des Zeitrennens), `metrics.mjs` (Tokens und Kosten, siehe 7).
+
+Zwei Prüfbefehle: `npm run check` (alle Tests außer den drei Dateien mit langen Flügen, Gebäude, Browser) und `npm run check:bots` (`tests/bot.test.js`, `race-route.test.js`, `island-route.test.js`; rund 25 Minuten). Den zweiten fährt der Kontroll-Lauf vor jedem Push, ein Task-Lauf nur bei Änderungen an Bot oder Physik.
 
 Strecken-Tests (`tests/race-route.test.js`, `tests/island-route.test.js`): Bots mit festem Zufall fliegen Strecken und Inselenden (`tests/fixtures/route-bots.js`, Zielpunkte `islands.js`); nach Physikänderungen ist nichts neu zu suchen. Ausnahme mit aufgezeichneten Eingaben (Suche mit `SUCHE=<id>`): Nordspitze.
 
@@ -227,13 +229,13 @@ flowchart TD
   S([Lauf startet<br/>claude -p, Modell je Art]) --> A{nach 18 Uhr und<br/>Letzte Vorlage ≠ heute?}
   A -->|ja| V[Vorlage für Florian<br/>Geschmacksentscheidungen melden,<br/>nichts bauen]
   A -->|nein| B{≥ 5 Commits seit<br/>Letzte Kontrolle?}
-  B -->|ja| K[Kontroll-Lauf<br/>check, Commits gegen Grundsätze,<br/>TASKS stimmt? → push]
+  B -->|ja| K[Kontroll-Lauf<br/>check + check:bots, Commits gegen Grundsätze,<br/>TASKS stimmt? → push]
   B -->|nein| C{< 5 offene Tasks<br/>und letzter Lauf keine Pflege?}
   C -->|ja| T[Taskliste pflegen<br/>neue Tasks schneiden]
   C -->|nein| L[Task-Lauf<br/>oberster offener Task]
 
   L --> L1[umsetzen, 1–2 Dateien + Test]
-  L1 --> L2{npm run check grün?}
+  L1 --> L2{npm run check grün?<br/>bei Bot/Physik auch check:bots}
   L2 -->|nein| L3[Ursache beheben]
   L3 --> L2
   L2 -->|ja| L4[abhaken, lokal committen]

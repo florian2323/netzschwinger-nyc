@@ -16,7 +16,8 @@
     "bridges": "node scripts/bridges-fetch.mjs --neu && node scripts/bridges-convert.mjs && npm run check",
     "metrics": "node scripts/metrics.mjs",
     "tokens": "node scripts/metrics.mjs",
-    "check": "vitest run --pool=vmThreads --passWithNoTests --testTimeout=30000 && node scripts/check-buildings.mjs && node scripts/browser-check.mjs"
+    "check:bots": "vitest run tests/bot.test.js tests/race-route.test.js tests/island-route.test.js --pool=vmThreads --testTimeout=30000",
+    "check": "vitest run --pool=vmThreads --passWithNoTests --testTimeout=30000 --exclude tests/bot.test.js --exclude tests/race-route.test.js --exclude tests/island-route.test.js && node scripts/check-buildings.mjs && node scripts/browser-check.mjs"
   },
   "repository": {
     "type": "git",
