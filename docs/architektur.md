@@ -4,7 +4,7 @@ Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingre
 Stand: 2026-12-06, mit Task 105 (zwei Prüfbefehle: check und check:bots).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
-> Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `docs/tokens.md`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
+> Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `public/dashboard/metrics.json`, `docs/laeufe.tsv`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
 
 Die Bilder sind Mermaid. GitHub zeigt sie direkt an, VS Code in der Markdown-Vorschau (Erweiterung „Markdown Preview Mermaid Support“).
 
@@ -266,7 +266,7 @@ flowchart LR
   PERM -->|erlaubt| OK[npm run/test, vitest, node scripts/,<br/>git status/diff/log/add/commit/revert/stash/checkout,<br/>git push, push mit großem Puffer]
   PERM -->|fragt Florian| ASK[npm install, CLAUDE.md, .claude/]
   PERM -->|verboten| NO[.env lesen, force-push, reset --hard]
-  Sitzung -->|am Ende| HK2[Hook SessionEnd<br/>scripts/metrics.mjs<br/>→ public/dashboard/metrics.json, docs/tokens.md]
+  Sitzung -->|nach jedem Lauf| HK2[scripts/dauerbetrieb.sh<br/>ruft scripts/metrics.mjs<br/>→ public/dashboard/metrics.json]
 ```
 
 | Wer | Modell | Wofür | Festgelegt in |
@@ -278,7 +278,7 @@ flowchart LR
 | Skripte | kein Modell | alles Deterministische | `scripts/` |
 | Pilot-Regel | erst groß, dann Skript, kleines Modell nur für Lücken | neue Aufgabentypen | `directives/pilot.md` |
 
-Belegt durch `docs/tokens.md`: bis 2026-12-04 nur Opus, Haiku in zwei Sitzungen (als `sucher`).
+Belegt durch `public/dashboard/metrics.json`: bis 2026-12-04 nur Opus, Haiku in zwei Sitzungen (als `sucher`).
 
 **Start:** `scripts/dauerbetrieb.sh` auf dem Mac mini, als launchd-Dienst (`scripts/dauerbetrieb-einrichten.sh`, Ausgabe in `dauerbetrieb.log`), `claude -p --permission-mode auto`, höchstens `BUDGET_USD` (5 $) je Lauf, jeder Lauf als Zeile in `docs/laeufe.tsv` (Art, Modell, Commits, Kosten). Verweigert `claude -p` einen Befehl (keine Freigabe ohne Mensch), zählt der Lauf als Abbruch (exit 77), auch wenn claude mit 0 endet; die verweigerten Befehle stehen in `dauerbetrieb.log`. Ist das Abo-Limit erschöpft (exit 78), wartet das Skript 30 Minuten und versucht es erneut, ohne das als Abbruch zu zählen; nach 3 echten Abbrüchen hintereinander legt es `STOP` an. Bis 2026-12-04 von Hand gestartet, ohne festes Modell (die Lücke, die diese Karte gezeigt hat). Keine Cloud-Routine.
 **Modell-Probe:** Nach 10 Sonnet-Task-Läufen vergleicht der Kontroll-Lauf mit Opus (erledigt, zurückgenommen, Kosten); Florian entscheidet (`directives/task-lauf.md`, „Start“).

@@ -17,7 +17,9 @@ Schwing dich an einem Netzfaden durch ganz Manhattan, im Browser und ohne Instal
 | Leertaste | auf dem Dach springen, am Faden einholen |
 | V | eigene Figur von hinten sehen |
 | B | dem lernenden Bot zuschauen |
-| Esc | Maus freigeben |
+| T | Zeitrennen starten (zweimal: neu starten) |
+| M | Ton aus/an |
+| Esc | Pause |
 
 ## Die Stadt
 

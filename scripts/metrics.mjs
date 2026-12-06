@@ -1,5 +1,5 @@
-// Kennzahlen des Agenten-Systems fuer das Dashboard (public/dashboard/) und docs/tokens.md.
-// Aufruf: npm run metrics   (laeuft auch am Ende jeder Claude-Code-Sitzung, siehe .claude/settings.json)
+// Kennzahlen des Agenten-Systems fuer das Dashboard (public/dashboard/).
+// Aufruf: npm run metrics   (laeuft auch nach jedem Lauf in scripts/dauerbetrieb.sh; der SessionEnd-Hook wurde in -p-Laeufen abgebrochen)
 // Quellen:
 // - Sitzungsprotokolle unter ~/.claude/projects: Tokens, Antworten, Werkzeugaufrufe, Eingaben von Florian, Hilfsagenten.
 //   Eine Sitzung zaehlt, wenn sie mindestens einmal im Projektordner gearbeitet hat.
@@ -169,39 +169,16 @@ function commits() {
   });
 }
 
-const fmt = (n) => n.toLocaleString('de-DE');
-
-function tokensMarkdown(sessions) {
-  const total = Object.fromEntries(KINDS.map((k) => [k, sessions.reduce((a, s) => a + s.tokens[k], 0)]));
-  const time = (iso) => iso?.slice(11, 16) ?? '?';
-  return `# Tokenverbrauch
-
-Erzeugt von \`npm run metrics\` (scripts/metrics.mjs) aus \`${OUT}\`. Nicht von Hand bearbeiten. Grafisch: \`public/dashboard/\`.
-
-Eine Sitzung zählt, wenn sie mindestens einmal im Projektordner gearbeitet hat; Hilfsagenten zählen zu ihrer Sitzung.
-Die vier Arten kosten sehr unterschiedlich viel, deshalb gibt es keine Gesamtsumme über alle Arten.
-Zeiten in UTC.
-
-| Tag | Zeit | Sitzung | Modell | Antworten | Eingabe | Cache schreiben | Cache lesen | Ausgabe |
-|---|---|---|---|---:|---:|---:|---:|---:|
-${sessions.map((s) => `| ${s.start?.slice(0, 10)} | ${time(s.start)}–${time(s.end)} | \`${s.id.slice(0, 8)}\` | ${s.models.join(', ')} | ${s.answers} | ${KINDS.map((k) => fmt(s.tokens[k])).join(' | ')} |`).join('\n')}
-| **Summe** | | | | **${sessions.reduce((a, s) => a + s.answers, 0)}** | **${KINDS.map((k) => fmt(total[k])).join('** | **')}** |
-
-## Lücken
-- Chats auf claude.ai sind nicht enthalten.
-- Sitzungen eines Rechners kommen erst dazu, wenn dort \`npm run metrics\` lief und das Ergebnis committet ist.
-`;
-}
-
 const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { sessions: [] };
 const merged = new Map(previous.sessions.map((s) => [s.id, s]));
 const local = localSessions();
 for (const s of local) merged.set(s.id, s); // eigene Protokolle sind aktueller als der gespeicherte Stand
+// Alte Eintraege trugen nur die ersten 8 Zeichen der Sitzungs-Id: weg, sobald es die volle Id gibt (sonst doppelt gezaehlt)
+for (const id of [...merged.keys()]) if (id.length === 8 && [...merged.keys()].some((k) => k.length > 8 && k.startsWith(id))) merged.delete(id);
 const sessions = [...merged.values()].sort((a, b) => (a.start < b.start ? -1 : 1));
 for (const s of sessions) if (s.costUsd === undefined) s.costUsd = s.models.length === 1 ? cost(s.models[0], s.tokens) : null; // aeltere Eintraege ohne Aufschluesselung
 
 const metrics = { generated: new Date().toISOString(), prices: PRICES, sessions, history: history(previous.history ?? []), commits: commits(), tasks: tasksDone(), problems: problems() };
 mkdirSync('public/dashboard', { recursive: true });
 writeFileSync(OUT, `${JSON.stringify(metrics, null, 1)}\n`);
-writeFileSync('docs/tokens.md', tokensMarkdown(sessions));
 console.log(`${OUT}: ${sessions.length} Sitzungen (${local.length} von diesem Rechner), ${metrics.history.length} Commits, ${metrics.tasks.length} erledigte Tasks`);

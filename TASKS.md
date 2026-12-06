@@ -21,6 +21,7 @@ Stand Version 1 (2026-12-02, Taskliste): außer den Avatar-Tasks warten alle off
 
 ### Geschmacksentscheidungen
 
+- **2026-12-06, Antworten vom Pult (Florian, 2026-12-05, übernommen in der Sitzung 2026-12-06):** Task 79 freie Masten an der Nordspitze: „Passt so“. README-Steuerung: „Ja, so ändern“ (Esc = Pause, T und M ergänzt). Modell der Task-Läufe: Sonnet behalten, Kontrolle bleibt Opus. KTX2: „Ja, als Task anlegen“ (Task 120; die neue Abhängigkeit ist damit freigegeben).
 - **2026-12-02, Task 19 Fassaden:** gewählt **c „Kräftig“** (satte Farben: tiefes Blau, Türkis, Gold, leuchtender Backstein, helles Weiß; Regeln nach Baujahr wie bisher). Grundsatz 7: im Zweifel kräftiger und lebendiger. Bisherige Fassung bleibt über `?fassade=a`. Eine dritte Variante „Glasstadt“ (mehr Glastürme) sah fast gleich aus wie a und flog raus (ebenfalls Grundsatz 7). Screenshots: `docs/ansicht/19-fassade-a.png`, `docs/ansicht/19-fassade-c.png`. Seit Task 20 Standard. Das rotbraune ESB ist seit Task 31 behoben.
 
 - **2026-12-02, Task 24 Ziele:** roter Ring (Radius 6 m) mit schwachem roten Lichtstrahl (120 m) darüber, erreicht wird beides grün; Anzeige „Ziele 2 / 11 · Name“ oben in der Mitte. Grundsatz 2 (der Spieler soll sehen, wohin er kann) und 5 (Ziele auf den bekannten Gebäuden). Ohne Schalter: der Strahl ist die einzige Zutat über Florians „rote Kreise“ hinaus. Screenshot: `docs/ansicht/24-ziele.png`.
@@ -120,19 +121,13 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 ### Wartet auf Florian
 
 - nichts (2026-12-02: Florian hat 21, 22 und 26 freigegeben). Ab jetzt veröffentlicht jeder Push auf `main` das Spiel.
-- README, Steuerung: bei Esc steht noch „Maus freigeben“; seit Task 57 pausiert Esc. Vorschlag: „Pause“ (Text unter deinem Namen, deshalb nicht geändert).
-- README, Steuerung: Taste T (Zeitrennen) fehlt (Text unter deinem Namen).
 - Task 59: Strecken „Midtown kurz“ und „Downtown lang“ einmal selbst fliegen; One World Trade Center erreichen seit Task 98 die Bots (`tests/race-route.test.js`), ein Mensch noch nicht.
 - Task 58 nannte eine „bisherige Taste“ für Neustart; es gibt keine, Neustart passiert nur beim Landen auf der Straße (dann Uhr auf 0, zurück zum ersten Ziel). T zweimal startet ebenfalls neu.
 - Task 57 einmal mit echter Maus ausprobieren: Esc, dann „Weiter“.
 - Task 60: Ton mit Lautsprecher anhören (`?ton=a` und `?ton=b`): Lautstärke von Wind, Zisch und Tock passend? Taste M.
-- README, Steuerung: Taste M (Ton aus/an) fehlt (Text unter deinem Namen).
 - Task 61: Schlag und Zielklänge anhören (`?klang=a` und `?klang=b`): Kommt der Schlag am Polster zur richtigen Zeit (er klingt beim Eintritt, bis 6 m vor der Wand)?
 - Task 65: eine Strecke zweimal fliegen und gegen den Geist antreten: Hilft er, und sieht man ihn weit genug? Bestzeiten von vorher haben noch keinen Geist, er entsteht erst mit der nächsten Bestzeit.
-- Modell-Probe: Vergleich nach 10+ Sonnet-Task-Läufen steht unter „Modell-Probe“. Task-Läufe weiter mit Sonnet (Vorschlag) oder zurück zu Opus?
 - Task 84: auf der Park Avenue weit nach vorn schießen und tief durchschwingen, mit und ohne `?boden=a`: Fühlt sich das Fangen wie Hilfe an, oder fehlt die Gefahr?
-- Task 79: die letzten Meter an der Nordspitze selbst schwingen (mit und ohne `?inwood=a`): Wirken die freien Masten über Wald und Wasser stimmig?
-- Frage: Soll der Grafikspeicher mit KTX2-Texturen gesenkt werden? Braucht eine neue Abhängigkeit, deshalb ohne dein Ja kein Task („Später“).
 - Task 86 (ausprobieren): schräg gegen Wände fliegen, mit `?wand=b` (neu: kein Extraschub) und ohne (bisher). Neu: Die Richtung an der Wand bleibt nachvollziehbar, aber man verliert Tempo (bei 45° bleiben 71 % statt 100 %, bei 65° 42 % statt 74 %). Bisher: Man behält mehr Schwung in Häuserreihen, wird dafür mit vollem Tempo herumgerissen. Zurück jederzeit, es ist nur ein Schalter.
 - Task 87 (ausprobieren): an Häuserecken knapp vorbeifliegen, mit `?ecke=b` (neu: bis 1,5 m in die Ecke hinein wird man seitlich vorbeigeschoben, Richtung und Tempo bleiben) und ohne (bisher: man bleibt an der Ecke stehen). Nachteil neu: Ecken verlangen weniger genaues Zielen, man rutscht sichtbar bis 1,8 m zur Seite. Zurück jederzeit, es ist nur ein Schalter.
 - Task 88 (ausprobieren): ein Seil quer durch ein Haus schießen (um die Ecke herum fliegen, bis man an der Wand hängt), mit `?schweben=b` (neu: nach einer halben Sekunde fast Stillstand löst sich das Seil, man fällt und kann neu schießen) und ohne (bisher: man schwebt an der Wand). Nachteil neu: Das Seil geht ohne eigenen Klick weg, und wer tief hängt, fällt auf die Straße (Neustart). Zurück jederzeit, es ist nur ein Schalter.
@@ -454,11 +449,16 @@ Gesichter und Muster frei von Hand zeichnen, die sich auf Kopf und Körper der F
 - [ ] **107. 🎨 Hilfslinien auf dem Zeichenblatt:** (Taskliste 2026-12-06; Grundsatz 3 und 7; hängt an 74) Damit eine freie Zeichnung dort sitzt, wo das Kind sie haben will: blasse Hilfslinien, die nicht mitgespeichert werden, beim Gesicht z. B. Lage von Augen und Mund, beim Anzug Vorder- und Rückseite, Arme und Beine so, wie sich das Bild auf die Figur legt.
   - Fertig, wenn: im Browser geprüft: ein per `--eval` gezeichneter Punkt auf der Augen-Hilfslinie erscheint auf Augenhöhe der Figur, einer auf „Rücken“ hinten; gespeicherte Zeichnung enthält keine Hilfslinien (Test); Bilder weit/mittel/nah; Geschmackswahl eingetragen; `npm run check` grün.
 
+### Technik
+
+- [ ] **120. Luftbilder als KTX2 (weniger Grafikspeicher):** (Florian 2026-12-05 auf dem Pult: „Ja, als Task anlegen“, die neue Abhängigkeit ist freigegeben; aus „Später“, Speicher) Die Luftbilder auf Boden und Dächern (`data/ortho/*.jpg`, geladen in `src/world/ortho.js`) als komprimierte GPU-Texturen (KTX2/Basis, laut Messung 2026-12-01 4- bis 8-mal weniger Grafikspeicher). Umwandlung als Skript in `scripts/`, Laden über den KTX2Loader von three.js; ohne Unterstützung im Browser bleibt JPG.
+  - Fertig, wenn: Grafikspeicher der Luftbilder vorher/nachher gemessen und in `docs/ansicht/120-ktx2.md` notiert; Bild von derselben Stelle vorher/nachher ohne sichtbaren Qualitätsverlust (sonst 🎨-Wahl auf dem Pult); Rückfall auf JPG im Test; `npm run check` grün.
+
 ## Später (noch nicht zerlegen)
 
 - **Stufe 3, echte Fassaden (Florian, 2026-12-04):** Gebäude mit ihrem echten Aussehen. Wartet auf Florian (Kosten, Schlüssel, Abhängigkeit). Zwei Wege: (a) Google Photorealistic 3D Tiles: echte, texturierte 3D-Stadt über eine API, braucht API-Schlüssel mit Abrechnung, Quellenangabe und eine neue Abhängigkeit; Fotos herunterladen und selbst auf Quader kleben erlauben Googles Bedingungen nicht. (b) Freie Straßenfotos (z. B. Mapillary, CC BY-SA) von Haiku je Gebäude einordnen lassen (Material, Farbe, Fensterraster) und daraus die eigenen Fassaden einfärben; legal und leicht, aber kein Fotolook.
 
-- Speicher (2026-12-01, gemessen bei 142 000 Quadern): **komprimierte GPU-Texturen KTX2/Basis** (4- bis 8-mal weniger Grafikspeicher, braucht neue Abhängigkeit, vorher fragen). Gebäudedaten binär ist erledigt (Task 40).
+- Speicher (2026-12-01, gemessen bei 142 000 Quadern): **komprimierte GPU-Texturen KTX2/Basis** (4- bis 8-mal weniger Grafikspeicher; Florian hat 2026-12-05 Ja gesagt, Task 120). Gebäudedaten binär ist erledigt (Task 40).
 
 - Masten und Lampen vorab in eine Datei rechnen (war Task 62): überholt durch die Entscheidung in Task 48 (beides wird nach dem ersten Bild berechnet, keine zweite Datenpipeline). Nur wieder aufnehmen, wenn eine Messung dort ein Haken zeigt (Taskliste 2026-12-04).
 

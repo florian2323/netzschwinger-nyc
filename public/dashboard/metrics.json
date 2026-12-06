@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T09:58:28.922Z",
+ "generated": "2026-12-06T15:40:08.101Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -28,27 +28,6 @@
   }
  },
  "sessions": [
-  {
-   "id": "7429b342",
-   "start": "2026-11-30T09:10:00.000Z",
-   "end": "2026-11-30T09:54:00.000Z",
-   "models": [
-    "claude-opus-5-5"
-   ],
-   "answers": 49,
-   "toolCalls": null,
-   "tools": null,
-   "prompts": null,
-   "subagents": null,
-   "partial": "aus docs/tokens.md des Windows-Rechners, ohne Werkzeuge und Eingaben",
-   "tokens": {
-    "input": 118,
-    "cacheWrite": 112268,
-    "cacheRead": 4839311,
-    "output": 58107
-   },
-   "costUsd": 3.0286182000000004
-  },
   {
    "id": "7429b342-c5b0-4c67-b8e5-16391039c705",
    "start": "2026-11-30T09:10:50.992Z",
@@ -89,27 +68,6 @@
     "green": 1
    },
    "costUsd": 3.0286182000000004
-  },
-  {
-   "id": "bf33bff9",
-   "start": "2026-11-30T10:01:00.000Z",
-   "end": "2026-11-30T11:54:00.000Z",
-   "models": [
-    "claude-opus-5-5"
-   ],
-   "answers": 163,
-   "toolCalls": null,
-   "tools": null,
-   "prompts": null,
-   "subagents": null,
-   "partial": "aus docs/tokens.md des Windows-Rechners, ohne Werkzeuge und Eingaben",
-   "tokens": {
-    "input": 376,
-    "cacheWrite": 225786,
-    "cacheRead": 23886436,
-    "output": 157228
-   },
-   "costUsd": 9.7296392
   },
   {
    "id": "bf33bff9-e00f-4788-836b-e190b7f31178",
@@ -158,43 +116,43 @@
   {
    "id": "8f3e40c6-6458-4180-b3bc-2542a549240b",
    "start": "2026-11-30T15:54:00.870Z",
-   "end": "2026-11-30T19:35:43.042Z",
+   "end": "2026-12-02T16:42:36.990Z",
    "models": [
     "claude-opus-5-5",
     "claude-haiku-5-5"
    ],
-   "answers": 150,
-   "toolCalls": 149,
+   "answers": 257,
+   "toolCalls": 258,
    "tools": {
-    "Bash": 107,
-    "Write": 8,
+    "Bash": 178,
+    "Write": 15,
     "Edit": 4,
-    "Read": 15,
+    "Read": 45,
     "ToolSearch": 1,
     "WebSearch": 4,
     "Agent": 1,
     "Skill": 2,
-    "TaskStop": 1,
+    "TaskStop": 2,
     "WebFetch": 5,
     "SubagentHandback": 1
    },
-   "prompts": 20,
+   "prompts": 29,
    "subagents": 1,
    "tokens": {
-    "input": 348,
-    "cacheWrite": 301176,
-    "cacheRead": 22762234,
-    "output": 126293
+    "input": 598,
+    "cacheWrite": 447242,
+    "cacheRead": 66461874,
+    "output": 237959
    },
    "byModel": {
     "claude-opus-5-5": {
-     "answers": 146,
-     "input": 340,
-     "cacheWrite": 288062,
+     "answers": 253,
+     "input": 590,
+     "cacheWrite": 434128,
      "cacheWrite5m": 0,
-     "cacheWrite1h": 288062,
-     "cacheRead": 22734577,
-     "output": 124013
+     "cacheWrite1h": 434128,
+     "cacheRead": 66434217,
+     "output": 235679
     },
     "claude-haiku-5-5": {
      "answers": 4,
@@ -207,10 +165,10 @@
     }
    },
    "checks": {
-    "runs": 43,
-    "green": 32
+    "runs": 93,
+    "green": 79
    },
-   "costUsd": 9.336088020000002
+   "costUsd": 21.478864019999996
   },
   {
    "id": "2bf1b3e9-8aee-45f5-88e4-c80d309bdcec",
@@ -355,6 +313,3952 @@
     "green": 7
    },
    "costUsd": 3.1260222
+  },
+  {
+   "id": "5a54be2c-f658-4874-8db4-259cd6465b10",
+   "start": "2026-12-02T16:42:41.922Z",
+   "end": "2026-12-02T17:29:00.492Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 22,
+   "toolCalls": 19,
+   "tools": {
+    "Bash": 18,
+    "Write": 1
+   },
+   "prompts": 5,
+   "subagents": 0,
+   "tokens": {
+    "input": 54,
+    "cacheWrite": 46531,
+    "cacheRead": 1118228,
+    "output": 12818
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 22,
+     "input": 54,
+     "cacheWrite": 46531,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 46531,
+     "cacheRead": 1118228,
+     "output": 12818
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.8524695999999999
+  },
+  {
+   "id": "7120dd66-fe88-4afd-9fa0-6b469c651d55",
+   "start": "2026-12-02T17:29:11.046Z",
+   "end": "2026-12-02T17:44:26.870Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 35,
+   "toolCalls": 34,
+   "tools": {
+    "Bash": 30,
+    "ToolSearch": 1,
+    "Read": 1,
+    "CronList": 1,
+    "CronCreate": 1
+   },
+   "prompts": 3,
+   "subagents": 0,
+   "tokens": {
+    "input": 78,
+    "cacheWrite": 70649,
+    "cacheRead": 2516936,
+    "output": 18259
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 35,
+     "input": 78,
+     "cacheWrite": 70649,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 70649,
+     "cacheRead": 2516936,
+     "output": 18259
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 5
+   },
+   "costUsd": 1.4340712
+  },
+  {
+   "id": "362c7a9c-bae2-4b18-8b58-cef8ad0532f9",
+   "start": "2026-12-04T15:15:06.505Z",
+   "end": "2026-12-04T17:24:08.229Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 88,
+   "toolCalls": 88,
+   "tools": {
+    "Bash": 71,
+    "ToolSearch": 1,
+    "Edit": 9,
+    "AskUserQuestion": 1,
+    "Monitor": 2,
+    "Write": 1,
+    "Read": 3
+   },
+   "prompts": 6,
+   "subagents": 0,
+   "tokens": {
+    "input": 204,
+    "cacheWrite": 126909,
+    "cacheRead": 8133533,
+    "output": 57181
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 88,
+     "input": 204,
+     "cacheWrite": 126909,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 126909,
+     "cacheRead": 8133533,
+     "output": 57181
+    }
+   },
+   "checks": {
+    "runs": 21,
+    "green": 16
+   },
+   "costUsd": 3.7864146
+  },
+  {
+   "id": "0066284c-b9be-494b-9a06-92ad6c66a923",
+   "start": "2026-12-04T15:29:16.720Z",
+   "end": "2026-12-04T15:29:58.105Z",
+   "models": [
+    "claude-opus-4-7"
+   ],
+   "answers": 8,
+   "toolCalls": 10,
+   "tools": {
+    "Read": 1,
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 13,
+    "cacheWrite": 61269,
+    "cacheRead": 203886,
+    "output": 2472
+   },
+   "byModel": {
+    "claude-opus-4-7": {
+     "answers": 8,
+     "input": 13,
+     "cacheWrite": 61269,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 61269,
+     "cacheRead": 203886,
+     "output": 2472
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 0
+   },
+   "costUsd": null
+  },
+  {
+   "id": "d7bb9f8b-a7e8-48ce-a821-f594b4917ef1",
+   "start": "2026-12-04T15:31:54.908Z",
+   "end": "2026-12-04T15:32:10.443Z",
+   "models": [
+    "claude-sonnet-4-6"
+   ],
+   "answers": 2,
+   "toolCalls": 1,
+   "tools": {
+    "Bash": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 4,
+    "cacheWrite": 20513,
+    "cacheRead": 20137,
+    "output": 178
+   },
+   "byModel": {
+    "claude-sonnet-4-6": {
+     "answers": 2,
+     "input": 4,
+     "cacheWrite": 20513,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 20513,
+     "cacheRead": 20137,
+     "output": 178
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": null
+  },
+  {
+   "id": "ee2546a5-409c-4558-9cf1-2f4241664eaa",
+   "start": "2026-12-04T15:32:29.565Z",
+   "end": "2026-12-04T15:37:07.990Z",
+   "models": [
+    "claude-opus-4-7"
+   ],
+   "answers": 17,
+   "toolCalls": 16,
+   "tools": {
+    "Read": 4,
+    "Bash": 10,
+    "Edit": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 27,
+    "cacheWrite": 52063,
+    "cacheRead": 669057,
+    "output": 6858
+   },
+   "byModel": {
+    "claude-opus-4-7": {
+     "answers": 17,
+     "input": 27,
+     "cacheWrite": 52063,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 52063,
+     "cacheRead": 669057,
+     "output": 6858
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": null
+  },
+  {
+   "id": "176396c1-2de2-4781-a4bd-ec05dca81cae",
+   "start": "2026-12-04T15:47:36.192Z",
+   "end": "2026-12-04T15:47:44.788Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 4,
+   "toolCalls": 4,
+   "tools": {
+    "Write": 1,
+    "Edit": 1,
+    "Bash": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 8,
+    "cacheWrite": 33781,
+    "cacheRead": 100104,
+    "output": 338
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 4,
+     "input": 8,
+     "cacheWrite": 33781,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 33781,
+     "cacheRead": 100104,
+     "output": 338
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.1485304
+  },
+  {
+   "id": "261996c1-5083-45b3-9ef3-c658af60edbc",
+   "start": "2026-12-04T15:47:57.186Z",
+   "end": "2026-12-04T15:50:53.971Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 7,
+   "toolCalls": 8,
+   "tools": {
+    "Bash": 7,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 14,
+    "cacheWrite": 34716,
+    "cacheRead": 266919,
+    "output": 2920
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 7,
+     "input": 14,
+     "cacheWrite": 34716,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 34716,
+     "cacheRead": 266919,
+     "output": 2920
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.38956779999999996
+  },
+  {
+   "id": "49f92cfd-0cc6-4386-a8d7-90835687f506",
+   "start": "2026-12-04T15:51:14.314Z",
+   "end": "2026-12-04T16:01:28.155Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 15,
+   "tools": {
+    "Bash": 11,
+    "Read": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 93634,
+    "cacheRead": 743535,
+    "output": 10498
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 93634,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 93634,
+     "cacheRead": 743535,
+     "output": 10498
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 5
+   },
+   "costUsd": 0.5539135
+  },
+  {
+   "id": "8546fa09-ea2a-436d-a37e-011db46fcc1b",
+   "start": "2026-12-04T16:01:32.462Z",
+   "end": "2026-12-04T16:12:03.615Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 17,
+   "tools": {
+    "Read": 3,
+    "Bash": 14
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 75772,
+    "cacheRead": 930849,
+    "output": 16179
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 75772,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 75772,
+     "cacheRead": 930849,
+     "output": 16179
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 2
+   },
+   "costUsd": 0.5580269
+  },
+  {
+   "id": "62710c30-bb74-4f02-aeab-dbd19bb90fd1",
+   "start": "2026-12-04T16:12:07.461Z",
+   "end": "2026-12-04T16:43:37.637Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 29,
+   "toolCalls": 28,
+   "tools": {
+    "Read": 6,
+    "Bash": 17,
+    "ToolSearch": 1,
+    "Monitor": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 58,
+    "cacheWrite": 123844,
+    "cacheRead": 2976977,
+    "output": 18461
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 29,
+     "input": 58,
+     "cacheWrite": 123844,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 123844,
+     "cacheRead": 2976977,
+     "output": 18461
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 0.9777996999999999
+  },
+  {
+   "id": "5e67c50c-28d5-4061-b1fa-0aea6f4e245d",
+   "start": "2026-12-04T16:43:43.024Z",
+   "end": "2026-12-04T16:46:56.071Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 10,
+   "tools": {
+    "Bash": 9,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 41919,
+    "cacheRead": 367317,
+    "output": 3165
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 41919,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 41919,
+     "cacheRead": 367317,
+     "output": 3165
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.47219540000000004
+  },
+  {
+   "id": "6ed5b403-f10c-4dec-b669-8acaf1d7b59d",
+   "start": "2026-12-04T16:46:59.101Z",
+   "end": "2026-12-04T16:47:43.904Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 6,
+   "toolCalls": 7,
+   "tools": {
+    "Read": 3,
+    "Bash": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 12,
+    "cacheWrite": 62967,
+    "cacheRead": 250527,
+    "output": 5587
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 6,
+     "input": 12,
+     "cacheWrite": 62967,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62967,
+     "cacheRead": 250527,
+     "output": 5587
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.3328147
+  },
+  {
+   "id": "b67ee4ca-8dbc-4812-915a-fa89be89eef2",
+   "start": "2026-12-04T16:47:47.278Z",
+   "end": "2026-12-04T16:56:31.580Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 18,
+   "tools": {
+    "Bash": 17,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 85677,
+    "cacheRead": 1058645,
+    "output": 16211
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 85677,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 85677,
+     "cacheRead": 1058645,
+     "output": 16211
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 3
+   },
+   "costUsd": 0.6107505
+  },
+  {
+   "id": "553d43d1-e279-42b2-8d7b-4ab9ed6309e5",
+   "start": "2026-12-04T16:56:36.854Z",
+   "end": "2026-12-04T17:06:26.151Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 18,
+   "toolCalls": 20,
+   "tools": {
+    "Bash": 18,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 36,
+    "cacheWrite": 83986,
+    "cacheRead": 1134872,
+    "output": 16388
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 18,
+     "input": 36,
+     "cacheWrite": 83986,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 83986,
+     "cacheRead": 1134872,
+     "output": 16388
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 5
+   },
+   "costUsd": 0.6133831999999999
+  },
+  {
+   "id": "d4d74b76-8c53-4875-821c-37ff480abfd5",
+   "start": "2026-12-04T17:06:29.647Z",
+   "end": "2026-12-04T17:07:06.833Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 6,
+   "toolCalls": 5,
+   "tools": {
+    "Bash": 5
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 12,
+    "cacheWrite": 26481,
+    "cacheRead": 169416,
+    "output": 3785
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 6,
+     "input": 12,
+     "cacheWrite": 26481,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 26481,
+     "cacheRead": 169416,
+     "output": 3785
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.3214792
+  },
+  {
+   "id": "27f5ecc7-c856-443c-beb7-d9e53b8d2256",
+   "start": "2026-12-04T17:07:11.213Z",
+   "end": "2026-12-04T17:10:08.050Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 12,
+   "tools": {
+    "Bash": 10,
+    "ToolSearch": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 45265,
+    "cacheRead": 489452,
+    "output": 3691
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 45265,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 45265,
+     "cacheRead": 489452,
+     "output": 3691
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5339264
+  },
+  {
+   "id": "7be7b400-77d0-4aad-b35a-5a54bbb44169",
+   "start": "2026-12-04T17:10:11.638Z",
+   "end": "2026-12-04T17:23:54.565Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 15,
+   "toolCalls": 20,
+   "tools": {
+    "Bash": 16,
+    "Read": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 30,
+    "cacheWrite": 69219,
+    "cacheRead": 811128,
+    "output": 10353
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 15,
+     "input": 30,
+     "cacheWrite": 69219,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 69219,
+     "cacheRead": 811128,
+     "output": 10353
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 5
+   },
+   "costUsd": 0.4615788
+  },
+  {
+   "id": "b95b3e31-987a-4555-a1cf-db8623120ebe",
+   "start": "2026-12-04T17:23:57.769Z",
+   "end": "2026-12-04T17:23:59.542Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 1,
+   "toolCalls": 1,
+   "tools": {
+    "Bash": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 2,
+    "cacheWrite": 11832,
+    "cacheRead": 9556,
+    "output": 104
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 1,
+     "input": 2,
+     "cacheWrite": 11832,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 11832,
+     "cacheRead": 9556,
+     "output": 104
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.0493276
+  },
+  {
+   "id": "4cbb3a76-987b-4af0-b9c5-57540e38c121",
+   "start": "2026-12-04T17:24:00.441Z",
+   "end": "2026-12-04T17:25:23.867Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 45083,
+    "cacheRead": 391685,
+    "output": 8072
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 45083,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 45083,
+     "cacheRead": 391685,
+     "output": 8072
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.600521
+  },
+  {
+   "id": "43ce2c7a-eb42-4718-8a21-bcc52f955701",
+   "start": "2026-12-04T17:25:27.007Z",
+   "end": "2026-12-04T17:28:34.428Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 9,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 9,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 18,
+    "cacheWrite": 39752,
+    "cacheRead": 334321,
+    "output": 3468
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 9,
+     "input": 18,
+     "cacheWrite": 39752,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 39752,
+     "cacheRead": 334321,
+     "output": 3468
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.4543122
+  },
+  {
+   "id": "f6bc2bbc-8ce7-4ce9-a1eb-eef888ec8db8",
+   "start": "2026-12-04T17:28:37.461Z",
+   "end": "2026-12-04T18:29:40.043Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 24,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 20,
+    "Read": 1,
+    "ToolSearch": 1,
+    "TaskStop": 1,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 44,
+    "cacheWrite": 178491,
+    "cacheRead": 1566989,
+    "output": 12717
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 22,
+     "input": 44,
+     "cacheWrite": 178491,
+     "cacheWrite5m": 103322,
+     "cacheWrite1h": 75169,
+     "cacheRead": 1566989,
+     "output": 12717
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 7
+   },
+   "costUsd": 0.8429379
+  },
+  {
+   "id": "349f9969-837e-4a8d-8e08-bb0006b052a2",
+   "start": "2026-12-04T18:59:43.924Z",
+   "end": "2026-12-04T18:59:45.470Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "4953e9b8-ab00-4d26-997a-ddfefd38e586",
+   "start": "2026-12-04T19:29:49.224Z",
+   "end": "2026-12-04T19:29:50.437Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "cfe86d3f-5ead-4e58-8ba9-722d1b06feab",
+   "start": "2026-12-04T19:59:54.483Z",
+   "end": "2026-12-04T20:04:32.476Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 13,
+   "tools": {
+    "Bash": 9,
+    "Read": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 72301,
+    "cacheRead": 556296,
+    "output": 5370
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 72301,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 72301,
+     "cacheRead": 556296,
+     "output": 5370
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 2
+   },
+   "costUsd": 0.3985736
+  },
+  {
+   "id": "37a76fa8-94a6-4f4f-bfcd-fe6647602afd",
+   "start": "2026-12-04T20:04:36.086Z",
+   "end": "2026-12-04T20:40:38.258Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 19,
+   "toolCalls": 24,
+   "tools": {
+    "Bash": 21,
+    "Write": 2,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 84387,
+    "cacheRead": 1331717,
+    "output": 16543
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 84387,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 84387,
+     "cacheRead": 1331717,
+     "output": 16543
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 5
+   },
+   "costUsd": 0.6362257
+  },
+  {
+   "id": "6453538d-f882-49dc-b25e-9325de93ba24",
+   "start": "2026-12-04T20:40:42.204Z",
+   "end": "2026-12-04T20:49:57.049Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 10,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 88520,
+    "cacheRead": 660603,
+    "output": 11577
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 88520,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 88520,
+     "cacheRead": 660603,
+     "output": 11577
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 0.5359543
+  },
+  {
+   "id": "6fe73387-ed42-4901-981e-a6882f26985e",
+   "start": "2026-12-04T20:50:00.918Z",
+   "end": "2026-12-04T21:16:38.597Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 22,
+   "tools": {
+    "Bash": 17,
+    "Write": 1,
+    "Read": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 90985,
+    "cacheRead": 1191964,
+    "output": 16411
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 90985,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 90985,
+     "cacheRead": 1191964,
+     "output": 16411
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 5
+   },
+   "costUsd": 0.6473144000000001
+  },
+  {
+   "id": "267b4c21-b29a-48e8-a44e-0171dd86e911",
+   "start": "2026-12-04T21:16:42.066Z",
+   "end": "2026-12-04T21:20:27.135Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 10,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 45427,
+    "cacheRead": 454978,
+    "output": 3301
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 45427,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 45427,
+     "cacheRead": 454978,
+     "output": 3301
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5205196
+  },
+  {
+   "id": "1f3e3e89-5180-4dac-bac1-d0364d9d5fdf",
+   "start": "2026-12-04T21:20:30.645Z",
+   "end": "2026-12-04T22:21:09.775Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 21,
+   "tools": {
+    "Bash": 20,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 88720,
+    "cacheRead": 1368481,
+    "output": 17944
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 88720,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 88720,
+     "cacheRead": 1368481,
+     "output": 17944
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 7
+   },
+   "costUsd": 0.6712481
+  },
+  {
+   "id": "61793ec6-e48f-4917-be94-3e23f0a010c2",
+   "start": "2026-12-04T22:21:13.735Z",
+   "end": "2026-12-04T23:28:48.509Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 26,
+   "toolCalls": 27,
+   "tools": {
+    "Bash": 26,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 52,
+    "cacheWrite": 113395,
+    "cacheRead": 2226681,
+    "output": 26057
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 26,
+     "input": 52,
+     "cacheWrite": 113395,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 113395,
+     "cacheRead": 2226681,
+     "output": 26057
+    }
+   },
+   "checks": {
+    "runs": 11,
+    "green": 9
+   },
+   "costUsd": 0.9369221
+  },
+  {
+   "id": "35138b22-2963-47e4-9d28-2977f80281ee",
+   "start": "2026-12-04T23:28:52.539Z",
+   "end": "2026-12-04T23:35:12.603Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 20,
+   "tools": {
+    "Bash": 13,
+    "Write": 1,
+    "Read": 3,
+    "Edit": 3
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 81192,
+    "cacheRead": 890124,
+    "output": 15425
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 81192,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 81192,
+     "cacheRead": 890124,
+     "output": 15425
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 2
+   },
+   "costUsd": 0.5680864
+  },
+  {
+   "id": "ed3f97fd-f00d-4000-b4fc-05d93a0acb1e",
+   "start": "2026-12-04T23:40:16.268Z",
+   "end": "2026-12-04T23:47:49.093Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 8,
+   "toolCalls": 8,
+   "tools": {
+    "Bash": 7,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 16,
+    "cacheWrite": 52001,
+    "cacheRead": 313540,
+    "output": 5563
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 8,
+     "input": 16,
+     "cacheWrite": 52001,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 52001,
+     "cacheRead": 313540,
+     "output": 5563
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.29502
+  },
+  {
+   "id": "0b25fffe-d728-4506-b069-690d1c9e6090",
+   "start": "2026-12-04T23:47:52.774Z",
+   "end": "2026-12-04T23:51:05.723Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 15,
+   "tools": {
+    "Bash": 14,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 60163,
+    "cacheRead": 794302,
+    "output": 6921
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 60163,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 60163,
+     "cacheRead": 794302,
+     "output": 6921
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.7787124
+  },
+  {
+   "id": "d245a920-87fd-4cb4-b6f6-c680675aaf53",
+   "start": "2026-12-04T23:51:09.149Z",
+   "end": "2026-12-05T00:01:06.512Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 9,
+   "toolCalls": 10,
+   "tools": {
+    "Bash": 9,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 18,
+    "cacheWrite": 51422,
+    "cacheRead": 374708,
+    "output": 2807
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 9,
+     "input": 18,
+     "cacheWrite": 51422,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 51422,
+     "cacheRead": 374708,
+     "output": 2807
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.2712648
+  },
+  {
+   "id": "22df7d6f-201c-4410-a0b7-7ef9af8ce9a8",
+   "start": "2026-12-05T00:01:10.113Z",
+   "end": "2026-12-05T00:34:22.399Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 13,
+   "toolCalls": 14,
+   "tools": {
+    "Bash": 13,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 26,
+    "cacheWrite": 55920,
+    "cacheRead": 630907,
+    "output": 4932
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 13,
+     "input": 26,
+     "cacheWrite": 55920,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 55920,
+     "cacheRead": 630907,
+     "output": 4932
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.3361427
+  },
+  {
+   "id": "3e3757f1-fd88-4710-ab25-c84edb3bf2c2",
+   "start": "2026-12-05T00:34:26.044Z",
+   "end": "2026-12-05T03:59:58.880Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 29,
+   "toolCalls": 29,
+   "tools": {
+    "Read": 2,
+    "Bash": 27
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 58,
+    "cacheWrite": 239778,
+    "cacheRead": 1737559,
+    "output": 19788
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 29,
+     "input": 58,
+     "cacheWrite": 239778,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 239778,
+     "cacheRead": 1737559,
+     "output": 19788
+    }
+   },
+   "checks": {
+    "runs": 12,
+    "green": 10
+   },
+   "costUsd": 1.3308639
+  },
+  {
+   "id": "77fd5de1-31df-4d96-8e20-90678259a214",
+   "start": "2026-12-05T04:00:02.665Z",
+   "end": "2026-12-05T04:09:35.637Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 19,
+   "tools": {
+    "Bash": 15,
+    "Read": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 89002,
+    "cacheRead": 950666,
+    "output": 10054
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 89002,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 89002,
+     "cacheRead": 950666,
+     "output": 10054
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 5
+   },
+   "costUsd": 0.5516706
+  },
+  {
+   "id": "4d384256-cd83-4ab9-ab88-a3260ae97096",
+   "start": "2026-12-05T04:09:39.266Z",
+   "end": "2026-12-05T04:13:15.486Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 8,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 8,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 16,
+    "cacheWrite": 43197,
+    "cacheRead": 304097,
+    "output": 2837
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 8,
+     "input": 16,
+     "cacheWrite": 43197,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 43197,
+     "cacheRead": 304097,
+     "output": 2837
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.46319940000000004
+  },
+  {
+   "id": "fb3c1225-7277-46fe-ade9-76c36eee5fb4",
+   "start": "2026-12-05T04:13:18.838Z",
+   "end": "2026-12-05T04:21:52.231Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 12,
+   "tools": {
+    "Bash": 11,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 71694,
+    "cacheRead": 651005,
+    "output": 14452
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 71694,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 71694,
+     "cacheRead": 651005,
+     "output": 14452
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 3
+   },
+   "costUsd": 0.4964445
+  },
+  {
+   "id": "99938412-c6e6-4cd8-b926-44a036b0e4e0",
+   "start": "2026-12-05T04:21:55.917Z",
+   "end": "2026-12-05T04:22:44.715Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 6,
+   "toolCalls": 5,
+   "tools": {
+    "Bash": 5
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 12,
+    "cacheWrite": 40093,
+    "cacheRead": 193122,
+    "output": 3803
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 6,
+     "input": 12,
+     "cacheWrite": 40093,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 40093,
+     "cacheRead": 193122,
+     "output": 3803
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.43547640000000004
+  },
+  {
+   "id": "2131780d-c5de-4bcb-ae6f-5ae2924e4c09",
+   "start": "2026-12-05T04:22:48.181Z",
+   "end": "2026-12-05T06:23:50.460Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 29,
+   "toolCalls": 32,
+   "tools": {
+    "Bash": 31,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 58,
+    "cacheWrite": 221246,
+    "cacheRead": 2317072,
+    "output": 31082
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 29,
+     "input": 58,
+     "cacheWrite": 221246,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 221246,
+     "cacheRead": 2317072,
+     "output": 31082
+    }
+   },
+   "checks": {
+    "runs": 17,
+    "green": 14
+   },
+   "costUsd": 1.4276271999999999
+  },
+  {
+   "id": "a1f77476-6d24-486e-9c2e-27d13d1c649a",
+   "start": "2026-12-05T06:23:54.042Z",
+   "end": "2026-12-05T06:44:21.035Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 19,
+   "tools": {
+    "Bash": 16,
+    "ToolSearch": 1,
+    "Monitor": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 86220,
+    "cacheRead": 1161539,
+    "output": 18978
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 86220,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 86220,
+     "cacheRead": 1161539,
+     "output": 18978
+    }
+   },
+   "checks": {
+    "runs": 9,
+    "green": 8
+   },
+   "costUsd": 0.6508939
+  },
+  {
+   "id": "a174d455-fe3e-4140-82ad-a95cfe724840",
+   "start": "2026-12-05T06:44:25.061Z",
+   "end": "2026-12-05T06:49:16.373Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 8,
+   "toolCalls": 7,
+   "tools": {
+    "Bash": 6,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 16,
+    "cacheWrite": 50085,
+    "cacheRead": 312512,
+    "output": 2711
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 8,
+     "input": 16,
+     "cacheWrite": 50085,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 50085,
+     "cacheRead": 312512,
+     "output": 2711
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5174664
+  },
+  {
+   "id": "5acb1d5a-2fcb-4cf8-815e-08a4433923c6",
+   "start": "2026-12-05T06:49:19.911Z",
+   "end": "2026-12-05T06:55:45.630Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 23,
+   "tools": {
+    "Bash": 21,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 86672,
+    "cacheRead": 1059169,
+    "output": 11759
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 86672,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 86672,
+     "cacheRead": 1059169,
+     "output": 11759
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 3
+   },
+   "costUsd": 0.5702629
+  },
+  {
+   "id": "9aaed960-d571-4edb-ba7c-a8a2c35eec1e",
+   "start": "2026-12-05T06:55:49.351Z",
+   "end": "2026-12-05T08:41:41.415Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 25,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 23,
+    "ToolSearch": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 50,
+    "cacheWrite": 104683,
+    "cacheRead": 2182617,
+    "output": 16741
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 25,
+     "input": 50,
+     "cacheWrite": 104683,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 104683,
+     "cacheRead": 2182617,
+     "output": 16741
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 6
+   },
+   "costUsd": 0.8045036999999999
+  },
+  {
+   "id": "915606b1-adf6-4cc3-8bca-1a43963f0d68",
+   "start": "2026-12-05T07:35:06.651Z",
+   "end": "2026-12-05T09:07:16.707Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 84,
+   "toolCalls": 86,
+   "tools": {
+    "Bash": 55,
+    "Artifact": 4,
+    "Skill": 1,
+    "Write": 4,
+    "ToolSearch": 1,
+    "ArtifactData": 11,
+    "Edit": 9,
+    "Read": 1
+   },
+   "prompts": 10,
+   "subagents": 0,
+   "tokens": {
+    "input": 194,
+    "cacheWrite": 209310,
+    "cacheRead": 14048948,
+    "output": 97826
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 84,
+     "input": 194,
+     "cacheWrite": 209310,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 209310,
+     "cacheRead": 14048948,
+     "output": 97826
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 4
+   },
+   "costUsd": 6.4415656
+  },
+  {
+   "id": "db96b7e3-6ded-4065-9402-c2853894ec0a",
+   "start": "2026-12-05T08:47:55.060Z",
+   "end": "2026-12-05T08:51:46.796Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 9,
+    "Read": 1,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 58137,
+    "cacheRead": 564233,
+    "output": 4052
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 58137,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 58137,
+     "cacheRead": 564233,
+     "output": 4052
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6590786
+  },
+  {
+   "id": "beb556ed-2e61-47ee-bcc6-04e9cc0a639a",
+   "start": "2026-12-05T08:51:49.986Z",
+   "end": "2026-12-05T08:56:38.013Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 15,
+   "tools": {
+    "Bash": 13,
+    "Write": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 101856,
+    "cacheRead": 720715,
+    "output": 13392
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 101856,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 101856,
+     "cacheRead": 720715,
+     "output": 13392
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 1
+   },
+   "costUsd": 0.6134595
+  },
+  {
+   "id": "c6b283f0-aa25-443f-af58-7d2879989dc9",
+   "start": "2026-12-05T08:52:25.754Z",
+   "end": "2026-12-05T08:52:34.888Z",
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "answers": 4,
+   "toolCalls": 3,
+   "tools": {
+    "ToolSearch": 1,
+    "mcp__claude-artifacts__get_artifact": 1,
+    "mcp__claude-artifacts__db_list": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 8,
+    "cacheWrite": 21389,
+    "cacheRead": 121963,
+    "output": 544
+   },
+   "byModel": {
+    "claude-haiku-5-5": {
+     "answers": 4,
+     "input": 8,
+     "cacheWrite": 21389,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 21389,
+     "cacheRead": 121963,
+     "output": 544
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.00577023
+  },
+  {
+   "id": "0a53b4b5-7394-4eee-858c-82732c640dd9",
+   "start": "2026-12-05T08:56:41.145Z",
+   "end": "2026-12-05T09:11:13.365Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 19,
+   "tools": {
+    "Read": 3,
+    "Bash": 16
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 91324,
+    "cacheRead": 914983,
+    "output": 12968
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 91324,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 91324,
+     "cacheRead": 914983,
+     "output": 12968
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 2
+   },
+   "costUsd": 0.5865303000000001
+  },
+  {
+   "id": "d54c899a-850f-440a-b618-a29239906032",
+   "start": "2026-12-05T09:11:16.441Z",
+   "end": "2026-12-05T09:15:37.362Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 10,
+   "tools": {
+    "Bash": 7,
+    "Read": 1,
+    "ToolSearch": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 57975,
+    "cacheRead": 513113,
+    "output": 4749
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 57975,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 57975,
+     "cacheRead": 513113,
+     "output": 4749
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6614905999999999
+  },
+  {
+   "id": "2cfdf690-7120-45ca-8f20-d3860d2ec280",
+   "start": "2026-12-05T09:15:40.339Z",
+   "end": "2026-12-05T09:20:10.029Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 10,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 80487,
+    "cacheRead": 580991,
+    "output": 10406
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 80487,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 80487,
+     "cacheRead": 580991,
+     "output": 10406
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 0.4841471
+  },
+  {
+   "id": "8077c612-5b2a-45d4-8869-0868c2054b5b",
+   "start": "2026-12-05T09:20:13.036Z",
+   "end": "2026-12-05T09:25:36.227Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 13,
+   "tools": {
+    "Bash": 12,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 91397,
+    "cacheRead": 767189,
+    "output": 17268
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 91397,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 91397,
+     "cacheRead": 767189,
+     "output": 17268
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 2
+   },
+   "costUsd": 0.6150349
+  },
+  {
+   "id": "547e48f5-d06e-415d-a428-560e06ed78f4",
+   "start": "2026-12-05T09:25:39.233Z",
+   "end": "2026-12-05T09:33:30.572Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 22,
+   "tools": {
+    "Bash": 21,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 113265,
+    "cacheRead": 1280697,
+    "output": 15175
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 113265,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 113265,
+     "cacheRead": 1280697,
+     "output": 15175
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.7329437
+  },
+  {
+   "id": "c5ee27a3-84f1-4995-838a-1e1e46219020",
+   "start": "2026-12-05T09:33:34.536Z",
+   "end": "2026-12-05T09:39:16.549Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 8,
+   "toolCalls": 8,
+   "tools": {
+    "Bash": 7,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 16,
+    "cacheWrite": 49480,
+    "cacheRead": 336703,
+    "output": 5807
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 8,
+     "input": 16,
+     "cacheWrite": 49480,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 49480,
+     "cacheRead": 336703,
+     "output": 5807
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 1
+   },
+   "costUsd": 0.2896923
+  },
+  {
+   "id": "8c2018c7-9703-4dd5-a6e8-06a0aded7640",
+   "start": "2026-12-05T09:39:20.343Z",
+   "end": "2026-12-05T09:45:20.942Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 8,
+    "Read": 1,
+    "ToolSearch": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 56778,
+    "cacheRead": 589297,
+    "output": 4155
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 56778,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 56778,
+     "cacheRead": 589297,
+     "output": 4155
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6552794000000001
+  },
+  {
+   "id": "503e40ee-1706-4fd1-beb6-09b96f5312b3",
+   "start": "2026-12-05T09:45:24.626Z",
+   "end": "2026-12-05T10:00:00.160Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 16,
+   "tools": {
+    "Bash": 15,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 89384,
+    "cacheRead": 946527,
+    "output": 8976
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 89384,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 89384,
+     "cacheRead": 946527,
+     "output": 8976
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 2
+   },
+   "costUsd": 0.5420047
+  },
+  {
+   "id": "284c0388-ea95-415e-a46e-241eb6ef5e88",
+   "start": "2026-12-05T10:00:04.336Z",
+   "end": "2026-12-05T10:13:44.695Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 15,
+   "toolCalls": 17,
+   "tools": {
+    "Bash": 16,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 30,
+    "cacheWrite": 97110,
+    "cacheRead": 1160357,
+    "output": 21988
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 15,
+     "input": 30,
+     "cacheWrite": 97110,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 97110,
+     "cacheRead": 1160357,
+     "output": 21988
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 5
+   },
+   "costUsd": 0.7244157
+  },
+  {
+   "id": "fe13cdb8-d205-4c18-8fd6-f3c8af084f49",
+   "start": "2026-12-05T10:13:48.634Z",
+   "end": "2026-12-05T10:27:37.915Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 20,
+   "tools": {
+    "Bash": 16,
+    "Read": 3,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 135712,
+    "cacheRead": 1614176,
+    "output": 19282
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 135712,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 135712,
+     "cacheRead": 1614176,
+     "output": 19282
+    }
+   },
+   "checks": {
+    "runs": 7,
+    "green": 6
+   },
+   "costUsd": 0.8971496
+  },
+  {
+   "id": "74f3de8f-3c06-4ff7-a933-4de018612e1c",
+   "start": "2026-12-05T10:27:41.807Z",
+   "end": "2026-12-05T10:54:18.378Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 15,
+   "toolCalls": 16,
+   "tools": {
+    "Bash": 15,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 30,
+    "cacheWrite": 90278,
+    "cacheRead": 1087350,
+    "output": 12698
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 15,
+     "input": 30,
+     "cacheWrite": 90278,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 90278,
+     "cacheRead": 1087350,
+     "output": 12698
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 4
+   },
+   "costUsd": 0.596887
+  },
+  {
+   "id": "d28bbf69-57c7-40b7-a3cf-7eef987bc2a9",
+   "start": "2026-12-05T10:54:22.152Z",
+   "end": "2026-12-05T11:01:05.514Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 10,
+   "tools": {
+    "Bash": 7,
+    "Read": 1,
+    "ToolSearch": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 63407,
+    "cacheRead": 491893,
+    "output": 3384
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 63407,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 63407,
+     "cacheRead": 491893,
+     "output": 3384
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6733946
+  },
+  {
+   "id": "a6591df6-86c7-4571-a7d0-3b85696e8c8e",
+   "start": "2026-12-05T11:01:09.477Z",
+   "end": "2026-12-05T12:25:23.300Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 22,
+   "toolCalls": 23,
+   "tools": {
+    "Bash": 20,
+    "ToolSearch": 1,
+    "TaskStop": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 44,
+    "cacheWrite": 81110,
+    "cacheRead": 1420340,
+    "output": 22170
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 22,
+     "input": 44,
+     "cacheWrite": 81110,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 81110,
+     "cacheRead": 1420340,
+     "output": 22170
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 2
+   },
+   "costUsd": 0.688262
+  },
+  {
+   "id": "9d3d0b26-f61c-49be-8107-cf590a18e289",
+   "start": "2026-12-05T12:25:27.426Z",
+   "end": "2026-12-05T14:37:01.631Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 34,
+   "toolCalls": 41,
+   "tools": {
+    "Bash": 40,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 68,
+    "cacheWrite": 135024,
+    "cacheRead": 3351397,
+    "output": 24879
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 34,
+     "input": 68,
+     "cacheWrite": 135024,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 135024,
+     "cacheRead": 3351397,
+     "output": 24879
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 6
+   },
+   "costUsd": 1.1241617
+  },
+  {
+   "id": "100bb246-0ffd-40a0-bc9a-21b3072f207d",
+   "start": "2026-12-05T14:37:05.925Z",
+   "end": "2026-12-05T14:53:42.730Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 14,
+   "tools": {
+    "Bash": 13,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 72556,
+    "cacheRead": 812765,
+    "output": 8947
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 72556,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 72556,
+     "cacheRead": 812765,
+     "output": 8947
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 4
+   },
+   "costUsd": 0.4610265
+  },
+  {
+   "id": "5cc3a2a9-5ec2-46bc-a1ac-404af1470ab8",
+   "start": "2026-12-05T14:53:46.563Z",
+   "end": "2026-12-05T15:55:31.683Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 23,
+   "toolCalls": 28,
+   "tools": {
+    "Bash": 25,
+    "Read": 2,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 46,
+    "cacheWrite": 89144,
+    "cacheRead": 1658274,
+    "output": 16616
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 23,
+     "input": 46,
+     "cacheWrite": 89144,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 89144,
+     "cacheRead": 1658274,
+     "output": 16616
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.6886554
+  },
+  {
+   "id": "967d3745-8c15-47e2-a0c1-909c772b87b4",
+   "start": "2026-12-05T15:55:35.966Z",
+   "end": "2026-12-05T16:20:43.017Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 16,
+   "tools": {
+    "Bash": 14,
+    "ToolSearch": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 58438,
+    "cacheRead": 897595,
+    "output": 5385
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 58438,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 58438,
+     "cacheRead": 897595,
+     "output": 5385
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 0.754859
+  },
+  {
+   "id": "84390a08-958e-430d-b93f-4129beb2b4bd",
+   "start": "2026-12-05T16:20:47.210Z",
+   "end": "2026-12-05T16:22:22.862Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 13,
+   "tools": {
+    "Bash": 13
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 52554,
+    "cacheRead": 591874,
+    "output": 6973
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 52554,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 52554,
+     "cacheRead": 591874,
+     "output": 6973
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6783788000000001
+  },
+  {
+   "id": "ce717672-2b83-4c9d-8f19-cb78e2c0a3f4",
+   "start": "2026-12-05T16:22:26.485Z",
+   "end": "2026-12-05T19:27:33.984Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 22,
+   "toolCalls": 40,
+   "tools": {
+    "Bash": 39,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 44,
+    "cacheWrite": 93230,
+    "cacheRead": 1612770,
+    "output": 16474
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 22,
+     "input": 44,
+     "cacheWrite": 93230,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 93230,
+     "cacheRead": 1612770,
+     "output": 16474
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 0.699025
+  },
+  {
+   "id": "6ba522ab-2e4b-4184-bc05-755e462e5556",
+   "start": "2026-12-05T19:27:38.241Z",
+   "end": "2026-12-05T19:28:45.535Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 10,
+   "tools": {
+    "Bash": 8,
+    "ToolSearch": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 45762,
+    "cacheRead": 440871,
+    "output": 5251
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 45762,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 45762,
+     "cacheRead": 440871,
+     "output": 5251
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.5593781999999999
+  },
+  {
+   "id": "a545dea9-10e4-40ce-a1f5-2618316116ec",
+   "start": "2026-12-05T19:28:49.402Z",
+   "end": "2026-12-05T20:18:31.764Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 21,
+   "toolCalls": 23,
+   "tools": {
+    "Bash": 21,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 42,
+    "cacheWrite": 84389,
+    "cacheRead": 1492568,
+    "output": 18951
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 21,
+     "input": 42,
+     "cacheWrite": 84389,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 84389,
+     "cacheRead": 1492568,
+     "output": 18951
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 4
+   },
+   "costUsd": 0.6764068000000001
+  },
+  {
+   "id": "1166de35-8c28-4979-9277-f57991d7fd92",
+   "start": "2026-12-05T20:18:35.515Z",
+   "end": "2026-12-05T21:04:23.245Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 19,
+   "toolCalls": 17,
+   "tools": {
+    "Bash": 11,
+    "ToolSearch": 3,
+    "Monitor": 1,
+    "TaskStop": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 75996,
+    "cacheRead": 1251552,
+    "output": 6020
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 75996,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 75996,
+     "cacheRead": 1251552,
+     "output": 6020
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 0.9788304
+  },
+  {
+   "id": "7d245b8a-23ae-443d-996e-414feeada81a",
+   "start": "2026-12-05T21:04:27.498Z",
+   "end": "2026-12-05T21:37:46.074Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 15,
+   "toolCalls": 16,
+   "tools": {
+    "Bash": 14,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 30,
+    "cacheWrite": 101994,
+    "cacheRead": 1169910,
+    "output": 13244
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 15,
+     "input": 30,
+     "cacheWrite": 101994,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 101994,
+     "cacheRead": 1169910,
+     "output": 13244
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 4
+   },
+   "costUsd": 0.657467
+  },
+  {
+   "id": "17c17965-8fca-4a02-aabd-12832689fa64",
+   "start": "2026-12-05T21:37:50.246Z",
+   "end": "2026-12-05T21:38:43.621Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 8,
+   "toolCalls": 7,
+   "tools": {
+    "Bash": 6,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 16,
+    "cacheWrite": 55529,
+    "cacheRead": 300980,
+    "output": 4099
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 8,
+     "input": 16,
+     "cacheWrite": 55529,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 55529,
+     "cacheRead": 300980,
+     "output": 4099
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.586472
+  },
+  {
+   "id": "3adf621f-f7d2-44e4-b5aa-e1a69e01f459",
+   "start": "2026-12-05T21:38:47.219Z",
+   "end": "2026-12-05T23:12:22.879Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 21,
+   "tools": {
+    "Bash": 21
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 90694,
+    "cacheRead": 1015866,
+    "output": 18661
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 90694,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 90694,
+     "cacheRead": 1015866,
+     "output": 18661
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 0
+   },
+   "costUsd": 0.6510366
+  },
+  {
+   "id": "680ea35b-1d72-402d-9261-3e6c15947618",
+   "start": "2026-12-05T23:12:26.963Z",
+   "end": "2026-12-06T00:46:17.287Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 28,
+   "toolCalls": 28,
+   "tools": {
+    "Bash": 27,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 56,
+    "cacheWrite": 88838,
+    "cacheRead": 2126580,
+    "output": 21015
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 28,
+     "input": 56,
+     "cacheWrite": 88838,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 88838,
+     "cacheRead": 2126580,
+     "output": 21015
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 6
+   },
+   "costUsd": 0.778272
+  },
+  {
+   "id": "fe8fb040-fb4f-48f7-8c3b-6fd22bf1117d",
+   "start": "2026-12-06T00:46:21.971Z",
+   "end": "2026-12-06T01:33:42.413Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 16,
+   "tools": {
+    "Bash": 11,
+    "ToolSearch": 2,
+    "Monitor": 2,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 59050,
+    "cacheRead": 1097316,
+    "output": 4661
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 59050,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 59050,
+     "cacheRead": 1097316,
+     "output": 4661
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 0.7852431999999999
+  },
+  {
+   "id": "fef6848b-ce51-44f6-8d7b-aa18e3a272b0",
+   "start": "2026-12-06T01:33:46.149Z",
+   "end": "2026-12-06T01:34:42.646Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 10,
+   "tools": {
+    "Bash": 10
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 46849,
+    "cacheRead": 453924,
+    "output": 4949
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 46849,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 46849,
+     "cacheRead": 453924,
+     "output": 4949
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 1
+   },
+   "costUsd": 0.5646448000000001
+  },
+  {
+   "id": "91f3542f-1ca8-451f-b63e-2f640a5695fb",
+   "start": "2026-12-06T01:34:46.281Z",
+   "end": "2026-12-06T02:39:10.408Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 19,
+   "toolCalls": 20,
+   "tools": {
+    "Bash": 19,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 78697,
+    "cacheRead": 1231158,
+    "output": 10704
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 78697,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 78697,
+     "cacheRead": 1231158,
+     "output": 10704
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 6
+   },
+   "costUsd": 0.5450198
+  },
+  {
+   "id": "a86aced3-dbff-4883-a501-f34da8545b8f",
+   "start": "2026-12-06T02:39:14.431Z",
+   "end": "2026-12-06T03:23:34.236Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 21,
+   "tools": {
+    "Bash": 20,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 158406,
+    "cacheRead": 1278896,
+    "output": 14288
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 158406,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 158406,
+     "cacheRead": 1278896,
+     "output": 14288
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 2
+   },
+   "costUsd": 0.9044736
+  },
+  {
+   "id": "e26483bb-8a19-4dfe-a1c3-cadd92f51ac7",
+   "start": "2026-12-06T03:23:37.992Z",
+   "end": "2026-12-06T03:24:51.480Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 12,
+   "tools": {
+    "Bash": 12
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 50415,
+    "cacheRead": 531296,
+    "output": 4850
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 50415,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 50415,
+     "cacheRead": 531296,
+     "output": 4850
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6066752
+  },
+  {
+   "id": "a89edac6-8cd7-4f72-8eb4-088a17decdcb",
+   "start": "2026-12-06T03:24:55.322Z",
+   "end": "2026-12-06T03:53:54.952Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 18,
+   "toolCalls": 18,
+   "tools": {
+    "Bash": 15,
+    "ToolSearch": 2,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 36,
+    "cacheWrite": 61913,
+    "cacheRead": 1011503,
+    "output": 5850
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 18,
+     "input": 36,
+     "cacheWrite": 61913,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 61913,
+     "cacheRead": 1011503,
+     "output": 5850
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.8147485999999999
+  },
+  {
+   "id": "2f036680-d54d-4007-98f4-6b69893928aa",
+   "start": "2026-12-06T03:53:59.084Z",
+   "end": "2026-12-06T04:20:20.041Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 19,
+   "toolCalls": 18,
+   "tools": {
+    "Bash": 18
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 46448,
+    "cacheRead": 812288,
+    "output": 6690
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 46448,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 46448,
+     "cacheRead": 812288,
+     "output": 6690
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.3339968
+  },
+  {
+   "id": "5eef1c56-2b98-492d-a261-9e43cd318fba",
+   "start": "2026-12-06T04:20:23.728Z",
+   "end": "2026-12-06T06:12:43.488Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 43,
+   "toolCalls": 37,
+   "tools": {
+    "Bash": 32,
+    "Edit": 1,
+    "Monitor": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 86,
+    "cacheWrite": 64524,
+    "cacheRead": 2569607,
+    "output": 14809
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 43,
+     "input": 86,
+     "cacheWrite": 64524,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 64524,
+     "cacheRead": 2569607,
+     "output": 14809
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 5
+   },
+   "costUsd": 0.6633186999999999
+  },
+  {
+   "id": "e35edfce-c2e7-4e03-803d-47bc47621914",
+   "start": "2026-12-06T06:12:47.848Z",
+   "end": "2026-12-06T06:13:51.166Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 46986,
+    "cacheRead": 397347,
+    "output": 4319
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 46986,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 46986,
+     "cacheRead": 397347,
+     "output": 4319
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5418174
+  },
+  {
+   "id": "929d1228-7f43-41f1-9eba-222b69152f4e",
+   "start": "2026-12-06T06:13:54.730Z",
+   "end": "2026-12-06T06:48:34.760Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 21,
+   "tools": {
+    "Bash": 19,
+    "ToolSearch": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 58852,
+    "cacheRead": 1034584,
+    "output": 7083
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 58852,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 58852,
+     "cacheRead": 1034584,
+     "output": 7083
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.8195528000000001
+  },
+  {
+   "id": "b2558666-de7a-4a08-beef-ff1a25814a15",
+   "start": "2026-12-06T06:48:38.381Z",
+   "end": "2026-12-06T07:02:29.211Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 30,
+   "toolCalls": 36,
+   "tools": {
+    "Bash": 24,
+    "TaskStop": 1,
+    "Monitor": 1,
+    "Read": 9,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 60,
+    "cacheWrite": 57849,
+    "cacheRead": 1387265,
+    "output": 10633
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 30,
+     "input": 60,
+     "cacheWrite": 57849,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 57849,
+     "cacheRead": 1387265,
+     "output": 10633
+    }
+   },
+   "checks": {
+    "runs": 7,
+    "green": 6
+   },
+   "costUsd": 0.4765725
+  },
+  {
+   "id": "bdf79928-c9b9-4bf8-a9cc-1ed59facd230",
+   "start": "2026-12-06T07:02:32.742Z",
+   "end": "2026-12-06T07:11:26.194Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 19,
+   "toolCalls": 19,
+   "tools": {
+    "Read": 1,
+    "Bash": 16,
+    "TaskStop": 1,
+    "Monitor": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 58102,
+    "cacheRead": 987292,
+    "output": 9363
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 58102,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 58102,
+     "cacheRead": 987292,
+     "output": 9363
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 5
+   },
+   "costUsd": 0.42484320000000003
+  },
+  {
+   "id": "b38a76aa-bc51-4689-80c6-4cbb47c3abc9",
+   "start": "2026-12-06T07:11:30.320Z",
+   "end": "2026-12-06T07:24:32.352Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 39,
+   "toolCalls": 41,
+   "tools": {
+    "Bash": 34,
+    "Read": 5,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 78,
+    "cacheWrite": 78713,
+    "cacheRead": 2544382,
+    "output": 16337
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 39,
+     "input": 78,
+     "cacheWrite": 78713,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 78713,
+     "cacheRead": 2544382,
+     "output": 16337
+    }
+   },
+   "checks": {
+    "runs": 10,
+    "green": 9
+   },
+   "costUsd": 0.7328161999999999
+  },
+  {
+   "id": "f75e43cb-bbd4-4fd6-bdd0-7799c1319e3f",
+   "start": "2026-12-06T07:24:36.547Z",
+   "end": "2026-12-06T08:01:09.669Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 24,
+   "toolCalls": 23,
+   "tools": {
+    "Bash": 18,
+    "Read": 3,
+    "ToolSearch": 1,
+    "ScheduleWakeup": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 48,
+    "cacheWrite": 67788,
+    "cacheRead": 1530589,
+    "output": 7361
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 24,
+     "input": 48,
+     "cacheWrite": 67788,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 67788,
+     "cacheRead": 1530589,
+     "output": 7361
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.9958338
+  },
+  {
+   "id": "8238c434-416a-44cf-ae64-ca9504f432d1",
+   "start": "2026-12-06T08:01:13.577Z",
+   "end": "2026-12-06T08:17:27.918Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 38,
+   "toolCalls": 40,
+   "tools": {
+    "Bash": 31,
+    "Read": 8,
+    "TaskStop": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 76,
+    "cacheWrite": 78368,
+    "cacheRead": 2487056,
+    "output": 19641
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 38,
+     "input": 76,
+     "cacheWrite": 78368,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 78368,
+     "cacheRead": 2487056,
+     "output": 19641
+    }
+   },
+   "checks": {
+    "runs": 16,
+    "green": 15
+   },
+   "costUsd": 0.7587396
+  },
+  {
+   "id": "a12bb7f4-e472-43fb-a456-163955aaa662",
+   "start": "2026-12-06T08:17:31.572Z",
+   "end": "2026-12-06T08:35:30.698Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 42,
+   "toolCalls": 46,
+   "tools": {
+    "Read": 10,
+    "Bash": 31,
+    "Monitor": 5
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 84,
+    "cacheWrite": 94025,
+    "cacheRead": 3252222,
+    "output": 20659
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 42,
+     "input": 84,
+     "cacheWrite": 94025,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 94025,
+     "cacheRead": 3252222,
+     "output": 20659
+    }
+   },
+   "checks": {
+    "runs": 13,
+    "green": 13
+   },
+   "costUsd": 0.9080802
+  },
+  {
+   "id": "bc6e63b4-1cc9-4232-8ecd-c9701db2be57",
+   "start": "2026-12-06T08:35:34.835Z",
+   "end": "2026-12-06T08:36:50.123Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 11
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 54144,
+    "cacheRead": 540971,
+    "output": 5451
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 54144,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 54144,
+     "cacheRead": 540971,
+     "output": 5451
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6504622
+  },
+  {
+   "id": "1fe7bafb-9767-4007-a7ff-e3901e28df2c",
+   "start": "2026-12-06T08:36:53.723Z",
+   "end": "2026-12-06T08:53:30.205Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 21,
+   "toolCalls": 26,
+   "tools": {
+    "Bash": 18,
+    "Read": 6,
+    "Edit": 1,
+    "TaskStop": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 42,
+    "cacheWrite": 50049,
+    "cacheRead": 975131,
+    "output": 8203
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 21,
+     "input": 42,
+     "cacheWrite": 50049,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 50049,
+     "cacheRead": 975131,
+     "output": 8203
+    }
+   },
+   "checks": {
+    "runs": 9,
+    "green": 8
+   },
+   "costUsd": 0.37982309999999997
+  },
+  {
+   "id": "bfefa9a1-e66c-42ed-b5c8-da44458835bc",
+   "start": "2026-12-06T08:53:33.830Z",
+   "end": "2026-12-06T09:22:54.117Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 30,
+   "toolCalls": 30,
+   "tools": {
+    "Bash": 25,
+    "ToolSearch": 2,
+    "Read": 1,
+    "ScheduleWakeup": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 60,
+    "cacheWrite": 80114,
+    "cacheRead": 2162171,
+    "output": 10469
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 30,
+     "input": 60,
+     "cacheWrite": 80114,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 80114,
+     "cacheRead": 2162171,
+     "output": 10469
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 1.2829662
+  },
+  {
+   "id": "a4621034-6831-499e-a9ef-4c1d16355618",
+   "start": "2026-12-06T09:22:58.063Z",
+   "end": "2026-12-06T09:28:29.382Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 21,
+   "toolCalls": 19,
+   "tools": {
+    "Read": 1,
+    "Bash": 14,
+    "Monitor": 3,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 42,
+    "cacheWrite": 49577,
+    "cacheRead": 978491,
+    "output": 6530
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 21,
+     "input": 42,
+     "cacheWrite": 49577,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 49577,
+     "cacheRead": 978491,
+     "output": 6530
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 1
+   },
+   "costUsd": 0.3615411
+  },
+  {
+   "id": "7aefa784-3c26-4cb9-a35a-9dfd6ace6cca",
+   "start": "2026-12-06T09:28:33.566Z",
+   "end": "2026-12-06T10:04:34.852Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 30,
+   "toolCalls": 31,
+   "tools": {
+    "Bash": 25,
+    "bash_placeholder": 1,
+    "bash": 1,
+    "Edit": 2,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 60,
+    "cacheWrite": 65722,
+    "cacheRead": 1658479,
+    "output": 18376
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 30,
+     "input": 60,
+     "cacheWrite": 65722,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 65722,
+     "cacheRead": 1658479,
+     "output": 18376
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 8
+   },
+   "costUsd": 0.6126159
+  },
+  {
+   "id": "260b9ebc-d074-41b1-bc31-e471fa58eb9e",
+   "start": "2026-12-06T10:04:38.949Z",
+   "end": "2026-12-06T10:20:07.465Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 40,
+   "toolCalls": 39,
+   "tools": {
+    "Bash": 32,
+    "Read": 5,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 80,
+    "cacheWrite": 76178,
+    "cacheRead": 2562455,
+    "output": 16610
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 40,
+     "input": 80,
+     "cacheWrite": 76178,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 76178,
+     "cacheRead": 2562455,
+     "output": 16610
+    }
+   },
+   "checks": {
+    "runs": 13,
+    "green": 12
+   },
+   "costUsd": 0.7272175
+  },
+  {
+   "id": "8adfa0a3-581f-4524-9d7c-715b4dd8decf",
+   "start": "2026-12-06T10:20:11.297Z",
+   "end": "2026-12-06T10:21:51.136Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 13,
+   "toolCalls": 12,
+   "tools": {
+    "Bash": 12
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 26,
+    "cacheWrite": 49392,
+    "cacheRead": 549740,
+    "output": 5899
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 13,
+     "input": 26,
+     "cacheWrite": 49392,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 49392,
+     "cacheRead": 549740,
+     "output": 5899
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.623168
+  },
+  {
+   "id": "c4f93a14-3167-488c-9794-f8d4c98aeb03",
+   "start": "2026-12-06T10:21:54.596Z",
+   "end": "2026-12-06T10:49:49.112Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 21,
+   "toolCalls": 23,
+   "tools": {
+    "Bash": 18,
+    "Read": 3,
+    "ToolSearch": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 42,
+    "cacheWrite": 63222,
+    "cacheRead": 1122028,
+    "output": 6883
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 21,
+     "input": 42,
+     "cacheWrite": 63222,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 63222,
+     "cacheRead": 1122028,
+     "output": 6883
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.8680095999999999
+  },
+  {
+   "id": "fa3a2199-07b2-46ce-9d0d-05547cfa6cc1",
+   "start": "2026-12-06T10:49:52.632Z",
+   "end": "2026-12-06T13:44:51.561Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 81,
+   "toolCalls": 83,
+   "tools": {
+    "Bash": 75,
+    "bash": 1,
+    "Monitor": 1,
+    "Read": 5,
+    "Edit": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 162,
+    "cacheWrite": 101564,
+    "cacheRead": 6406200,
+    "output": 29422
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 81,
+     "input": 162,
+     "cacheWrite": 101564,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 101564,
+     "cacheRead": 6406200,
+     "output": 29422
+    }
+   },
+   "checks": {
+    "runs": 30,
+    "green": 26
+   },
+   "costUsd": 1.34142
+  },
+  {
+   "id": "c19c7ce8-7e8c-4e9c-8da6-e29670362f98",
+   "start": "2026-12-06T13:44:56.020Z",
+   "end": "2026-12-06T15:39:17.264Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 83,
+   "toolCalls": 83,
+   "tools": {
+    "Bash": 61,
+    "Monitor": 18,
+    "Read": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 166,
+    "cacheWrite": 125256,
+    "cacheRead": 7872523,
+    "output": 29966
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 83,
+     "input": 166,
+     "cacheWrite": 125256,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 125256,
+     "cacheRead": 7872523,
+     "output": 29966
+    }
+   },
+   "checks": {
+    "runs": 30,
+    "green": 26
+   },
+   "costUsd": 1.5882683
+  },
+  {
+   "id": "635108d2-a001-497c-800a-2e317e2eb4ab",
+   "start": "2026-12-06T14:59:37.116Z",
+   "end": "2026-12-06T15:40:00.036Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 29,
+   "toolCalls": 29,
+   "tools": {
+    "Bash": 22,
+    "Artifact": 2,
+    "ToolSearch": 1,
+    "ArtifactData": 4
+   },
+   "prompts": 4,
+   "subagents": 0,
+   "tokens": {
+    "input": 68,
+    "cacheWrite": 120709,
+    "cacheRead": 2666660,
+    "output": 21691
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 29,
+     "input": 68,
+     "cacheWrite": 120709,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 120709,
+     "cacheRead": 2666660,
+     "output": 21691
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 1.933096
   }
  ],
  "history": [
@@ -1101,6 +5005,1390 @@
    "directives": 6,
    "learnings": 23,
    "scripts": 11
+  },
+  {
+   "hash": "324b6f4",
+   "date": "2026-12-02T10:59:18+01:00",
+   "tests": 133,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "8e42f41",
+   "date": "2026-12-02T11:03:52+01:00",
+   "tests": 136,
+   "directives": 6,
+   "learnings": 23,
+   "scripts": 11
+  },
+  {
+   "hash": "6ac4ae4",
+   "date": "2026-12-02T11:13:46+01:00",
+   "tests": 136,
+   "directives": 6,
+   "learnings": 25,
+   "scripts": 11
+  },
+  {
+   "hash": "21898ac",
+   "date": "2026-12-02T11:15:11+01:00",
+   "tests": 136,
+   "directives": 6,
+   "learnings": 25,
+   "scripts": 11
+  },
+  {
+   "hash": "f234ec4",
+   "date": "2026-12-02T11:17:01+01:00",
+   "tests": 137,
+   "directives": 6,
+   "learnings": 25,
+   "scripts": 11
+  },
+  {
+   "hash": "69e684f",
+   "date": "2026-12-02T11:20:45+01:00",
+   "tests": 139,
+   "directives": 6,
+   "learnings": 25,
+   "scripts": 11
+  },
+  {
+   "hash": "3d8db01",
+   "date": "2026-12-02T11:21:07+01:00",
+   "tests": 139,
+   "directives": 6,
+   "learnings": 25,
+   "scripts": 11
+  },
+  {
+   "hash": "865f3b4",
+   "date": "2026-12-02T11:23:14+01:00",
+   "tests": 139,
+   "directives": 6,
+   "learnings": 25,
+   "scripts": 11
+  },
+  {
+   "hash": "9e98460",
+   "date": "2026-12-02T11:24:17+01:00",
+   "tests": 139,
+   "directives": 6,
+   "learnings": 25,
+   "scripts": 11
+  },
+  {
+   "hash": "e566a36",
+   "date": "2026-12-02T11:24:31+01:00",
+   "tests": 139,
+   "directives": 6,
+   "learnings": 25,
+   "scripts": 11
+  },
+  {
+   "hash": "9bc2030",
+   "date": "2026-12-02T11:29:59+01:00",
+   "tests": 139,
+   "directives": 6,
+   "learnings": 26,
+   "scripts": 11
+  },
+  {
+   "hash": "1911746",
+   "date": "2026-12-02T11:29:59+01:00",
+   "tests": 141,
+   "directives": 6,
+   "learnings": 26,
+   "scripts": 11
+  },
+  {
+   "hash": "315c93e",
+   "date": "2026-12-02T11:32:44+01:00",
+   "tests": 143,
+   "directives": 6,
+   "learnings": 26,
+   "scripts": 11
+  },
+  {
+   "hash": "d379be8",
+   "date": "2026-12-02T11:33:54+01:00",
+   "tests": 143,
+   "directives": 6,
+   "learnings": 26,
+   "scripts": 11
+  },
+  {
+   "hash": "35ebe85",
+   "date": "2026-12-02T11:38:03+01:00",
+   "tests": 144,
+   "directives": 6,
+   "learnings": 26,
+   "scripts": 11
+  },
+  {
+   "hash": "652b70e",
+   "date": "2026-12-02T11:40:24+01:00",
+   "tests": 145,
+   "directives": 6,
+   "learnings": 26,
+   "scripts": 11
+  },
+  {
+   "hash": "bb1bfd6",
+   "date": "2026-12-02T11:44:04+01:00",
+   "tests": 146,
+   "directives": 6,
+   "learnings": 27,
+   "scripts": 11
+  },
+  {
+   "hash": "7c35875",
+   "date": "2026-12-02T11:44:33+01:00",
+   "tests": 146,
+   "directives": 6,
+   "learnings": 27,
+   "scripts": 11
+  },
+  {
+   "hash": "3a513a5",
+   "date": "2026-12-02T11:46:02+01:00",
+   "tests": 146,
+   "directives": 6,
+   "learnings": 27,
+   "scripts": 11
+  },
+  {
+   "hash": "6722292",
+   "date": "2026-12-02T11:49:42+01:00",
+   "tests": 149,
+   "directives": 6,
+   "learnings": 27,
+   "scripts": 12
+  },
+  {
+   "hash": "54bc3cb",
+   "date": "2026-12-02T11:50:17+01:00",
+   "tests": 149,
+   "directives": 6,
+   "learnings": 27,
+   "scripts": 12
+  },
+  {
+   "hash": "b20ece1",
+   "date": "2026-12-02T11:57:24+01:00",
+   "tests": 150,
+   "directives": 6,
+   "learnings": 27,
+   "scripts": 12
+  },
+  {
+   "hash": "ce599c0",
+   "date": "2026-12-02T12:00:31+01:00",
+   "tests": 152,
+   "directives": 6,
+   "learnings": 27,
+   "scripts": 12
+  },
+  {
+   "hash": "2146320",
+   "date": "2026-12-02T12:00:38+01:00",
+   "tests": 152,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 12
+  },
+  {
+   "hash": "f6888c1",
+   "date": "2026-12-02T12:01:31+01:00",
+   "tests": 152,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 12
+  },
+  {
+   "hash": "c3ac08d",
+   "date": "2026-12-02T12:04:20+01:00",
+   "tests": 153,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 12
+  },
+  {
+   "hash": "add7649",
+   "date": "2026-12-02T12:13:27+01:00",
+   "tests": 153,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 12
+  },
+  {
+   "hash": "7aa98ba",
+   "date": "2026-12-02T12:22:57+01:00",
+   "tests": 154,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 12
+  },
+  {
+   "hash": "0458ba8",
+   "date": "2026-12-02T12:28:55+01:00",
+   "tests": 156,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 12
+  },
+  {
+   "hash": "e97f489",
+   "date": "2026-12-02T12:30:38+01:00",
+   "tests": 156,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 12
+  },
+  {
+   "hash": "bbf4a4f",
+   "date": "2026-12-02T12:35:20+01:00",
+   "tests": 156,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 12
+  },
+  {
+   "hash": "6c4fc49",
+   "date": "2026-12-02T12:35:52+01:00",
+   "tests": 156,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 12
+  },
+  {
+   "hash": "3fa730d",
+   "date": "2026-12-02T12:42:41+01:00",
+   "tests": 157,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 13
+  },
+  {
+   "hash": "1304887",
+   "date": "2026-12-02T12:48:41+01:00",
+   "tests": 157,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 13
+  },
+  {
+   "hash": "1b0092e",
+   "date": "2026-12-02T12:50:35+01:00",
+   "tests": 157,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 13
+  },
+  {
+   "hash": "7a5cb62",
+   "date": "2026-12-02T12:54:06+01:00",
+   "tests": 158,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 13
+  },
+  {
+   "hash": "9e644a6",
+   "date": "2026-12-02T12:57:12+01:00",
+   "tests": 158,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 13
+  },
+  {
+   "hash": "ab7d94c",
+   "date": "2026-12-02T12:57:34+01:00",
+   "tests": 158,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 13
+  },
+  {
+   "hash": "f6ce0cb",
+   "date": "2026-12-02T13:00:42+01:00",
+   "tests": 161,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 13
+  },
+  {
+   "hash": "c0b6068",
+   "date": "2026-12-02T13:02:25+01:00",
+   "tests": 161,
+   "directives": 6,
+   "learnings": 28,
+   "scripts": 13
+  },
+  {
+   "hash": "e36f51c",
+   "date": "2026-12-02T13:03:12+01:00",
+   "tests": 161,
+   "directives": 6,
+   "learnings": 29,
+   "scripts": 13
+  },
+  {
+   "hash": "e35ae60",
+   "date": "2026-12-02T13:06:39+01:00",
+   "tests": 161,
+   "directives": 6,
+   "learnings": 29,
+   "scripts": 13
+  },
+  {
+   "hash": "a8533e9",
+   "date": "2026-12-02T13:13:50+01:00",
+   "tests": 164,
+   "directives": 6,
+   "learnings": 29,
+   "scripts": 13
+  },
+  {
+   "hash": "9670e76",
+   "date": "2026-12-02T13:14:17+01:00",
+   "tests": 164,
+   "directives": 6,
+   "learnings": 29,
+   "scripts": 13
+  },
+  {
+   "hash": "3daeda6",
+   "date": "2026-12-02T13:16:26+01:00",
+   "tests": 164,
+   "directives": 6,
+   "learnings": 29,
+   "scripts": 13
+  },
+  {
+   "hash": "accc16b",
+   "date": "2026-12-02T13:19:18+01:00",
+   "tests": 165,
+   "directives": 6,
+   "learnings": 29,
+   "scripts": 13
+  },
+  {
+   "hash": "6e6ce2a",
+   "date": "2026-12-02T13:22:04+01:00",
+   "tests": 166,
+   "directives": 6,
+   "learnings": 29,
+   "scripts": 13
+  },
+  {
+   "hash": "3d2c2db",
+   "date": "2026-12-02T13:23:54+01:00",
+   "tests": 167,
+   "directives": 6,
+   "learnings": 29,
+   "scripts": 13
+  },
+  {
+   "hash": "f165083",
+   "date": "2026-12-02T13:31:20+01:00",
+   "tests": 168,
+   "directives": 6,
+   "learnings": 29,
+   "scripts": 13
+  },
+  {
+   "hash": "0597897",
+   "date": "2026-12-02T13:31:27+01:00",
+   "tests": 168,
+   "directives": 6,
+   "learnings": 30,
+   "scripts": 13
+  },
+  {
+   "hash": "2c8fe2a",
+   "date": "2026-12-02T13:33:06+01:00",
+   "tests": 168,
+   "directives": 6,
+   "learnings": 30,
+   "scripts": 13
+  },
+  {
+   "hash": "2837cf3",
+   "date": "2026-12-02T13:37:32+01:00",
+   "tests": 169,
+   "directives": 6,
+   "learnings": 30,
+   "scripts": 13
+  },
+  {
+   "hash": "cf267f0",
+   "date": "2026-12-02T13:41:01+01:00",
+   "tests": 171,
+   "directives": 6,
+   "learnings": 30,
+   "scripts": 13
+  },
+  {
+   "hash": "6b7b6f1",
+   "date": "2026-12-02T13:43:58+01:00",
+   "tests": 171,
+   "directives": 6,
+   "learnings": 30,
+   "scripts": 13
+  },
+  {
+   "hash": "455a2b3",
+   "date": "2026-12-02T13:46:45+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 30,
+   "scripts": 13
+  },
+  {
+   "hash": "a6e2144",
+   "date": "2026-12-02T13:48:04+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 30,
+   "scripts": 13
+  },
+  {
+   "hash": "180aedb",
+   "date": "2026-12-02T18:30:09+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 30,
+   "scripts": 13
+  },
+  {
+   "hash": "1190676",
+   "date": "2026-12-02T18:41:16+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "e2c58b6",
+   "date": "2026-12-04T15:55:35+01:00",
+   "tests": 173,
+   "directives": 7,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "bc34b04",
+   "date": "2026-12-04T16:02:14+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "b71a99b",
+   "date": "2026-12-04T16:05:51+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "19aa0fd",
+   "date": "2026-12-04T16:11:22+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "8256e42",
+   "date": "2026-12-04T16:15:20+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "15e713e",
+   "date": "2026-12-04T16:28:54+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "121eb48",
+   "date": "2026-12-04T16:30:58+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "a5eaea3",
+   "date": "2026-12-04T16:32:25+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "229acde",
+   "date": "2026-12-04T16:50:45+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "b44e2e9",
+   "date": "2026-12-04T16:59:21+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 32,
+   "scripts": 13
+  },
+  {
+   "hash": "9513352",
+   "date": "2026-12-04T17:01:23+01:00",
+   "tests": 173,
+   "directives": 6,
+   "learnings": 33,
+   "scripts": 13
+  },
+  {
+   "hash": "59074bf",
+   "date": "2026-12-04T17:11:58+01:00",
+   "tests": 179,
+   "directives": 6,
+   "learnings": 33,
+   "scripts": 13
+  },
+  {
+   "hash": "cbb04aa",
+   "date": "2026-12-04T17:14:02+01:00",
+   "tests": 179,
+   "directives": 6,
+   "learnings": 33,
+   "scripts": 13
+  },
+  {
+   "hash": "b75c04a",
+   "date": "2026-12-04T17:14:12+01:00",
+   "tests": 179,
+   "directives": 6,
+   "learnings": 33,
+   "scripts": 13
+  },
+  {
+   "hash": "5e1c420",
+   "date": "2026-12-04T17:17:19+01:00",
+   "tests": 179,
+   "directives": 6,
+   "learnings": 33,
+   "scripts": 13
+  },
+  {
+   "hash": "e05434e",
+   "date": "2026-12-04T17:23:05+01:00",
+   "tests": 179,
+   "directives": 6,
+   "learnings": 33,
+   "scripts": 13
+  },
+  {
+   "hash": "3cd326f",
+   "date": "2026-12-04T17:42:42+01:00",
+   "tests": 180,
+   "directives": 6,
+   "learnings": 34,
+   "scripts": 13
+  },
+  {
+   "hash": "59aff8b",
+   "date": "2026-12-04T17:46:48+01:00",
+   "tests": 180,
+   "directives": 6,
+   "learnings": 34,
+   "scripts": 13
+  },
+  {
+   "hash": "37afc90",
+   "date": "2026-12-04T17:47:41+01:00",
+   "tests": 180,
+   "directives": 6,
+   "learnings": 34,
+   "scripts": 13
+  },
+  {
+   "hash": "b57ffdd",
+   "date": "2026-12-04T17:56:26+01:00",
+   "tests": 181,
+   "directives": 6,
+   "learnings": 35,
+   "scripts": 14
+  },
+  {
+   "hash": "65a32ea",
+   "date": "2026-12-04T18:06:20+01:00",
+   "tests": 182,
+   "directives": 6,
+   "learnings": 36,
+   "scripts": 14
+  },
+  {
+   "hash": "c4ff73e",
+   "date": "2026-12-04T18:06:47+01:00",
+   "tests": 182,
+   "directives": 6,
+   "learnings": 36,
+   "scripts": 14
+  },
+  {
+   "hash": "eaf3045",
+   "date": "2026-12-04T18:10:00+01:00",
+   "tests": 182,
+   "directives": 6,
+   "learnings": 36,
+   "scripts": 14
+  },
+  {
+   "hash": "c84bace",
+   "date": "2026-12-04T18:11:02+01:00",
+   "tests": 182,
+   "directives": 6,
+   "learnings": 36,
+   "scripts": 14
+  },
+  {
+   "hash": "585075f",
+   "date": "2026-12-04T18:21:02+01:00",
+   "tests": 182,
+   "directives": 6,
+   "learnings": 36,
+   "scripts": 14
+  },
+  {
+   "hash": "5fed265",
+   "date": "2026-12-04T18:23:49+01:00",
+   "tests": 188,
+   "directives": 6,
+   "learnings": 36,
+   "scripts": 14
+  },
+  {
+   "hash": "0fa35e5",
+   "date": "2026-12-04T18:25:17+01:00",
+   "tests": 188,
+   "directives": 6,
+   "learnings": 36,
+   "scripts": 14
+  },
+  {
+   "hash": "397db99",
+   "date": "2026-12-04T18:28:14+01:00",
+   "tests": 188,
+   "directives": 6,
+   "learnings": 36,
+   "scripts": 14
+  },
+  {
+   "hash": "ecf3c99",
+   "date": "2026-12-04T21:04:27+01:00",
+   "tests": 191,
+   "directives": 6,
+   "learnings": 37,
+   "scripts": 14
+  },
+  {
+   "hash": "51467ef",
+   "date": "2026-12-04T21:40:32+01:00",
+   "tests": 197,
+   "directives": 6,
+   "learnings": 38,
+   "scripts": 14
+  },
+  {
+   "hash": "8f77d26",
+   "date": "2026-12-04T21:49:51+01:00",
+   "tests": 201,
+   "directives": 6,
+   "learnings": 38,
+   "scripts": 14
+  },
+  {
+   "hash": "2ed31c1",
+   "date": "2026-12-04T22:16:33+01:00",
+   "tests": 206,
+   "directives": 6,
+   "learnings": 38,
+   "scripts": 14
+  },
+  {
+   "hash": "32c795a",
+   "date": "2026-12-04T22:19:55+01:00",
+   "tests": 206,
+   "directives": 6,
+   "learnings": 38,
+   "scripts": 14
+  },
+  {
+   "hash": "999abda",
+   "date": "2026-12-04T23:21:04+01:00",
+   "tests": 207,
+   "directives": 6,
+   "learnings": 38,
+   "scripts": 14
+  },
+  {
+   "hash": "095806d",
+   "date": "2026-12-05T00:28:42+01:00",
+   "tests": 210,
+   "directives": 6,
+   "learnings": 39,
+   "scripts": 14
+  },
+  {
+   "hash": "79ca403",
+   "date": "2026-12-05T00:35:03+01:00",
+   "tests": 210,
+   "directives": 6,
+   "learnings": 39,
+   "scripts": 15
+  },
+  {
+   "hash": "366dea2",
+   "date": "2026-12-05T00:47:44+01:00",
+   "tests": 210,
+   "directives": 6,
+   "learnings": 39,
+   "scripts": 15
+  },
+  {
+   "hash": "4d82c56",
+   "date": "2026-12-05T00:50:55+01:00",
+   "tests": 210,
+   "directives": 6,
+   "learnings": 39,
+   "scripts": 15
+  },
+  {
+   "hash": "e30f483",
+   "date": "2026-12-05T01:01:02+01:00",
+   "tests": 210,
+   "directives": 6,
+   "learnings": 39,
+   "scripts": 15
+  },
+  {
+   "hash": "7ba9ba6",
+   "date": "2026-12-05T01:34:19+01:00",
+   "tests": 210,
+   "directives": 6,
+   "learnings": 39,
+   "scripts": 15
+  },
+  {
+   "hash": "284ab85",
+   "date": "2026-12-05T04:59:54+01:00",
+   "tests": 210,
+   "directives": 6,
+   "learnings": 40,
+   "scripts": 15
+  },
+  {
+   "hash": "5a01f50",
+   "date": "2026-12-05T05:09:31+01:00",
+   "tests": 212,
+   "directives": 6,
+   "learnings": 40,
+   "scripts": 15
+  },
+  {
+   "hash": "f40c409",
+   "date": "2026-12-05T05:12:56+01:00",
+   "tests": 212,
+   "directives": 6,
+   "learnings": 40,
+   "scripts": 15
+  },
+  {
+   "hash": "2b54698",
+   "date": "2026-12-05T05:21:48+01:00",
+   "tests": 215,
+   "directives": 6,
+   "learnings": 40,
+   "scripts": 15
+  },
+  {
+   "hash": "71d6264",
+   "date": "2026-12-05T05:22:39+01:00",
+   "tests": 215,
+   "directives": 6,
+   "learnings": 40,
+   "scripts": 15
+  },
+  {
+   "hash": "4dad25b",
+   "date": "2026-12-05T07:23:44+01:00",
+   "tests": 216,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "3baaa4b",
+   "date": "2026-12-05T07:44:15+01:00",
+   "tests": 216,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "b8f0ba5",
+   "date": "2026-12-05T07:49:07+01:00",
+   "tests": 216,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "8f513c3",
+   "date": "2026-12-05T07:55:41+01:00",
+   "tests": 217,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "4fe8b6a",
+   "date": "2026-12-05T08:44:52+01:00",
+   "tests": 217,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "e2307a5",
+   "date": "2026-12-05T08:59:28+01:00",
+   "tests": 217,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "6b47ddb",
+   "date": "2026-12-05T09:41:27+01:00",
+   "tests": 218,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "8a2bc96",
+   "date": "2026-12-05T09:41:36+01:00",
+   "tests": 218,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "6157fb1",
+   "date": "2026-12-05T09:47:53+01:00",
+   "tests": 218,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "e7508c3",
+   "date": "2026-12-05T09:48:04+01:00",
+   "tests": 218,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "e6fb7ce",
+   "date": "2026-12-05T09:51:35+01:00",
+   "tests": 218,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "973d2ad",
+   "date": "2026-12-05T09:51:35+01:00",
+   "tests": 218,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "e89d0b3",
+   "date": "2026-12-05T09:52:49+01:00",
+   "tests": 218,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "5f78809",
+   "date": "2026-12-05T09:56:33+01:00",
+   "tests": 219,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "dca74be",
+   "date": "2026-12-05T09:57:46+01:00",
+   "tests": 219,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "4f873e6",
+   "date": "2026-12-05T10:06:54+01:00",
+   "tests": 219,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "145aeec",
+   "date": "2026-12-05T10:11:06+01:00",
+   "tests": 219,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "9182b23",
+   "date": "2026-12-05T10:15:24+01:00",
+   "tests": 219,
+   "directives": 6,
+   "learnings": 41,
+   "scripts": 15
+  },
+  {
+   "hash": "a082709",
+   "date": "2026-12-05T10:20:05+01:00",
+   "tests": 223,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 15
+  },
+  {
+   "hash": "5fffbfb",
+   "date": "2026-12-05T10:25:29+01:00",
+   "tests": 228,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 15
+  },
+  {
+   "hash": "5eeffd5",
+   "date": "2026-12-05T10:33:25+01:00",
+   "tests": 231,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 15
+  },
+  {
+   "hash": "9118e9d",
+   "date": "2026-12-05T10:39:12+01:00",
+   "tests": 231,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 15
+  },
+  {
+   "hash": "83442c0",
+   "date": "2026-12-05T10:45:10+01:00",
+   "tests": 231,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 15
+  },
+  {
+   "hash": "0fd0ba2",
+   "date": "2026-12-05T10:59:56+01:00",
+   "tests": 231,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 15
+  },
+  {
+   "hash": "5a36915",
+   "date": "2026-12-05T11:13:39+01:00",
+   "tests": 237,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 15
+  },
+  {
+   "hash": "ae24bee",
+   "date": "2026-12-05T11:27:32+01:00",
+   "tests": 239,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 15
+  },
+  {
+   "hash": "1ca1248",
+   "date": "2026-12-05T11:54:13+01:00",
+   "tests": 241,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 16
+  },
+  {
+   "hash": "40a02a0",
+   "date": "2026-12-05T12:00:53+01:00",
+   "tests": 241,
+   "directives": 6,
+   "learnings": 42,
+   "scripts": 16
+  },
+  {
+   "hash": "7f7316a",
+   "date": "2026-12-05T13:25:17+01:00",
+   "tests": 242,
+   "directives": 6,
+   "learnings": 43,
+   "scripts": 16
+  },
+  {
+   "hash": "f2a38ed",
+   "date": "2026-12-05T15:36:55+01:00",
+   "tests": 241,
+   "directives": 6,
+   "learnings": 45,
+   "scripts": 16
+  },
+  {
+   "hash": "084b736",
+   "date": "2026-12-05T15:53:38+01:00",
+   "tests": 241,
+   "directives": 6,
+   "learnings": 45,
+   "scripts": 16
+  },
+  {
+   "hash": "5bf1673",
+   "date": "2026-12-05T16:55:26+01:00",
+   "tests": 241,
+   "directives": 6,
+   "learnings": 46,
+   "scripts": 16
+  },
+  {
+   "hash": "12ae90f",
+   "date": "2026-12-05T17:20:31+01:00",
+   "tests": 241,
+   "directives": 6,
+   "learnings": 46,
+   "scripts": 16
+  },
+  {
+   "hash": "b511d3b",
+   "date": "2026-12-05T17:22:15+01:00",
+   "tests": 241,
+   "directives": 6,
+   "learnings": 46,
+   "scripts": 16
+  },
+  {
+   "hash": "a53d6d5",
+   "date": "2026-12-05T20:27:29+01:00",
+   "tests": 241,
+   "directives": 6,
+   "learnings": 47,
+   "scripts": 16
+  },
+  {
+   "hash": "67dd7fc",
+   "date": "2026-12-05T20:28:23+01:00",
+   "tests": 241,
+   "directives": 6,
+   "learnings": 47,
+   "scripts": 16
+  },
+  {
+   "hash": "628d59a",
+   "date": "2026-12-05T21:18:27+01:00",
+   "tests": 244,
+   "directives": 6,
+   "learnings": 47,
+   "scripts": 16
+  },
+  {
+   "hash": "a031c75",
+   "date": "2026-12-05T22:04:12+01:00",
+   "tests": 244,
+   "directives": 6,
+   "learnings": 48,
+   "scripts": 16
+  },
+  {
+   "hash": "c3114ee",
+   "date": "2026-12-05T22:37:42+01:00",
+   "tests": 244,
+   "directives": 6,
+   "learnings": 48,
+   "scripts": 16
+  },
+  {
+   "hash": "f9fb522",
+   "date": "2026-12-05T22:38:37+01:00",
+   "tests": 244,
+   "directives": 6,
+   "learnings": 48,
+   "scripts": 16
+  },
+  {
+   "hash": "6ab4555",
+   "date": "2026-12-06T00:12:16+01:00",
+   "tests": 244,
+   "directives": 6,
+   "learnings": 49,
+   "scripts": 16
+  },
+  {
+   "hash": "e5bc0d1",
+   "date": "2026-12-06T01:46:10+01:00",
+   "tests": 245,
+   "directives": 6,
+   "learnings": 50,
+   "scripts": 16
+  },
+  {
+   "hash": "67ab9c9",
+   "date": "2026-12-06T02:33:33+01:00",
+   "tests": 245,
+   "directives": 6,
+   "learnings": 50,
+   "scripts": 16
+  },
+  {
+   "hash": "290b138",
+   "date": "2026-12-06T02:34:37+01:00",
+   "tests": 245,
+   "directives": 6,
+   "learnings": 50,
+   "scripts": 16
+  },
+  {
+   "hash": "402681d",
+   "date": "2026-12-06T03:39:04+01:00",
+   "tests": 245,
+   "directives": 6,
+   "learnings": 50,
+   "scripts": 16
+  },
+  {
+   "hash": "05cc66b",
+   "date": "2026-12-06T04:23:27+01:00",
+   "tests": 245,
+   "directives": 6,
+   "learnings": 51,
+   "scripts": 17
+  },
+  {
+   "hash": "832a020",
+   "date": "2026-12-06T04:24:45+01:00",
+   "tests": 245,
+   "directives": 6,
+   "learnings": 51,
+   "scripts": 17
+  },
+  {
+   "hash": "797b51d",
+   "date": "2026-12-06T04:53:43+01:00",
+   "tests": 245,
+   "directives": 6,
+   "learnings": 51,
+   "scripts": 17
+  },
+  {
+   "hash": "2f1f4e7",
+   "date": "2026-12-06T05:20:07+01:00",
+   "tests": 245,
+   "directives": 6,
+   "learnings": 51,
+   "scripts": 17
+  },
+  {
+   "hash": "92c2819",
+   "date": "2026-12-06T05:20:14+01:00",
+   "tests": 245,
+   "directives": 6,
+   "learnings": 51,
+   "scripts": 17
+  },
+  {
+   "hash": "98a766d",
+   "date": "2026-12-06T07:12:38+01:00",
+   "tests": 250,
+   "directives": 6,
+   "learnings": 51,
+   "scripts": 17
+  },
+  {
+   "hash": "9fb8746",
+   "date": "2026-12-06T07:13:46+01:00",
+   "tests": 250,
+   "directives": 6,
+   "learnings": 51,
+   "scripts": 17
+  },
+  {
+   "hash": "339428e",
+   "date": "2026-12-06T07:48:11+01:00",
+   "tests": 250,
+   "directives": 6,
+   "learnings": 51,
+   "scripts": 17
+  },
+  {
+   "hash": "94914f8",
+   "date": "2026-12-06T07:48:20+01:00",
+   "tests": 250,
+   "directives": 6,
+   "learnings": 52,
+   "scripts": 17
+  },
+  {
+   "hash": "a043642",
+   "date": "2026-12-06T08:02:24+01:00",
+   "tests": 250,
+   "directives": 6,
+   "learnings": 52,
+   "scripts": 17
+  },
+  {
+   "hash": "b1604f9",
+   "date": "2026-12-06T08:11:20+01:00",
+   "tests": 252,
+   "directives": 6,
+   "learnings": 52,
+   "scripts": 17
+  },
+  {
+   "hash": "9212bd6",
+   "date": "2026-12-06T08:24:28+01:00",
+   "tests": 252,
+   "directives": 6,
+   "learnings": 52,
+   "scripts": 17
+  },
+  {
+   "hash": "a4d7db8",
+   "date": "2026-12-06T08:52:12+01:00",
+   "tests": 252,
+   "directives": 6,
+   "learnings": 52,
+   "scripts": 17
+  },
+  {
+   "hash": "bcab225",
+   "date": "2026-12-06T09:17:22+01:00",
+   "tests": 252,
+   "directives": 6,
+   "learnings": 52,
+   "scripts": 17
+  },
+  {
+   "hash": "7c3367c",
+   "date": "2026-12-06T09:35:24+01:00",
+   "tests": 252,
+   "directives": 6,
+   "learnings": 52,
+   "scripts": 17
+  },
+  {
+   "hash": "a9a0e03",
+   "date": "2026-12-06T09:36:44+01:00",
+   "tests": 252,
+   "directives": 6,
+   "learnings": 52,
+   "scripts": 17
+  },
+  {
+   "hash": "0609f89",
+   "date": "2026-12-06T09:53:25+01:00",
+   "tests": 252,
+   "directives": 6,
+   "learnings": 52,
+   "scripts": 17
+  },
+  {
+   "hash": "17ede50",
+   "date": "2026-12-06T10:22:14+01:00",
+   "tests": 252,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
+  },
+  {
+   "hash": "54a77cf",
+   "date": "2026-12-06T10:28:24+01:00",
+   "tests": 252,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
+  },
+  {
+   "hash": "e4125cc",
+   "date": "2026-12-06T11:04:29+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
+  },
+  {
+   "hash": "8d22c15",
+   "date": "2026-12-06T11:20:01+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
+  },
+  {
+   "hash": "d5ece1f",
+   "date": "2026-12-06T11:21:41+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
+  },
+  {
+   "hash": "277dccf",
+   "date": "2026-12-06T11:49:14+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
+  },
+  {
+   "hash": "17ec384",
+   "date": "2026-12-06T14:44:45+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
+  },
+  {
+   "hash": "541dfc8",
+   "date": "2026-12-06T16:39:09+01:00",
+   "tests": 254,
+   "directives": 6,
+   "learnings": 53,
+   "scripts": 17
   }
  ],
  "commits": [
@@ -1661,6 +6949,1044 @@
    "date": "2026-12-02T10:30:05+01:00",
    "subject": "Task 22: README-Entwurf fürs Portfolio (wartet auf Florians Freigabe)",
    "fix": false
+  },
+  {
+   "hash": "324b6f4",
+   "date": "2026-12-02T10:59:18+01:00",
+   "subject": "Dauerbetrieb: Läufe ohne Pause, jeder Lauf wählt Vorlage, Kontrolle, Taskliste oder Task",
+   "fix": false
+  },
+  {
+   "hash": "8e42f41",
+   "date": "2026-12-02T11:03:52+01:00",
+   "subject": "Task 24: Ziele auf markanten Dächern, Bot bewertet nach Zielen",
+   "fix": false
+  },
+  {
+   "hash": "6ac4ae4",
+   "date": "2026-12-02T11:13:46+01:00",
+   "subject": "Task 27: drei lernende Bots fliegen Ziele an, Tafel mit Zeiten",
+   "fix": false
+  },
+  {
+   "hash": "21898ac",
+   "date": "2026-12-02T11:15:11+01:00",
+   "subject": "Kontrolle bis 6ac4ae4: Bot bleibt nicht mehr auf einem Zieldach hängen",
+   "fix": false
+  },
+  {
+   "hash": "f234ec4",
+   "date": "2026-12-02T11:17:01+01:00",
+   "subject": "Task 28: acht Bot-Designs mit eigener Erkennungsfarbe",
+   "fix": false
+  },
+  {
+   "hash": "69e684f",
+   "date": "2026-12-02T11:20:45+01:00",
+   "subject": "Task 29: Brücken detailreich (Spitzbögen, Geländer, Fachwerk, abends Lichter)",
+   "fix": false
+  },
+  {
+   "hash": "3d8db01",
+   "date": "2026-12-02T11:21:07+01:00",
+   "subject": "TASKS: Avatar-Menü und Editor (Florians Idee, Tasks 35 bis 39)",
+   "fix": false
+  },
+  {
+   "hash": "865f3b4",
+   "date": "2026-12-02T11:23:14+01:00",
+   "subject": "Task 35: Startmenü mit Spielen und Avatar gestalten",
+   "fix": false
+  },
+  {
+   "hash": "9e98460",
+   "date": "2026-12-02T11:24:17+01:00",
+   "subject": "Kontrolle bis 865f3b4: Tasks 28, 29, 35 und Avatar-Tasks passen, check grün",
+   "fix": false
+  },
+  {
+   "hash": "e566a36",
+   "date": "2026-12-02T11:24:31+01:00",
+   "subject": "Avatar-Tasks hinter die Wahrzeichen (Florian: Erweiterung, kein Kern)",
+   "fix": false
+  },
+  {
+   "hash": "9bc2030",
+   "date": "2026-12-02T11:29:59+01:00",
+   "subject": "Startmenü verschwindet nach Spielen wirklich",
+   "fix": false
+  },
+  {
+   "hash": "1911746",
+   "date": "2026-12-02T11:29:59+01:00",
+   "subject": "Task 30: Chrysler Building mit Stufen und silberner Krone",
+   "fix": false
+  },
+  {
+   "hash": "315c93e",
+   "date": "2026-12-02T11:32:44+01:00",
+   "subject": "Task 31: ESB aus Kalkstein, Antenne als Spitze, leuchtendes Dach",
+   "fix": false
+  },
+  {
+   "hash": "d379be8",
+   "date": "2026-12-02T11:33:54+01:00",
+   "subject": "Kontrolle bis 315c93e: Tasks 30, 31, Menü-Fix und Avatar-Umordnung passen, check grün",
+   "fix": true
+  },
+  {
+   "hash": "35ebe85",
+   "date": "2026-12-02T11:38:03+01:00",
+   "subject": "Task 32: One World Trade Center mit verjüngter Form und Spitze bis 541 m",
+   "fix": false
+  },
+  {
+   "hash": "652b70e",
+   "date": "2026-12-02T11:40:24+01:00",
+   "subject": "Task 33: Freiheitsstatue mit Sternfort, Sockel und Figur",
+   "fix": false
+  },
+  {
+   "hash": "bb1bfd6",
+   "date": "2026-12-02T11:44:04+01:00",
+   "subject": "Task 34: Flatiron Building als glatter Keil",
+   "fix": false
+  },
+  {
+   "hash": "7c35875",
+   "date": "2026-12-02T11:44:33+01:00",
+   "subject": "Taskliste: drei machbare Tasks nachgeschnitten (40 bis 42)",
+   "fix": false
+  },
+  {
+   "hash": "3a513a5",
+   "date": "2026-12-02T11:46:02+01:00",
+   "subject": "Kontrolle bis 7c35875: Wahrzeichen 32 bis 34 und neue Tasks passen, check grün",
+   "fix": false
+  },
+  {
+   "hash": "6722292",
+   "date": "2026-12-02T11:49:42+01:00",
+   "subject": "Task 40: Gebäudedaten binär, Bündel 19,7 MB -> 0,7 MB",
+   "fix": false
+  },
+  {
+   "hash": "54bc3cb",
+   "date": "2026-12-02T11:50:17+01:00",
+   "subject": "TASKS: Florians Spieltest-Rückmeldungen als Tasks 43 bis 46",
+   "fix": false
+  },
+  {
+   "hash": "b20ece1",
+   "date": "2026-12-02T11:57:24+01:00",
+   "subject": "Task 43: Blockecken lenken nicht mehr quer über die Straße",
+   "fix": false
+  },
+  {
+   "hash": "ce599c0",
+   "date": "2026-12-02T12:00:31+01:00",
+   "subject": "Task 44: Hilfen tragen höchstens 20 m über den Anker",
+   "fix": false
+  },
+  {
+   "hash": "2146320",
+   "date": "2026-12-02T12:00:38+01:00",
+   "subject": "Learning: Gegenprobe ohne git checkout auf ungesicherte Dateien",
+   "fix": false
+  },
+  {
+   "hash": "f6888c1",
+   "date": "2026-12-02T12:01:31+01:00",
+   "subject": "Kontrolle bis 2146320: Tasks 40, 43, 44 passen, check grün",
+   "fix": false
+  },
+  {
+   "hash": "c3ac08d",
+   "date": "2026-12-02T12:04:20+01:00",
+   "subject": "Task 45: ESB-Ziel als senkrechter Ring zum Durchfliegen",
+   "fix": false
+  },
+  {
+   "hash": "add7649",
+   "date": "2026-12-02T12:13:27+01:00",
+   "subject": "Task 46 Teil 1: Bots lernen ersten Schuss, Neugier, Austausch, Klettern",
+   "fix": false
+  },
+  {
+   "hash": "7aa98ba",
+   "date": "2026-12-02T12:22:57+01:00",
+   "subject": "Task 46 Teil 2: Bots lassen oben im Bogen los, 3 Ziele statt 0",
+   "fix": false
+  },
+  {
+   "hash": "0458ba8",
+   "date": "2026-12-02T12:28:55+01:00",
+   "subject": "Task 41: Durch die Brooklyn-Bögen schwingen",
+   "fix": false
+  },
+  {
+   "hash": "e97f489",
+   "date": "2026-12-02T12:30:38+01:00",
+   "subject": "Kontrolle bis 0458ba8: Tasks 41, 45, 46 passen, check grün",
+   "fix": false
+  },
+  {
+   "hash": "bbf4a4f",
+   "date": "2026-12-02T12:35:20+01:00",
+   "subject": "Task 42: freie Sicht am Start",
+   "fix": false
+  },
+  {
+   "hash": "6c4fc49",
+   "date": "2026-12-02T12:35:52+01:00",
+   "subject": "Taskliste: vier machbare Tasks nachgeschnitten (47 bis 50)",
+   "fix": false
+  },
+  {
+   "hash": "3fa730d",
+   "date": "2026-12-02T12:42:41+01:00",
+   "subject": "Task 47: Leistung gemessen, Detail-Teile zusammengefasst",
+   "fix": false
+  },
+  {
+   "hash": "1304887",
+   "date": "2026-12-02T12:48:41+01:00",
+   "subject": "Task 48: Masten und Lampen nach dem ersten Bild rechnen",
+   "fix": false
+  },
+  {
+   "hash": "1b0092e",
+   "date": "2026-12-02T12:50:35+01:00",
+   "subject": "Kontrolle bis 1304887: Tasks 42, 47, 48 und neue Tasks passen, check grün",
+   "fix": false
+  },
+  {
+   "hash": "7a5cb62",
+   "date": "2026-12-02T12:54:06+01:00",
+   "subject": "Task 49: Sternfort der Freiheitsstatue auch für die Physik ein Stern",
+   "fix": false
+  },
+  {
+   "hash": "9e644a6",
+   "date": "2026-12-02T12:57:12+01:00",
+   "subject": "Task 50: Bots steuern den ESB-Ring von unten an",
+   "fix": false
+  },
+  {
+   "hash": "ab7d94c",
+   "date": "2026-12-02T12:57:34+01:00",
+   "subject": "Taskliste: Task 37 geteilt (37a Editor-Grundgerüst), Stand Version 1 notiert",
+   "fix": false
+  },
+  {
+   "hash": "f6ce0cb",
+   "date": "2026-12-02T13:00:42+01:00",
+   "subject": "Task 36: Avatar-Daten mit Speichern, Laden und Prüfung",
+   "fix": false
+  },
+  {
+   "hash": "c0b6068",
+   "date": "2026-12-02T13:02:25+01:00",
+   "subject": "Kontrolle bis f6ce0cb: Tasks 36, 49, 50 und Taskliste passen, check grün",
+   "fix": false
+  },
+  {
+   "hash": "e36f51c",
+   "date": "2026-12-02T13:03:12+01:00",
+   "subject": "Directive: Taskliste pflegen nicht in jeder Runde, wenn Version 1 nichts mehr hergibt",
+   "fix": false
+  },
+  {
+   "hash": "e35ae60",
+   "date": "2026-12-02T13:06:39+01:00",
+   "subject": "Task 37a: Grundgerüst des Avatar-Editors",
+   "fix": false
+  },
+  {
+   "hash": "a8533e9",
+   "date": "2026-12-02T13:13:50+01:00",
+   "subject": "Task 37: Gesicht gestalten",
+   "fix": false
+  },
+  {
+   "hash": "9670e76",
+   "date": "2026-12-02T13:14:17+01:00",
+   "subject": "TASKS: Florians zweite Spieltest-Rückmeldung als Tasks 51 bis 56",
+   "fix": false
+  },
+  {
+   "hash": "3daeda6",
+   "date": "2026-12-02T13:16:26+01:00",
+   "subject": "Kontrolle bis 9670e76: Tasks 37a, 37 und neue Tasks passen; Editor-Kontext erst beim Öffnen",
+   "fix": false
+  },
+  {
+   "hash": "accc16b",
+   "date": "2026-12-02T13:19:18+01:00",
+   "subject": "Task 51: ESB-Leuchtband flackert nicht mehr",
+   "fix": false
+  },
+  {
+   "hash": "6e6ce2a",
+   "date": "2026-12-02T13:22:04+01:00",
+   "subject": "Task 52: Genau angepeilter Mast gewinnt",
+   "fix": false
+  },
+  {
+   "hash": "3d2c2db",
+   "date": "2026-12-02T13:23:54+01:00",
+   "subject": "Task 53: Einholen höchstens 4 m je Druck",
+   "fix": false
+  },
+  {
+   "hash": "f165083",
+   "date": "2026-12-02T13:31:20+01:00",
+   "subject": "Task 54: Kein seitlicher Auftrieb nach Wandkontakt",
+   "fix": false
+  },
+  {
+   "hash": "0597897",
+   "date": "2026-12-02T13:31:27+01:00",
+   "subject": "Learning: Rückkopplung in Physikschritten, Energie statt Höhe messen",
+   "fix": false
+  },
+  {
+   "hash": "2c8fe2a",
+   "date": "2026-12-02T13:33:06+01:00",
+   "subject": "Kontrolle bis 0597897: Tasks 51 bis 54 passen, check grün",
+   "fix": false
+  },
+  {
+   "hash": "2837cf3",
+   "date": "2026-12-02T13:37:32+01:00",
+   "subject": "Task 55: Treppenfassaden lenken statt bremsen",
+   "fix": false
+  },
+  {
+   "hash": "cf267f0",
+   "date": "2026-12-02T13:41:01+01:00",
+   "subject": "Task 56: Weniger Masten zwischen Dach und Straße",
+   "fix": false
+  },
+  {
+   "hash": "6b7b6f1",
+   "date": "2026-12-02T13:43:58+01:00",
+   "subject": "Task 38: Körper gestalten",
+   "fix": false
+  },
+  {
+   "hash": "455a2b3",
+   "date": "2026-12-02T13:46:45+01:00",
+   "subject": "Task 39: Eigenen Avatar sehen (Taste V)",
+   "fix": false
+  },
+  {
+   "hash": "a6e2144",
+   "date": "2026-12-02T13:48:04+01:00",
+   "subject": "Kontrolle bis 455a2b3: Tasks 55, 56, 38, 39 passen, check grün; Version 1 erreicht",
+   "fix": false
+  },
+  {
+   "hash": "180aedb",
+   "date": "2026-12-02T18:30:09+01:00",
+   "subject": "TASKS: neue Tasks 57 bis 62 nach Version 1 (Pause, Zeitrennen, Strecken, Ton, Masten vorab)",
+   "fix": false
+  },
+  {
+   "hash": "1190676",
+   "date": "2026-12-02T18:41:16+01:00",
+   "subject": "Task 21, 22, 26: veröffentlichen auf GitHub Pages, README fürs Portfolio, Abprallen abgenommen",
+   "fix": false
+  },
+  {
+   "hash": "e2c58b6",
+   "date": "2026-12-04T15:55:35+01:00",
+   "subject": "Architektur-Karte: docs/architektur.md mit Mermaid, Directive und Test",
+   "fix": false
+  },
+  {
+   "hash": "bc34b04",
+   "date": "2026-12-04T16:02:14+01:00",
+   "subject": "Architektur: eine Datei statt Directive + Karte, Lücke Lauf-Start benannt",
+   "fix": false
+  },
+  {
+   "hash": "b71a99b",
+   "date": "2026-12-04T16:05:51+01:00",
+   "subject": "Dauerbetrieb per Skript statt von Hand, Modell-Probe Sonnet",
+   "fix": false
+  },
+  {
+   "hash": "19aa0fd",
+   "date": "2026-12-04T16:11:22+01:00",
+   "subject": "Dauerbetrieb als launchd-Dienst auf dem Mac mini",
+   "fix": false
+  },
+  {
+   "hash": "8256e42",
+   "date": "2026-12-04T16:15:20+01:00",
+   "subject": "TASKS: Läufe noch nicht neu gestartet",
+   "fix": false
+  },
+  {
+   "hash": "15e713e",
+   "date": "2026-12-04T16:28:54+01:00",
+   "subject": "Test NYC-Umrechnung: Zeitgrenze 60 s für den Mac mini",
+   "fix": false
+  },
+  {
+   "hash": "121eb48",
+   "date": "2026-12-04T16:30:58+01:00",
+   "subject": "Dauerbetrieb: verweigerte Befehle zählen als Abbruch",
+   "fix": false
+  },
+  {
+   "hash": "a5eaea3",
+   "date": "2026-12-04T16:32:25+01:00",
+   "subject": "Rechte für Läufe ohne Mensch: Bauen, Testen, Prüfskripte, git-Handwerk",
+   "fix": false
+  },
+  {
+   "hash": "229acde",
+   "date": "2026-12-04T16:50:45+01:00",
+   "subject": "Kontrolle bis a5eaea3: nur Infrastruktur seit 455a2b3, check grün, noch kein Task-Lauf",
+   "fix": false
+  },
+  {
+   "hash": "b44e2e9",
+   "date": "2026-12-04T16:59:21+01:00",
+   "subject": "Geschmacksfragen: keine URL-Schalter mehr, drei Screenshots weit/mittel/nah",
+   "fix": false
+  },
+  {
+   "hash": "9513352",
+   "date": "2026-12-04T17:01:23+01:00",
+   "subject": "Task 57: Pause mit Esc",
+   "fix": false
+  },
+  {
+   "hash": "59074bf",
+   "date": "2026-12-04T17:11:58+01:00",
+   "subject": "Task 58: Zeitrennen auf Taste T",
+   "fix": false
+  },
+  {
+   "hash": "cbb04aa",
+   "date": "2026-12-04T17:14:02+01:00",
+   "subject": "Geschmacksfragen: Gameplay mit Schalter, Grafik mit Screenshots",
+   "fix": false
+  },
+  {
+   "hash": "b75c04a",
+   "date": "2026-12-04T17:14:12+01:00",
+   "subject": "Architektur: Zeile Geschmacksentscheidung umstellen lesbar",
+   "fix": false
+  },
+  {
+   "hash": "5e1c420",
+   "date": "2026-12-04T17:17:19+01:00",
+   "subject": "Tests: Zeitgrenze 30 s für alle (Mac mini)",
+   "fix": false
+  },
+  {
+   "hash": "e05434e",
+   "date": "2026-12-04T17:23:05+01:00",
+   "subject": "Dauerbetrieb: Abo-Limit abwarten statt anhalten",
+   "fix": false
+  },
+  {
+   "hash": "3cd326f",
+   "date": "2026-12-04T17:42:42+01:00",
+   "subject": "Task 58a: Strecke 1 ist machbar, als fester Testflug belegt",
+   "fix": false
+  },
+  {
+   "hash": "59aff8b",
+   "date": "2026-12-04T17:46:48+01:00",
+   "subject": "Kontrolle bis 3cd326f: Tasks 57, 58, 58a geprüft, check grün",
+   "fix": false
+  },
+  {
+   "hash": "37afc90",
+   "date": "2026-12-04T17:47:41+01:00",
+   "subject": "Taskliste: 63-65 neu, 62 als überholt nach Später",
+   "fix": false
+  },
+  {
+   "hash": "b57ffdd",
+   "date": "2026-12-04T17:56:26+01:00",
+   "subject": "Task 63: Rechenzeit beim Fliegen gemessen, Anker-Suche beschleunigt",
+   "fix": false
+  },
+  {
+   "hash": "65a32ea",
+   "date": "2026-12-04T18:06:20+01:00",
+   "subject": "Task 66: Suchindex fuer die Anker beim Start bauen",
+   "fix": false
+  },
+  {
+   "hash": "c4ff73e",
+   "date": "2026-12-04T18:06:47+01:00",
+   "subject": "Vorlage 2026-12-04: Geschmacksentscheidungen seit 2026-12-01 gemeldet",
+   "fix": false
+  },
+  {
+   "hash": "eaf3045",
+   "date": "2026-12-04T18:10:00+01:00",
+   "subject": "Kontrolle bis c4ff73e: Taskliste, Tasks 63 und 66 geprüft, check grün",
+   "fix": false
+  },
+  {
+   "hash": "c84bace",
+   "date": "2026-12-04T18:11:02+01:00",
+   "subject": "Taskliste pflegen mit Opus, entschieden vom Skript",
+   "fix": false
+  },
+  {
+   "hash": "585075f",
+   "date": "2026-12-04T18:21:02+01:00",
+   "subject": "Zielpunkt Version 2, Ende per Skript, Idee Stufe 3",
+   "fix": false
+  },
+  {
+   "hash": "5fed265",
+   "date": "2026-12-04T18:23:49+01:00",
+   "subject": "Task 64: Wegweiser zum naechsten Ziel im Zeitrennen",
+   "fix": false
+  },
+  {
+   "hash": "0fa35e5",
+   "date": "2026-12-04T18:25:17+01:00",
+   "subject": "Taskliste: erste Tasks fuer Version 2 (67-74)",
+   "fix": false
+  },
+  {
+   "hash": "397db99",
+   "date": "2026-12-04T18:28:14+01:00",
+   "subject": "Kontrolle bis 0fa35e5: Task 64 und Taskliste 67-74 geprüft, check grün",
+   "fix": false
+  },
+  {
+   "hash": "ecf3c99",
+   "date": "2026-12-04T21:04:27+01:00",
+   "subject": "Task 59: zwei weitere Strecken und Auswahl im Menue",
+   "fix": false
+  },
+  {
+   "hash": "51467ef",
+   "date": "2026-12-04T21:40:32+01:00",
+   "subject": "Task 60: Ton fuer Seil und Wind",
+   "fix": false
+  },
+  {
+   "hash": "8f77d26",
+   "date": "2026-12-04T21:49:51+01:00",
+   "subject": "Task 61: Ton fuer Aufprall und Ziele",
+   "fix": false
+  },
+  {
+   "hash": "2ed31c1",
+   "date": "2026-12-04T22:16:33+01:00",
+   "subject": "Task 65: Geist der Bestzeit",
+   "fix": false
+  },
+  {
+   "hash": "32c795a",
+   "date": "2026-12-04T22:19:55+01:00",
+   "subject": "Kontrolle bis 2ed31c1: Tasks 59, 60, 61, 65 geprüft, check grün",
+   "fix": false
+  },
+  {
+   "hash": "999abda",
+   "date": "2026-12-04T23:21:04+01:00",
+   "subject": "Task 67: Abprallen dreht hoechstens 25 Grad von der Wand weg",
+   "fix": false
+  },
+  {
+   "hash": "095806d",
+   "date": "2026-12-05T00:28:42+01:00",
+   "subject": "Task 68: Kreuzungen - geradeaus auf der Flugbahn, A/D biegt ab",
+   "fix": false
+  },
+  {
+   "hash": "79ca403",
+   "date": "2026-12-05T00:35:03+01:00",
+   "subject": "Task 69: Inselenden vermessen",
+   "fix": false
+  },
+  {
+   "hash": "366dea2",
+   "date": "2026-12-05T00:47:44+01:00",
+   "subject": "Task 75: Ostufer erreichbar",
+   "fix": false
+  },
+  {
+   "hash": "4d82c56",
+   "date": "2026-12-05T00:50:55+01:00",
+   "subject": "Kontrolle bis 366dea2: Tasks 67, 68, 69, 75 geprüft, check grün",
+   "fix": false
+  },
+  {
+   "hash": "e30f483",
+   "date": "2026-12-05T01:01:02+01:00",
+   "subject": "Task 76: Westufer erreichbar",
+   "fix": false
+  },
+  {
+   "hash": "7ba9ba6",
+   "date": "2026-12-05T01:34:19+01:00",
+   "subject": "Task 77: Südspitze erreichbar",
+   "fix": false
+  },
+  {
+   "hash": "284ab85",
+   "date": "2026-12-05T04:59:54+01:00",
+   "subject": "Task 78: Nordspitze vermessen, letzte 921 m ohne Halt",
+   "fix": false
+  },
+  {
+   "hash": "5a01f50",
+   "date": "2026-12-05T05:09:31+01:00",
+   "subject": "Task 79: freie Masten an der Nordspitze, Nordende erreichbar",
+   "fix": false
+  },
+  {
+   "hash": "f40c409",
+   "date": "2026-12-05T05:12:56+01:00",
+   "subject": "Kontrolle bis 5a01f50: Tasks 76-79 geprüft, check grün",
+   "fix": false
+  },
+  {
+   "hash": "2b54698",
+   "date": "2026-12-05T05:21:48+01:00",
+   "subject": "Task 70: Bots behalten ihr Wissen ueber die Sitzung hinaus",
+   "fix": false
+  },
+  {
+   "hash": "71d6264",
+   "date": "2026-12-05T05:22:39+01:00",
+   "subject": "Taskliste: Tasks 80-82 fuer Version 2",
+   "fix": false
+  },
+  {
+   "hash": "4dad25b",
+   "date": "2026-12-05T07:23:44+01:00",
+   "subject": "Task 80: kein ueberraschendes Abprallen an Ecken und schraegen Fassaden",
+   "fix": false
+  },
+  {
+   "hash": "3baaa4b",
+   "date": "2026-12-05T07:44:15+01:00",
+   "subject": "Task 81: Kreuzungen auf Park Avenue, 42nd Street und Broadway gemessen",
+   "fix": false
+  },
+  {
+   "hash": "b8f0ba5",
+   "date": "2026-12-05T07:49:07+01:00",
+   "subject": "Kontrolle bis 3baaa4b: Tasks 70, 80, 81 geprüft, check grün",
+   "fix": false
+  },
+  {
+   "hash": "8f513c3",
+   "date": "2026-12-05T07:55:41+01:00",
+   "subject": "Task 83: angefangene Kurve dreht ohne Seil weiter",
+   "fix": false
+  },
+  {
+   "hash": "4fe8b6a",
+   "date": "2026-12-05T08:44:52+01:00",
+   "subject": "Pult für Florian: Abhakseite statt verstreuter Listen",
+   "fix": false
+  },
+  {
+   "hash": "e2307a5",
+   "date": "2026-12-05T08:59:28+01:00",
+   "subject": "Pult: aufklappbare Details (Hintergrund, Vor- und Nachteile) je Entscheidung",
+   "fix": false
+  },
+  {
+   "hash": "6b47ddb",
+   "date": "2026-12-05T09:41:27+01:00",
+   "subject": "Task 84: zu langes Seil faengt ueber der Strasse ab",
+   "fix": false
+  },
+  {
+   "hash": "8a2bc96",
+   "date": "2026-12-05T09:41:36+01:00",
+   "subject": "Task 84: Konflikt mit neuem Grundsatz 12 vermerkt",
+   "fix": false
+  },
+  {
+   "hash": "6157fb1",
+   "date": "2026-12-05T09:47:53+01:00",
+   "subject": "Taskliste: Feinabstimmung Schwingen (85-92), Grundsatz 12",
+   "fix": false
+  },
+  {
+   "hash": "e7508c3",
+   "date": "2026-12-05T09:48:04+01:00",
+   "subject": "Wartet auf Florian: Spieltests zu 67, 68, 80 entfallen (Feinabstimmung ab Task 85)",
+   "fix": false
+  },
+  {
+   "hash": "e6fb7ce",
+   "date": "2026-12-05T09:51:35+01:00",
+   "subject": "Feinabstimmung: neue Fassungen erst als Schalter, ein Standardwechsel in Task 93",
+   "fix": false
+  },
+  {
+   "hash": "973d2ad",
+   "date": "2026-12-05T09:51:35+01:00",
+   "subject": "Kontrolle bis e7508c3: check grün, Tasks 83/84 geprüft, Modell-Probe",
+   "fix": false
+  },
+  {
+   "hash": "e89d0b3",
+   "date": "2026-12-05T09:52:49+01:00",
+   "subject": "Pult-Abgleich: db-Tools erst per ToolSearch laden (Kontroll-Lauf fand sie nicht)",
+   "fix": false
+  },
+  {
+   "hash": "5f78809",
+   "date": "2026-12-05T09:56:33+01:00",
+   "subject": "Task 85: Testflug-Paket für das Schwingen",
+   "fix": false
+  },
+  {
+   "hash": "dca74be",
+   "date": "2026-12-05T09:57:46+01:00",
+   "subject": "Taskliste: Strecken-Tests mit Bots statt Eingabefolgen (94), 71 vorgezogen",
+   "fix": false
+  },
+  {
+   "hash": "4f873e6",
+   "date": "2026-12-05T10:06:54+01:00",
+   "subject": "Taskliste: Einholen zieht einen ins Haus (95, Florians Rückmeldung)",
+   "fix": false
+  },
+  {
+   "hash": "145aeec",
+   "date": "2026-12-05T10:11:06+01:00",
+   "subject": "Task 86: Wand ohne Extraschub als Schalter ?wand=b",
+   "fix": false
+  },
+  {
+   "hash": "9182b23",
+   "date": "2026-12-05T10:15:24+01:00",
+   "subject": "Kontrolle bis 145aeec: check grün, Tasks 85/86 geprüft, Modell-Probe",
+   "fix": false
+  },
+  {
+   "hash": "a082709",
+   "date": "2026-12-05T10:20:05+01:00",
+   "subject": "Task 95: Einholen zieht einen nicht ins Haus",
+   "fix": false
+  },
+  {
+   "hash": "5fffbfb",
+   "date": "2026-12-05T10:25:29+01:00",
+   "subject": "Task 87: Achteck-Polster an Ecken als Schalter ?ecke=b",
+   "fix": false
+  },
+  {
+   "hash": "5eeffd5",
+   "date": "2026-12-05T10:33:25+01:00",
+   "subject": "Task 88: Seil durchs Haus loest sich als Schalter ?schweben=b",
+   "fix": false
+  },
+  {
+   "hash": "9118e9d",
+   "date": "2026-12-05T10:39:12+01:00",
+   "subject": "Task 96: Hinter-Sicht rueckt nicht mehr ins Haus",
+   "fix": false
+  },
+  {
+   "hash": "83442c0",
+   "date": "2026-12-05T10:45:10+01:00",
+   "subject": "Kontrolle bis 9118e9d: check grün, Tasks 95/87/88/96 geprüft, Modell-Probe",
+   "fix": false
+  },
+  {
+   "hash": "0fd0ba2",
+   "date": "2026-12-05T10:59:56+01:00",
+   "subject": "Task 90: fester kleiner Abstoss als Schalter ?abprall=d",
+   "fix": false
+  },
+  {
+   "hash": "5a36915",
+   "date": "2026-12-05T11:13:39+01:00",
+   "subject": "Task 91: Seil legt sich um Hauskanten (Physik)",
+   "fix": false
+  },
+  {
+   "hash": "ae24bee",
+   "date": "2026-12-05T11:27:32+01:00",
+   "subject": "Task 92: Seil um Hauskanten im Spiel (Schalter ?seil=b)",
+   "fix": false
+  },
+  {
+   "hash": "1ca1248",
+   "date": "2026-12-05T11:54:13+01:00",
+   "subject": "Task 71: Bots fliegen das Zeitrennen",
+   "fix": false
+  },
+  {
+   "hash": "40a02a0",
+   "date": "2026-12-05T12:00:53+01:00",
+   "subject": "Kontrolle bis 1ca1248: check grün, Tasks 90/91/92/71 geprüft, Modell-Probe",
+   "fix": false
+  },
+  {
+   "hash": "7f7316a",
+   "date": "2026-12-05T13:25:17+01:00",
+   "subject": "Task 97: Bots schaffen die Strecke Midtown",
+   "fix": false
+  },
+  {
+   "hash": "f2a38ed",
+   "date": "2026-12-05T15:36:55+01:00",
+   "subject": "Task 94: Strecken-Tests fliegen Bots statt Eingabefolgen",
+   "fix": false
+  },
+  {
+   "hash": "084b736",
+   "date": "2026-12-05T15:53:38+01:00",
+   "subject": "Task 82: Bot-Wissen im Browser nachgeprueft",
+   "fix": false
+  },
+  {
+   "hash": "5bf1673",
+   "date": "2026-12-05T16:55:26+01:00",
+   "subject": "Task 98: Bots schaffen die Strecke Downtown",
+   "fix": false
+  },
+  {
+   "hash": "12ae90f",
+   "date": "2026-12-05T17:20:31+01:00",
+   "subject": "Kontrolle bis 5bf1673: check grün, Tasks 97/94/82/98 geprüft, Modell-Probe",
+   "fix": false
+  },
+  {
+   "hash": "b511d3b",
+   "date": "2026-12-05T17:22:15+01:00",
+   "subject": "Taskliste: Tasks 100 (Strecken-Wissen speichern) und 101 (Bots im Zeitrennen)",
+   "fix": false
+  },
+  {
+   "hash": "a53d6d5",
+   "date": "2026-12-05T20:27:29+01:00",
+   "subject": "Task 99: Bots erreichen die Suedspitze, Nord weiter als Task 102",
+   "fix": false
+  },
+  {
+   "hash": "67dd7fc",
+   "date": "2026-12-05T20:28:23+01:00",
+   "subject": "Vorlage 2026-12-05: Geschmacksentscheidungen seit 2026-12-04 18 Uhr gemeldet",
+   "fix": false
+  },
+  {
+   "hash": "628d59a",
+   "date": "2026-12-05T21:18:27+01:00",
+   "subject": "Task 100: Strecken-Wissen der Bots ueber die Sitzung hinaus",
+   "fix": false
+  },
+  {
+   "hash": "a031c75",
+   "date": "2026-12-05T22:04:12+01:00",
+   "subject": "Kontrolle bis 628d59a: check grün, Tasks 99/100 geprüft, Modell-Probe",
+   "fix": false
+  },
+  {
+   "hash": "c3114ee",
+   "date": "2026-12-05T22:37:42+01:00",
+   "subject": "Task 101: Bots fliegen im Zeitrennen die Strecke",
+   "fix": false
+  },
+  {
+   "hash": "f9fb522",
+   "date": "2026-12-05T22:38:37+01:00",
+   "subject": "Taskliste: Tasks 103 und 104 (Bots: schnellster Weg, Neulernen mit mehreren Startwerten)",
+   "fix": false
+  },
+  {
+   "hash": "6ab4555",
+   "date": "2026-12-06T00:12:16+01:00",
+   "subject": "Task 102 blockiert: Bots erreichen die Nordspitze nicht, Messung und Frage an Florian",
+   "fix": false
+  },
+  {
+   "hash": "e5bc0d1",
+   "date": "2026-12-06T01:46:10+01:00",
+   "subject": "Task 103: Bots behalten den schnellsten Weg",
+   "fix": false
+  },
+  {
+   "hash": "67ab9c9",
+   "date": "2026-12-06T02:33:33+01:00",
+   "subject": "Kontrolle bis e5bc0d1: check grün, Tasks 101-103 geprüft, Modell-Probe",
+   "fix": false
+  },
+  {
+   "hash": "290b138",
+   "date": "2026-12-06T02:34:37+01:00",
+   "subject": "Taskliste: Tasks 105 (Prüfung unter 10 Minuten) und 106 (Anteil ankommender Bots)",
+   "fix": false
+  },
+  {
+   "hash": "402681d",
+   "date": "2026-12-06T03:39:04+01:00",
+   "subject": "Task 105: lange Bot- und Streckentests nach npm run check:bots",
+   "fix": false
+  },
+  {
+   "hash": "05cc66b",
+   "date": "2026-12-06T04:23:27+01:00",
+   "subject": "Task 104: Bots wandeln verworfenes Wissen nach Physikänderung ab statt neu zu beginnen",
+   "fix": false
+  },
+  {
+   "hash": "832a020",
+   "date": "2026-12-06T04:24:45+01:00",
+   "subject": "Taskliste: Tasks 107 (Hilfslinien auf dem Zeichenblatt) und 108 (Gespeichertes passt in den Browser)",
+   "fix": false
+  },
+  {
+   "hash": "797b51d",
+   "date": "2026-12-06T04:53:43+01:00",
+   "subject": "Kontrolle bis 832a020: check und check:bots grün, Tasks 104/105 geprüft, Task 86 nachgetragen",
+   "fix": false
+  },
+  {
+   "hash": "2f1f4e7",
+   "date": "2026-12-06T05:20:07+01:00",
+   "subject": "Task 106: Anteil abwandelnder Bot-Versuche gemessen, 0,5 bleibt; Schalter ?botnach=",
+   "fix": false
+  },
+  {
+   "hash": "92c2819",
+   "date": "2026-12-06T05:20:14+01:00",
+   "subject": "Architektur: Schalter ?botnach= nachgetragen",
+   "fix": false
+  },
+  {
+   "hash": "98a766d",
+   "date": "2026-12-06T07:12:38+01:00",
+   "subject": "Task 108: Speichergrößen gemessen (Summe rund 0,5 MB), saveAvatar fängt vollen Speicher ab, Test mit vollem Speicher-Ersatz",
+   "fix": false
+  },
+  {
+   "hash": "9fb8746",
+   "date": "2026-12-06T07:13:46+01:00",
+   "subject": "Taskliste: Task 109 (Rundblick vom ESB als Kennzahl); kein neuer Nordspitzen-Task, da Etappen der in 102 verworfenen Richtungshilfe gleichen",
+   "fix": false
+  },
+  {
+   "hash": "339428e",
+   "date": "2026-12-06T07:48:11+01:00",
+   "subject": "Kontrolle bis 9fb8746: check und check:bots grün, Tasks 106/108 geprüft, Wahl zu 106 nachgetragen",
+   "fix": false
+  },
+  {
+   "hash": "94914f8",
+   "date": "2026-12-06T07:48:20+01:00",
+   "subject": "Learning: check und check:bots nacheinander statt gleichzeitig",
+   "fix": false
+  },
+  {
+   "hash": "a043642",
+   "date": "2026-12-06T08:02:24+01:00",
+   "subject": "Task 72: Rundblick vom ESB (4 Bilder, Bestandsliste); Tasks 110–113 je Himmelsrichtung, West und Ost schwächste",
+   "fix": false
+  },
+  {
+   "hash": "b1604f9",
+   "date": "2026-12-06T08:11:20+01:00",
+   "subject": "Task 109: Rundblick vom ESB als Kennzahl (Test je Himmelsrichtung, Untergrenzen Nord 1, Ost 1, Süd 4, West 0)",
+   "fix": false
+  },
+  {
+   "hash": "9212bd6",
+   "date": "2026-12-06T08:24:28+01:00",
+   "subject": "Task 110: Westblick vom ESB: 30 Hudson Yards als Glasturm mit abfallendem Dach, Madison Square Garden als Trommel (West 0 auf 2, Untergrenze im Rundblick-Test)",
+   "fix": false
+  },
+  {
+   "hash": "a4d7db8",
+   "date": "2026-12-06T08:52:12+01:00",
+   "subject": "Kontrolle bis 9212bd6: check und check:bots grün, Tasks 72/109/110 geprüft, Grenzen von 110 vermerkt",
+   "fix": false
+  },
+  {
+   "hash": "bcab225",
+   "date": "2026-12-06T09:17:22+01:00",
+   "subject": "Task 111: Ostblick: UNO-Sekretariat als Glasscheibe, Queensboro Bridge mit Stahl-Auslegern (Ost 1 auf 2, Untergrenze im Rundblick-Test; vom ESB im Dunst noch kaum lesbar, Task 113)",
+   "fix": false
+  },
+  {
+   "hash": "7c3367c",
+   "date": "2026-12-06T09:35:24+01:00",
+   "subject": "Task 112: Nordblick: Rockefeller Center als Kalksteinscheibe, Central Park als Bodenfläche mit Reservoir (Nord 1 auf 3, Untergrenze im Rundblick-Test; Fläche blendet sich ab 1,8 km ein, weil der Dunst das Luftbild löscht)",
+   "fix": false
+  },
+  {
+   "hash": "a9a0e03",
+   "date": "2026-12-06T09:36:44+01:00",
+   "subject": "Taskliste: 114–117 für „Unverkennbar New York“ (Dunst in der Kennzahl, Hudson Yards schlank, drittes Ost-Wahrzeichen, Abnahme)",
+   "fix": false
+  },
+  {
+   "hash": "0609f89",
+   "date": "2026-12-06T09:53:25+01:00",
+   "subject": "Task 113: Südblick: Dunst endet bei 4800 statt 3600 m, Brücken in 4 bis 5 km nicht mehr reines Dunstgrau (Ursache laut Messung; Freiheitsstatue bleibt hinter der Sichtweite, Flatiron schwach; Dunst-Kennzahl in Task 114)",
+   "fix": false
+  },
+  {
+   "hash": "17ede50",
+   "date": "2026-12-06T10:22:14+01:00",
+   "subject": "Kontrolle bis 0609f89: check und check:bots grün, Tasks 111–113 und Taskliste 114–117 geprüft",
+   "fix": false
+  },
+  {
+   "hash": "54a77cf",
+   "date": "2026-12-06T10:28:24+01:00",
+   "subject": "Task 114: Rundblick-Test rechnet den Dunst mit (Grenze 67 %, ehrliche Untergrenzen Nord 2, Ost 2, Süd 1, West 2; Süd jetzt schwächste Richtung, Brücken und One WTC liegen über 3,5 km im Dunst)",
+   "fix": false
+  },
+  {
+   "hash": "e4125cc",
+   "date": "2026-12-06T11:04:29+01:00",
+   "subject": "Task 115: Hudson Yards schlank (60 x 80 m, Stufendach), UNO und Rockefeller zeichnen alle Quader (keine unsichtbaren Wände; Test: Hülle und Quader decken sich; Rockefeller ohne Rücksprünge, dafür Gesimsbänder)",
+   "fix": false
+  },
+  {
+   "hash": "8d22c15",
+   "date": "2026-12-06T11:20:01+01:00",
+   "subject": "Task 116: Ostblick: Daily News Building als drittes Wahrzeichen (Backsteinpfeiler, dunkle Streifen, Dachband; Lage und Name aus den NYC-Daten; Rundblick Ost 2 auf 3, Untergrenze angehoben; Hüllen-Test deckt es ab; Citigroup und MetLife liegen im Nordsektor, verworfen)",
+   "fix": false
+  },
+  {
+   "hash": "d5ece1f",
+   "date": "2026-12-06T11:21:41+01:00",
+   "subject": "Taskliste: 118 (Südblick, zwei nahe Wahrzeichen) und 119 (Nordblick, drittes) vor der Abnahme 117",
+   "fix": false
+  },
+  {
+   "hash": "277dccf",
+   "date": "2026-12-06T11:49:14+01:00",
+   "subject": "Kontrolle bis d5ece1f: check und check:bots grün, Tasks 114–116 und Taskliste 118–119 geprüft",
+   "fix": false
+  },
+  {
+   "hash": "17ec384",
+   "date": "2026-12-06T14:44:45+01:00",
+   "subject": "Task 118: Südblick: Metropolitan Life Tower (Marmorschaft, vier Uhren, goldene Laterne) und New York Life Building (Gesims, goldene Stufenpyramide) als Wahrzeichen; Aufsätze sind eigene Quader (Physik = Zeichnung), Lage und Name aus den NYC-Daten; Süd 1 auf 3, Untergrenze angehoben; Südende-Bot-Test braucht neuen Startwert (4000, Zufall, Strecke nicht blockiert); Con-Edison-Turm in den Daten nicht belegbar, verworfen",
+   "fix": false
+  },
+  {
+   "hash": "541dfc8",
+   "date": "2026-12-06T16:39:09+01:00",
+   "subject": "Task 119: Nordblick: Bank of America Tower (Glasschaft, Kristallkrone, 94-m-Nadel) als drittes Wahrzeichen; Krone als eigene Quader 45 m neben dem Ziel (in der Mitte stand das Ziel auf der Nadelspitze, Bots kamen nicht mehr hin); Nord 2 auf 3, Untergrenze angehoben; Zeitgrenze Strecken-Test 900 auf 1800 s (Wanduhr, Ergebnis gleich); Times Square und MetLife Building verworfen",
+   "fix": false
   }
  ],
  "tasks": [
@@ -1765,14 +8091,409 @@
    "date": "2026-12-02"
   },
   {
+   "nr": 21,
+   "title": "Auf GitHub Pages",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 22,
+   "title": "🎨 README fürs Portfolio",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 40,
+   "title": "Schneller laden: Gebäudedaten binär",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 47,
+   "title": "Bildrate nach dem Ausbau nachmessen",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 48,
+   "title": "Schneller starten: Masten und Lampen vorab berechnen",
+   "date": "2026-12-02"
+  },
+  {
    "nr": 23,
    "title": "Seil einholen",
    "date": "2026-11-30"
+  },
+  {
+   "nr": 24,
+   "title": "Ziele",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 26,
+   "title": "Abprallen lenkt die Straße entlang",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 43,
+   "title": "In der Gasse bleiben",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 44,
+   "title": "Nicht mehr weit über das ESB hinaus",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 45,
+   "title": "ESB-Ziel nur im Schwung erreichbar",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 41,
+   "title": "Durch die Brooklyn-Bögen schwingen",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 42,
+   "title": "Bots nicht vor der eigenen Nase",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 49,
+   "title": "Freiheitsstatue: Fort-Physik wie gezeichnet",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 50,
+   "title": "Bots fliegen auch den ESB-Ring an",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 51,
+   "title": "ESB-Dach flackert nicht mehr",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 52,
+   "title": "Den angepeilten Mast bekommen",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 53,
+   "title": "Einholen sanfter",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 54,
+   "title": "Kein seitlicher Auftrieb an schrägen Wänden",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 55,
+   "title": "Kanten lenken statt bremsen",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 56,
+   "title": "Weniger Masten in der Mitte, oben immer einer",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 27,
+   "title": "Mehr lernende Bots mit Dashboard",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 28,
+   "title": "🎨 Designs für die Bots",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 29,
+   "title": "🎨 Brücken hübscher",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 30,
+   "title": "🎨 Chrysler Building",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 31,
+   "title": "🎨 Empire State Building",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 32,
+   "title": "🎨 One World Trade Center",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 33,
+   "title": "🎨 Freiheitsstatue",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 34,
+   "title": "🎨 Flatiron Building",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 35,
+   "title": "Startmenü",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 36,
+   "title": "Avatar-Daten",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 37,
+   "title": "🎨 Gesicht gestalten",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 38,
+   "title": "🎨 Körper gestalten",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 39,
+   "title": "Eigenen Avatar sehen",
+   "date": "2026-12-02"
+  },
+  {
+   "nr": 57,
+   "title": "Pause mit Esc",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 58,
+   "title": "Zeitrennen",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 63,
+   "title": "Rechenzeit beim Fliegen messen",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 66,
+   "title": "Restliche Ausreißer der Rechenzeit",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 64,
+   "title": "🎨 Wegweiser zum nächsten Ziel",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 59,
+   "title": "🎨 Mehr Strecken und Auswahl",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 60,
+   "title": "🎨 Ton: Seil und Wind",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 61,
+   "title": "🎨 Ton: Aufprall und Ziele",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 65,
+   "title": "🎨 Geist der Bestzeit",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 85,
+   "title": "Testflug-Paket für das Schwingen",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 86,
+   "title": "Wand ohne Extraschub",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 95,
+   "title": "Einholen zieht einen nicht ins Haus",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 87,
+   "title": "Achteck-Polster an Ecken (Eckenkorrektur)",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 88,
+   "title": "Nie in der Luft schweben",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 96,
+   "title": "Hinter-Sicht bleibt draußen",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 90,
+   "title": "Abstoßen von der Wand vereinfachen",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 91,
+   "title": "Seil legt sich um Hauskanten (Physik)",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 92,
+   "title": "Seil um Hauskanten im Spiel",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 71,
+   "title": "Bots fliegen das Zeitrennen",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 94,
+   "title": "Strecken-Tests mit Bots statt Eingabefolgen",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 67,
+   "title": "Abprallen vermessen und Ausreißer beheben",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 68,
+   "title": "Kreuzungen: Geradeaus leicht, Abbiegen mit Absicht",
+   "date": "2026-12-04"
+  },
+  {
+   "nr": 69,
+   "title": "Inselenden vermessen",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 75,
+   "title": "Ostufer erreichbar",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 76,
+   "title": "Westufer erreichbar",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 77,
+   "title": "Südspitze erreichbar",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 78,
+   "title": "Nordspitze erreichbar",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 79,
+   "title": "Nordspitze: Halt für die letzten Meter",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 80,
+   "title": "Abprallen an Hausecken und echten Gebäuden",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 81,
+   "title": "Kreuzungen auf weiteren Straßen",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 83,
+   "title": "Kurve auch ohne gespanntes Seil",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 84,
+   "title": "Langes Seil nicht bis auf den Boden",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 70,
+   "title": "Bot-Wissen über die Sitzung hinaus",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 82,
+   "title": "Bot-Wissen im Browser nachprüfen",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 97,
+   "title": "Bots schaffen die Strecke Midtown",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 98,
+   "title": "Bots schaffen die Strecke Downtown",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 99,
+   "title": "Bots schaffen Süd- und Nordspitze",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 100,
+   "title": "Strecken-Wissen über die Sitzung hinaus",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 101,
+   "title": "Bots fliegen im Zeitrennen die Strecke",
+   "date": "2026-12-05"
+  },
+  {
+   "nr": 103,
+   "title": "Bots behalten den schnellsten Weg",
+   "date": "2026-12-06"
+  },
+  {
+   "nr": 105,
+   "title": "Prüfung wieder unter 10 Minuten",
+   "date": "2026-12-06"
+  },
+  {
+   "nr": 104,
+   "title": "Neulernen nach Physikänderung mit mehreren Startwerten belegen",
+   "date": "2026-12-06"
+  },
+  {
+   "nr": 106,
+   "title": "Wie viele Bots kommen im Zeitrennen an",
+   "date": "2026-12-06"
+  },
+  {
+   "nr": 108,
+   "title": "Gespeichertes passt zusammen in den Browser",
+   "date": "2026-12-06"
+  },
+  {
+   "nr": 109,
+   "title": "Rundblick vom ESB als Kennzahl",
+   "date": "2026-12-06"
+  },
+  {
+   "nr": 110,
+   "title": "🎨 Westblick: Hudson Yards und Madison Square Garden",
+   "date": "2026-12-06"
   }
  ],
  "problems": {
-  "total": 1,
-  "open": 0,
+  "total": 4,
+  "open": 1,
   "repeated": 0,
   "list": [
    {
@@ -1783,6 +8504,30 @@
      "Daten"
     ],
     "status": "erledigt"
+   },
+   {
+    "date": "2026-12-05",
+    "task": "86",
+    "kinds": [
+     "Regel"
+    ],
+    "status": "erledigt"
+   },
+   {
+    "date": "2026-12-05",
+    "task": "87",
+    "kinds": [
+     "Regel"
+    ],
+    "status": "erledigt"
+   },
+   {
+    "date": "2026-12-06",
+    "task": "102",
+    "kinds": [
+     "Geschmack"
+    ],
+    "status": "offen"
    }
   ]
  }
