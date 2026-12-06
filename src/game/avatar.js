@@ -41,6 +41,6 @@ export function loadAvatar(storage = globalThis.localStorage) {
 
 export function saveAvatar(avatar, storage = globalThis.localStorage) {
   const clean = normalizeAvatar(avatar);
-  storage?.setItem(STORAGE_KEY, JSON.stringify(clean));
+  try { storage?.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch { /* voll oder gesperrt: gilt nur bis zum Neuladen */ }
   return clean;
 }
