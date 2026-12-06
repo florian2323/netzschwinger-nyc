@@ -55,3 +55,15 @@ Nach Task 116: Ost 3 (UNO-Hauptquartier 20 %, Daily News Building 13 %, Queensbo
 Nach Task 118: Süd 3 (Flatiron Building 8 %, Metropolitan Life Tower 6 %, New York Life Building 2 %; One WTC, Brücken weiter im Dunst), Untergrenze Süd 3. Bilder `118-met-*.png` und `118-nylife-nah.png`.
 
 Nach Task 119: Nord 3 (Chrysler Building 8 %, Rockefeller Center 18 %, Bank of America Tower 5 %; Central Park 94 % im Dunst), Untergrenze Nord 3. Bilder `119-boa-*.png`.
+
+## Abnahme Ziel 2 (Task 117, 2026-12-06): Bild gegen Test
+Bilder `117-rundblick-nord.png`, `-ost.png`, `-sued.png`, `-west.png` (gleiche Aufnahme wie in 72, Stand nach Task 119). Ostbild und Westbild zusätzlich im Ausschnitt vergrößert angesehen. Zuordnung im Bild ist teils geraten (gekennzeichnet).
+
+| Richtung | Test zählt | im Bild erkennbar | Urteil |
+|---|---|---|---|
+| Nord | 3 (Chrysler, Rockefeller, Bank of America) | Chrysler Building (rechts, Krone, klar); Central Park als grüne Fläche am Horizont (Test zählt ihn wegen 94 % Dunst nicht, im Bild aber sichtbar); der dunkelblaue Glasturm rechts der Mitte ist vermutlich Bank of America (geraten) | mindestens 2, erreicht |
+| Ost | 3 (UNO, Daily News, Queensboro) | Daily News Building (schwarz-weiß gestreifte Platte links, klar); UNO-Scheibe in der Mitte am East River (grau, geraten, wenig Kontrast); Queensboro im Bild nicht zu erkennen | 2, knapp; schwächste Richtung im Bild |
+| Süd | 3 (Flatiron, Metropolitan Life Tower, New York Life) | One WTC am Horizont (klar, blass); Metropolitan Life Tower (Turm mit Uhr und goldener Laterne, links der Mitte, klar); New York Life Building (goldene Stufenpyramide unten links, klar); Flatiron im Bild nicht zu erkennen | 3, erreicht |
+| West | 2 (Madison Square Garden, Hudson Yards) | schlanke Hochhäuser in der Mitte (Hudson Yards, geraten); dunkles Dach links davon (Madison Square Garden, geraten); keines ist so unverwechselbar wie Chrysler oder One WTC | 2, knapp |
+
+Abweichung Test gegen Bild: Test Ost 3, im Bild 2 (Queensboro bleibt im Dunst unlesbar, 59 %); Süd im Bild One WTC statt Flatiron. Kein neuer 🎨-Task: jede Richtung zeigt mindestens 2. Ost und West sind die schwächsten; will Florian dort mehr, wäre ein auffälliges Wahrzeichen der nächste Schritt (Ost: Roosevelt-Island-Seilbahn, West: Empire-Stadt-Schiffe an den Hudson-Piers, beides nicht geprüft).
