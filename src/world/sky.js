@@ -25,6 +25,9 @@ export const MIDDLE = new THREE.Color(LIGHT.middle); // darueber
 export const ZENITH = new THREE.Color(LIGHT.zenith); // oben
 export const SUN_COLOR = new THREE.Color(LIGHT.sunColor);
 
+// Dunst linear von nah bis fern (Task 114: der Rundblick-Test rechnet damit)
+export const fogRange = (radius) => ({ near: radius * 0.15, far: radius * 1.2 });
+
 export function createSky(scene, radius) {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -61,7 +64,7 @@ export function createSky(scene, radius) {
   sky.renderOrder = -1;
   scene.add(sky);
 
-  scene.fog = new THREE.Fog(HORIZON.clone().lerp(MIDDLE, 0.3), radius * 0.15, radius * 1.2); // Dunst in der Ferne; Ende hinter der Sichtweite (5000 m), damit Brücken in 4 bis 5 km lesbar bleiben (Task 113)
+  scene.fog = new THREE.Fog(HORIZON.clone().lerp(MIDDLE, 0.3), fogRange(radius).near, fogRange(radius).far); // Dunst in der Ferne; Ende hinter der Sichtweite (5000 m), damit Brücken in 4 bis 5 km lesbar bleiben (Task 113)
   scene.add(new THREE.HemisphereLight(...LIGHT.sky)); // Licht vom Himmel; hell genug, dass Schattenseiten lesbar bleiben
   const sun = new THREE.DirectionalLight(...LIGHT.light);
   sun.position.copy(SUN_DIRECTION).multiplyScalar(1000);

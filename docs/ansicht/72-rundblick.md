@@ -40,3 +40,12 @@ Nach Task 110: West 2 (Hudson Yards, Madison Square Garden; beide standen schon 
 Nach Task 111: Ost 2 (UNO-Hauptquartier, Queensboro Bridge), Untergrenze Ost 2. Beide im Dunst kaum lesbar; der Test zählt ohne Dunst (Task 114).
 
 Nach Task 112: Nord 3 (Chrysler Building, Rockefeller Center, Central Park als Bodenfläche mit Reservoir), Untergrenze Nord 3. Vom ESB aus ist der Park erst ab etwa 3 km frei sichtbar (näher verdecken ihn Midtown-Türme).
+
+Nach Task 114 (Dunst eingerechnet, `fogRange` aus `src/world/sky.js`, Grenze 67 % Dunst; Entfernung und Dunstanteil je Wahrzeichen mit `RUNDBLICK_LISTE=1 npx vitest run tests/rundblick.test.js`):
+| Richtung | zählt | im Blick, aber im Dunst |
+|---|---|---|
+| Nord | Chrysler Building (8 %), Rockefeller Center (18 %) | Central Park (94 %, 4,6 km) |
+| Ost | UNO-Hauptquartier (20 %), Queensboro Bridge (59 %) | — |
+| Süd | Flatiron Building (8 %) | One WTC (95 %), Brooklyn Bridge (98 %), Williamsburg Bridge (79 %); Manhattan Bridge verdeckt, Freiheitsstatue zu klein |
+| West | Madison Square Garden (5 %), Hudson Yards (18 %) | — |
+Abweichung zu Task 113 (Süd 4 → 1, Nord 3 → 2): Der Dunst endet bei 4800 m; Wahrzeichen jenseits von rund 3,5 km tragen schon über zwei Drittel davon. Das passt zu den Bildern (One WTC und die Brücken blass), die Untergrenzen sind darum ehrlich gesenkt (Nord 2, Ost 2, Süd 1, West 2). Süd ist jetzt die schwächste Richtung. Entscheidung für Florian ist das nicht, nur Messung.

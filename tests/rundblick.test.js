@@ -1,16 +1,22 @@
 // Rundblick vom Empire State Building (Task 109, Ziel 2 "Unverkennbar New York"): welche Wahrzeichen liegen je Himmelsrichtung im Blick?
 // Nord = -z, Ost = +x, Sued = +z, West = -x (Spielraster), vier 90-Grad-Sektoren um die Antennenspitze.
-// Im Blick heisst: nicht von Bloecken verdeckt und gross genug. Dunst zaehlt hier nicht (das zeigen nur die Bilder, docs/ansicht/72-*).
+// Im Blick heisst: nicht von Bloecken verdeckt, gross genug und nicht im Dunst versunken (Task 114).
 import { describe, it, expect } from 'vitest';
 import { buildings, bridges, startPoint } from '../src/world/city.js';
 import { FLATIRON, HUDSON_YARDS, MSG, UNO, ROCKEFELLER } from '../src/world/landmarks.js';
 import { PARK_WATER } from '../src/world/park.js';
 import { top } from '../src/player/movement.js';
+import { fogRange } from '../src/world/sky.js';
 
 // Grenzwert: ein Daumennagel am ausgestreckten Arm misst rund 1,5 Grad; auf dem Bild (60 Grad Blickfeld) ist das ein Fuenfundzwanzigstel
 // der Breite. Wir verlangen die Haelfte: 0,75 Grad, damit auch ein schmaler Turm noch zaehlt.
 const MIN_DEGREES = 0.75;
 const eye = startPoint();
+// Dunst wie im Spiel (main.js: createSky(scene, 4000)): linear von near bis far, Anteil 0 bis 1
+const FOG = fogRange(4000);
+// Grenze 0,67: Queensboro (59 %) ist auf dem Ostbild aus 111/113 noch als Fachwerk zu erkennen, Williamsburg (79 %), Central Park (94 %) und Brooklyn Bridge (98 %) verschwimmen zu Dunstgrau
+const MAX_FOG = 0.67;
+const fogShare = (d) => Math.min(1, Math.max(0, (d - FOG.near) / (FOG.far - FOG.near)));
 
 const parts = (prefix) => buildings.filter((b) => b.id.startsWith(prefix));
 const peak = (list) => list.reduce((a, b) => (top(b) > top(a) ? b : a));
@@ -64,17 +70,20 @@ const direction = (l) => { const dx = l.x - eye.x; const dz = l.z - eye.z; retur
 function seen(l) {
   const degrees = (Math.atan2(l.size, Math.hypot(l.x - eye.x, l.z - eye.z)) * 180) / Math.PI;
   const blocker = buildings.find((b) => !isEsb(b) && !(l.skip && b.id.startsWith(l.skip)) && !holds(b, l) && hits(b, l));
-  return { degrees, big: degrees >= MIN_DEGREES, blocker: blocker?.id ?? null };
+  const distance = Math.hypot(l.x - eye.x, l.y - eye.y, l.z - eye.z);
+  const fog = fogShare(distance);
+  return { degrees, big: degrees >= MIN_DEGREES, blocker: blocker?.id ?? null, distance, fog, clear: fog <= MAX_FOG };
 }
 
 const byDirection = { Nord: [], Ost: [], Sued: [], West: [] };
 for (const l of landmarks) {
   const s = seen(l);
-  if (s.big && !s.blocker) byDirection[direction(l)].push(l.name);
+  if (process.env.RUNDBLICK_LISTE) console.log(direction(l), l.name, `${Math.round(s.distance)} m`, `Dunst ${Math.round(s.fog * 100)} %`, s.big && !s.blocker ? (s.clear ? 'zaehlt' : 'im Dunst') : `nicht im Blick (${s.blocker ?? 'zu klein'})`);
+  if (s.big && !s.blocker && s.clear) byDirection[direction(l)].push(l.name);
 }
 
-// Untergrenze je Richtung: die heutige Zahl, darf nur steigen (Messung 2026-12-06, siehe docs/ansicht/72-rundblick.md)
-const MINIMUM = { Nord: 3, Ost: 2, Sued: 4, West: 2 };
+// Untergrenze je Richtung: die heutige Zahl mit Dunst, darf nur steigen (Task 114, siehe docs/ansicht/72-rundblick.md; Liste: RUNDBLICK_LISTE=1 npx vitest run tests/rundblick.test.js)
+const MINIMUM = { Nord: 2, Ost: 2, Sued: 1, West: 2 };
 
 describe('Rundblick vom Empire State Building', () => {
   it('insgesamt mindestens sechs Wahrzeichen im Blick', () => {
