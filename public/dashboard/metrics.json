@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T07:33:16.064Z",
+ "generated": "2026-12-07T08:03:09.898Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -6265,6 +6265,83 @@
     "green": 1
    },
    "costUsd": 0.5672225
+  },
+  {
+   "id": "63784a91-75f0-4cef-83aa-0b48b37cee4d",
+   "start": "2026-12-07T07:33:19.867Z",
+   "end": "2026-12-07T08:02:17.122Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 15,
+   "toolCalls": 15,
+   "tools": {
+    "Bash": 11,
+    "ToolSearch": 1,
+    "ScheduleWakeup": 2,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 30,
+    "cacheWrite": 56898,
+    "cacheRead": 786154,
+    "output": 4705
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 15,
+     "input": 30,
+     "cacheWrite": 56898,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 56898,
+     "cacheRead": 786154,
+     "output": 4705
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.7066348
+  },
+  {
+   "id": "1f546d98-4e1f-4a47-9ae4-d9c4edbd07a0",
+   "start": "2026-12-07T08:02:24.386Z",
+   "end": "2026-12-07T08:03:05.370Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 50485,
+    "cacheRead": 401884,
+    "output": 3368
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 50485,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 50485,
+     "cacheRead": 401884,
+     "output": 3368
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5516968000000001
   }
  ],
  "history": [
@@ -8811,6 +8888,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 21
+  },
+  {
+   "hash": "0bb4ec2",
+   "date": "2026-12-07T09:02:06+01:00",
+   "tests": 266,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 21
+  },
+  {
+   "hash": "72c79fc",
+   "date": "2026-12-07T09:02:58+01:00",
+   "tests": 266,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 21
   }
  ],
  "commits": [
@@ -10720,6 +10813,18 @@
    "hash": "402c03f",
    "date": "2026-12-07T08:33:05+01:00",
    "subject": "Task 142: Downtown unter TUNE=93 mit drei Startwertsaetzen (TRACE=2 neu): weder mit noch ohne Dach-Regel in allen drei 3/3 unter 900 s; Enden mit Regel sind Stuerze nach Ziel 2, Regel als Ursache nicht belegt und nicht geaendert. Grund: Grundsatz 9, 12; check gruen",
+   "fix": false
+  },
+  {
+   "hash": "0bb4ec2",
+   "date": "2026-12-07T09:02:06+01:00",
+   "subject": "Kontrolle bis 402c03f: check (401 Tests) und check:bots (19 Tests) grün, Tasks 141 und 142 sowie Taskliste 141, 142 geprüft; keine Prüfung aufgeweicht, nichts zurückgenommen, Bot- und Spielstandard unverändert; richtiggestellt: TRACE=2 in docs/architektur.md nachgetragen; Pult weiter nicht erreichbar (ArtifactData fehlt)",
+   "fix": false
+  },
+  {
+   "hash": "72c79fc",
+   "date": "2026-12-07T09:02:58+01:00",
+   "subject": "Taskliste: neu 143 (Midtown und Downtown im heutigen Standard mit drei Startwertsaetzen als Vergleichsbasis fuer 93). Grund: 142 zeigt Downtown unter 93 nur in 1 von 3 Saetzen 3/3; ohne Basis ist offen, ob 93 die Ursache ist (Grundsatz 9). Eingeordnet nach 142, vor 93. Sonst nichts Neues schneidbar: Ziel 2 wartet auf 127, Ziel 4 erledigt, Ziel 1 und 3 sonst nur mit Florian (93, 102, 121); damit 5 machbare Tasks (143, 127, 128, 133, 120)",
    "fix": false
   }
  ],
