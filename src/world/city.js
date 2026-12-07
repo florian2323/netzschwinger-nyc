@@ -39,6 +39,16 @@ function hudsonCore({ x0, x1, z0, z1, steps, drop, height }) {
     height: height - (drop * (steps - 1 - i)) / (steps - 1), source: 'nyc', year: 2018, use: 'residential', floors: 68,
   }));
 }
+// Aussichtsplattform "Edge" (Task 146): Dreieck, das in 328 m nach Norden ausragt (im Sueden steht ein Nachbarhaus im Grundriss), als Scheiben nach aussen schmaler; Quader = Zeichnung.
+// 55 m weit statt echt rund 24 m, damit man es vom ESB (1,4 km) erkennt.
+export const HUDSON_EDGE = { base: 328, height: 12, reach: 55, widths: [52, 42, 32, 22, 12] };
+function hudsonEdge({ x0, x1, z0 }, { base, height, reach, widths }) {
+  const d = reach / widths.length;
+  return widths.map((width, i) => ({
+    id: `nyc1088961-e${i}`, x: (x0 + x1) / 2, z: z0 - d * (i + 0.5), width, depth: d,
+    base, height, source: 'nyc', year: 2018, use: 'office', floors: 1,
+  }));
+}
 // Aufsaetze (Task 118): NYC Open Data gibt nur den Klotz bis zum Dach. Metropolitan Life Tower (183 m, Laterne) und New York Life
 // Building (143 m, goldene Pyramide) bekommen gestufte Quader obendrauf, in der Mitte des groessten Quaders; sie zaehlen als Physik.
 // Stufen: [Breite, Tiefe, Hoehe] von unten nach oben. Ids <gebaeude>-100, -101 ... (gleiche Gruppe wie der Klotz, sonst meldet die
@@ -84,7 +94,7 @@ for (const bridge of bridgeData.bridges.filter((b) => GOTHIC.includes(b.name))) 
   });
 }
 const supports = bridgeData.supports.filter((b) => !towerSupports.includes(b));
-export const buildings = [...esb, ...numbered(nyc.filter((b) => !replaced(b))), ...crowns(numbered(nyc)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...liberty, ...supports, ...gothicTowers];
+export const buildings = [...esb, ...numbered(nyc.filter((b) => !replaced(b))), ...crowns(numbered(nyc)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...hudsonEdge(HUDSON_CORE, HUDSON_EDGE), ...liberty, ...supports, ...gothicTowers];
 export const bridges = bridgeData.bridges; // Fahrbahnen und Tragseile, nur Grafik (src/world/bridges.js)
 
 // Start: Mitte des hoechsten Stuecks des Empire State Building (die Antennenspitze)

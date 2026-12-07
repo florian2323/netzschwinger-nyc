@@ -269,7 +269,10 @@ function addBoxes(group, parts, material) {
 export function createHudsonYards(parts) {
   const group = new THREE.Group();
   const glass = new THREE.MeshStandardMaterial({ color: 0x6fa6c4, metalness: 0.4, roughness: 0.15, emissive: 0x10283a, flatShading: true });
-  addBoxes(group, parts, glass);
+  const deck = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, emissive: 0xc8c4b8, fog: false }); // Task 146: Plattform "Edge"
+  const isDeck = (p) => p.id.startsWith(`${HUDSON_YARDS}-e`);
+  addBoxes(group, parts.filter((p) => !isDeck(p)), glass);
+  addBoxes(group, parts.filter(isDeck), deck);
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }

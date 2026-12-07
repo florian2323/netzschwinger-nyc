@@ -155,4 +155,13 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
     expect(top(east) - top(west)).toBeGreaterThanOrEqual(35);
     expect(top(east)).toBeCloseTo(385.6, 1);
   });
+
+  it('Hudson Yards: Plattform ragt als Dreieck mindestens 40 m aus der Nordwand (Task 146)', () => {
+    const parts = buildings.filter((b) => b.id.startsWith(`${HUDSON_YARDS}-`));
+    const deck = parts.filter((p) => p.id.includes('-e'));
+    const wall = Math.min(...parts.filter((p) => p.id.includes('-s')).map((p) => p.z - p.depth / 2));
+    expect(wall - Math.min(...deck.map((p) => p.z - p.depth / 2))).toBeGreaterThanOrEqual(40);
+    expect(deck[0].z + deck[0].depth / 2).toBeCloseTo(wall, 5);
+    for (let i = 1; i < deck.length; i++) expect(deck[i].width).toBeLessThan(deck[i - 1].width);
+  });
 });
