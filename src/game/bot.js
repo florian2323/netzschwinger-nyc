@@ -135,8 +135,9 @@ export function savePool(pool, storage = globalThis.localStorage) {
 // Ist die ganze Strecke geschafft, wandelt ein Teil der Versuche einen Abschnitt ab (Task 103). Kommt so ein Versuch schneller
 // ans letzte Ziel, ersetzt er den festgehaltenen Weg ab diesem Abschnitt. Nur bis ans Ende zaehlt: ein schnellerer Abschnitt
 // in der Mitte endet woanders, und die folgenden passten nicht mehr
+// roofRelease: Messoption (Task 140, Standard aus), siehe step()
 // mit pool.memory beginnt der erste Versuch mit gespeicherten Einstellungen, pool.changed() meldet jede Verbesserung
-export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null, improve: improveShare = IMPROVE }) {
+export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null, improve: improveShare = IMPROVE, roofRelease = false }) {
   const tracker = createTracker(goals);
   const race = route && createRace(route, goals, { ...start }, null); // ohne Speicher: Bots setzen keine Bestzeit des Spielers
   const bot = {
@@ -446,6 +447,8 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     const walking = bot.state.vy === 0 && !bot.rope && onGoalRoof();
     bot.walked = walking ? (bot.walked ?? 0) + dt : 0;
     if (bot.walked > MAX_WALK) { spawn(); return; } // laeuft er auf dem Zieldach gegen eine Wand: Versuch zu Ende
+    // Task 140 (nur mit roofRelease, Messoption): auf einem Dach mit noch gespanntem Seil loslassen wie ein Spieler, dann springt er ab
+    if (roofRelease && bot.state.vy === 0 && bot.rope && !walking) { bot.rope = null; bot.wait = bot.trial.fall; bot.still = 0; }
     if (bot.state.vy === 0 && !bot.rope && !walking) { // auf einem Dach gelandet: weiter in Flugrichtung abspringen
       if (++bot.landings > MAX_LANDINGS) { spawn(); return; }
       if (goals.length) bot.heading = course();

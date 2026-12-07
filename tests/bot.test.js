@@ -150,6 +150,25 @@ describe('Bot im Zeitrennen (Task 71)', () => {
   });
 });
 
+describe('Seil auf dem Dach loesen (Task 140, Messoption)', () => {
+  const roof = { x: 0, z: 0, width: 100, depth: 100, height: 46 };
+  const onRoof = (roofRelease) => {
+    const { bot, step } = createBot({ start: { x: 0, y: 46, z: 0 }, near: () => [roof], poles: [], roofRelease, rnd: seeded(3) });
+    bot.state = { x: 0, y: 46, z: 0, vx: 0, vy: 0, vz: 0 };
+    bot.rope = { x: 0, y: 150, z: 0, length: 300, hit: null }; // schlaff: er steht weiter auf dem Dach
+    bot.wait = 99;
+    step(DT);
+    return bot;
+  };
+
+  it('ohne Option bleibt das Seil auf dem Dach dran, mit Option wird es geloest und er springt ab', () => {
+    expect(onRoof(false).rope).not.toBeNull();
+    const bot = onRoof(true);
+    expect(bot.rope).toBeNull();
+    expect(bot.state.vy).toBeGreaterThan(0);
+  });
+});
+
 describe('Bot', () => {
   it('startet auf dem ESB, schwingt und lernt', { timeout: 120000 }, () => {
     const near = createGrid(buildings);

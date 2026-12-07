@@ -37,7 +37,7 @@ function session(route, storage, offset, untilDone) {
   const pool = loadPool(storage, route.id);
   pool.changed = () => savePool(pool, storage);
   const bots = Array.from({ length: BOTS }, (_, i) =>
-    createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(i * 18 + 5 + offset), improve: IMPROVE }));
+    createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(i * 18 + 5 + offset), improve: IMPROVE, roofRelease: process.env.DACH === '1' }));
   const first = []; // Versuch (ueber alle Bots), in dem das k-te Ziel zum ersten Mal erreicht wurde
   let tries = BOTS;
   while (tries <= TRIES && !(untilDone && first.length === route.stops.length)) {
@@ -73,7 +73,7 @@ function session(route, storage, offset, untilDone) {
   if (process.env.STELLEN && ends.size) console.log('Enden nach Ziel 2:', [...ends].sort((a, b) => b[1][0] - a[1][0]).slice(0, 8).map(([k, v]) => `${k} x${v[0]} (z. B. ${v[1]})`).join('; '));
   if (process.env.TRACE) for (const r of traceRows.splice(0)) console.log(`ENDE ${r.at} | ${r.seconds.toFixed(1)} s | v ${r.speed.toFixed(1)} m/s | Seil ${(r.rope * 100).toFixed(0)} % der Zeit, Laenge ${r.len === null ? '-' : r.len.toFixed(0)} | Wand ${(r.wall * 100).toFixed(0)} % | y ${r.ymin.toFixed(0)}..${r.ymax.toFixed(0)} | am Seil am Ende ${r.held} | vy ${r.vy.toFixed(1)} | still ${r.still?.toFixed(1)} s | Landungen ${r.land} | v letzte 1 s ${r.last.toFixed(1)}`);
   const times = bots.map((g) => g.bot.routeTime).filter((t) => t !== null);
-  console.log(`${process.env.TUNE === '93' ? `TUNE=93${OHNE.length ? ' OHNE=' + OHNE.join(',') : ''} ` : ''}${route.id}, Sitzung ${offset ? 2 : 1} (${pool.legs.length} Abschnitte): ${passed}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'} von ${TRIES}, angekommen ${bots.reduce((n, g) => n + g.bot.arrivals, 0)} von ${bots.reduce((n, g) => n + g.bot.tries, 0)} Versuchen, beste Zeit ${times.length ? `${Math.min(...times).toFixed(1)} s` : '-'}`);
+  console.log(`${process.env.DACH === '1' ? 'DACH=1 ' : ''}${process.env.TUNE === '93' ? `TUNE=93${OHNE.length ? ' OHNE=' + OHNE.join(',') : ''} ` : ''}${route.id}, Sitzung ${offset ? 2 : 1} (${pool.legs.length} Abschnitte): ${passed}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'} von ${TRIES}, angekommen ${bots.reduce((n, g) => n + g.bot.arrivals, 0)} von ${bots.reduce((n, g) => n + g.bot.tries, 0)} Versuchen, beste Zeit ${times.length ? `${Math.min(...times).toFixed(1)} s` : '-'}`);
 }
 
 for (const route of ROUTES.filter((r) => !process.argv[3] || r.id === process.argv[3])) {
