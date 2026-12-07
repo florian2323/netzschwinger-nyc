@@ -73,9 +73,9 @@ describe('Zeichenblatt', () => {
     expect(ys[2]).toBeCloseTo(FACE_GUIDE.mouthY, 5);
     expect(FACE_GUIDE.eyeY).toBeLessThan(FACE_GUIDE.mouthY); // Augen ueber dem Mund
     expect(f.ovals[0][0]).toBeLessThan(f.ovals[1][0]);
-    // Sichtgrenze (Task 131): waagerechte Linie bei visibleY, Augen ueber, Mundmitte noch darueber
-    expect(f.lines.some((l) => l[1] === FACE_GUIDE.visibleY && l[3] === FACE_GUIDE.visibleY)).toBe(true);
-    expect(FACE_GUIDE.mouthY).toBeLessThan(FACE_GUIDE.visibleY);
+    // Task 134: ganzes Blatt sichtbar, keine Sichtgrenze mehr; Mund innerhalb des Blatts, auch mit Ovalhoehe
+    expect(f.lines.every((l) => l[1] === 0 && l[3] === 1)).toBe(true);
+    expect(FACE_GUIDE.mouthY + 0.04).toBeLessThan(1);
     const s = guides('suit');
     expect(s.lines.some((l) => l[0] === 0.5)).toBe(true);
     expect(s.labels.map((l) => l[0])).toEqual(expect.arrayContaining(['Vorne', 'Hinten']));

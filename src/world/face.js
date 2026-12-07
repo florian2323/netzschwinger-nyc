@@ -15,10 +15,13 @@ export const PART_NAMES = {
 export function placeFaceDrawing(g, img, skin) {
   g.fillStyle = skin;
   g.fillRect(0, 0, W, H);
-  g.drawImage(img, 0, 0, W / 2, H);
+  g.drawImage(img, 0, 0, W / 2, H * VISIBLE); // Blatt senkrecht auf den sichtbaren Kopfteil gelegt (Task 134)
 }
 export const masked = (avatar) => avatar.face.extra === 0;
 
+// Von vorn ist der Kopf nur bis rund 0,68 der Bildhoehe zu sehen, darunter deckt der Rumpf (gemessen, Task 131). Das Zeichenblatt
+// wird darum auf 0 bis VISIBLE der Kopfhoehe gelegt: ganzes Blatt sichtbar (Task 134), Blatt-y = Kopf-y / VISIBLE.
+export const VISIBLE = 0.7;
 const W = 512;
 const H = 256;
 const CX = W * 0.25; // Gesichtsmitte
@@ -26,8 +29,7 @@ const EYE_Y = H * 0.47;
 const EYE_DX = 26;
 // Lage der Gesichtsteile auf dem quadratischen Zeichenblatt (0..1), aus denselben Werten wie drawFace: die Hilfslinien des
 // Zeichenblatts (Task 107) liegen so genau dort, wo die Figur Augen und Mund hat. Blatt-x = Kopfbild-x / (W / 2).
-export const FACE_GUIDE = { eyeY: EYE_Y / H, browY: (EYE_Y - 20) / H, noseY: (EYE_Y + 22) / H, mouthY: (EYE_Y + 46) / H, eyeDx: EYE_DX / (W / 2), centerX: CX / (W / 2), visibleY: 0.68 };
-// visibleY: gemessen (Task 131, docs/ansicht/131-gesicht.md): von vorn in der Spielansicht ist Gesichtszeichnung bis etwa 0,68 der Blatthoehe zu sehen, darunter deckt der Rumpf sie ab.
+export const FACE_GUIDE = { eyeY: EYE_Y / H / VISIBLE, browY: (EYE_Y - 20) / H / VISIBLE, noseY: (EYE_Y + 22) / H / VISIBLE, mouthY: (EYE_Y + 46) / H / VISIBLE, eyeDx: EYE_DX / (W / 2), centerX: CX / (W / 2) };
 
 export function drawFace(g, avatar) {
   const { face, colors } = avatar;

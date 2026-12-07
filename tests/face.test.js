@@ -32,11 +32,16 @@ describe('Gesicht', () => {
 
 describe('Gesichtszeichnung (Task 124)', () => {
   it('liegt auf der vorderen Kopfhaelfte, Haut ringsum, nicht gespiegelt', async () => {
-    const { placeFaceDrawing } = await import('../src/world/face.js');
+    const { placeFaceDrawing, VISIBLE, FACE_GUIDE } = await import('../src/world/face.js');
     const calls = [];
     const g = { fillRect: (...a) => calls.push(['fill', ...a]), drawImage: (...a) => calls.push(['img', ...a.slice(1)]), set fillStyle(v) { calls.push(['style', v]); } };
     placeFaceDrawing(g, {}, '#e2b48c');
     expect(calls).toContainEqual(['fill', 0, 0, 512, 256]);
-    expect(calls).toContainEqual(['img', 0, 0, 256, 256]); // linke Haelfte (u 0 bis 0,5), Breite nicht negativ
+    // linke Haelfte (u 0 bis 0,5), Breite nicht negativ; Hoehe nur der sichtbare Kopfteil (Task 134)
+    expect(calls).toContainEqual(['img', 0, 0, 256, 256 * VISIBLE]);
+    // Blattpunkt -> Kopfpunkt: Augen und Mund der Hilfslinien landen dort, wo drawFace sie malt
+    expect(FACE_GUIDE.eyeY * VISIBLE * 256).toBeCloseTo(256 * 0.47, 5);
+    expect(FACE_GUIDE.mouthY * VISIBLE * 256).toBeLessThan(0.68 * 256); // Mund liegt im sichtbaren Teil
+    expect(VISIBLE).toBeLessThanOrEqual(0.7); // Blattende liegt hoechstens knapp unter dem Rumpfrand (Messung Task 134)
   });
 });
