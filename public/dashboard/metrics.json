@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T01:26:41.433Z",
+ "generated": "2026-12-07T02:08:51.019Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5731,6 +5731,82 @@
     "green": 2
    },
    "costUsd": 0.7601591999999999
+  },
+  {
+   "id": "d3bb2117-ad35-4df6-851c-9f951e37b280",
+   "start": "2026-12-07T01:26:44.357Z",
+   "end": "2026-12-07T01:28:02.805Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 13,
+   "tools": {
+    "Bash": 13
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 52925,
+    "cacheRead": 625161,
+    "output": 5350
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 52925,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 52925,
+     "cacheRead": 625161,
+     "output": 5350
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6555441999999999
+  },
+  {
+   "id": "aaecfa91-2a27-4875-be4e-e888c3800f05",
+   "start": "2026-12-07T01:28:10.132Z",
+   "end": "2026-12-07T02:08:45.419Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 29,
+   "toolCalls": 22,
+   "tools": {
+    "Bash": 18,
+    "Monitor": 3,
+    "ScheduleWakeup": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 58,
+    "cacheWrite": 52928,
+    "cacheRead": 1490972,
+    "output": 8279
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 29,
+     "input": 58,
+     "cacheWrite": 52928,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 52928,
+     "cacheRead": 1490972,
+     "output": 8279
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.44371520000000003
   }
  ],
  "history": [
@@ -8165,6 +8241,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 20
+  },
+  {
+   "hash": "b052396",
+   "date": "2026-12-07T02:27:56+01:00",
+   "tests": 264,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
+  },
+  {
+   "hash": "fd405b8",
+   "date": "2026-12-07T03:08:40+01:00",
+   "tests": 264,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
   }
  ],
  "commits": [
@@ -9990,6 +10082,18 @@
    "hash": "51081f5",
    "date": "2026-12-07T02:26:26+01:00",
    "subject": "Kontrolle bis 1f391a8: check (399 Tests) und check:bots (18 Tests) grün, Tasks 135 und 136 sowie Taskliste 135, 136 geprüft; keine Prüfung aufgeweicht, nichts zurückgenommen; „Querstreifen“ in 132/135 nur ungenau benannt (Lage seit 124 geprüft); Pult weiter nicht erreichbar (ArtifactData fehlt)",
+   "fix": false
+  },
+  {
+   "hash": "b052396",
+   "date": "2026-12-07T02:27:56+01:00",
+   "subject": "Taskliste: neu 137 (Strecken kurz, midtown, downtown mit allen neuen Schwung-Schaltern aus 93 zusammen messen, Standard und Bot unverändert). Grund: 93 macht wand=b, ecke=b, schweben=b, abprall=d, seil=b gemeinsam zum Standard, gemessen ist das nur im Testflug-Paket, nicht auf den Strecken (Grundsatz 9). Eingeordnet in Schwingen mit Richtung vor 93. Sonst nichts Neues schneidbar: Ziel 4 abgenommen (135, 136), Ziel 2 wartet nur auf 127, Ziel 1 und 3 offen nur mit Florian (93, 102, 121); damit 5 machbare Tasks (137, 127, 128, 133, 120)",
+   "fix": false
+  },
+  {
+   "hash": "fd405b8",
+   "date": "2026-12-07T03:08:40+01:00",
+   "subject": "Task 137: Strecken mit allen neuen Schwung-Schaltern gemessen (TUNE=93 in bot-routes.mjs). Midtown lernt ohne Vorwissen nur 2 von 4 Zielen, Downtown 876 statt 627 s, kurz schneller 203,7 statt 260,9 s; Standard und bot.js unverändert. Grund: Grundsatz 9; check grün",
    "fix": false
   }
  ],
