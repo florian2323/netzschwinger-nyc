@@ -305,6 +305,6 @@ Belegt durch `public/dashboard/metrics.json`: bis 2026-12-04 nur Opus, Haiku in 
 | wieder anwerfen | `rm STOP && launchctl kickstart gui/$(id -u)/de.netzschwinger.dauerbetrieb` |
 | Dienst ganz entfernen | `scripts/dauerbetrieb-einrichten.sh --weg` |
 | Modell oder Budget je Lauf | `MODELL_TASK`, `MODELL_STEUER`, `BUDGET_USD` in `scripts/dauerbetrieb.sh` oder beim Start setzen |
-| sehen, was auf Florian wartet, und abhaken | Pult https://claude.ai/artifact/FpZoLjeukszR9o567owmLY (Seite `docs/pult/index.html`, Daten in der Datenbank der Seite; der Kontroll-Lauf gleicht mit „Wartet auf Florian“ in `TASKS.md` ab, `directives/task-lauf.md`) |
+| sehen, was auf Florian wartet, und antworten | GitHub-Issues mit der Markierung `florian`, verlinkt vom Pult https://claude.ai/artifact/FpZoLjeukszR9o567owmLY (Seite `docs/pult/index.html`: Spiel, Dashboard, Fragen). Der Kontroll-Lauf gleicht sie per `gh` mit „Wartet auf Florian“ in `TASKS.md` ab (`directives/task-lauf.md`, „Fragen an Florian“) |
 | sehen, was die Läufe gemacht und gekostet haben | `docs/laeufe.tsv` |
 | was veröffentlicht wird | jeder Push auf `main` geht live (`.github/workflows/pages.yml`) |

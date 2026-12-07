@@ -102,182 +102,34 @@ ol.recent .tn { font-family: var(--mono); color: var(--muted); font-variant-nume
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 </style>
 
+<style>
+.hub { display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; text-decoration: none; color: var(--fg); }
+.hub:hover { border-color: var(--blue); }
+.hub:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.hub-t { font-family: var(--display); font-size: 1.3rem; font-weight: 700; }
+.hub-d { color: var(--muted); font-size: .95rem; max-width: 60ch; }
+.hub.hot { border-left: 6px solid var(--accent); }
+</style>
 <div class="wrap">
   <header>
-    <div class="top">
-      <div>
-        <div class="eyebrow">Netzschwinger NYC</div>
-        <h1>Was auf dich wartet</h1>
-      </div>
-      <a class="play" href="https://florian2323.github.io/netzschwinger-nyc/" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
-        Spiel jetzt starten
-      </a>
-    </div>
-    <div class="links">
-      <a href="https://florian2323.github.io/netzschwinger-nyc/dashboard/index.html" target="_blank" rel="noopener">Dashboard: das System in Zahlen</a>
-    </div>
-    <div class="summary" id="summary"><span class="pill">Lädt …</span></div>
-    <div class="notice" id="notice" hidden></div>
+    <div class="eyebrow">Netzschwinger NYC</div>
+    <h1>Pult</h1>
   </header>
 
-  <section id="sec-entscheiden">
-    <h2>Entscheiden <span class="n" id="n-entscheiden"></span></h2>
-    <p class="hint">Fragen, die nur du beantworten kannst. Ein Klick genügt; was du wählst, setzt der nächste Kontroll-Lauf um.</p>
-    <div class="cards" id="list-entscheiden"></div>
+  <section class="cards">
+    <a class="hub hot" href="https://github.com/florian2323/netzschwinger-nyc/issues?q=is%3Aopen+label%3Aflorian" target="_blank" rel="noopener">
+      <span class="hub-t">Was auf dich wartet</span>
+      <span class="hub-d">Fragen, Ausprobieren und zur Kenntnis, als GitHub-Issues. Kästchen anhaken oder kommentieren; der nächste Kontroll-Lauf holt die Antwort ab.</span>
+    </a>
+    <a class="hub" href="https://florian2323.github.io/netzschwinger-nyc/" target="_blank" rel="noopener">
+      <span class="hub-t">Spiel starten</span>
+      <span class="hub-d">Die aktuelle Fassung online.</span>
+    </a>
+    <a class="hub" href="https://florian2323.github.io/netzschwinger-nyc/dashboard/index.html" target="_blank" rel="noopener">
+      <span class="hub-t">Dashboard</span>
+      <span class="hub-d">Das System in Zahlen: Kosten, Läufe, Tests, Modelle.</span>
+    </a>
   </section>
-
-  <section id="sec-ausprobieren">
-    <h2>Ausprobieren <span class="n" id="n-ausprobieren"></span></h2>
-    <p class="hint">Im Spiel anfühlen. Die Links öffnen das Spiel mit der jeweiligen Variante. Bei „Bitte ändern“ kurz schreiben, was stört.</p>
-    <div class="cards" id="list-ausprobieren"></div>
-  </section>
-
-  <section id="sec-kenntnis">
-    <h2>Zur Kenntnis <span class="n" id="n-kenntnis"></span></h2>
-    <div class="cards" id="list-kenntnis"></div>
-  </section>
-
-  <details class="done" id="done">
-    <summary>Erledigt <span class="n" id="n-done"></span></summary>
-    <div class="done-list" id="list-done"></div>
-  </details>
-
-  <section>
-    <h2>Stand der Läufe</h2>
-    <div class="status" id="status"><span class="hint">Noch kein Stand eingetragen.</span></div>
-  </section>
+  <p class="hint">Bis 07.12. standen die Fragen hier direkt auf der Seite. Die automatischen Läufe konnten diese Seite aber nicht lesen, deshalb liegen sie jetzt auf GitHub. Das Projekt ist öffentlich: dort nichts Persönliches schreiben.</p>
 </div>
-
-<script>
-const GAME = "https://florian2323.github.io/netzschwinger-nyc/";
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KINDS = ["entscheiden", "ausprobieren", "kenntnis"];
-let db = null, items = [], status = null, openNotes = new Set(), leaving = new Set(), openDetails = new Set();
-document.addEventListener("toggle", e => {
-  const d = e.target; if (!d.matches?.("details.more")) return;
-  d.open ? openDetails.add(d.dataset.id) : openDetails.delete(d.dataset.id);
-}, true);
-
-function gameUrl(q) { return q ? GAME + (q.startsWith("?") ? q : "?" + q) : GAME; }
-function fmtTime(iso) {
-  if (!iso) return "";
-  const d = new Date(iso); if (isNaN(d)) return esc(iso);
-  return d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-}
-
-function detailsHtml(it) {
-  const d = it.details; if (!d) return "";
-  const list = (arr, cls) => (arr || []).length ? `<ul class="${cls}">${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
-  const opts = (d.optionen || []).map(o => `<div class="dopt">
-      <div class="dname">${esc(o.name)}</div>
-      ${list(o.pro, "pro")}${list(o.contra, "contra")}
-    </div>`).join("");
-  return `<details class="more"${openDetails.has(it.id) ? " open" : ""} data-id="${esc(it.id)}">
-    <summary>Details: Hintergrund, Vor- und Nachteile</summary>
-    <div class="dbody">
-      ${d.hintergrund ? `<div><div class="dlabel">Hintergrund</div><p>${esc(d.hintergrund)}</p></div>` : ""}
-      ${opts ? `<div class="dopts">${opts}</div>` : ""}
-      ${d.empfehlung ? `<div><div class="dlabel">Mein Vorschlag</div><p>${esc(d.empfehlung)}</p></div>` : ""}
-      ${d.rueckgaengig ? `<div><div class="dlabel">Rückgängig machen</div><p>${esc(d.rueckgaengig)}</p></div>` : ""}
-    </div>
-  </details>`;
-}
-
-function cardHtml(it) {
-  const links = (it.links || []).map(l =>
-    `<a href="${esc(gameUrl(l.query))}" target="_blank" rel="noopener">${esc(l.label)}${l.query ? ` <code>${esc(l.query.startsWith("?") ? l.query : "?" + l.query)}</code>` : ""}</a>`).join("");
-  const opts = (it.options || []).map((o, i) =>
-    `<button class="opt${o === it.recommended ? " rec" : ""}" data-act="answer" data-id="${esc(it.id)}" data-i="${i}">${esc(o)}</button>`).join("");
-  const noteOpen = openNotes.has(it.id);
-  return `<article class="card${leaving.has(it.id) ? " leaving" : ""}" id="card-${esc(it.id)}">
-    <div class="meta">${it.task ? `<span>Task ${esc(it.task)}</span>` : ""}${it.added ? `<span>seit ${esc(it.added)}</span>` : ""}</div>
-    <h3>${esc(it.title)}</h3>
-    ${it.text ? `<p>${esc(it.text)}</p>` : ""}
-    ${it.why ? `<p class="why">${esc(it.why)}</p>` : ""}
-    ${links ? `<div class="links">${links}</div>` : ""}
-    ${detailsHtml(it)}
-    ${noteOpen ? `<textarea id="note-${esc(it.id)}" placeholder="Notiz für die Läufe (optional, bei „Bitte ändern“ hilfreich)">${esc(it.note || "")}</textarea>` : ""}
-    <div class="opts">${opts}${noteOpen ? "" : `<button class="notebtn" data-act="note" data-id="${esc(it.id)}">Notiz dazuschreiben</button>`}</div>
-  </article>`;
-}
-
-function render() {
-  const open = items.filter(it => !it.answer);
-  const done = items.filter(it => it.answer).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
-  for (const k of KINDS) {
-    const list = open.filter(it => (it.kind || "kenntnis") === k).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-    $("n-" + k).textContent = list.length ? list.length : "";
-    $("list-" + k).innerHTML = list.length ? list.map(cardHtml).join("")
-      : `<div class="empty">${k === "entscheiden" ? "Nichts zu entscheiden." : k === "ausprobieren" ? "Nichts zum Ausprobieren." : "Nichts Neues."}</div>`;
-    $("sec-" + k).hidden = k === "kenntnis" && !list.length;
-  }
-  $("n-done").textContent = done.length ? done.length : "";
-  $("done").hidden = !done.length;
-  $("list-done").innerHTML = done.map(it => `<div class="done-row">
-      <div class="t">${esc(it.title)}<br><span class="a">${esc(it.answer)}</span>${it.note ? ` · ${esc(it.note)}` : ""}
-      <br><span class="s">${fmtTime(it.doneAt)} · ${it.synced ? "von den Läufen übernommen" : "wartet auf den nächsten Kontroll-Lauf"}</span>${detailsHtml(it)}</div>
-      ${it.synced ? "" : `<button class="undo" data-act="undo" data-id="${esc(it.id)}">Zurückholen</button>`}
-    </div>`).join("");
-
-  const nE = open.filter(i => i.kind === "entscheiden").length, nA = open.filter(i => i.kind === "ausprobieren").length;
-  $("summary").innerHTML = items.length || status
-    ? `<span class="pill${nE ? " hot" : ""}"><b>${nE}</b> zu entscheiden</span><span class="pill"><b>${nA}</b> zum Ausprobieren</span>`
-      + (status?.updated ? `<span class="pill">Stand ${fmtTime(status.updated)}</span>` : "")
-    : `<span class="pill">Noch keine Einträge</span>`;
-  renderStatus();
-}
-
-function renderStatus() {
-  if (!status) return;
-  const s = status;
-  const kv = [["Läufe heute", s.runsToday], ["Tasks erledigt heute", s.tasksToday], ["Kosten heute", s.costToday != null ? Number(s.costToday).toFixed(2) + " $" : null],
-              ["Offene Tasks", s.openTasks], ["Läufe gesamt", s.runsTotal], ["Kosten gesamt", s.costTotal != null ? Number(s.costTotal).toFixed(2) + " $" : null]]
-    .filter(([, v]) => v != null && v !== "");
-  const recent = (s.recent || []).map(r => `<li><span class="tn">${esc(r.task || "")}</span><span>${esc(r.title)}</span></li>`).join("");
-  $("status").innerHTML = `
-    ${s.now ? `<p style="margin:0"><b>Gerade:</b> ${esc(s.now)}</p>` : ""}
-    ${kv.length ? `<div class="kv">${kv.map(([k, v]) => `<div><span class="v">${esc(v)}</span><span class="k">${esc(k)}</span></div>`).join("")}</div>` : ""}
-    ${recent ? `<div><div class="eyebrow" style="margin-bottom:6px">Zuletzt fertig</div><ol class="recent">${recent}</ol></div>` : ""}
-    ${s.next ? `<p class="hint"><b>Als Nächstes:</b> ${esc(s.next)}</p>` : ""}
-    <p class="hint">Eingetragen vom Kontroll-Lauf, etwa stündlich. Stand ${fmtTime(s.updated)}.</p>`;
-}
-
-function notice(msg) { $("notice").textContent = msg; $("notice").hidden = !msg; }
-
-document.addEventListener("click", async e => {
-  const b = e.target.closest("button[data-act]"); if (!b) return;
-  const id = b.dataset.id, it = items.find(x => x.id === id); if (!it) return;
-  if (b.dataset.act === "note") { openNotes.add(id); render(); $("note-" + id)?.focus(); return; }
-  if (!db) { notice("Speichern geht hier nicht. Öffne die Seite angemeldet auf claude.ai."); return; }
-  try {
-    if (b.dataset.act === "answer") {
-      const note = $("note-" + id)?.value.trim() || "";
-      leaving.add(id); render();
-      await new Promise(r => setTimeout(r, 280));
-      await db.doc("items/" + id).update({ answer: it.options[+b.dataset.i], note, doneAt: new Date().toISOString(), synced: false });
-      openNotes.delete(id); leaving.delete(id);
-    } else if (b.dataset.act === "undo") {
-      await db.doc("items/" + id).update({ answer: null, doneAt: null });
-    }
-    notice("");
-  } catch (err) {
-    leaving.delete(id); render();
-    notice("Konnte nicht speichern (" + (err?.message || err?.code || "Fehler") + "). Bitte nochmal versuchen.");
-  }
-});
-
-render();
-(async () => {
-  const timer = setTimeout(() => notice("Die Einträge laden nicht. Bist du auf claude.ai angemeldet?"), 10000);
-  db = await window.claude?.use?.("db") ?? null;
-  if (!db) { clearTimeout(timer); notice("Die Einträge sind nur angemeldet auf claude.ai sichtbar."); return; }
-  db.collection("items").onSnapshot(snap => {
-    clearTimeout(timer);
-    items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    render();
-  }, err => { clearTimeout(timer); notice("Einträge konnten nicht geladen werden (" + err.code + ")."); });
-  db.doc("status/aktuell").onSnapshot(snap => { status = snap.exists ? snap.data() : null; render(); }, () => {});
-})();
-</script>
+</body></html>
