@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T03:09:24.584Z",
+ "generated": "2026-12-07T03:35:42.329Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5923,6 +5923,81 @@
     "green": 1
    },
    "costUsd": 0.7946348000000001
+  },
+  {
+   "id": "337f606e-6ca0-47a4-bbdf-942b74d0d930",
+   "start": "2026-12-07T03:09:27.714Z",
+   "end": "2026-12-07T03:10:27.804Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 43868,
+    "cacheRead": 387103,
+    "output": 4058
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 43868,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 43868,
+     "cacheRead": 387103,
+     "output": 4058
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5096046
+  },
+  {
+   "id": "00e42e97-7168-4570-ae6b-9029551e45fd",
+   "start": "2026-12-07T03:10:34.632Z",
+   "end": "2026-12-07T03:35:36.965Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 18,
+   "toolCalls": 18,
+   "tools": {
+    "Bash": 17,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 36,
+    "cacheWrite": 51222,
+    "cacheRead": 798628,
+    "output": 11434
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 18,
+     "input": 36,
+     "cacheWrite": 51222,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 51222,
+     "cacheRead": 798628,
+     "output": 11434
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 2
+   },
+   "costUsd": 0.3991628
   }
  ],
  "history": [
@@ -8397,6 +8472,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 20
+  },
+  {
+   "hash": "2c13246",
+   "date": "2026-12-07T04:10:23+01:00",
+   "tests": 264,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
+  },
+  {
+   "hash": "45b6ce6",
+   "date": "2026-12-07T04:35:31+01:00",
+   "tests": 264,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
   }
  ],
  "commits": [
@@ -10252,6 +10343,18 @@
    "hash": "47ce7a2",
    "date": "2026-12-07T04:09:10+01:00",
    "subject": "Kontrolle bis d9c7cc4: check (399 Tests) und check:bots (18 Tests) grün, Tasks 137 und 138 sowie Taskliste 137, 138 geprüft; keine Prüfung aufgeweicht, nichts zurückgenommen; 138 richtiggestellt: carry wirkt beim Spieler, nur der Bot nutzt turn nicht; Pult weiter nicht erreichbar (ArtifactData fehlt)",
+   "fix": false
+  },
+  {
+   "hash": "2c13246",
+   "date": "2026-12-07T04:10:23+01:00",
+   "subject": "Taskliste: neu 139 (Midtown unter TUNE=93: was am Seil auf Dachhöhe geschieht, hängt die Figur still, pendelt sie an einer Wand oder läuft die Zeit ab; Vergleich mit OHNE=seil; Standard und Bot unverändert). Grund: 138 zeigt, dass die meisten Versuche dort enden, Grundsatz 12 verlangt nie in der Luft stecken bleiben, Florian braucht das für 93 (Grundsatz 9, 12). Eingeordnet nach 138, vor 93. Sonst nichts Neues schneidbar: Ziel 2 wartet auf 127, Ziel 1 und 3 sonst nur mit Florian (93, 102, 121); damit 5 machbare Tasks (139, 127, 128, 133, 120)",
+   "fix": false
+  },
+  {
+   "hash": "45b6ce6",
+   "date": "2026-12-07T04:35:31+01:00",
+   "subject": "Task 139: Midtown unter TUNE=93 am Seil auf Dachhöhe (TRACE=1 in bot-routes.mjs). Die Versuche enden nicht in der Luft: Figur steht auf 46-m-Dach mit noch gespanntem Seil, 3 s regungslos, Bot beginnt neu (97 von 129 Enden), Wand fast nie; mit OHNE=seil seltener (27 gegen 71 am 46-m-Dach); Spieler käme mit Loslassen oder neuem Schuss frei. Standard und bot.js unverändert. Grund: Grundsatz 9, 12; check grün",
    "fix": false
   }
  ],
