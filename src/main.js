@@ -9,6 +9,7 @@ import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcI
 import { createPark } from './world/park.js';
 import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
+import { createComic, comicFromUrl } from './world/comic.js';
 import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs, tileAt, updateOrtho, sharpCount } from './world/ortho.js';
 import { addWindows } from './world/windows.js';
@@ -68,6 +69,8 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false; // nur neu rechnen, wenn sich die Schattenkarte bewegt (followSun)
 document.body.appendChild(renderer.domElement);
+const comic = createComic(renderer, comicFromUrl(params)); // Comic-Look (Entwurf): Taste K, ?comic=1|2|3, ?welt=0.5
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.repeat && !e.metaKey && !e.ctrlKey) comic.toggle(); });
 
 const scene = new THREE.Scene();
 
@@ -516,6 +519,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  comic.setSize(window.innerWidth, window.innerHeight);
 });
 
 window.netzschwinger.readyMs = Math.round(performance.now()); // Startzeit bis hier, ab Seitenaufruf (scripts/perf.mjs)
@@ -598,5 +602,5 @@ function frame() {
   const flying = watching ? ghosts[watched].bot.state : player;
   sound.wind(paused || menu?.open || editor.open_ ? 0 : Math.hypot(flying.vx, flying.vy, flying.vz));
   updateMarker(performance.now());
-  renderer.render(scene, camera);
+  comic.render(scene, camera);
 }
