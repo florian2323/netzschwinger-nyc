@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T19:02:00.087Z",
+ "generated": "2026-12-07T19:31:34.698Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -7416,6 +7416,45 @@
     "green": 3
    },
    "costUsd": 0.5737563
+  },
+  {
+   "id": "307cfbd9-8419-47ae-9a99-d7ae5eb010a3",
+   "start": "2026-12-07T19:02:03.824Z",
+   "end": "2026-12-07T19:31:28.017Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 23,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 22,
+    "ToolSearch": 1,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 46,
+    "cacheWrite": 88565,
+    "cacheRead": 1768956,
+    "output": 6208
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 23,
+     "input": 46,
+     "cacheWrite": 88565,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 88565,
+     "cacheRead": 1768956,
+     "output": 6208
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 1.1866552
   }
  ],
  "history": [
@@ -10234,6 +10273,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 22
+  },
+  {
+   "hash": "9afc02d",
+   "date": "2026-12-07T20:31:09+01:00",
+   "tests": 280,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 22
   }
  ],
  "commits": [
@@ -12347,6 +12394,12 @@
    "hash": "0f8bb3c",
    "date": "2026-12-07T20:01:46+01:00",
    "subject": "Task 161: Hinterkopf bemalen (#8)",
+   "fix": false
+  },
+  {
+   "hash": "9afc02d",
+   "date": "2026-12-07T20:31:09+01:00",
+   "subject": "Kontrolle bis 0f8bb3c: check (420 Tests) und check:bots (19 Tests) grün; Taskliste 159–163 und Tasks 159, 160, 161 geprüft, keine Prüfung aufgeweicht; Architektur: fehlende Pfeile editor/figure → face nachgetragen; Modell-Probe ergänzt",
    "fix": false
   }
  ],

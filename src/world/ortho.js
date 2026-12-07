@@ -12,8 +12,13 @@ const urls = import.meta.glob('../../data/ortho/*.jpg', { eager: true, query: '?
 
 // Das Luftbild enthaelt schon Tageslicht; zur Haelfte leuchtet es selbst, sonst bleibt es in der flachen Abendsonne fast schwarz
 const SELF_LIGHT = 0.5;
-const ROOF_SELF_LIGHT = 0.2; // Daecher leuchten weniger, sonst stechen sie gegen die Fassaden heraus
-const ROOF_TINT = 0.55; // so viel Farbe des eigenen Gebaeudes bekommt das Dach (Details bleiben aus dem Luftbild)
+// Daecher in der Farbe ihrer Waende (Task 162): Hausfarbe etwas dunkler, das Luftbild gibt nur noch leichte Struktur,
+// rundum eine helle Dachkante
+const ROOF_SELF_LIGHT = 0.18; // wie die Eigenfarbe der Waende (windows.js)
+const ROOF_SHADE = 0.7; // Helligkeit gegenueber der Hausfarbe
+const ROOF_GRAIN = 0.3; // so stark schwankt die Helligkeit mit dem Luftbild
+const EDGE_WIDTH = 1.2; // m: Dachkante
+const EDGE_SHADE = 1.35; // Helligkeit der Kante gegenueber der Hausfarbe
 export const SHARP_DISTANCE = 1500; // m: naeher an der Kachel laedt das scharfe Bild (130 bis 160 MB statt 460 MB Grafikspeicher)
 export const SHARP_KEEP = 500; // m Spielraum, bevor es wieder freigegeben wird (kein Hin und Her an der Grenze)
 
@@ -132,7 +137,7 @@ export function texturedGround(g, r) {
   return ground;
 }
 
-// Daecher: nach oben zeigende Flaechen der Gebaeude bekommen ihr Stueck Luftbild, Waende behalten die Farbe.
+// Daecher: nach oben zeigende Flaechen der Gebaeude bekommen Struktur aus ihrem Stueck Luftbild, die Farbe bleibt die des Hauses.
 // Ein Material je Kachel (das Gebaeudestueck nimmt das Material seiner Kachel, buildings.js): Bild und Bildkoordinaten
 // kommen als gemeinsame Uniforms der Kachel, der Shader ist fuer alle Kacheln derselbe (sonst je Kachel ein Shader;
 // und mehr als etwa 16 Bilder in einem Shader kann die Grafikkarte nicht).
@@ -147,25 +152,34 @@ export function addRoofs(material, tile, r) {
       .replace('#include <common>', `#include <common>
 uniform vec2 orthoUv0, orthoUvX, orthoUvZ;
 varying vec2 vOrthoUv;
-varying float vUp;`)
+varying float vUp;
+varying vec2 vRoofPos, vRoofHalf;`)
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
         vec4 orthoWorld = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
         vOrthoUv = orthoUv0 + orthoUvX * orthoWorld.x + orthoUvZ * orthoWorld.z;
-        vUp = normal.y;`);
+        vUp = normal.y;
+        vRoofHalf = 0.5 * vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz)); // halbe Dachgroesse in m
+        vRoofPos = position.xz * 2.0 * vRoofHalf;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform sampler2D orthoMap;
 varying vec2 vOrthoUv;
-varying float vUp;`)
+varying float vUp;
+varying vec2 vRoofPos, vRoofHalf;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 orthoColor = texture2D(orthoMap, vOrthoUv).rgb;
+        vec3 roofColor = vec3(0.0);
         if (vUp > 0.5) {
-          float l = dot(orthoColor, vec3(0.299, 0.587, 0.114));
-          orthoColor = mix(orthoColor, diffuseColor.rgb * (0.5 + l), ${ROOF_TINT}); // Helligkeit aus dem Bild, Farbe vom Gebaeude
-          diffuseColor.rgb = orthoColor;
+          float l = dot(texture2D(orthoMap, vOrthoUv).rgb, vec3(0.299, 0.587, 0.114));
+          vec2 rim = vRoofHalf - abs(vRoofPos); // Abstand zum Dachrand in m
+          float d = min(rim.x, rim.y);
+          float soft = max(fwidth(d), 0.01); // aus der Ferne weich statt flimmernd
+          float edge = 1.0 - smoothstep(${EDGE_WIDTH.toFixed(2)} - soft, ${EDGE_WIDTH.toFixed(2)} + soft, d);
+          float shade = ${ROOF_SHADE.toFixed(2)} * (1.0 + ${ROOF_GRAIN.toFixed(2)} * (smoothstep(0.0, 0.5, l) - 0.5));
+          roofColor = diffuseColor.rgb * mix(shade, ${EDGE_SHADE.toFixed(2)}, edge);
+          diffuseColor.rgb = roofColor;
         }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-if (vUp > 0.5) totalEmissiveRadiance += orthoColor * ${ROOF_SELF_LIGHT.toFixed(2)};`);
+if (vUp > 0.5) totalEmissiveRadiance += roofColor * ${ROOF_SELF_LIGHT.toFixed(2)};`);
   };
   return material;
 }
