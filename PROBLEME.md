@@ -57,3 +57,18 @@ Hier trägt ein Lauf ein, was er nicht lösen darf oder kann. Format und Ablauf:
   - C: Ohne Ausrichten Standard, die roten Bot-Tests fliegen mit `?kreuzung=b`. + sofort. − Bots spielen nicht mehr nach denselben Regeln wie du (Grundsatz 9).
   - Vorschlag: erst selbst anspielen (`?kreuzung=a&seil=b` ist genau der geplante Stand), dann B oder A.
 - **Entscheidung:** offen
+
+## 2026-12-08 – Task 156, Fangen ganz weg: Downtown-Streckentest wird nicht fertig
+
+- **Art:** Daten (Bot-Tests gegen entschiedene Spielregel)
+- **Status:** offen
+- **Was nicht passt:** Florians Entscheidung ist klar (#3), aber ohne Fangen schaffen die Prüfungen „Downtown lang“ nicht mehr in der Zeit.
+- **Gefunden:** (Stand auf dem lokalen Zweig `task-156`)
+  - Grün: `tests/bot.test.js` (12 Tests), Streckenflüge `kurz` (227 s) und `midtown` (839 s, Grenze 900 s, also knapp; parallel gemessen).
+  - `downtown`: nach über 40 Minuten ohne Ergebnis abgebrochen (Grenze 900 s). Südspitze (`island-route.test.js`): ebenso abgebrochen, Ausgang unbekannt.
+  - `tests/crossing.test.js`: Der feste Testflug auf der Park Avenue schlägt von 60 m Höhe an zwei Starts jetzt auf die Straße (294 statt 400 m, 383 statt 400 m). Auf dem Zweig als benannte Ausnahme `low` geführt; `npm run check` danach nicht noch einmal ganz gelaufen.
+- **Varianten:**
+  - A: Messen, wo die Downtown-Bots ohne Fangen enden (zusammen mit 152 und 158), dann den Bot nachbessern, dann `task-156` übernehmen. + Prüfung bleibt streng. − Fangen bleibt so lange im Spiel.
+  - B: `task-156` übernehmen und Downtown als offene Ausnahme führen. + Entscheidung sofort im Spiel. − eine Strecke ist ungeprüft.
+  - Vorschlag: B, weil Florians Entscheidung eindeutig ist; die Ausnahme braucht aber Florians Ja.
+- **Entscheidung:** offen
