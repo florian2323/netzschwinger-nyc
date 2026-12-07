@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { createFigure } from '../world/figure.js';
 import { loadAvatar, saveAvatar, FACE_PARTS, PATTERNS } from '../game/avatar.js';
-import { PART_NAMES } from '../world/face.js';
+import { PART_NAMES, masked } from '../world/face.js';
 import { createSheetUI, FIGURE_SHARE } from './zeichenblatt.js';
 
 const BUTTON = 'flex:1;padding:12px 0;border:0;border-radius:10px;font:bold 18px sans-serif;color:#fff;cursor:pointer;';
@@ -57,7 +57,8 @@ export function createEditor({ onClose }) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   // Kopf gross beim Gesicht (Task 37), ganze Figur beim Koerper (Task 38)
   const VIEWS = { face: [[0, 1.66, 1.15], [0, 1.6, 0]], body: [[0, 1.2, 5.2], [0, 0.95, 0]] };
-  const view3d = (name) => { const [p, l] = VIEWS[name]; camera.position.set(...p); camera.lookAt(...l); };
+  let turn = 0; // Hinterkopf malen (Task 161): Figur zeigt den Ruecken
+  const view3d = (name) => { turn = name === 'back' ? Math.PI : 0; const [p, l] = VIEWS[name === 'back' ? 'face' : name]; camera.position.set(...p); camera.lookAt(...l); };
   view3d('face');
   let avatar = null;
   let figure = null;
@@ -72,7 +73,7 @@ export function createEditor({ onClose }) {
   function frame(now) {
     if (!running) return;
     if (!last) last = now; // Beginn des Schwenks: vorn
-    figure.rotation.y = SWAY * Math.sin(((now - last) / 1000) * SWAY_SPEED);
+    figure.rotation.y = turn + SWAY * Math.sin(((now - last) / 1000) * SWAY_SPEED);
     const w = view.clientWidth;
     const h = view.clientHeight;
     if (view.width !== w || view.height !== h) {
@@ -197,14 +198,19 @@ export function createEditor({ onClose }) {
   const drawHead = document.createElement('h3');
   drawHead.textContent = 'Selbst zeichnen';
   drawHead.style.cssText = faceHead.style.cssText;
-  const sheetBackground = (name) => (name === 'face' ? avatar.colors.skin : avatar.suit.base);
+  const sheetBackground = (name) => {
+    if (name === 'face') return avatar.colors.skin;
+    if (name === 'suit' || (masked(avatar) && !avatar.drawing.face)) return avatar.suit.base;
+    return avatar.face.hair === 1 || avatar.drawing.face ? avatar.colors.skin : avatar.colors.hair; // was hinten am Kopf zu sehen ist
+  };
+  const viewFor = (name) => (name === 'suit' ? 'body' : name);
   const sheet = createSheetUI({
     onChange(name, url) {
       avatar = { ...avatar, drawing: { ...avatar.drawing, [name]: url } };
-      view3d(name === 'face' ? 'face' : 'body');
+      view3d(viewFor(name));
       rebuild();
     },
-    onTarget(name) { view3d(name === 'face' ? 'face' : 'body'); sheet.background(sheetBackground(name)); },
+    onTarget(name) { view3d(viewFor(name)); sheet.background(sheetBackground(name)); },
     onBig(on) { view.style.width = on ? `${FIGURE_SHARE}%` : '60%'; },
   });
   drawBox.append(drawHead, sheet.element);

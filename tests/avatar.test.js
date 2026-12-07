@@ -45,7 +45,7 @@ describe('Avatar', () => {
     expect(a.drawing.face).toBe(ok);
     expect(a.drawing.suit).toBeNull(); // zu gross
     const b = normalizeAvatar({ drawing: { face: 'javascript:alert(1)', suit: 'data:image/svg+xml;base64,AAAA' } });
-    expect(b.drawing).toEqual({ face: null, suit: null });
+    expect(b.drawing).toEqual({ face: null, suit: null, back: null });
     expect(normalizeAvatar({ drawing: { face: 5 } }).drawing.face).toBeNull();
     const store = memory();
     saveAvatar(a, store);

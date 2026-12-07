@@ -2,7 +2,7 @@
 // Muster als Canvas-Texturen. Acht Designs, je Bot eins (BOT_STYLES); ?figur=a..h setzt eins fuer alle.
 import * as THREE from 'three';
 import { normalizeAvatar } from '../game/avatar.js';
-import { faceCanvas, masked, placeFaceDrawing } from './face.js';
+import { faceCanvas, masked, placeFaceDrawing, VISIBLE } from './face.js';
 
 // Designs: Grundfarbe, Musterfarbe, Musterart, Farbe von Haenden/Fuessen, Visier, Erkennungsfarbe
 const STYLES = {
@@ -79,6 +79,18 @@ function drawingTexture(url, skin, base) { // skin: Gesichtsblatt; sonst Anzugbl
   return t;
 }
 
+// Hinterkopf-Blatt (Task 161): Schale knapp ueber der hinteren Kopfhaelfte, so hoch wie das Gesichtsblatt (VISIBLE, darunter
+// deckt der Rumpf). Von hinten gesehen ist links im Blatt links und oben oben. Ungemalte Stellen lassen den Kopf darunter sehen.
+export const backHeadGeometry = () => new THREE.SphereGeometry(0.152, 32, 24, Math.PI, Math.PI, 0, Math.PI * VISIBLE);
+function backTexture(url, shell) {
+  const t = new THREE.Texture();
+  t.colorSpace = THREE.SRGBColorSpace;
+  const img = new Image();
+  img.onload = () => { t.image = img; t.needsUpdate = true; shell.visible = true; };
+  img.src = url;
+  return t;
+}
+
 // Gruppe mit Fusspunkt im Ursprung, Blick nach +z, etwa 1,8 m gross. Haengt sie am Seil, zeigt der rechte Arm zum Faden.
 // input: Bot-Design ('a' bis 'h') oder Avatar (avatar.js); Groesse und Statur skalieren die ganze Figur.
 export function createFigure(input = 'a') {
@@ -99,6 +111,14 @@ export function createFigure(input = 'a') {
     const map = avatar.drawing.face ? drawingTexture(avatar.drawing.face, avatar.colors.skin) : new THREE.CanvasTexture(faceCanvas(avatar));
     map.colorSpace = THREE.SRGBColorSpace;
     head.push(part(new THREE.SphereGeometry(0.15, 32, 24), new THREE.MeshStandardMaterial({ map, roughness: 0.7 }), 0, 1.62, 0));
+  }
+  if (avatar.drawing.back) {
+    const material = new THREE.MeshStandardMaterial({ transparent: true, alphaTest: 0.02, roughness: 0.7 });
+    const shell = part(backHeadGeometry(), material, 0, 1.62, 0);
+    shell.name = 'back';
+    shell.visible = false; // bis das Bild geladen ist
+    material.map = backTexture(avatar.drawing.back, shell);
+    head.push(shell);
   }
   const limb = (len) => new THREE.CapsuleGeometry(0.07, len, 4, 8).translate(0, -len / 2 - 0.07, 0); // haengt am oberen Ende
   const arm = (side) => {

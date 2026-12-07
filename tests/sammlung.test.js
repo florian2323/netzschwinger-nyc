@@ -39,7 +39,7 @@ describe('Sammlung der Zeichnungen', () => {
   it('drei gespeicherte Gesichter bleiben nach Neuladen alle erhalten, Anzug getrennt', () => {
     for (const n of ['AAAA', 'BBBB', 'CCCC']) expect(addDrawing('face', png(n))).toBe(true);
     addDrawing('face', png('AAAA')); // doppelt speichern legt nichts Zweites an
-    expect(loadCollection()).toEqual({ face: [png('AAAA'), png('BBBB'), png('CCCC')], suit: [] });
+    expect(loadCollection()).toEqual({ face: [png('AAAA'), png('BBBB'), png('CCCC')], suit: [], back: [] });
   });
 
   it('Auswahl des zweiten setzt genau dieses auf die Figur und laesst die Sammlung stehen', () => {
@@ -78,6 +78,16 @@ describe('Sammlung der Zeichnungen', () => {
     ui.save();
     expect(texts(ui.element)).toContain('Speicher voll: nicht gespeichert!');
     expect(loadCollection().face).toEqual([png('AAAA')]);
+  });
+
+  it('Hinterkopf (Task 161) kommt als eigenes Blatt in die Sammlung', () => {
+    const { ui, onChange } = sheet();
+    ui.reset({ face: null, suit: null, back: png('HHHH') });
+    ui.setTarget('back');
+    ui.save();
+    expect(loadCollection()).toEqual({ face: [], suit: [], back: [png('HHHH')] });
+    ui.pick(0);
+    expect(onChange).toHaveBeenLastCalledWith('back', png('HHHH'));
   });
 
   it('grosses Blatt (Task 160): derselbe Punkt auf dem Blatt ergibt denselben Strich wie im kleinen', () => {

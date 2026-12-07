@@ -1,4 +1,4 @@
-// Zeichenblatt (Task 74): freie Striche auf einem quadratischen Blatt, fuer Gesicht oder Anzug (Zeichnung -> avatar.drawing).
+// Zeichenblatt (Task 74): freie Striche auf einem quadratischen Blatt, fuer Gesicht, Anzug oder Hinterkopf (Zeichnung -> avatar.drawing).
 // Das Modell (Striche, Rueckgaengig, Leeren, Radierer) braucht kein DOM und ist getestet; Zeichnen und Maus/Finger sind duenn darueber.
 import { MAX_DRAWING_CHARS, addDrawing, loadCollection } from '../game/avatar.js';
 import { FACE_GUIDE } from '../world/face.js';
@@ -58,6 +58,7 @@ export function guides(target) {
       labels: [['Augen', 0.02, g.eyeY - 0.07], ['Nase', 0.02, g.noseY + 0.02], ['Mund', 0.02, g.mouthY + 0.07], ['oben', 0.5, 0.05]],
     };
   }
+  if (target === 'back') return { lines: [[0.5, 0, 0.5, 1]], ovals: [], labels: [['oben', 0.5, 0.05], ['links', 0.02, 0.5], ['rechts', 0.98, 0.5]] };
   // Anzug: linke Haelfte Vorderseite, rechte Rueckseite; Arme und Beine tragen denselben Streifen, einmal rundherum
   return { lines: [[0.5, 0, 0.5, 1], [0.25, 0, 0.25, 1], [0.75, 0, 0.75, 1]], ovals: [], labels: [['Vorne', 0.25, 0.05], ['Hinten', 0.75, 0.05], ['Mitte', 0.25, 0.97], ['Mitte', 0.75, 0.97]] };
 }
@@ -102,9 +103,9 @@ export function drawingToSave(strokes, base, previous, makeCanvas) {
 // Gross malen (Task 160): dasselbe Blatt fast bildschirmfuellend, links bleibt FIGURE_SHARE der Breite fuer die Figur (onBig).
 export const FIGURE_SHARE = 25; // Prozent
 export function createSheetUI({ onChange, onTarget, onBig = () => {} }) {
-  const models = { face: createSheetModel(), suit: createSheetModel() };
-  const lastSaved = { face: null, suit: null }; // zuletzt gespeicherte Data-URL je Blatt
-  const bases = { face: null, suit: null }; // gespeicherte Zeichnungen als Untergrund (Image)
+  const models = { face: createSheetModel(), suit: createSheetModel(), back: createSheetModel() };
+  const lastSaved = { face: null, suit: null, back: null }; // zuletzt gespeicherte Data-URL je Blatt
+  const bases = { face: null, suit: null, back: null }; // gespeicherte Zeichnungen als Untergrund (Image)
   let target = 'face';
   let color = COLORS[2];
   let width = WIDTHS[1];
@@ -149,10 +150,10 @@ export function createSheetUI({ onChange, onTarget, onBig = () => {} }) {
 
   const targets = row();
   const tBtns = {};
-  for (const [key, text] of [['face', 'Gesicht'], ['suit', 'Anzug']]) tBtns[key] = btn(text, () => api.setTarget(key));
+  for (const [key, text] of [['face', 'Gesicht'], ['suit', 'Anzug'], ['back', 'Hinterkopf']]) tBtns[key] = btn(text, () => api.setTarget(key));
   let big = false;
   const bigBtn = btn('Groß malen', () => api.setBig(!big), 'margin-left:auto;background:#1e88e5;');
-  targets.append(tBtns.face, tBtns.suit, bigBtn);
+  targets.append(tBtns.face, tBtns.suit, tBtns.back, bigBtn);
 
   const colorRow = row();
   const swatches = [];
@@ -271,7 +272,7 @@ export function createSheetUI({ onChange, onTarget, onBig = () => {} }) {
     // Beim Oeffnen: Striche leeren, gespeicherte Zeichnungen (Data-URL oder null) als Untergrund laden
     reset(saved) {
       api.setBig(false);
-      for (const k of ['face', 'suit']) {
+      for (const k of Object.keys(models)) {
         models[k].clear();
         loadBase(k, saved[k] ?? null);
       }

@@ -13,7 +13,7 @@ export const DEFAULT_AVATAR = {
   colors: { skin: '#e2b48c', hair: '#3a2718', eyes: '#2f5a8a' },
   body: { height: 1, build: 1 }, // Faktoren: Groesse 0,85 bis 1,15, Statur 0,8 (schmal) bis 1,3 (kraeftig)
   suit: { base: '#1d3fa8', mark: '#d7262e', pattern: 'zigzag', ends: '#d7262e', visor: '#dff3ff' },
-  drawing: { face: null, suit: null }, // freie Zeichnungen (Task 73): PNG als Data-URL oder null = gewaehltes Gesicht bzw. Muster
+  drawing: { face: null, suit: null, back: null }, // back = Hinterkopf (Task 161); freie Zeichnungen (Task 73): PNG als Data-URL oder null = gewaehltes Gesicht bzw. Muster
 };
 
 const isColor = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
@@ -31,7 +31,7 @@ export function normalizeAvatar(a) {
   const suit = Object.fromEntries(Object.keys(d.suit).map((k) => [k, k === 'pattern'
     ? (PATTERNS.includes(src.suit?.pattern) ? src.suit.pattern : d.suit.pattern)
     : (isColor(src.suit?.[k]) ? src.suit[k] : d.suit[k])]));
-  return { version: AVATAR_VERSION, face, colors, body, suit, drawing: { face: drawing(src.drawing?.face), suit: drawing(src.drawing?.suit) } };
+  return { version: AVATAR_VERSION, face, colors, body, suit, drawing: { face: drawing(src.drawing?.face), suit: drawing(src.drawing?.suit), back: drawing(src.drawing?.back) } };
 }
 
 export function loadAvatar(storage = globalThis.localStorage) {
@@ -56,7 +56,7 @@ export function loadCollection(storage = globalThis.localStorage) {
   let src = null;
   try { src = JSON.parse(storage?.getItem(COLLECTION_KEY) ?? 'null'); } catch { /* kaputtes JSON: leer */ }
   const list = (v) => (Array.isArray(v) ? v.filter((u) => drawing(u)) : []);
-  return { face: list(src?.face), suit: list(src?.suit) };
+  return { face: list(src?.face), suit: list(src?.suit), back: list(src?.back) };
 }
 
 // false = nicht gespeichert (Speicher voll oder gesperrt, oder keine gueltige Zeichnung); schon Vorhandenes zaehlt als gespeichert
