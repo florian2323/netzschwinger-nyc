@@ -40,5 +40,5 @@ Zusammen mit 143 (Sätze 0 und 100000: 3/3): Downtown schafft heute **2 von 5** 
 
 ## Ursache
 - **Belegt:** Die Versuche häufen sich unmittelbar vor und am Anfang eines 400 m langen Stücks mit sehr wenigen Masten (15, in den 400 m davor 88, danach 140).
-- **Offen (Vermutung):** Dass die Mastlücke der Grund ist. Nicht gemessen ist, ob beim Fall wirklich kein Mast in Reichweite war oder der Bot nicht geschossen hat, und welchen Weg die erfolgreichen Sätze 0 und 100000 hier nehmen. Das klärt Task 153.
+- **Offen (Vermutung):** Dass die Mastlücke der Grund ist. Nicht gemessen ist, ob beim Fall wirklich kein Mast in Reichweite war oder der Bot nicht geschossen hat, und welchen Weg die erfolgreichen Sätze 0 und 100000 hier nehmen. Das klärt Task 158 (zuerst als 153 vergeben, doppelt).
 - Die gespeicherten Abschnitte wachsen bei 200000 in Sitzung 2 nicht: von dort entsteht kein neuer Zwischenstand. Ob 151 (Zurückgehen bei Stillstand) hilft, ist nicht gemessen.
