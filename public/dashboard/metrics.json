@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T17:14:04.498Z",
+ "generated": "2026-12-07T18:16:06.028Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -7149,44 +7149,44 @@
   {
    "id": "8c186f1c-4d2e-4894-bfd8-77c242a7fb7b",
    "start": "2026-12-07T16:06:30.266Z",
-   "end": "2026-12-07T17:12:25.969Z",
+   "end": "2026-12-07T17:21:37.656Z",
    "models": [
     "claude-opus-5-5"
    ],
-   "answers": 67,
-   "toolCalls": 64,
+   "answers": 71,
+   "toolCalls": 67,
    "tools": {
-    "Bash": 47,
+    "Bash": 50,
     "Read": 8,
     "Write": 4,
     "ToolSearch": 1,
     "TaskStop": 3,
     "Edit": 1
    },
-   "prompts": 7,
+   "prompts": 8,
    "subagents": 0,
    "tokens": {
-    "input": 154,
-    "cacheWrite": 121141,
-    "cacheRead": 6457833,
-    "output": 43030
+    "input": 164,
+    "cacheWrite": 126532,
+    "cacheRead": 7043641,
+    "output": 45311
    },
    "byModel": {
     "claude-opus-5-5": {
-     "answers": 67,
-     "input": 154,
-     "cacheWrite": 121141,
+     "answers": 71,
+     "input": 164,
+     "cacheWrite": 126532,
      "cacheWrite5m": 0,
-     "cacheWrite1h": 121141,
-     "cacheRead": 6457833,
-     "output": 43030
+     "cacheWrite1h": 126532,
+     "cacheRead": 7043641,
+     "output": 45311
     }
    },
    "checks": {
     "runs": 15,
     "green": 12
    },
-   "costUsd": 3.1219106
+   "costUsd": 3.3278602000000004
   },
   {
    "id": "d081b7ba-c003-4290-aed5-532b9c7f9a66",
@@ -7224,6 +7224,45 @@
     "green": 1
    },
    "costUsd": 0.7170098
+  },
+  {
+   "id": "e2fb4d19-c8c4-4627-b5d7-ee939c9e5d70",
+   "start": "2026-12-07T17:14:11.954Z",
+   "end": "2026-12-07T18:16:00.346Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 37,
+   "toolCalls": 35,
+   "tools": {
+    "Bash": 33,
+    "ToolSearch": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 74,
+    "cacheWrite": 84806,
+    "cacheRead": 2700977,
+    "output": 11221
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 37,
+     "input": 74,
+     "cacheWrite": 84806,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 84806,
+     "cacheRead": 2700977,
+     "output": 11221
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 1.4433593999999998
   }
  ],
  "history": [
@@ -10002,6 +10041,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 22
+  },
+  {
+   "hash": "ef2b6df",
+   "date": "2026-12-07T19:15:51+01:00",
+   "tests": 272,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 22
   }
  ],
  "commits": [
@@ -12085,6 +12132,12 @@
    "hash": "b3b9bfa",
    "date": "2026-12-07T18:13:45+01:00",
    "subject": "Vorlage 2026-12-07: Geschmacksentscheidungen seit 2026-12-06 gemeldet; Antworten #3 (Fangen ganz weg, Task 156) und #6 (Halt gemischt, Task 157) übernommen und geschlossen; #8, #9 als feedback markiert",
+   "fix": false
+  },
+  {
+   "hash": "ef2b6df",
+   "date": "2026-12-07T19:15:51+01:00",
+   "subject": "Kontrolle bis b3b9bfa: check (412 Tests) grün, check:bots nach Wiederholung des Strecken-Tests grün (erst Wanduhr unter Last, alle Ziele erreicht); Tasks 128, 133, 144 und Florians Sitzungen geprüft; doppelte Tasknummer 153 → 158, Wartet-Liste mit Issues abgeglichen (#5 gestrichen, #10 neu)",
    "fix": false
   }
  ],
