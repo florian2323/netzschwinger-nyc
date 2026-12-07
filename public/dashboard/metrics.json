@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T04:48:50.671Z",
+ "generated": "2026-12-07T06:06:08.474Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -6075,6 +6075,121 @@
     "green": 4
    },
    "costUsd": 0.6525075
+  },
+  {
+   "id": "9310f1e5-21b7-4028-b0e4-3ba0e6794c8e",
+   "start": "2026-12-07T04:48:54.402Z",
+   "end": "2026-12-07T05:16:52.254Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 27,
+   "toolCalls": 24,
+   "tools": {
+    "Bash": 17,
+    "ToolSearch": 2,
+    "Monitor": 4,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 54,
+    "cacheWrite": 70325,
+    "cacheRead": 1694942,
+    "output": 7037
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 27,
+     "input": 54,
+     "cacheWrite": 70325,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 70325,
+     "cacheRead": 1694942,
+     "output": 7037
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 1.0425444
+  },
+  {
+   "id": "07399356-b4a5-4d4b-b3c4-494a30fba752",
+   "start": "2026-12-07T05:16:59.411Z",
+   "end": "2026-12-07T05:17:49.682Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 9,
+   "toolCalls": 8,
+   "tools": {
+    "Bash": 8
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 18,
+    "cacheWrite": 53356,
+    "cacheRead": 376847,
+    "output": 3378
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 9,
+     "input": 18,
+     "cacheWrite": 53356,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 53356,
+     "cacheRead": 376847,
+     "output": 3378
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5698494000000001
+  },
+  {
+   "id": "4b3e350a-2fd4-4806-b1ff-5d38890c85f0",
+   "start": "2026-12-07T05:17:57.755Z",
+   "end": "2026-12-07T06:06:01.939Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 13,
+   "toolCalls": 12,
+   "tools": {
+    "Bash": 10,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 26,
+    "cacheWrite": 65460,
+    "cacheRead": 577715,
+    "output": 5967
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 13,
+     "input": 26,
+     "cacheWrite": 65460,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 65460,
+     "cacheRead": 577715,
+     "output": 5967
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 1
+   },
+   "costUsd": 0.3793335
   }
  ],
  "history": [
@@ -8581,6 +8696,30 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 20
+  },
+  {
+   "hash": "745f072",
+   "date": "2026-12-07T06:16:44+01:00",
+   "tests": 265,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
+  },
+  {
+   "hash": "cf3eab1",
+   "date": "2026-12-07T06:17:43+01:00",
+   "tests": 265,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
+  },
+  {
+   "hash": "7dc6cf8",
+   "date": "2026-12-07T07:05:58+01:00",
+   "tests": 266,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 21
   }
  ],
  "commits": [
@@ -10460,6 +10599,24 @@
    "hash": "e3ca79b",
    "date": "2026-12-07T05:48:39+01:00",
    "subject": "Task 140: Midtown unter TUNE=93 mit abschaltbarer Dach-Regel (DACH=1 in bot-routes.mjs, roofRelease im Bot): Bot löst auf dem Dach das gespannte Seil und springt ab. Midtown mit TUNE=93 4/4 in Sitzung 1 (ohne Regel 2/4), Festhänger 97 -> 1, Bestzeit lang (1308 s, Einzelmessung); ohne TUNE 4/4 beide, kurz 2/2 beide. Bot- und Spielstandard unverändert (Option aus). Grund: Grundsatz 9, 12; check und check:bots grün",
+   "fix": false
+  },
+  {
+   "hash": "745f072",
+   "date": "2026-12-07T06:16:44+01:00",
+   "subject": "Kontrolle bis e3ca79b: check (399 Tests) und check:bots (19 Tests) grün, Tasks 139 und 140 sowie Taskliste 139, 140 geprüft; keine Prüfung aufgeweicht, nichts zurückgenommen, Bot- und Spielstandard unverändert; richtiggestellt: Erledigt-Vermerk von 139 stand an 137; Pult weiter nicht erreichbar (ArtifactData fehlt)",
+   "fix": false
+  },
+  {
+   "hash": "cf3eab1",
+   "date": "2026-12-07T06:17:43+01:00",
+   "subject": "Taskliste: neu 141 (Dach-Regel unter TUNE=93 auf Downtown mit/ohne und Midtown mit zwei weiteren Startwertsätzen; Bot- und Spielstandard unverändert). Grund: 140 ist eine Einzelmessung mit einem Startwertsatz, Downtown unter 93 nur ohne Regel gemessen und knapp an 900 s; Florian braucht belastbare Zahlen für 93 (Grundsatz 9, 12). Eingeordnet nach 140, vor 93. Sonst nichts Neues schneidbar: Ziel 2 wartet auf 127, Ziel 4 erledigt, Ziel 1 und 3 sonst nur mit Florian (93, 102, 121); damit 5 machbare Tasks (141, 127, 128, 133, 120)",
+   "fix": false
+  },
+  {
+   "hash": "7dc6cf8",
+   "date": "2026-12-07T07:05:58+01:00",
+   "subject": "Task 141: Dach-Regel unter TUNE=93 mit mehr Messungen (VERSATZ= waehlt Startwertsatz): Midtown mit Regel 4/4 in 3 von 3 Saetzen (Bestzeit 457-1308 s), Downtown mit Regel nur 2/3, ohne Regel 3/3 in 876 s (Einzelmessungen). Bot- und Spielstandard unveraendert. Grund: Grundsatz 9, 12; check gruen",
    "fix": false
   }
  ],
