@@ -35,7 +35,7 @@ Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage:
 ### Zielpunkt: Version 2
 Version 1 ist erreicht (2026-12-02). Ziel seit 2026-12-04 (Florian), vier Teile, Abschnitt „Version 2“ in `TASKS.md`:
 1. **Bots, die dazulernen:** Die Bots erreichen auf jeder Strecke alle Ziele. Was sie lernen, bewahren sie über die Sitzung hinaus auf; jede neue Sitzung macht dort weiter, wo die letzte aufgehört hat.
-2. **Unverkennbar New York:** Wer sich auf dem Empire State Building einmal im Kreis dreht, erkennt in jeder Himmelsrichtung (Nord, Ost, Süd, West) mehrere Wahrzeichen: Brücken, Türme, berühmte Gebäude.
+2. **Unverkennbar New York:** Wer sich auf dem Empire State Building einmal im Kreis dreht, erkennt in jeder Himmelsrichtung (Nord, Ost, Süd, West) mehrere Wahrzeichen: Brücken, Türme, berühmte Gebäude. Erreicht (2026-12-07). Seitdem (Florian, 2026-12-07): **keine neuen Wahrzeichen mehr**, nur die bestehenden verbessern; keines darf wie ein nackter Block aussehen, Maßstab ist das Chrysler Building. Vorrang haben Florians Rückmeldungen.
 3. **Schwingen mit Richtung:** Jedes Ende der Insel ist schwingend erreichbar, machbar, aber nicht geschenkt. Abprallen wirft niemanden mehr in eine überraschende Richtung. An Kreuzungen ist Geradeaus der natürliche Fluss: Richtung halten ist leicht, Abbiegen verlangt Absicht und Geschick.
 4. **Avatare selbst gestalten:** Gesichter und Muster lassen sich frei von Hand zeichnen, wie auf einem Zeichenblatt, und legen sich dann auf Kopf und Körper der Figur (Florians Töchter zeichnen Gesichter gern frei).
 
