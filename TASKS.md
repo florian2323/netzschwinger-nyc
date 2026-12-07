@@ -165,7 +165,7 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 
 ### Wartet auf Florian
 
-- Task 148 (kenntnis): Rundblick vom Empire State Building, in jeder Richtung mindestens 3 Wahrzeichen im Bild (Ziel 2 erreicht): `docs/ansicht/147-rundblick-nord.png`, `-ost.png`, `-sued.png`, `docs/ansicht/148-rundblick-west.png`. Osten ist knapp (die Brücke rechts am Horizont ist sehr blass).
+- Task 148 (kenntnis): Rundblick vom Empire State Building, in jeder Richtung mindestens 3 Wahrzeichen im Bild (Ziel 2 erreicht): `docs/ansicht/147-rundblick-nord.png`, `-sued.png`, `docs/ansicht/149-rundblick-ost.png`, `docs/ansicht/148-rundblick-west.png`. Osten ist seit Task 149 nicht mehr knapp (Williamsburg Bridge jetzt dunkel und deutlich).
 - nichts (2026-12-02: Florian hat 21, 22 und 26 freigegeben). Ab jetzt veröffentlicht jeder Push auf `main` das Spiel.
 - Task 59: Strecken „Midtown kurz“ und „Downtown lang“ einmal selbst fliegen; One World Trade Center erreichen seit Task 98 die Bots (`tests/race-route.test.js`), ein Mensch noch nicht.
 - Task 58 nannte eine „bisherige Taste“ für Neustart; es gibt keine, Neustart passiert nur beim Landen auf der Straße (dann Uhr auf 0, zurück zum ersten Ziel). T zweimal startet ebenfalls neu.
@@ -554,6 +554,9 @@ Die Bots erreichen auf jeder Strecke alle Ziele und bewahren, was sie gelernt ha
 
 - [ ] **144. Downtown im heutigen Standard: warum Startwertsatz 200000 Ziel 3 verfehlt:** (Taskliste 2026-12-07; Grundsatz 9; Ziel 1 „Die Bots erreichen auf jeder Strecke alle Ziele“; aus 143; ändert den Bot nicht) 143 zeigt: auch ohne `TUNE` schafft Downtown mit `VERSATZ=200000` nur 2/3 (Ziel 3 in 601 Versuchen nie, auch nicht in Sitzung 2), mit 0 und 100000 dagegen 3/3. Zwei Dinge messen: (a) mit `TRACE=2 VERSATZ=200000 node scripts/bot-routes.mjs 600 downtown`, wo und wie die Versuche nach Ziel 2 enden (Zelle, Höhe, Seil, Stillstand), und ob sie sich an einer Stelle häufen; (b) dieselbe Strecke ohne `TRACE` mit zwei weiteren Sätzen (`VERSATZ=300000`, `400000`), damit klar ist, wie oft Downtown heute scheitert. Den Bot nicht ändern: eine belegte Ursache wird als eigener Task unter „Bots, die dazulernen“ vorgeschlagen.
   - Fertig, wenn: `docs/ansicht/144-downtown-heute.md` mit Befehlen, Tabelle wie in 143 (Satz, Ziele, zuerst in Versuch, angekommen, Bestzeit, Sitzung 2) für 200000, 300000, 400000, dazu die Häufung der Versuchsenden nach Ziel 2 und eine belegte oder ausdrücklich als offen gekennzeichnete Ursache; `src/game/bot.js` unverändert; `npm run check` grün.
+
+- [ ] **150. Südspitze: neue Sitzung macht weiter:** (Taskliste 2026-12-07; Grundsatz 9; Ziel 1 „jede neue Sitzung macht dort weiter, wo die letzte aufgehört hat“; ändert den Bot nicht) Für die drei Strecken ist belegt, dass die zweite Sitzung mit gespeichertem Wissen im ersten Flug alle Ziele schafft (Task 100, `scripts/bot-routes.mjs`, Sitzung 2). Für die Inselenden nicht: `tests/fixtures/route-bots.js` gibt den Bots einen leeren `pool` ohne `loadPool`/`savePool`. Messen, ob die Südspitze (Startwert 4000 wie in `tests/island-route.test.js`, dazu zwei der Startwerte aus 121, die ankommen) nach einer ersten Sitzung mit gespeichertem Wissen in der zweiten Sitzung im ersten Flug ankommt.
+  - Fertig, wenn: `docs/ansicht/150-suedspitze-sitzung.md` mit Befehl und Tabelle je Startwert (Sitzung 1: angekommen in Versuch, gespeicherte Abschnitte; Sitzung 2: angekommen im ersten Flug ja/nein, sonst in Versuch); bei „nein“ eine belegte oder ausdrücklich als offen gekennzeichnete Ursache; `src/game/bot.js` unverändert; `npm run check` grün.
 
 ### Technik
 
