@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T00:33:56.667Z",
+ "generated": "2026-12-07T00:46:02.773Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5540,6 +5540,118 @@
     "green": 1
    },
    "costUsd": 0.9987522
+  },
+  {
+   "id": "b9c35049-039e-41be-8f71-2a7848ebc030",
+   "start": "2026-12-07T00:33:59.524Z",
+   "end": "2026-12-07T00:35:01.342Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 11
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 52705,
+    "cacheRead": 505931,
+    "output": 4250
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 52705,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 52705,
+     "cacheRead": 505931,
+     "output": 4250
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6079222
+  },
+  {
+   "id": "d355614e-0c6f-4e5c-a8b9-4a1647a9e5d3",
+   "start": "2026-12-07T00:35:07.938Z",
+   "end": "2026-12-07T00:44:29.363Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 19,
+   "toolCalls": 20,
+   "tools": {
+    "Bash": 16,
+    "Read": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 62790,
+    "cacheRead": 1040678,
+    "output": 8475
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 62790,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62790,
+     "cacheRead": 1040678,
+     "output": 8475
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 5
+   },
+   "costUsd": 0.4400538
+  },
+  {
+   "id": "1bffaf1e-a4aa-4934-b0bb-70c3660ea19e",
+   "start": "2026-12-07T00:44:38.660Z",
+   "end": "2026-12-07T00:45:58.728Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 15,
+   "tools": {
+    "Bash": 15
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 52986,
+    "cacheRead": 743692,
+    "output": 5339
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 52986,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 52986,
+     "cacheRead": 743692,
+     "output": 5339
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6795344
   }
  ],
  "history": [
@@ -7934,6 +8046,30 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 20
+  },
+  {
+   "hash": "c751119",
+   "date": "2026-12-07T01:34:56+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
+  },
+  {
+   "hash": "bb90e15",
+   "date": "2026-12-07T01:44:25+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
+  },
+  {
+   "hash": "eebe7c6",
+   "date": "2026-12-07T01:45:53+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
   }
  ],
  "commits": [
@@ -9729,6 +9865,24 @@
    "hash": "461b94c",
    "date": "2026-12-07T01:33:21+01:00",
    "subject": "Kontrolle bis 597ccdf: check und check:bots grün, Tasks 126 und 134 sowie Taskliste 133, 134 geprüft; keine Prüfung aufgeweicht, nichts zurückgenommen; UNO im Ostbild nach Augenschein weiter schwer zu sehen, prüft 127; Pult weiter nicht erreichbar (ArtifactData fehlt)",
+   "fix": false
+  },
+  {
+   "hash": "c751119",
+   "date": "2026-12-07T01:34:56+01:00",
+   "subject": "Taskliste: neu 135 (Abnahme Ziel 4 nach 134: Kindergesicht über das ganze Blatt, großer Mund auf der Mundlinie 0,93, Gegenprobe mit der Zeichnung aus 132, Rotanteil im Kopf gemessen). Grund: 132 hat den Mund wegen der alten Sichtgrenze 0,68 klein gezeichnet und Kindern davon abgeraten; seit 134 ist das Blatt bis 0,97 sichtbar, Ziel 4 ist damit nicht nachgeprüft. Zeile zu 132 unter „Wartet auf Florian“ als überholt markiert. Eingeordnet am Ende von Avatare (vor 127). Ziel 3 und Bots warten weiter auf Florian (93, 102, 121); damit 5 machbare Tasks (135, 127, 128, 133, 120)",
+   "fix": false
+  },
+  {
+   "hash": "bb90e15",
+   "date": "2026-12-07T01:44:25+01:00",
+   "subject": "Task 135: Abnahme Ziel 4 nach 134, Kindergesicht über das ganze Blatt im Spiel aufgenommen (Augen und breiter Lachmund auf 0,93 ohne Vergrößerung lesbar, Gegenprobe mit Mund wie in 132 kleiner). Rotanteil taugt bei 30 px Kopf nicht als Maß, Augenschein zählt; Rat „nicht unter 0,68“ ersetzt; check grün",
+   "fix": false
+  },
+  {
+   "hash": "eebe7c6",
+   "date": "2026-12-07T01:45:53+01:00",
+   "subject": "Taskliste: neu 136 (volles Kinderbild geht beim Speichern nicht verloren: buntes, flächiges Blatt und drei Runden Weitermalen im Browser messen; zu großes Bild löscht die gespeicherte Zeichnung nicht). Grund: exportPng gibt über 60 000 Zeichen auch bei 96 px null zurück, der Editor speichert dann „keine Zeichnung“ ohne Hinweis (Grundsatz 3). Eingeordnet am Ende von Avatare (vor 127). Ziel 3 und Bots warten weiter auf Florian (93, 102, 121); damit 5 machbare Tasks (136, 127, 128, 133, 120)",
    "fix": false
   }
  ],

@@ -1,6 +1,6 @@
 // Zeichenblatt (Task 74): Striche, Rueckgaengig, Leeren, Radierer und die Groessengrenze der Zeichnung.
 import { describe, it, expect } from 'vitest';
-import { guides, paintGuides, createSheetModel, paintStrokes, exportPng, SHEET_SIZE, COLORS, WIDTHS } from '../src/ui/zeichenblatt.js';
+import { guides, paintGuides, createSheetModel, paintStrokes, exportPng, drawingToSave, SHEET_SIZE, COLORS, WIDTHS } from '../src/ui/zeichenblatt.js';
 import { FACE_GUIDE } from '../src/world/face.js';
 import { MAX_DRAWING_CHARS, normalizeAvatar, DEFAULT_AVATAR } from '../src/game/avatar.js';
 
@@ -56,6 +56,18 @@ describe('Zeichenblatt', () => {
     expect(sizes.length).toBeGreaterThan(1);
     expect(sizes[0].width).toBe(SHEET_SIZE);
     expect(exportPng(m.strokes, null, () => fakeCanvas(MAX_DRAWING_CHARS * 100))).toBeNull();
+  });
+
+  it('zu grosses Bild loescht die gespeicherte Zeichnung nicht (Task 136)', () => {
+    const m = createSheetModel();
+    m.begin('#111111', 4, 0.5, 0.5);
+    const gross = () => fakeCanvas(MAX_DRAWING_CHARS * 100);
+    expect(drawingToSave(m.strokes, null, 'data:alt', gross)).toBe('data:alt');
+    expect(drawingToSave(m.strokes, null, null, gross)).toBeNull();
+    const neu = drawingToSave(m.strokes, null, 'data:alt', () => fakeCanvas());
+    expect(neu).not.toBe('data:alt');
+    expect(neu.length).toBeLessThanOrEqual(MAX_DRAWING_CHARS);
+    expect(drawingToSave([], null, 'data:alt', () => fakeCanvas())).toBeNull(); // leeres Blatt: wirklich keine Zeichnung
   });
 
   it('die Zeichnung aus dem Blatt wird vom Avatar angenommen', () => {

@@ -88,10 +88,18 @@ export function exportPng(strokes, base = null, makeCanvas = () => document.crea
   return null;
 }
 
+// Was nach einem Strich gespeichert wird (Task 136): das neue Bild; wird es auch klein nicht angenommen, bleibt die
+// bisher gespeicherte Zeichnung stehen, statt still zu "keine Zeichnung" zu werden. Leeres Blatt ohne Untergrund = null.
+export function drawingToSave(strokes, base, previous, makeCanvas) {
+  const url = exportPng(strokes, base, makeCanvas);
+  return url === null && (strokes.length || base) ? previous ?? null : url;
+}
+
 // Das Blatt als Bedienelement: Leinwand, Farben, Dicken, Radierer, Rueckgaengig, Leeren.
 // onChange(dataUrlOderNull) bei jedem fertigen Strich. Rueckgabe: { element, setTarget(name, hintergrund), model(name) }.
 export function createSheetUI({ onChange, onTarget }) {
   const models = { face: createSheetModel(), suit: createSheetModel() };
+  const lastSaved = { face: null, suit: null }; // zuletzt gespeicherte Data-URL je Blatt
   const bases = { face: null, suit: null }; // gespeicherte Zeichnungen als Untergrund (Image)
   let target = 'face';
   let color = COLORS[2];
@@ -128,7 +136,8 @@ export function createSheetUI({ onChange, onTarget }) {
   const emit = () => {
     redraw();
     const m = models[target];
-    onChange(target, m.isEmpty() && bases[target] ? bases[target].src : exportPng(m.strokes, bases[target]));
+    lastSaved[target] = m.isEmpty() && bases[target] ? bases[target].src : drawingToSave(m.strokes, bases[target], lastSaved[target]);
+    onChange(target, lastSaved[target]);
   };
 
   const targets = row();
@@ -186,6 +195,7 @@ export function createSheetUI({ onChange, onTarget }) {
       for (const k of ['face', 'suit']) {
         models[k].clear();
         bases[k] = null;
+        lastSaved[k] = saved[k] ?? null;
         if (saved[k]) { const img = new Image(); img.onload = () => { bases[k] = img; redraw(); }; img.src = saved[k]; }
       }
       redraw();
