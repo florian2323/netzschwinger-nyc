@@ -2,6 +2,7 @@
 // und festen Zufallswerten. Danach eine zweite Sitzung mit dem gespeicherten Strecken-Wissen (Task 100), bis alle Ziele
 // erreicht sind. Aufruf: node scripts/bot-routes.mjs [Versuche je Strecke] [Strecken-Id]
 import { createServer } from 'vite';
+import { seeded, botSeed } from './bot-seeds.mjs';
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error' });
 const load = (p) => server.ssrLoadModule(p);
@@ -27,7 +28,8 @@ const ends = new Map();
 const trace = new WeakMap();
 const traceRows = [];
 const BOTS = 6; // teilen sich ihr Wissen (pool), wie im Spiel
-const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+// Task 141: VERSATZ=<Zahl> verschiebt alle Startwerte (anderer Startwertsatz), Standard 0 = wie bisher
+const VERSATZ = Number(process.env.VERSATZ ?? 0);
 const near = createGrid(buildings);
 const poles = [...polePositions(buildings, near), ...towerPoles];
 const goals = createGoals(buildings, startPoint());
@@ -37,7 +39,7 @@ function session(route, storage, offset, untilDone) {
   const pool = loadPool(storage, route.id);
   pool.changed = () => savePool(pool, storage);
   const bots = Array.from({ length: BOTS }, (_, i) =>
-    createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(i * 18 + 5 + offset), improve: IMPROVE, roofRelease: process.env.DACH === '1' }));
+    createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(botSeed(i, offset, VERSATZ)), improve: IMPROVE, roofRelease: process.env.DACH === '1' }));
   const first = []; // Versuch (ueber alle Bots), in dem das k-te Ziel zum ersten Mal erreicht wurde
   let tries = BOTS;
   while (tries <= TRIES && !(untilDone && first.length === route.stops.length)) {
@@ -73,7 +75,7 @@ function session(route, storage, offset, untilDone) {
   if (process.env.STELLEN && ends.size) console.log('Enden nach Ziel 2:', [...ends].sort((a, b) => b[1][0] - a[1][0]).slice(0, 8).map(([k, v]) => `${k} x${v[0]} (z. B. ${v[1]})`).join('; '));
   if (process.env.TRACE) for (const r of traceRows.splice(0)) console.log(`ENDE ${r.at} | ${r.seconds.toFixed(1)} s | v ${r.speed.toFixed(1)} m/s | Seil ${(r.rope * 100).toFixed(0)} % der Zeit, Laenge ${r.len === null ? '-' : r.len.toFixed(0)} | Wand ${(r.wall * 100).toFixed(0)} % | y ${r.ymin.toFixed(0)}..${r.ymax.toFixed(0)} | am Seil am Ende ${r.held} | vy ${r.vy.toFixed(1)} | still ${r.still?.toFixed(1)} s | Landungen ${r.land} | v letzte 1 s ${r.last.toFixed(1)}`);
   const times = bots.map((g) => g.bot.routeTime).filter((t) => t !== null);
-  console.log(`${process.env.DACH === '1' ? 'DACH=1 ' : ''}${process.env.TUNE === '93' ? `TUNE=93${OHNE.length ? ' OHNE=' + OHNE.join(',') : ''} ` : ''}${route.id}, Sitzung ${offset ? 2 : 1} (${pool.legs.length} Abschnitte): ${passed}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'} von ${TRIES}, angekommen ${bots.reduce((n, g) => n + g.bot.arrivals, 0)} von ${bots.reduce((n, g) => n + g.bot.tries, 0)} Versuchen, beste Zeit ${times.length ? `${Math.min(...times).toFixed(1)} s` : '-'}`);
+  console.log(`${VERSATZ ? `VERSATZ=${VERSATZ} ` : ''}${process.env.DACH === '1' ? 'DACH=1 ' : ''}${process.env.TUNE === '93' ? `TUNE=93${OHNE.length ? ' OHNE=' + OHNE.join(',') : ''} ` : ''}${route.id}, Sitzung ${offset ? 2 : 1} (${pool.legs.length} Abschnitte): ${passed}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'} von ${TRIES}, angekommen ${bots.reduce((n, g) => n + g.bot.arrivals, 0)} von ${bots.reduce((n, g) => n + g.bot.tries, 0)} Versuchen, beste Zeit ${times.length ? `${Math.min(...times).toFixed(1)} s` : '-'}`);
 }
 
 for (const route of ROUTES.filter((r) => !process.argv[3] || r.id === process.argv[3])) {
