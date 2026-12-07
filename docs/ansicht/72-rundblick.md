@@ -83,3 +83,16 @@ Welches Bauteil wo im Bild liegt, ist diesmal aus der Kamera nachgerechnet (Wegw
 | West | 3 | New Yorker Hotel (rotes Band), Hudson Yards (höchster Turm der Gruppe, schwach) | Madison Square Garden (fast ganz verdeckt) | 2, Lücke: Task 146 |
 
 Der Test zählt in Ost und West mehr als das Bild: er prüft nur, ob die Spitze frei, groß genug und nicht im Dunst ist, nicht ob die Form auffällt.
+
+## Abnahme nach 145 und 146 (Task 147, 2026-12-07): Bild gegen Test
+Bilder `147-rundblick-nord.png`, `-ost.png`, `-sued.png`, `-west.png` (Aufnahme wie in 127). Gezählt ist, was man ohne Vergrößerung erkennt;
+die Bildpunkte für Ost und West sind aus der Kamera nachgerechnet (Wegwerf-Skript).
+
+| Richtung | Test zählt | im Bild erkennbar | nicht erkennbar | Urteil |
+|---|---|---|---|---|
+| Nord | 3 | Chrysler Building, Rockefeller Center, Central Park, dazu Queensboro Bridge (rechts, dunkel; im Test im Ostsektor) | Bank of America (unauffällig) | 4, erreicht |
+| Ost | 3 | Queensboro Bridge (links am Rand, angeschnitten), UNO (helle Scheibe, 117/335, klein), Williamsburg Bridge (rechts am Horizont, 932/264, sehr blass; wie in 127 mitgezählt; im Test im Südsektor) | Daily News (nur ein Stück zwischen Häusern) | 3, knapp erreicht |
+| Süd | 3 | One WTC, Metropolitan Life Tower, New York Life Building | Flatiron, Brücken (blass) | 3, erreicht |
+| West | 3 | Hudson Yards (weißer Balken der Plattform), New Yorker Hotel (rotes Band) | Madison Square Garden (465/473, fast ganz verdeckt) | 2, Lücke: Task 148 |
+
+Ziel 2 ist damit noch nicht abgenommen: im Westen fehlt ein drittes Wahrzeichen.
