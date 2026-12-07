@@ -7,7 +7,7 @@ Sieben Läufe gleichzeitig. `OHNE=x` stellt nur x auf die alte Fassung zurück; 
 |---|---|---|---|---|
 | Standard (aus 137) | 4/4 | 287, 407, 423, 441 | 100 von 601 | 428,3 s |
 | TUNE=93 (aus 137, hier wiederholt: gleich) | 2/4 | 169, 508 | 0 von 601 | – |
-| OHNE=carry | 2/4 | 169, 508 | 0 von 601 | – (identisch zu 93: `carry` wird im Code nirgends gelesen, der Schalter wirkt nicht) |
+| OHNE=carry | 2/4 | 169, 508 | 0 von 601 | – (identisch zu 93: `carry` wirkt nur beim Spieler über `turn` in `src/main.js`, der Bot ruft `turn` nicht auf; für Bots wirkt der Schalter nicht, Richtigstellung Kontrolle bis d9c7cc4) |
 | OHNE=abprall (alt statt `d`) | **4/4** | 317, 481, 526, 535 | 39 von 601 | 579,7 s |
 | OHNE=ecke | **4/4** | 172, 537, 558, 559 | 32 von 601 | 933,6 s |
 | OHNE=seil | **4/4** | 144, 330, 462, 475 | 78 von 601 | 569,7 s |
