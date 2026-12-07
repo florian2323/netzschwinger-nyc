@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T03:36:47.358Z",
+ "generated": "2026-12-07T04:48:50.671Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -6035,6 +6035,46 @@
     "green": 1
    },
    "costUsd": 0.5116962
+  },
+  {
+   "id": "984ca90b-fbd9-4ed9-a05d-07250bd2a64f",
+   "start": "2026-12-07T03:36:50.188Z",
+   "end": "2026-12-07T04:48:44.863Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 34,
+   "toolCalls": 35,
+   "tools": {
+    "Bash": 31,
+    "Read": 2,
+    "bash": 1,
+    "Monitor": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 68,
+    "cacheWrite": 76196,
+    "cacheRead": 2259475,
+    "output": 12164
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 34,
+     "input": 68,
+     "cacheWrite": 76196,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 76196,
+     "cacheRead": 2259475,
+     "output": 12164
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.6525075
   }
  ],
  "history": [
@@ -8533,6 +8573,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 20
+  },
+  {
+   "hash": "e3ca79b",
+   "date": "2026-12-07T05:48:39+01:00",
+   "tests": 265,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
   }
  ],
  "commits": [
@@ -10406,6 +10454,12 @@
    "hash": "7a3b11a",
    "date": "2026-12-07T04:36:38+01:00",
    "subject": "Taskliste: neu 140 (Midtown unter TUNE=93 mit abschaltbarer Bot-Regel: auf dem Dach mit hängendem Seil lösen und weiterspringen; Messung midtown mit/ohne TUNE, kurz als Gegenprobe; Bot- und Spielstandard unverändert). Grund: 139 zeigt, dass Midtown unter 93 am Bot scheitert (steht mit Seil auf dem 46-m-Dach), nicht an der Steuerung; Florian braucht für 93 die Zahl mit der Regel (Grundsatz 9, 12). Eingeordnet nach 139, vor 93. Sonst nichts Neues schneidbar: Ziel 2 wartet auf 127, Ziel 1 und 3 sonst nur mit Florian (93, 102, 121); damit 5 machbare Tasks (140, 127, 128, 133, 120)",
+   "fix": false
+  },
+  {
+   "hash": "e3ca79b",
+   "date": "2026-12-07T05:48:39+01:00",
+   "subject": "Task 140: Midtown unter TUNE=93 mit abschaltbarer Dach-Regel (DACH=1 in bot-routes.mjs, roofRelease im Bot): Bot löst auf dem Dach das gespannte Seil und springt ab. Midtown mit TUNE=93 4/4 in Sitzung 1 (ohne Regel 2/4), Festhänger 97 -> 1, Bestzeit lang (1308 s, Einzelmessung); ohne TUNE 4/4 beide, kurz 2/2 beide. Bot- und Spielstandard unverändert (Option aus). Grund: Grundsatz 9, 12; check und check:bots grün",
    "fix": false
   }
  ],
