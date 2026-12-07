@@ -10,6 +10,10 @@ const SAG_ABOVE_DECK = 4; // m: so tief haengt das Tragseil in der Mitte ueber d
 const HANGER_STEP = 12; // m zwischen zwei Haengern
 const ANCHOR_HEIGHT = 12; // m: hier enden die Seile an den Bruckenenden (Widerlager)
 
+// Queensboro dunkel und ohne Dunst, damit sie auch vom Empire State Building (3 km) auffaellt (Task 145)
+export const bridgeMaterial = (bridge) => new THREE.MeshStandardMaterial(
+  bridge.cantilever ? { color: 0x143a52, roughness: 0.8, fog: false } : { color: bridge.color, roughness: 0.8 });
+
 const v3 = (p, y = p.y) => new THREE.Vector3(p.x, y, p.z);
 
 // Hoehe der Fahrbahn an einem Punkt der Achse (linear zwischen den Stuetzpunkten aus bridges.json)
@@ -54,7 +58,7 @@ export function cablePoints(bridge, side) {
 export function createBridges(list) {
   const group = new THREE.Group();
   for (const bridge of list) {
-    const material = new THREE.MeshStandardMaterial({ color: bridge.color, roughness: 0.8 });
+    const material = bridgeMaterial(bridge);
     const thick = bridge.cantilever ? TRUSS : DECK;
     // Fahrbahn: eine Platte je Abschnitt, Oberkante auf der Hoehe aus den Daten
     for (let i = 1; i < bridge.deck.length; i++) {

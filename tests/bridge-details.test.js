@@ -1,7 +1,7 @@
 // Brueckendetails: Brooklyn-Tuerme werden ersetzt (alte Quader unsichtbar), Lichter nur abends.
 import { describe, it, expect } from 'vitest';
 import { bridges, buildings } from '../src/world/city.js';
-import { createBridgeDetails, towerBlocks } from '../src/world/bridge-details.js';
+import { createBridgeDetails, queensboroTowers, towerBlocks } from '../src/world/bridge-details.js';
 
 const supports = buildings.filter((b) => b.use === 'bridge');
 const brooklyn = bridges.find((b) => b.name === 'Brooklyn Bridge');
@@ -12,6 +12,11 @@ describe('Brueckendetails', () => {
     const own = brooklyn.towers.flatMap((t) => towerBlocks(supports, t).map((b) => b.id));
     expect(own.length).toBeGreaterThan(10);
     expect(new Set(hidden)).toEqual(new Set(own));
+  });
+
+  it('Queensboro: die vier Tuerme aus den Daten tragen das Fachwerk', () => {
+    const queensboro = bridges.find((b) => b.cantilever);
+    expect(queensboroTowers(queensboro, supports).map((t) => t.x).sort((a, b) => a - b)).toEqual([1392, 1753, 1943.5, 2244]);
   });
 
   it('Lichter an den Seilen nur abends', () => {

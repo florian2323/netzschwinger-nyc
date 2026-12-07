@@ -3,7 +3,7 @@
 // Nur Grafik. Die Physik der Tuerme bleibt bei den Quadern aus der Gebaeudeliste; unter dem neuen Turm werden sie
 // unsichtbar gezeichnet (hideBlocks), sonst stuenden sie in den Boegen.
 import * as THREE from 'three';
-import { cablePoints } from './bridges.js';
+import { bridgeMaterial, cablePoints } from './bridges.js';
 import { GOTHIC, axisOf, towerBlocks, extent, arches } from './tower-shape.js';
 export { towerBlocks };
 
@@ -88,47 +88,49 @@ function truss(bridge, lines) {
   }
 }
 
-// Queensboro (Auslegerbruecke ohne Tuerme): Stahlfachwerk steigt ueber der Fahrbahn zu hohen Pfeilern an und faellt wieder ab,
-// wie die Ausleger ueber Roosevelt Island. Nur Grafik; die Physik bleibt bei der Fahrbahn.
-const CANTILEVER_PIERS = [0.3, 0.7]; // Lage der Pfeiler auf dem hohen Mittelstueck (0 = Manhattan-Ufer, 1 = Queens-Ufer)
-const CANTILEVER_RISE = 34; // m ueber der Fahrbahn
-const CANTILEVER_REACH = 170; // m vom Pfeiler bis der Ausleger wieder auf der Fahrbahn aufliegt
-const CANTILEVER_STEP = 10; // m zwischen zwei Pfosten
-function cantilever(bridge, group, material) {
-  const i = bridge.deck.findIndex((p, k) => k > 0 && p.y >= 5 && bridge.deck[k - 1].y >= 5);
-  const a = bridge.deck[Math.max(0, i - 1)];
-  const b = bridge.deck[Math.max(1, i)];
+// Queensboro (Auslegerbruecke): Stahlfachwerk haengt in hohen Bogen zwischen den vier Tuermen aus den Daten, die Tuerme
+// bekommen eine dunkle Huelle mit Zinnen. Nur Grafik; die Physik bleibt bei Fahrbahn und Turmquadern.
+const CANTILEVER_RISE = 68; // m ueber der Fahrbahn am Turm (Turmquader enden bei 110 m)
+const CANTILEVER_LOW = 16; // m: so hoch bleibt das Fachwerk zwischen den Tuermen
+const CANTILEVER_REACH = 220; // m vom Turm bis der Bogen unten ist
+const CANTILEVER_STEP = 20; // m zwischen zwei Pfosten
+const FINIAL = 18; // m hohe Spitzen auf den Tuermen
+function cantilever(bridge, towers, group, material) {
+  const [, a, b] = bridge.deck; // waagerechtes Mittelstueck
   const len = Math.hypot(b.x - a.x, b.z - a.z);
   const ux = (b.x - a.x) / len;
   const uz = (b.z - a.z) / len;
-  const h = (d) => CANTILEVER_RISE * Math.max(0, 1 - (d / CANTILEVER_REACH) ** 2); // Parabel: Pfeilerhoehe -> 0
-  for (const pier of CANTILEVER_PIERS) {
-    const centre = len * pier;
-    for (const side of [-1, 1]) {
-      const edge = side * (bridge.width / 2 - 1);
-      const at = (s, up) => new THREE.Vector3(a.x + ux * s - uz * edge, a.y + (b.y - a.y) * (s / len) + up, a.z + uz * s + ux * edge);
-      for (let s = -CANTILEVER_REACH; s <= CANTILEVER_REACH; s += CANTILEVER_STEP) {
-        const up = h(s);
-        if (up < 1) continue;
-        const foot = at(centre + s, 0);
-        const post = new THREE.Mesh(new THREE.BoxGeometry(1.2, up, 1.2), material); // Pfosten
-        post.position.set(foot.x, foot.y + up / 2, foot.z);
-        group.add(post);
-        const next = Math.max(h(s + CANTILEVER_STEP), 0);
-        const p0 = at(centre + s, up);
-        const p1 = at(centre + s + CANTILEVER_STEP, next);
-        const chord = new THREE.Mesh(new THREE.BoxGeometry(2, 2, p0.distanceTo(p1)), material); // Obergurt
-        chord.position.copy(p0).add(p1).multiplyScalar(0.5);
-        chord.lookAt(p1);
-        group.add(chord);
-        const diag = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, foot.distanceTo(p1)), material); // Strebe vom Fuss zum naechsten Gurtpunkt
-        diag.position.copy(foot).add(p1).multiplyScalar(0.5);
-        diag.lookAt(p1);
-        group.add(diag);
-      }
+  const stations = towers.map((t) => (t.x - a.x) * ux + (t.z - a.z) * uz);
+  const h = (s) => {
+    const d = Math.min(...stations.map((t) => Math.abs(s - t)));
+    return CANTILEVER_LOW + (CANTILEVER_RISE - CANTILEVER_LOW) * Math.max(0, 1 - d / CANTILEVER_REACH) ** 2;
+  };
+  const add = (w, hgt, d, pos) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, hgt, d), material);
+    mesh.position.copy(pos);
+    group.add(mesh);
+    return mesh;
+  };
+  const beam = (p, q, size) => add(size, size, p.distanceTo(q), p.clone().add(q).multiplyScalar(0.5)).lookAt(q);
+  for (const side of [-1, 1]) {
+    const edge = side * (bridge.width / 2 - 1);
+    const at = (s, up) => new THREE.Vector3(a.x + ux * s - uz * edge, a.y + up, a.z + uz * s + ux * edge);
+    for (let s = 0; s < len; s += CANTILEVER_STEP) {
+      const t = Math.min(len, s + CANTILEVER_STEP);
+      beam(at(s, 0), at(s, h(s)), 2.5); // Pfosten
+      beam(at(s, h(s)), at(t, h(t)), 5); // Obergurt
+      beam(at(s, 0), at(t, h(t)), 2); // Strebe
     }
   }
+  for (const t of towers) {
+    add(t.width + 3, t.height, t.depth + 2, new THREE.Vector3(t.x, t.height / 2, t.z));
+    for (const side of [-1, 1]) add(5, FINIAL, 5, new THREE.Vector3(t.x, t.height + FINIAL / 2, t.z + side * (t.depth / 2 - 2)));
+  }
 }
+
+// Turmquader der Auslegerbruecke: die hohen Stuetzen auf ihrer Achse
+export const queensboroTowers = (bridge, supports) =>
+  supports.filter((q) => q.height > bridge.deck[1].y * 2 && Math.abs(q.z - bridge.deck[1].z) < bridge.width);
 
 // Lichter entlang der Tragseile
 function cableLights(bridge, spots) {
@@ -151,9 +153,9 @@ export function createBridgeDetails(bridges, supports, evening) {
   const lines = [];
   const spots = [];
   for (const bridge of bridges) {
-    const material = new THREE.MeshStandardMaterial({ color: bridge.color, roughness: 0.8 });
+    const material = bridgeMaterial(bridge);
     rails(bridge, material, group);
-    if (bridge.cantilever) cantilever(bridge, group, material);
+    if (bridge.cantilever) cantilever(bridge, queensboroTowers(bridge, supports), group, material);
     if (bridge.towers.length !== 2) continue;
     if (!bridge.cantilever) truss(bridge, lines);
     if (evening) cableLights(bridge, spots);
