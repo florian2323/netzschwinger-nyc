@@ -91,6 +91,43 @@ function backTexture(url, shell) {
   return t;
 }
 
+// Arme und Beine mit Gelenk (Task 163): Oberteil dreht an Schulter/Huefte, Unterteil haengt am Ellbogen/Knie, Hand/Fuss am Unterteil.
+// Die Gruppe des Unterteils ist userData.joint. Das Muster laeuft wie auf einem Stueck: Oberteil obere, Unterteil untere Haelfte.
+export const ARM_PART = 0.34; // m je Ober- und Unterarm
+export const LEG_PART = 0.4; // m je Ober- und Unterschenkel
+function segment(radius, len, half, material) {
+  const geo = new THREE.CapsuleGeometry(radius, len, 3, 8).translate(0, -len / 2, 0);
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, (uv.getY(i) + half) / 2);
+  const m = new THREE.Mesh(geo, material);
+  m.castShadow = true;
+  return m;
+}
+export function createLimbs(group, suit, ends) {
+  const limb = (x, y, len, radius, end) => {
+    const top = new THREE.Group();
+    top.position.set(x, y, 0);
+    const joint = new THREE.Group();
+    joint.position.y = -len;
+    top.add(segment(radius, len, 1, suit), joint);
+    joint.add(segment(radius * 0.85, len, 0, suit), end);
+    top.userData = { joint, end };
+    group.add(top);
+    return top;
+  };
+  const arm = (side) => {
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), ends);
+    hand.position.set(0, -ARM_PART, 0);
+    return limb(side * 0.27, 1.42, ARM_PART, 0.07, hand);
+  };
+  const leg = (side) => {
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.24), ends);
+    foot.position.set(0, -LEG_PART, 0.05);
+    return limb(side * 0.11, 0.86, LEG_PART, 0.078, foot);
+  };
+  return { armR: arm(-1), armL: arm(1), legR: leg(-1), legL: leg(1) };
+}
+
 // Gruppe mit Fusspunkt im Ursprung, Blick nach +z, etwa 1,8 m gross. Haengt sie am Seil, zeigt der rechte Arm zum Faden.
 // input: Bot-Design ('a' bis 'h') oder Avatar (avatar.js); Groesse und Statur skalieren die ganze Figur.
 export function createFigure(input = 'a') {
@@ -120,22 +157,7 @@ export function createFigure(input = 'a') {
     material.map = backTexture(avatar.drawing.back, shell);
     head.push(shell);
   }
-  const limb = (len) => new THREE.CapsuleGeometry(0.07, len, 4, 8).translate(0, -len / 2 - 0.07, 0); // haengt am oberen Ende
-  const arm = (side) => {
-    const a = part(limb(0.5), suit, side * 0.27, 1.42, 0);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), ends);
-    hand.position.set(0, -0.68, 0);
-    a.add(hand);
-    return a;
-  };
-  const leg = (side) => {
-    const l = part(limb(0.62), suit, side * 0.11, 0.86, 0);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.24), ends);
-    foot.position.set(0, -0.8, 0.05);
-    l.add(foot);
-    return l;
-  };
-  g.userData = { armR: arm(-1), armL: arm(1), legR: leg(-1), legL: leg(1) };
+  g.userData = createLimbs(g, suit, ends);
   // Groesse und Statur strecken den Koerper; der Kopf bleibt rund (nur mit der Groesse skaliert, Task 38)
   const { height, build } = avatar.body;
   g.scale.set(build, height, build);
@@ -144,27 +166,58 @@ export function createFigure(input = 'a') {
 }
 
 const tmp = new THREE.Vector3();
+const bendQ = new THREE.Quaternion();
 const DOWN = new THREE.Vector3(0, -1, 0);
+const UP = new THREE.Vector3(0, 1, 0);
+const RIGHT = new THREE.Vector3(1, 0, 0);
+const STRIDE = 3.2; // m je Doppelschritt
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// Winkel um x: positiv schwingt ein Glied nach hinten. Knie darum nur >= 0, Ellbogen nur <= 0.
+function set(limb, x, joint, z = 0) {
+  limb.rotation.set(x, 0, z);
+  limb.userData.joint.rotation.set(joint, 0, 0);
+}
+
 // Stellt die Figur auf state (Fuesse), dreht sie in Flugrichtung; ropeHit { x, y, z } oder null
 export function poseFigure(fig, state, ropeHit) {
+  // Schritttakt aus dem zurueckgelegten Weg (Spruenge durch Versetzen zaehlen nicht)
+  const moved = Math.hypot(state.x - fig.position.x, state.z - fig.position.z);
+  fig.userData.phase = (fig.userData.phase ?? 1) + (moved < 3 ? (moved * 2 * Math.PI) / STRIDE : 0);
   fig.position.set(state.x, state.y, state.z);
   const h = Math.hypot(state.vx, state.vz);
   if (h > 0.5) fig.rotation.y = Math.atan2(state.vx, state.vz);
-  const { armR, armL, legR, legL } = fig.userData;
+  const { armR, armL, legR, legL, phase } = fig.userData;
+  const vy = state.vy || 0; // der Geist kennt kein Tempo
   if (ropeHit) {
-    // rechter Arm zeigt zum Faden (Richtung in Koordinaten der Figur), linker Arm und Beine schwingen mit
+    // Seilarm zeigt zum Faden, beim Hochschwingen zieht er (Ellbogen beugt, die Hand bleibt auf der Seillinie)
+    const pull = 0.25 + clamp(vy / 25, 0, 0.9);
     tmp.set(ropeHit.x - state.x, ropeHit.y - state.y - 1.42, ropeHit.z - state.z).normalize();
-    tmp.applyAxisAngle(new THREE.Vector3(0, 1, 0), -fig.rotation.y);
-    armR.quaternion.setFromUnitVectors(DOWN, tmp);
-    armL.rotation.set(-0.6, 0, 0.5);
-    legR.rotation.set(0.5, 0, 0);
-    legL.rotation.set(-0.2, 0, 0);
+    tmp.applyAxisAngle(UP, -fig.rotation.y);
+    armR.quaternion.setFromUnitVectors(DOWN, tmp).multiply(bendQ.setFromAxisAngle(RIGHT, pull / 2));
+    armR.userData.joint.rotation.set(-pull, 0, 0);
+    set(armL, 0.5, -0.5, 0.5);
+    // Beine pendeln: im Fallen schleppen sie nach, im Steigen schwingen sie vor
+    const swing = clamp(-vy / 25, -0.9, 0.9);
+    const knee = 0.25 + Math.max(0, swing) * 1.3;
+    set(legR, swing + 0.2, knee + 0.3);
+    set(legL, swing - 0.2, knee);
+  } else if (state.vy !== 0) {
+    // freier Flug: Arme leicht nach hinten, Beine angewinkelt
+    set(armR, 0.8, -0.35, -0.55);
+    set(armL, 0.8, -0.35, 0.55);
+    set(legR, 0.5, 1.1);
+    set(legL, -0.35, 0.6);
+  } else if (h > 0.5) {
+    // Laufen: Arme und Beine im Wechsel, das vorschwingende Bein beugt das Knie
+    const s = Math.sin(phase), c = Math.cos(phase);
+    set(legR, -0.7 * s, 0.15 + 1.1 * Math.max(0, c));
+    set(legL, 0.7 * s, 0.15 + 1.1 * Math.max(0, -c));
+    set(armR, 0.7 * s, -0.7 - 0.3 * Math.max(0, -s), -0.12);
+    set(armL, -0.7 * s, -0.7 - 0.3 * Math.max(0, s), 0.12);
   } else {
-    // im Flug: Arme seitlich, Beine leicht angewinkelt; auf dem Dach: gerade
-    const air = state.vy !== 0;
-    armR.rotation.set(0, 0, air ? -1.1 : -0.1);
-    armL.rotation.set(0, 0, air ? 1.1 : 0.1);
-    legR.rotation.set(air ? 0.6 : 0, 0, 0);
-    legL.rotation.set(air ? -0.3 : 0, 0, 0);
+    set(armR, 0, -0.15, -0.12);
+    set(armL, 0, -0.15, 0.12);
+    set(legR, 0, 0);
+    set(legL, 0, 0);
   }
 }
