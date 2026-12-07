@@ -20,6 +20,12 @@ LOG=docs/laeufe.tsv
 offene_tasks() { # offen, nicht blockiert (⛔), oberhalb von „Später“
   awk '/^## Später/{exit} /^- \[ \]/ && !/⛔/{n++} END{print n+0}' TASKS.md
 }
+# Unbearbeitete Rückmeldungen von Florian (directives/task-lauf.md, „Rückmeldungen von Florian“):
+# offene feedback-Issues von florian2323 ohne Kommentar oder mit einem letzten Kommentar ohne 🤖 (Läufe kommentieren mit 🤖)
+feedback_offen() {
+  gh issue list --label feedback --state open --author florian2323 --json comments \
+    --jq '[.[] | select((.comments | length) == 0 or (.comments[-1].body | startswith("🤖") | not))] | length' 2>/dev/null || echo 0
+}
 art_bestimmen() {
   local vorlage kontrolle seit letzte
   vorlage=$(grep -m1 '^Letzte Vorlage:' TASKS.md | awk '{print $3}')
@@ -29,7 +35,7 @@ art_bestimmen() {
   if [ "$seit" -ge 5 ]; then echo kontrolle; return; fi
   # Pflege nie zweimal hintereinander: gibt der Zielpunkt nichts mehr her, geht es mit den vorhandenen Tasks weiter
   letzte=$(tail -n 1 "$LOG" 2>/dev/null | cut -f3)
-  if [ "$(offene_tasks)" -lt 5 ] && [ "$letzte" != pflege ]; then echo pflege; return; fi
+  if [ "$letzte" != pflege ] && { [ "$(feedback_offen)" -gt 0 ] || [ "$(offene_tasks)" -lt 5 ]; }; then echo pflege; return; fi
   # Pflege hatte ihre Chance und nichts ist offen: Ziel erreicht oder ohne Florian nichts mehr machbar
   if [ "$(offene_tasks)" -eq 0 ]; then echo ende; return; fi
   echo task
@@ -39,7 +45,7 @@ auftrag() {
   case "$1" in
     vorlage)   echo "Ein Lauf nach directives/task-lauf.md. Art: Vorlage für Florian. Genau das, dann aufhören." ;;
     kontrolle) echo "Ein Lauf nach directives/task-lauf.md. Art: Kontroll-Lauf. Genau das, dann aufhören." ;;
-    pflege)    echo "Ein Lauf nach directives/task-lauf.md. Art: Taskliste pflegen. Genau das, dann aufhören." ;;
+    pflege)    echo "Ein Lauf nach directives/task-lauf.md. Art: Taskliste pflegen (zuerst Florians Rückmeldungen). Genau das, dann aufhören." ;;
     task)      echo "Ein Lauf nach directives/task-lauf.md. Art: Task-Lauf (Regel 4 unter „Autonomie“), keine Taskliste-Pflege. Genau das, dann aufhören." ;;
   esac
 }

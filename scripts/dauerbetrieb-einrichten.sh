@@ -18,11 +18,11 @@ if [ "${1:-}" = --weg ]; then
   exit 0
 fi
 
-for b in node npm git claude; do
+for b in node npm git claude gh; do
   command -v "$b" >/dev/null || { echo "Fehlt: $b (siehe Anleitung)"; exit 1; }
 done
-# launchd kennt die PATH-Einstellungen der Shell nicht: Fundorte von node und claude mitgeben
-P="$(dirname "$(command -v node)"):$(dirname "$(command -v claude)"):/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# launchd kennt die PATH-Einstellungen der Shell nicht: Fundorte von node, claude und gh (Issues) mitgeben
+P="$(dirname "$(command -v node)"):$(dirname "$(command -v claude)"):$(dirname "$(command -v gh)"):/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 mkdir -p "$HOME/Library/LaunchAgents"
 cat > "$PLIST" <<EOF

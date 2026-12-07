@@ -1,14 +1,14 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-06, mit Task 105 (zwei Prüfbefehle: check und check:bots).
+Stand: 2026-12-07, mit Rückmeldungen als GitHub-Issues (Abschnitt 7).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
-> Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `public/dashboard/metrics.json`, `docs/laeufe.tsv`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 8.
+> Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `public/dashboard/metrics.json`, `docs/laeufe.tsv`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 9.
 
 Die Bilder sind Mermaid. GitHub zeigt sie direkt an, VS Code in der Markdown-Vorschau (Erweiterung „Markdown Preview Mermaid Support“).
 
-Lesereihenfolge: 1 gibt den Überblick, 2–4 das Spiel, 5–7 den Agenten, 8 sagt, wo du eingreifst.
+Lesereihenfolge: 1 gibt den Überblick, 2–4 das Spiel, 5–8 den Agenten (7: wie du und der Agent miteinander reden), 9 sagt, wo du eingreifst.
 
 ---
 
@@ -75,7 +75,7 @@ flowchart TD
 
 Regel: Umgerechnete Dateien nie von Hand ändern, nur die Regel im Skript (`directives/osm-kachel.md`).
 
-Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot; mit `--reload` ein zweiter Seitenaufruf mit demselben Speicher), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf dem festen Testflug, spielt die Eingabefolge `tests/fixtures/route-midtown.json` mit `tests/fixtures/route-play.js` ab), `island-ends.mjs` (Bots fliegen vom ESB zu den vier Inselenden), `bot-routes.mjs` (Bots fliegen die Strecken des Zeitrennens; `TUNE=93` setzt alle neuen Schwung-Schalter, Task 137; `OHNE=seil,wand` stellt einzelne zurück, `STELLEN=1` zählt Endstellen, Task 138; `TRACE=1` zeichnet die letzten 10 s vor Enden in Dachhöhe auf, Task 139; `TRACE=2` alle Enden nach Ziel 2 in jeder Höhe mit Zahl der Dach-Regel-Griffe, Task 142; `DACH=1` lässt den Bot auf dem Dach das Seil lösen, Option `roofRelease` in `createBot`, Standard aus, Task 140; `VERSATZ=<Zahl>` wählt einen anderen Startwertsatz, Startwerte in `bot-seeds.mjs`, Task 141), `bot-relearn.mjs` (wie oft ein Bot nach geänderter Physik neu ans Ziel kommt), `bot-island-seeds.mjs` (wie oft Bots je Startwert ein Inselende erreichen), `zeichnung-messen.mjs` (Anteil der Zeichenfarben auf einem Spielbild, Task 129), `uno-messen.mjs` (Helligkeit der UNO-Scheibe gegen ihre Umgebung im ESB-Ostbild, Task 126), `bild-vergleich.mjs` (wie viele Pixel ein Bauwerk im Bild deutlich ändert, Task 145), `metrics.mjs` (Tokens und Kosten, siehe 7).
+Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot; mit `--reload` ein zweiter Seitenaufruf mit demselben Speicher), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf dem festen Testflug, spielt die Eingabefolge `tests/fixtures/route-midtown.json` mit `tests/fixtures/route-play.js` ab), `island-ends.mjs` (Bots fliegen vom ESB zu den vier Inselenden), `bot-routes.mjs` (Bots fliegen die Strecken des Zeitrennens; `TUNE=93` setzt alle neuen Schwung-Schalter, Task 137; `OHNE=seil,wand` stellt einzelne zurück, `STELLEN=1` zählt Endstellen, Task 138; `TRACE=1` zeichnet die letzten 10 s vor Enden in Dachhöhe auf, Task 139; `TRACE=2` alle Enden nach Ziel 2 in jeder Höhe mit Zahl der Dach-Regel-Griffe, Task 142; `DACH=1` lässt den Bot auf dem Dach das Seil lösen, Option `roofRelease` in `createBot`, Standard aus, Task 140; `VERSATZ=<Zahl>` wählt einen anderen Startwertsatz, Startwerte in `bot-seeds.mjs`, Task 141), `bot-relearn.mjs` (wie oft ein Bot nach geänderter Physik neu ans Ziel kommt), `bot-island-seeds.mjs` (wie oft Bots je Startwert ein Inselende erreichen), `zeichnung-messen.mjs` (Anteil der Zeichenfarben auf einem Spielbild, Task 129), `uno-messen.mjs` (Helligkeit der UNO-Scheibe gegen ihre Umgebung im ESB-Ostbild, Task 126), `bild-vergleich.mjs` (wie viele Pixel ein Bauwerk im Bild deutlich ändert, Task 145), `metrics.mjs` (Tokens und Kosten, siehe 8).
 
 Zwei Prüfbefehle: `npm run check` (alle Tests außer den drei Dateien mit langen Flügen, Gebäude, Browser) und `npm run check:bots` (`tests/bot.test.js`, `race-route.test.js`, `island-route.test.js`; rund 25 Minuten). Den zweiten fährt der Kontroll-Lauf vor jedem Push, ein Task-Lauf nur bei Änderungen an Bot oder Physik.
 
@@ -206,6 +206,7 @@ flowchart LR
   DIR --> PROB[PROBLEME.md<br/>Blockiertes]
   CM --> ARCH[docs/architektur.md<br/>diese Karte]
   TASKS --> RUN((ein Lauf))
+  ISS[GitHub-Issues<br/>feedback: Florian meldet<br/>florian: Agent fragt] <-->|liest, kommentiert, legt an| RUN
   RUN -->|schreibt zurück| TASKS & PROB & DIR
   RUN -->|Code + Tests| CODE[src/ scripts/ tests/]
 ```
@@ -233,8 +234,8 @@ flowchart TD
   A -->|ja| V[Vorlage für Florian<br/>Geschmacksentscheidungen melden,<br/>nichts bauen]
   A -->|nein| B{≥ 5 Commits seit<br/>Letzte Kontrolle?}
   B -->|ja| K[Kontroll-Lauf<br/>check + check:bots, Commits gegen Grundsätze,<br/>TASKS stimmt? → push]
-  B -->|nein| C{< 5 offene Tasks<br/>und letzter Lauf keine Pflege?}
-  C -->|ja| T[Taskliste pflegen<br/>neue Tasks schneiden]
+  B -->|nein| C{Rückmeldung offen oder < 5 offene Tasks,<br/>und letzter Lauf keine Pflege?}
+  C -->|ja| T[Taskliste pflegen<br/>zuerst Rückmeldungen → Tasks,<br/>dann neue Tasks schneiden]
   C -->|nein| L[Task-Lauf<br/>oberster offener Task]
 
   L --> L1[umsetzen, 1–2 Dateien + Test]
@@ -250,13 +251,35 @@ flowchart TD
   E --> SH
 ```
 
-Die Fragen „Vorlage?“, „Kontrolle?“ und „Taskliste oder Task?“ beantwortet das Skript (feste Regeln, Code antwortet), danach wählt es das Modell. Das Skript hält auch selbst an: nach 3 Task-Läufen ohne Commit, nach 3 abgebrochenen Läufen oder wenn nach einer Pflege kein offener Task übrig ist (Ziel erreicht).
+Die Fragen „Vorlage?“, „Kontrolle?“ und „Taskliste oder Task?“ beantwortet das Skript (feste Regeln, Code antwortet; offene Rückmeldungen zählt es per `gh`, Abschnitt 7), danach wählt es das Modell. Das Skript hält auch selbst an: nach 3 Task-Läufen ohne Commit, nach 3 abgebrochenen Läufen oder wenn nach einer Pflege kein offener Task übrig ist (Ziel erreicht).
 
 **Aufhören** (alle Läufe beenden, Florian Bescheid geben): Version 2 erreicht, oder 3 Task-Läufe ohne Ergebnis, oder `npm run check` zweimal hintereinander rot im Kontroll-Lauf.
 
 ---
 
-## 7. Wie Claude sich steuert: Modelle, Helfer, Schutz
+## 7. Wie du und der Agent miteinander reden: Issues
+
+Zwei Richtungen, beide als GitHub-Issues, weil `gh` in jedem `claude -p`-Lauf geht (die Pult-Datenbank ging dort nicht, Learning 2026-12-07).
+
+```mermaid
+flowchart LR
+  F([Florian<br/>oder Gast an seinem Laptop]) -->|Issue anlegen<br/>Vorlage .github/ISSUE_TEMPLATE/feedback.md| FB[(Issues feedback<br/>nur von florian2323)]
+  FB -->|Skript zählt unbearbeitete| SH[[scripts/dauerbetrieb.sh]]
+  SH --> P[Taskliste pflegen]
+  P -->|klar| T[Task oben in TASKS.md<br/>Florians Rückmeldungen]
+  P -->|Kern: Steuerung, Gefühl| V[Task: Variante per ?schalter]
+  P -->|unklar| NF[🤖 Nachfrage im Issue]
+  NF --> F
+  T & V --> L[Task-Lauf] -->|🤖 Ergebnis im Issue| FB
+  L & K[Kontroll-Lauf, Vorlage] -->|Frage, Ausprobieren, Kenntnis| FL[(Issues florian<br/>Wartet auf Florian)]
+  F -->|Kästchen, Kommentar| FL -->|Kontroll-Lauf holt ab| T
+```
+
+Fremde Issues zählen nicht: Das Projekt ist öffentlich, bearbeitet wird nur, was von `florian2323` kommt; Gäste melden über Florian, er siebt beim Eintippen aus. Weil die Läufe mit Florians Konto schreiben, beginnt jeder Lauf-Kommentar mit 🤖; nur so erkennt das Skript, ob die letzte Antwort von Florian ist. Bot-Rückmeldungen (Bots melden auffällige Stellen) sind noch nicht gebaut und kämen später als dritte Quelle in dieselbe Liste.
+
+---
+
+## 8. Wie Claude sich steuert: Modelle, Helfer, Schutz
 
 ```mermaid
 flowchart LR
@@ -266,7 +289,7 @@ flowchart LR
   end
   O -->|vor jedem Edit/Write| HK1[Hook schutz.py<br/>blockiert .env und .git/]
   O -->|Bash| PERM{Rechte<br/>.claude/settings.json}
-  PERM -->|erlaubt| OK[npm run/test, vitest, node scripts/,<br/>git status/diff/log/add/commit/revert/stash/checkout,<br/>git push, push mit großem Puffer]
+  PERM -->|erlaubt| OK[npm run/test, vitest, node scripts/,<br/>git status/diff/log/add/commit/revert/stash/checkout,<br/>git push, push mit großem Puffer,<br/>gh issue list/view/comment/close,<br/>gh issue create nur mit florian]
   PERM -->|fragt Florian| ASK[npm install, CLAUDE.md, .claude/]
   PERM -->|verboten| NO[.env lesen, force-push, reset --hard]
   Sitzung -->|nach jedem Lauf| HK2[scripts/dauerbetrieb.sh<br/>ruft scripts/metrics.mjs<br/>→ public/dashboard/metrics.json]
@@ -288,7 +311,7 @@ Belegt durch `public/dashboard/metrics.json`: bis 2026-12-04 nur Opus, Haiku in 
 
 ---
 
-## 8. Wo du eingreifen kannst
+## 9. Wo du eingreifen kannst
 
 | Du willst … | Stellschraube |
 |---|---|
@@ -306,5 +329,6 @@ Belegt durch `public/dashboard/metrics.json`: bis 2026-12-04 nur Opus, Haiku in 
 | Dienst ganz entfernen | `scripts/dauerbetrieb-einrichten.sh --weg` |
 | Modell oder Budget je Lauf | `MODELL_TASK`, `MODELL_STEUER`, `BUDGET_USD` in `scripts/dauerbetrieb.sh` oder beim Start setzen |
 | sehen, was auf Florian wartet, und antworten | GitHub-Issues mit der Markierung `florian`, verlinkt vom Pult https://claude.ai/artifact/FpZoLjeukszR9o567owmLY (Seite `docs/pult/index.html`: Spiel, Dashboard, Fragen). Der Kontroll-Lauf gleicht sie per `gh` mit „Wartet auf Florian“ in `TASKS.md` ab (`directives/task-lauf.md`, „Fragen an Florian“) |
+| selbst etwas melden (Fehler, Wunsch, Idee, auch für einen Gast) | neues Issue mit der Vorlage „Rückmeldung“ https://github.com/florian2323/netzschwinger-nyc/issues/new?labels=feedback&template=feedback.md (Markierung `feedback`, Link auf dem Pult); der nächste Lauf macht daraus einen Task ganz oben, Antworten kommen im Issue mit 🤖 (Abschnitt 7, `directives/task-lauf.md`, „Rückmeldungen von Florian“) |
 | sehen, was die Läufe gemacht und gekostet haben | `docs/laeufe.tsv` |
 | was veröffentlicht wird | jeder Push auf `main` geht live (`.github/workflows/pages.yml`) |
