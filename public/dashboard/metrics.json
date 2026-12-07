@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T23:53:05.868Z",
+ "generated": "2026-12-07T00:05:53.948Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5425,6 +5425,82 @@
     "green": 16
    },
    "costUsd": 0.6136111999999999
+  },
+  {
+   "id": "8cd0a4ca-84fe-4ce2-bffd-c8d236b5a8f6",
+   "start": "2026-12-06T23:53:09.175Z",
+   "end": "2026-12-06T23:54:16.701Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 13,
+   "toolCalls": 12,
+   "tools": {
+    "Bash": 12
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 26,
+    "cacheWrite": 47734,
+    "cacheRead": 557313,
+    "output": 4710
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 13,
+     "input": 26,
+     "cacheWrite": 47734,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 47734,
+     "cacheRead": 557313,
+     "output": 4710
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5876386
+  },
+  {
+   "id": "dbde5d48-d427-4d23-ae2b-2830acf4106a",
+   "start": "2026-12-06T23:54:23.359Z",
+   "end": "2026-12-07T00:05:48.889Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 66,
+   "toolCalls": 66,
+   "tools": {
+    "Bash": 40,
+    "Read": 4,
+    "Monitor": 22
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 132,
+    "cacheWrite": 85808,
+    "cacheRead": 4422852,
+    "output": 18959
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 66,
+     "input": 132,
+     "cacheWrite": 85808,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 85808,
+     "cacheRead": 4422852,
+     "output": 18959
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 7
+   },
+   "costUsd": 0.9753712
   }
  ],
  "history": [
@@ -7795,6 +7871,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 20
+  },
+  {
+   "hash": "8e4a18d",
+   "date": "2026-12-07T00:54:10+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
+  },
+  {
+   "hash": "597ccdf",
+   "date": "2026-12-07T01:05:43+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
   }
  ],
  "commits": [
@@ -9572,6 +9664,18 @@
    "hash": "1568891",
    "date": "2026-12-07T00:52:55+01:00",
    "subject": "Task 126: UNO-Hauptquartier heller (Minzglas, weiße leuchtende Stirnseiten, 7 m dick); Helligkeitsunterschied im ESB-Ostbild 6,5 auf 26,3 (scripts/uno-messen.mjs). Entscheidung: Glas und Stirnseiten zusammen aufhellen, weil vom ESB die Glasfläche überwiegt (Grundsatz 7, 5); check grün",
+   "fix": false
+  },
+  {
+   "hash": "8e4a18d",
+   "date": "2026-12-07T00:54:10+01:00",
+   "subject": "Taskliste: neu 134 (🎨 ganzes Gesichtsblatt sichtbar: Blatt auf den sichtbaren Kopfteil legen, Streifen bis 0,9 im Nahbild sichtbar). Grund: von vorn ist nur bis 0,68 der Blatthöhe zu sehen (131, 132), ein Drittel des Zeichenblatts geht verloren; 131 hatte das Stauchen nur als „mehr als verlangt“ verworfen. Eingeordnet nach 132 unter Avatare (Grundsatz 3 vor 5, daher vor 127). Ziel 3 und Bots warten weiter auf Florian (93, 102, 121); damit 5 machbare Tasks (134, 127, 128, 133, 120)",
+   "fix": false
+  },
+  {
+   "hash": "597ccdf",
+   "date": "2026-12-07T01:05:43+01:00",
+   "subject": "Task 134: ganzes Gesichtsblatt sichtbar (Blatt auf 0 bis 0,7 der Kopfhöhe gelegt, Hilfslinien mitgeschoben, Sichtgrenze entfällt). Streifen bei 0,5 bis 0,97 alle von vorn zu sehen (vorher bis 0,68). Entscheidung: Blatt stauchen statt Kopf weiter belegen, weil die Rückseite nie zu sehen ist (Grundsatz 3 vor 7); check grün",
    "fix": false
   }
  ],
