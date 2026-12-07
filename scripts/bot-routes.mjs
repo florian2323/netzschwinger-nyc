@@ -25,6 +25,8 @@ for (const k of OHNE) { if (k === 'abprall') delete TUNE.bounce; else if (k === 
 // Task 138: STELLEN=1 zaehlt, wo Versuche nach dem 2. Ziel enden (Zelle 100 m, grobe Todesart)
 const ends = new Map();
 // Task 139: TRACE=1 zeichnet je Bot die letzten 10 s auf und gibt bei Versuchsenden nach Ziel 2 in Dachhoehe (y >= 35) eine Zeile aus
+// Task 142: TRACE=2 gibt alle Versuchsenden nach Ziel 2 aus (jede Hoehe), dazu wie oft die Dach-Regel griff (10 s / ganzer Versuch)
+const fired = new WeakMap();
 const trace = new WeakMap();
 const traceRows = [];
 const BOTS = 6; // teilen sich ihr Wissen (pool), wie im Spiel
@@ -50,15 +52,19 @@ function session(route, storage, offset, untilDone) {
       g.step(PHYSICS_DT);
       if (process.env.TRACE && pre) {
         const buf = trace.get(g) ?? []; trace.set(g, buf);
+        // Regel gegriffen: Seil weg und im selben Schritt vom Dach abgesprungen
+        const rule = process.env.DACH === '1' && preRope !== null && g.bot.rope === null && g.bot.landings > preLand;
+        if (rule) fired.set(g, (fired.get(g) ?? 0) + 1);
         if (g.bot.tries > before) {
-          if (preGoals >= 2 && pre.y >= 35 && buf.length) {
+          if (preGoals >= 2 && (process.env.TRACE === '2' || pre.y >= 35) && buf.length) {
             const mean = (f) => buf.reduce((n, r) => n + f(r), 0) / buf.length;
             const ropeRows = buf.filter((r) => r.len !== null);
-            traceRows.push({ at: `${pre.x.toFixed(0)}, ${pre.y.toFixed(0)}, ${pre.z.toFixed(0)}`, seconds: buf.length * PHYSICS_DT, speed: mean((r) => r.v), rope: ropeRows.length / buf.length, len: ropeRows.length ? ropeRows.reduce((n, r) => n + r.len, 0) / ropeRows.length : null, wall: buf.filter((r) => r.wall).length / buf.length, held: preRope !== null, vy: pre.vy, still: preStill, land: preLand, last: Math.hypot(...[0, 1, 2].map((i) => 0)) + buf.slice(-60).reduce((n, r) => n + r.v, 0) / Math.min(60, buf.length), ymin: Math.min(...buf.map((r) => r.y)), ymax: Math.max(...buf.map((r) => r.y)), tries: g.bot.tries });
+            traceRows.push({ at: `${pre.x.toFixed(0)}, ${pre.y.toFixed(0)}, ${pre.z.toFixed(0)}`, seconds: buf.length * PHYSICS_DT, speed: mean((r) => r.v), rope: ropeRows.length / buf.length, len: ropeRows.length ? ropeRows.reduce((n, r) => n + r.len, 0) / ropeRows.length : null, wall: buf.filter((r) => r.wall).length / buf.length, held: preRope !== null, vy: pre.vy, still: preStill, land: preLand, last: Math.hypot(...[0, 1, 2].map((i) => 0)) + buf.slice(-60).reduce((n, r) => n + r.v, 0) / Math.min(60, buf.length), ymin: Math.min(...buf.map((r) => r.y)), ymax: Math.max(...buf.map((r) => r.y)), tries: g.bot.tries, rules: buf.filter((r) => r.rule).length, allRules: fired.get(g) ?? 0 });
           }
+          fired.delete(g);
           buf.length = 0;
         } else {
-          buf.push({ y: pre.y, v: Math.hypot(pre.vx, pre.vy, pre.vz), len: preRope ? Math.hypot(preRope.x - pre.x, preRope.y - pre.y, preRope.z - pre.z) : null, wall: (g.bot.state?.braked ?? 0) > 0 });
+          buf.push({ y: pre.y, v: Math.hypot(pre.vx, pre.vy, pre.vz), len: preRope ? Math.hypot(preRope.x - pre.x, preRope.y - pre.y, preRope.z - pre.z) : null, wall: (g.bot.state?.braked ?? 0) > 0, rule });
           if (buf.length > 10 / PHYSICS_DT) buf.shift();
         }
       }
@@ -73,7 +79,7 @@ function session(route, storage, offset, untilDone) {
   }
   const passed = first.length;
   if (process.env.STELLEN && ends.size) console.log('Enden nach Ziel 2:', [...ends].sort((a, b) => b[1][0] - a[1][0]).slice(0, 8).map(([k, v]) => `${k} x${v[0]} (z. B. ${v[1]})`).join('; '));
-  if (process.env.TRACE) for (const r of traceRows.splice(0)) console.log(`ENDE ${r.at} | ${r.seconds.toFixed(1)} s | v ${r.speed.toFixed(1)} m/s | Seil ${(r.rope * 100).toFixed(0)} % der Zeit, Laenge ${r.len === null ? '-' : r.len.toFixed(0)} | Wand ${(r.wall * 100).toFixed(0)} % | y ${r.ymin.toFixed(0)}..${r.ymax.toFixed(0)} | am Seil am Ende ${r.held} | vy ${r.vy.toFixed(1)} | still ${r.still?.toFixed(1)} s | Landungen ${r.land} | v letzte 1 s ${r.last.toFixed(1)}`);
+  if (process.env.TRACE) for (const r of traceRows.splice(0)) console.log(`ENDE ${r.at} | ${r.seconds.toFixed(1)} s | v ${r.speed.toFixed(1)} m/s | Seil ${(r.rope * 100).toFixed(0)} % der Zeit, Laenge ${r.len === null ? '-' : r.len.toFixed(0)} | Wand ${(r.wall * 100).toFixed(0)} % | y ${r.ymin.toFixed(0)}..${r.ymax.toFixed(0)} | am Seil am Ende ${r.held} | vy ${r.vy.toFixed(1)} | still ${r.still?.toFixed(1)} s | Landungen ${r.land} | v letzte 1 s ${r.last.toFixed(1)}${process.env.TRACE === '2' ? ` | Regel ${r.rules}/${r.allRules}` : ''}`);
   const times = bots.map((g) => g.bot.routeTime).filter((t) => t !== null);
   console.log(`${VERSATZ ? `VERSATZ=${VERSATZ} ` : ''}${process.env.DACH === '1' ? 'DACH=1 ' : ''}${process.env.TUNE === '93' ? `TUNE=93${OHNE.length ? ' OHNE=' + OHNE.join(',') : ''} ` : ''}${route.id}, Sitzung ${offset ? 2 : 1} (${pool.legs.length} Abschnitte): ${passed}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'} von ${TRIES}, angekommen ${bots.reduce((n, g) => n + g.bot.arrivals, 0)} von ${bots.reduce((n, g) => n + g.bot.tries, 0)} Versuchen, beste Zeit ${times.length ? `${Math.min(...times).toFixed(1)} s` : '-'}`);
 }
