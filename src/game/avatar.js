@@ -4,7 +4,7 @@
 export const AVATAR_VERSION = 1;
 export const STORAGE_KEY = 'netzschwinger.avatar';
 export const PATTERNS = ['zigzag', 'stripes', 'hex', 'plain'];
-export const MAX_DRAWING_CHARS = 60000; // Data-URL einer Zeichnung (PNG, 256x256): groessere gelten als keine
+export const MAX_DRAWING_CHARS = 200000; // Data-URL einer Zeichnung (PNG, bis 512x512): groessere gelten als keine
 export const FACE_PARTS = { eyes: 6, brows: 5, nose: 4, mouth: 6, hair: 6, extra: 5 }; // Anzahl Formen je Teil (Task 37)
 
 export const DEFAULT_AVATAR = {

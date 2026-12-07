@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { createFigure } from '../world/figure.js';
 import { loadAvatar, saveAvatar, FACE_PARTS, PATTERNS } from '../game/avatar.js';
 import { PART_NAMES } from '../world/face.js';
-import { createSheetUI } from './zeichenblatt.js';
+import { createSheetUI, FIGURE_SHARE } from './zeichenblatt.js';
 
 const BUTTON = 'flex:1;padding:12px 0;border:0;border-radius:10px;font:bold 18px sans-serif;color:#fff;cursor:pointer;';
 const SWAY = 0.6; // rad: schwenkt so weit um die Vorderseite (ganz herum sah man das Gesicht nur ein Viertel der Zeit)
@@ -75,7 +75,12 @@ export function createEditor({ onClose }) {
     figure.rotation.y = SWAY * Math.sin(((now - last) / 1000) * SWAY_SPEED);
     const w = view.clientWidth;
     const h = view.clientHeight;
-    if (view.width !== w || view.height !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    if (view.width !== w || view.height !== h) {
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.zoom = Math.min(1, camera.aspect / 0.8); // schmale Spalte beim grossen Malen (Task 160): Figur ganz im Bild
+      camera.updateProjectionMatrix();
+    }
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
@@ -200,6 +205,7 @@ export function createEditor({ onClose }) {
       rebuild();
     },
     onTarget(name) { view3d(name === 'face' ? 'face' : 'body'); sheet.background(sheetBackground(name)); },
+    onBig(on) { view.style.width = on ? `${FIGURE_SHARE}%` : '60%'; },
   });
   drawBox.append(drawHead, sheet.element);
   const update = () => { refresh.forEach((f) => f()); sheet.background(sheetBackground(sheet.target)); };

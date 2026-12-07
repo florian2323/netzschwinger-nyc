@@ -1,7 +1,7 @@
 // Avatar-Daten (Task 36): Speichern und Laden ergeben denselben Avatar, Kaputtes faellt auf den Standard zurueck,
 // die Bot-Designs sind fertige Avatare mit ihrem bisherigen Anzug.
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_AVATAR, STORAGE_KEY, loadAvatar, saveAvatar, normalizeAvatar } from '../src/game/avatar.js';
+import { DEFAULT_AVATAR, STORAGE_KEY, loadAvatar, saveAvatar, normalizeAvatar, MAX_DRAWING_CHARS } from '../src/game/avatar.js';
 import { botAvatar, BOT_STYLES } from '../src/world/figure.js';
 
 const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), m }; };
@@ -41,7 +41,7 @@ describe('Avatar', () => {
 
   it('Zeichnungen: gueltige bleibt, zu grosse oder kaputte ergibt keine', () => {
     const ok = 'data:image/png;base64,iVBORw0KGgo=';
-    const a = normalizeAvatar({ drawing: { face: ok, suit: 'data:image/png;base64,' + 'A'.repeat(70000) } });
+    const a = normalizeAvatar({ drawing: { face: ok, suit: 'data:image/png;base64,' + 'A'.repeat(MAX_DRAWING_CHARS) } });
     expect(a.drawing.face).toBe(ok);
     expect(a.drawing.suit).toBeNull(); // zu gross
     const b = normalizeAvatar({ drawing: { face: 'javascript:alert(1)', suit: 'data:image/svg+xml;base64,AAAA' } });

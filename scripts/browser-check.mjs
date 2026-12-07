@@ -39,7 +39,7 @@ const profile = mkdtempSync(join(tmpdir(), 'netzschwinger-chrome-'));
 const chrome = spawn(CHROME, [
   '--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
   `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`,
-  '--no-first-run', '--window-size=1000,700', 'about:blank',
+  '--no-first-run', `--window-size=${process.env.WINDOW_SIZE ?? '1000,700'}`, 'about:blank',
 ], { stdio: 'ignore' });
 
 const errors = [];

@@ -3,9 +3,10 @@
 import { MAX_DRAWING_CHARS, addDrawing, loadCollection } from '../game/avatar.js';
 import { FACE_GUIDE } from '../world/face.js';
 
-export const SHEET_SIZE = 256;
+export const SHEET_SIZE = 512; // Pixel des Blatts; 512 statt 256, damit Striche im grossen Feld (Task 160) scharf bleiben
+const UNIT = 256; // Strichdicken und Hilfslinien sind auf ein 256er Blatt bezogen
 export const COLORS = ['#111111', '#ffffff', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#f48fb1', '#6d4c41'];
-export const WIDTHS = [4, 9, 18]; // Pixel auf dem 256er Blatt
+export const WIDTHS = [4, 9, 18]; // Pixel auf einem 256er Blatt (UNIT)
 const MAX_STROKES = 400; // Grenze gegen endloses Wachsen; der aelteste Strich faellt dann weg
 
 // Striche: { color: '#rrggbb' | null (Radierer), width, pts: [[x, y], ...] } mit x, y in 0..1
@@ -35,7 +36,7 @@ export function paintStrokes(ctx, strokes, size = SHEET_SIZE, base = null) {
     ctx.globalCompositeOperation = s.color ? 'source-over' : 'destination-out';
     ctx.strokeStyle = s.color || '#000';
     ctx.fillStyle = s.color || '#000';
-    ctx.lineWidth = (s.width * size) / SHEET_SIZE;
+    ctx.lineWidth = (s.width * size) / UNIT;
     const [first, ...rest] = s.pts;
     if (!rest.length) { ctx.beginPath(); ctx.arc(first[0] * size, first[1] * size, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); continue; }
     ctx.beginPath();
@@ -65,8 +66,8 @@ export function paintGuides(ctx, target, size = SHEET_SIZE) {
   ctx.clearRect(0, 0, size, size);
   ctx.strokeStyle = 'rgba(255,255,255,0.55)';
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([5, 5]);
+  ctx.lineWidth = (1.5 * size) / UNIT;
+  ctx.setLineDash([(5 * size) / UNIT, (5 * size) / UNIT]);
   for (const [x1, y1, x2, y2] of gd.lines) { ctx.beginPath(); ctx.moveTo(x1 * size, y1 * size); ctx.lineTo(x2 * size, y2 * size); ctx.stroke(); }
   for (const [x, y, rx, ry] of gd.ovals) { ctx.beginPath(); ctx.ellipse(x * size, y * size, rx * size, ry * size, 0, 0, Math.PI * 2); ctx.stroke(); }
   ctx.setLineDash([]);
@@ -78,7 +79,7 @@ export function paintGuides(ctx, target, size = SHEET_SIZE) {
 // PNG-Data-URL fuer den Avatar; null = leer. Wird das Bild zu gross fuer den Avatar, kleiner neu rechnen.
 export function exportPng(strokes, base = null, makeCanvas = () => document.createElement('canvas')) {
   if (!strokes.length && !base) return null;
-  for (const size of [SHEET_SIZE, 192, 128, 96]) {
+  for (const size of [SHEET_SIZE, 384, 256, 192, 128, 96]) {
     const c = makeCanvas();
     c.width = c.height = size;
     paintStrokes(c.getContext('2d'), strokes, size, base);
@@ -97,8 +98,10 @@ export function drawingToSave(strokes, base, previous, makeCanvas) {
 
 // Das Blatt als Bedienelement: Leinwand, Farben, Dicken, Radierer, Rueckgaengig, Leeren.
 // Darunter die Sammlung (Task 159): Speichern, Vorschaubilder, Klick legt eine gespeicherte Zeichnung auf die Figur.
-// onChange(blatt, dataUrlOderNull) bei jedem fertigen Strich und jeder Auswahl. Rueckgabe: { element, setTarget(name), model(name), save(), pick(i) }.
-export function createSheetUI({ onChange, onTarget }) {
+// onChange(blatt, dataUrlOderNull) bei jedem fertigen Strich und jeder Auswahl. Rueckgabe: { element, setTarget(name), model(name), save(), pick(i), setBig(an) }.
+// Gross malen (Task 160): dasselbe Blatt fast bildschirmfuellend, links bleibt FIGURE_SHARE der Breite fuer die Figur (onBig).
+export const FIGURE_SHARE = 25; // Prozent
+export function createSheetUI({ onChange, onTarget, onBig = () => {} }) {
   const models = { face: createSheetModel(), suit: createSheetModel() };
   const lastSaved = { face: null, suit: null }; // zuletzt gespeicherte Data-URL je Blatt
   const bases = { face: null, suit: null }; // gespeicherte Zeichnungen als Untergrund (Image)
@@ -147,7 +150,9 @@ export function createSheetUI({ onChange, onTarget }) {
   const targets = row();
   const tBtns = {};
   for (const [key, text] of [['face', 'Gesicht'], ['suit', 'Anzug']]) tBtns[key] = btn(text, () => api.setTarget(key));
-  targets.append(tBtns.face, tBtns.suit);
+  let big = false;
+  const bigBtn = btn('Groß malen', () => api.setBig(!big), 'margin-left:auto;background:#1e88e5;');
+  targets.append(tBtns.face, tBtns.suit, bigBtn);
 
   const colorRow = row();
   const swatches = [];
@@ -217,8 +222,23 @@ export function createSheetUI({ onChange, onTarget }) {
   };
 
   root.append(targets, stage, colorRow, toolRow, saveRow, thumbs);
+  const SMALL = root.style.cssText;
+  const side = `min(calc(100vh - 6px), calc(${100 - FIGURE_SHARE}vw - 280px))`; // Seitenlaenge des grossen Blatts
+  const layout = () => {
+    root.style.cssText = big
+      ? `position:fixed;left:${FIGURE_SHARE}%;right:0;top:0;bottom:0;z-index:1;padding:3px;box-sizing:border-box;overflow:auto;background:#141a3a;`
+        + `display:grid;grid-template-columns:${side} minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;gap:8px 16px;align-content:start;`
+      : SMALL;
+    stage.style.cssText = big
+      ? `position:relative;width:${side};height:${side};grid-column:1;grid-row:1 / span 6;`
+      : 'position:relative;width:100%;max-width:300px;align-self:center;';
+    for (const el of [targets, colorRow, toolRow, saveRow, thumbs]) el.style.gridColumn = big ? '2' : '';
+    bigBtn.textContent = big ? 'Klein' : 'Groß malen';
+  };
   const api = {
     element: root,
+    canvas,
+    setBig(on) { big = on; layout(); onBig(on); },
     model: (name) => models[name],
     get target() { return target; },
     setTarget(name) { target = name; warned = null; say(''); mark(); redraw(); paintGuides(hintCtx, name); onTarget(name); listThumbs(); },
@@ -250,6 +270,7 @@ export function createSheetUI({ onChange, onTarget }) {
     background(css) { canvas.style.background = css; backdrop = css; listThumbs(); },
     // Beim Oeffnen: Striche leeren, gespeicherte Zeichnungen (Data-URL oder null) als Untergrund laden
     reset(saved) {
+      api.setBig(false);
       for (const k of ['face', 'suit']) {
         models[k].clear();
         loadBase(k, saved[k] ?? null);

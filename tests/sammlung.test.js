@@ -14,7 +14,8 @@ function element() {
     style: {}, children: [], textContent: '',
     append(...c) { this.children.push(...c); },
     replaceChildren(...c) { this.children = c; },
-    addEventListener() {},
+    handlers: {},
+    addEventListener(type, fn) { this.handlers[type] = fn; },
     getContext: () => ctx,
     toDataURL: () => png('NEU'),
   };
@@ -77,5 +78,22 @@ describe('Sammlung der Zeichnungen', () => {
     ui.save();
     expect(texts(ui.element)).toContain('Speicher voll: nicht gespeichert!');
     expect(loadCollection().face).toEqual([png('AAAA')]);
+  });
+
+  it('grosses Blatt (Task 160): derselbe Punkt auf dem Blatt ergibt denselben Strich wie im kleinen', () => {
+    const onBig = vi.fn();
+    const ui = createSheetUI({ onChange() {}, onTarget() {}, onBig });
+    const strichBei = (left, top, side) => {
+      ui.canvas.getBoundingClientRect = () => ({ left, top, width: side, height: side });
+      ui.canvas.handlers.pointerdown({ preventDefault() {}, clientX: left + side * 0.25, clientY: top + side * 0.75 });
+      ui.canvas.handlers.pointerup();
+      return ui.model('face').strokes.at(-1);
+    };
+    const klein = strichBei(900, 500, 300);
+    ui.setBig(true);
+    expect(onBig).toHaveBeenLastCalledWith(true);
+    expect(strichBei(336, 16, 680)).toEqual(klein);
+    ui.reset({ face: null, suit: null }); // neu geoeffnet: wieder klein
+    expect(onBig).toHaveBeenLastCalledWith(false);
   });
 });
