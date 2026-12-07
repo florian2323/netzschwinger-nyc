@@ -41,3 +41,19 @@ Hier trägt ein Lauf ein, was er nicht lösen darf oder kann. Format und Ablauf:
 - **Varianten:** (1) Ausnahme behalten: Nord fliegt weiter die aufgezeichnete Eingabefolge (Vorschlag; kostet nichts, nach Physikänderungen aber stundenlange Neusuche). (2) Bots außerhalb von `npm run check` stundenlang lernen lassen (offen, ob sie je ankommen). (3) Bot grundlegend klüger machen, z. B. Einstellungen je Schwung statt je Abschnitt (mehrere Läufe, Erfolg offen).
 - **Nachtrag 2026-12-07 (Task 128):** An der Südspitze hilft Variante A (mehrere Stände zurückgehen) deutlich: 12 statt 7 von 12 Startwerten kommen an (`docs/ansicht/128-suedspitze-zurueck.md`). Für die Nordspitze ändert das nichts am Befund oben.
 - **Entscheidung:** offen
+
+## 2026-12-07 – Task 93, neue Steuerung als Standard: Bot-Tests rot
+
+- **Art:** Geschmack (Spielgefühl) und Daten
+- **Status:** offen
+- **Was nicht passt:** Ohne Ausrichten auf die Flugbahn (wie verlangt) werden Bot-Tests rot, die laut Task grün bleiben müssen.
+- **Gefunden:** (Stand auf dem lokalen Zweig `task-93`; `npm run check` dort grün, 435 Tests)
+  - `npm run check:bots`: 4 von 12 Tests in `tests/bot.test.js` rot. Strecken- und Inselflüge nicht zu Ende gelaufen (nach rund 50 Minuten abgebrochen).
+  - Gegenprobe mit zwei Tests (`-t "zweite Ziel|erste Ziel in weniger"`): Ausrichten an und Seil um Kanten an: beide grün. Beides aus: „zweite Ziel“ rot. Es liegt also am fehlenden Ausrichten, nicht nötig dafür ist das Seil um Kanten. Die Bots drücken nie A/D und können nicht gegenlenken.
+  - Testflug-Paket „Kreuzung“ (nur W, Faden automatisch): vorher 0 von 10 Flügen mit Festhängen, ohne Ausrichten 10 von 10 (`docs/ansicht/85-testflug.md` auf `task-93`).
+- **Varianten:**
+  - A: Wie entschieden ohne Ausrichten; die Bots lernen zuerst gegenzulenken (neuer Task, Bot-Umbau, hängt an #10). + Florians Wunsch bleibt. − dauert, Ausgang offen.
+  - B: Nur das Seil um Hauskanten (`?seil=b`) wird Standard, Ausrichten bleibt vorerst. + sofort machbar, „Passt so“ ist umgesetzt. − A/D biegt weiter ab.
+  - C: Ohne Ausrichten Standard, die roten Bot-Tests fliegen mit `?kreuzung=b`. + sofort. − Bots spielen nicht mehr nach denselben Regeln wie du (Grundsatz 9).
+  - Vorschlag: erst selbst anspielen (`?kreuzung=a&seil=b` ist genau der geplante Stand), dann B oder A.
+- **Entscheidung:** offen
