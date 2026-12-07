@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T02:41:59.594Z",
+ "generated": "2026-12-07T03:09:24.584Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5883,6 +5883,46 @@
     "green": 5
    },
    "costUsd": 0.3939392
+  },
+  {
+   "id": "7dbf7688-2b8f-4317-b8a8-86d2cc91aa5f",
+   "start": "2026-12-07T02:42:02.877Z",
+   "end": "2026-12-07T03:09:20.334Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 18,
+   "tools": {
+    "Bash": 14,
+    "ToolSearch": 2,
+    "Monitor": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 62084,
+    "cacheRead": 932434,
+    "output": 5567
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 62084,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62084,
+     "cacheRead": 932434,
+     "output": 5567
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.7946348000000001
   }
  ],
  "history": [
@@ -8349,6 +8389,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 20
+  },
+  {
+   "hash": "47ce7a2",
+   "date": "2026-12-07T04:09:10+01:00",
+   "tests": 264,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
   }
  ],
  "commits": [
@@ -10198,6 +10246,12 @@
    "hash": "d9c7cc4",
    "date": "2026-12-07T03:41:47+01:00",
    "subject": "Task 138: Midtown mit TUNE=93, je Schalter einzeln zurück auf alt (OHNE=, STELLEN=1 in bot-routes.mjs). abprall, ecke oder seil allein zurück bringt 4/4, wand/flow/schweben nicht, carry wirkt nicht; Versuche enden meist am Seil auf Dachhöhe; Einzelmessungen. Standard und bot.js unverändert. Grund: Grundsatz 9, 12; check grün",
+   "fix": false
+  },
+  {
+   "hash": "47ce7a2",
+   "date": "2026-12-07T04:09:10+01:00",
+   "subject": "Kontrolle bis d9c7cc4: check (399 Tests) und check:bots (18 Tests) grün, Tasks 137 und 138 sowie Taskliste 137, 138 geprüft; keine Prüfung aufgeweicht, nichts zurückgenommen; 138 richtiggestellt: carry wirkt beim Spieler, nur der Bot nutzt turn nicht; Pult weiter nicht erreichbar (ArtifactData fehlt)",
    "fix": false
   }
  ],
