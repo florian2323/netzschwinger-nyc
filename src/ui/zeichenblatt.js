@@ -1,6 +1,6 @@
 // Zeichenblatt (Task 74): freie Striche auf einem quadratischen Blatt, fuer Gesicht oder Anzug (Zeichnung -> avatar.drawing).
 // Das Modell (Striche, Rueckgaengig, Leeren, Radierer) braucht kein DOM und ist getestet; Zeichnen und Maus/Finger sind duenn darueber.
-import { MAX_DRAWING_CHARS } from '../game/avatar.js';
+import { MAX_DRAWING_CHARS, addDrawing, loadCollection } from '../game/avatar.js';
 import { FACE_GUIDE } from '../world/face.js';
 
 export const SHEET_SIZE = 256;
@@ -96,7 +96,8 @@ export function drawingToSave(strokes, base, previous, makeCanvas) {
 }
 
 // Das Blatt als Bedienelement: Leinwand, Farben, Dicken, Radierer, Rueckgaengig, Leeren.
-// onChange(dataUrlOderNull) bei jedem fertigen Strich. Rueckgabe: { element, setTarget(name, hintergrund), model(name) }.
+// Darunter die Sammlung (Task 159): Speichern, Vorschaubilder, Klick legt eine gespeicherte Zeichnung auf die Figur.
+// onChange(blatt, dataUrlOderNull) bei jedem fertigen Strich und jeder Auswahl. Rueckgabe: { element, setTarget(name), model(name), save(), pick(i) }.
 export function createSheetUI({ onChange, onTarget }) {
   const models = { face: createSheetModel(), suit: createSheetModel() };
   const lastSaved = { face: null, suit: null }; // zuletzt gespeicherte Data-URL je Blatt
@@ -138,6 +139,9 @@ export function createSheetUI({ onChange, onTarget }) {
     const m = models[target];
     lastSaved[target] = m.isEmpty() && bases[target] ? bases[target].src : drawingToSave(m.strokes, bases[target], lastSaved[target]);
     onChange(target, lastSaved[target]);
+    warned = null;
+    say('');
+    listThumbs();
   };
 
   const targets = row();
@@ -158,7 +162,7 @@ export function createSheetUI({ onChange, onTarget }) {
   wBtns.forEach((b, i) => { const dot = document.createElement('i'); const d = 4 + i * 5; dot.style.cssText = `width:${d}px;height:${d}px;border-radius:50%;background:#fff;`; b.append(dot); });
   const eraserBtn = btn('Radierer', () => { eraser = !eraser; mark(); });
   const undoBtn = btn('Rückgängig', () => { models[target].undo(); emit(); });
-  const clearBtn = btn('Leeren', () => { models[target].clear(); bases[target] = null; emit(); }); // auch die gespeicherte Zeichnung
+  const clearBtn = btn('Leeren', () => { models[target].clear(); bases[target] = null; emit(); }); // auch die Zeichnung auf der Figur
   toolRow.append(...wBtns, eraserBtn, undoBtn, clearBtn);
 
   function mark() {
@@ -182,22 +186,77 @@ export function createSheetUI({ onChange, onTarget }) {
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 
-  root.append(targets, stage, colorRow, toolRow);
+  const saveRow = row();
+  const message = document.createElement('span');
+  message.style.cssText = 'font-size:13px;';
+  saveRow.append(btn('Zeichnung speichern', () => api.save()), message);
+  const thumbs = row();
+  let backdrop = '';
+  let warned = null; // Auswahl, die erst beim zweiten Klick eine ungespeicherte Zeichnung ersetzt
+  const say = (text) => { message.textContent = text; };
+  const listThumbs = () => {
+    thumbs.replaceChildren(...loadCollection()[target].map((url, i) => {
+      const b = btn('', () => api.pick(i), 'width:56px;height:56px;padding:0;overflow:hidden;');
+      b.style.background = backdrop;
+      b.style.outline = url === lastSaved[target] ? '3px solid #fff' : 'none';
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = `Zeichnung ${i + 1}`;
+      img.style.cssText = 'width:100%;height:100%;display:block;';
+      b.append(img);
+      return b;
+    }));
+  };
+  const loadBase = (k, url) => {
+    lastSaved[k] = url;
+    bases[k] = null;
+    if (!url) return;
+    const img = new Image();
+    img.onload = () => { if (lastSaved[k] !== url) return; bases[k] = img; redraw(); };
+    img.src = url;
+  };
+
+  root.append(targets, stage, colorRow, toolRow, saveRow, thumbs);
   const api = {
     element: root,
     model: (name) => models[name],
     get target() { return target; },
-    setTarget(name) { target = name; mark(); redraw(); paintGuides(hintCtx, name); onTarget(name); },
+    setTarget(name) { target = name; warned = null; say(''); mark(); redraw(); paintGuides(hintCtx, name); onTarget(name); listThumbs(); },
+    save() {
+      const url = lastSaved[target];
+      if (!url) say('Erst etwas malen.');
+      else say(addDrawing(target, url) ? 'Gespeichert.' : 'Speicher voll: nicht gespeichert!');
+      listThumbs();
+    },
+    pick(i) {
+      const saved = loadCollection()[target];
+      const url = saved[i];
+      if (!url) return;
+      const current = lastSaved[target];
+      if (current && !saved.includes(current) && warned !== url) {
+        warned = url;
+        say('Deine Zeichnung ist nicht gespeichert. Nochmal klicken ersetzt sie.');
+        return;
+      }
+      warned = null;
+      say('');
+      models[target].clear();
+      loadBase(target, url);
+      redraw();
+      onChange(target, url);
+      listThumbs();
+    },
     // background: CSS-Farbe hinter dem Blatt (Haut bzw. Anzug), nur zur Ansicht und nicht gespeichert
-    background(css) { canvas.style.background = css; },
+    background(css) { canvas.style.background = css; backdrop = css; listThumbs(); },
     // Beim Oeffnen: Striche leeren, gespeicherte Zeichnungen (Data-URL oder null) als Untergrund laden
     reset(saved) {
       for (const k of ['face', 'suit']) {
         models[k].clear();
-        bases[k] = null;
-        lastSaved[k] = saved[k] ?? null;
-        if (saved[k]) { const img = new Image(); img.onload = () => { bases[k] = img; redraw(); }; img.src = saved[k]; }
+        loadBase(k, saved[k] ?? null);
       }
+      warned = null;
+      say('');
+      listThumbs();
       redraw();
       paintGuides(hintCtx, target);
     },

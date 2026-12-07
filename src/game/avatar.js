@@ -47,3 +47,24 @@ export function saveAvatar(avatar, storage = globalThis.localStorage) {
   try { storage?.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch { /* voll oder gesperrt: gilt nur bis zum Neuladen */ }
   return clean;
 }
+
+// Sammlung gemalter Zeichnungen (Task 159): je Blatt eine Liste von Data-URLs, getrennt vom Avatar. Nur Speichern fuegt an;
+// Auswaehlen und Weitermalen aendern die Sammlung nicht.
+export const COLLECTION_KEY = 'netzschwinger.zeichnungen';
+
+export function loadCollection(storage = globalThis.localStorage) {
+  let src = null;
+  try { src = JSON.parse(storage?.getItem(COLLECTION_KEY) ?? 'null'); } catch { /* kaputtes JSON: leer */ }
+  const list = (v) => (Array.isArray(v) ? v.filter((u) => drawing(u)) : []);
+  return { face: list(src?.face), suit: list(src?.suit) };
+}
+
+// false = nicht gespeichert (Speicher voll oder gesperrt, oder keine gueltige Zeichnung); schon Vorhandenes zaehlt als gespeichert
+export function addDrawing(kind, url, storage = globalThis.localStorage) {
+  const all = loadCollection(storage);
+  if (!all[kind] || !drawing(url) || !storage) return false;
+  if (all[kind].includes(url)) return true;
+  all[kind].push(url);
+  try { storage.setItem(COLLECTION_KEY, JSON.stringify(all)); } catch { return false; }
+  return true;
+}
