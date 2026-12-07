@@ -100,3 +100,13 @@ Ziel 2 ist damit noch nicht abgenommen: im Westen fehlt ein drittes Wahrzeichen.
 ## Nach Task 148 (2026-12-07): Ziel 2 erreicht
 West im Bild jetzt 3: Hudson Yards (weißer Balken), New Yorker Hotel (rotes Band), The Spiral (schwarzer Turm mit grünem Band), Bild `148-rundblick-west.png`. Der Test zählt West 4 (Untergrenze 4).
 Zusammen mit der Abnahme 147 (Nord 4, Ost 3 knapp, Süd 3) zeigt jede Richtung mindestens 3 erkennbare Wahrzeichen: **Ziel 2 erreicht.**
+
+## Nach Task 149 (2026-12-07): Williamsburg Bridge im Ostbild
+Aufnahme wie 147, Bilder `149-vorher-ost.png` und `149-rundblick-ost.png`. Gegen ein Bild ohne die Brücke (`scripts/bild-vergleich.mjs`, Fahrbahn, Seile und Geländer weggelassen, Turmquader bleiben):
+
+| Stand | auffällige Pixel | mittlere Helligkeitsänderung | im Bild |
+|---|---|---|---|
+| vorher | 405 | 45 | sehr blass |
+| nachher | 982 | 99 | dunkle Hängebrücke, ohne Vergrößerung erkennbar |
+
+Ost zählt damit 3 (Queensboro, UNO, Williamsburg), nicht mehr nur knapp wegen dieser Brücke.

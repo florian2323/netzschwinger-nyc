@@ -10,9 +10,13 @@ const SAG_ABOVE_DECK = 4; // m: so tief haengt das Tragseil in der Mitte ueber d
 const HANGER_STEP = 12; // m zwischen zwei Haengern
 const ANCHOR_HEIGHT = 12; // m: hier enden die Seile an den Bruckenenden (Widerlager)
 
-// Queensboro dunkel und ohne Dunst, damit sie auch vom Empire State Building (3 km) auffaellt (Task 145)
+// Queensboro (3 km, Task 145) und Williamsburg (4 km, Task 149) dunkel und ohne Dunst, damit sie vom Empire State Building
+// auffallen. Williamsburg dazu mit dickeren Seilen und hoeherer Fahrbahnkante (nach unten).
+export const isBold = (bridge) => bridge.name === 'Williamsburg Bridge';
+const BOLD = { deck: 9, cable: 2.2 }; // m
+const darkColor = (bridge) => (bridge.cantilever ? 0x143a52 : isBold(bridge) ? 0x4a1710 : null);
 export const bridgeMaterial = (bridge) => new THREE.MeshStandardMaterial(
-  bridge.cantilever ? { color: 0x143a52, roughness: 0.8, fog: false } : { color: bridge.color, roughness: 0.8 });
+  darkColor(bridge) === null ? { color: bridge.color, roughness: 0.8 } : { color: darkColor(bridge), roughness: 0.8, fog: false });
 
 const v3 = (p, y = p.y) => new THREE.Vector3(p.x, y, p.z);
 
@@ -59,7 +63,7 @@ export function createBridges(list) {
   const group = new THREE.Group();
   for (const bridge of list) {
     const material = bridgeMaterial(bridge);
-    const thick = bridge.cantilever ? TRUSS : DECK;
+    const thick = bridge.cantilever ? TRUSS : isBold(bridge) ? BOLD.deck : DECK;
     // Fahrbahn: eine Platte je Abschnitt, Oberkante auf der Hoehe aus den Daten
     for (let i = 1; i < bridge.deck.length; i++) {
       const a = v3(bridge.deck[i - 1], bridge.deck[i - 1].y - thick / 2);
@@ -74,7 +78,7 @@ export function createBridges(list) {
     const hangers = [];
     for (const side of [-1, 1]) {
       const pts = cablePoints(bridge, side * (bridge.width / 2 - 1));
-      const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, CABLE_RADIUS, 6), material);
+      const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, isBold(bridge) ? BOLD.cable : CABLE_RADIUS, 6), material);
       cable.castShadow = true;
       group.add(cable);
       // Haenger: senkrecht vom Seil zur Fahrbahn
@@ -89,7 +93,7 @@ export function createBridges(list) {
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(hangers, 3));
-    group.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: bridge.color })));
+    group.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: darkColor(bridge) ?? bridge.color, fog: darkColor(bridge) === null })));
   }
   return group;
 }

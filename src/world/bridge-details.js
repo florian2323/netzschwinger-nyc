@@ -3,7 +3,7 @@
 // Nur Grafik. Die Physik der Tuerme bleibt bei den Quadern aus der Gebaeudeliste; unter dem neuen Turm werden sie
 // unsichtbar gezeichnet (hideBlocks), sonst stuenden sie in den Boegen.
 import * as THREE from 'three';
-import { bridgeMaterial, cablePoints } from './bridges.js';
+import { bridgeMaterial, cablePoints, isBold } from './bridges.js';
 import { GOTHIC, axisOf, towerBlocks, extent, arches } from './tower-shape.js';
 export { towerBlocks };
 
@@ -132,6 +132,15 @@ function cantilever(bridge, towers, group, material) {
 export const queensboroTowers = (bridge, supports) =>
   supports.filter((q) => q.height > bridge.deck[1].y * 2 && Math.abs(q.z - bridge.deck[1].z) < bridge.width);
 
+// Williamsburg: dunkle Huelle um die Turmquader, 1,5 m groesser, damit die hellen Quader darin verschwinden (Task 149)
+function towerShell(blocks, group, material) {
+  for (const b of blocks) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.width + 3, b.height + 1.5, b.depth + 3), material);
+    mesh.position.set(b.x, (b.height + 1.5) / 2, b.z);
+    group.add(mesh);
+  }
+}
+
 // Lichter entlang der Tragseile
 function cableLights(bridge, spots) {
   for (const side of [-1, 1]) {
@@ -159,6 +168,7 @@ export function createBridgeDetails(bridges, supports, evening) {
     if (bridge.towers.length !== 2) continue;
     if (!bridge.cantilever) truss(bridge, lines);
     if (evening) cableLights(bridge, spots);
+    if (isBold(bridge)) for (const tower of bridge.towers) towerShell(towerBlocks(supports, tower), group, material);
     if (!GOTHIC.includes(bridge.name)) continue;
     for (const tower of bridge.towers) {
       const blocks = towerBlocks(supports, tower);
