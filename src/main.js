@@ -10,6 +10,8 @@ import { createPark } from './world/park.js';
 import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
 import { createComic, comicFromUrl } from './world/comic.js';
+import { riftSpot, createRiftGate, loadRift, saveRift } from './game/rift.js';
+import { createRiftLook } from './world/rift-look.js';
 import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs, tileAt, updateOrtho, sharpCount } from './world/ortho.js';
 import { addWindows } from './world/windows.js';
@@ -69,8 +71,8 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false; // nur neu rechnen, wenn sich die Schattenkarte bewegt (followSun)
 document.body.appendChild(renderer.domElement);
-const comic = createComic(renderer, comicFromUrl(params)); // Comic-Look (Entwurf): Taste K, ?comic=1|2|3, ?welt=0.5
-window.addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.repeat && !e.metaKey && !e.ctrlKey) comic.toggle(); });
+const comicStart = comicFromUrl(params);
+const comic = createComic(renderer, comicStart); // Comic-Welt: ?comic=1|2|3 startet darin, ?welt=0.5 haelt den Uebergang an
 
 const scene = new THREE.Scene();
 
@@ -85,6 +87,34 @@ let rope = null; // haengender Faden { x, y, z, length } oder null; length gemes
 const poles = [];
 const goals = createGoals(buildings, START); // Ziele (Florian): rote Kreise auf markanten Daechern
 const goalTracker = createTracker(goals);
+// Riss in die Comic-Welt (Florian 2026-12-07): oeffnet sich nach der ersten geschafften Strecke, durchschwingen wechselt die Welt.
+// Taste K wechselt ebenfalls, aber erst wenn der Riss offen ist. ?comic=... oeffnet ihn sofort (zum Ausprobieren).
+const riftState = loadRift();
+if (comicStart.on) riftState.open = true;
+const RIFT = riftSpot(buildings, START);
+const riftGate = createRiftGate(RIFT);
+const riftLook = createRiftLook(RIFT);
+riftLook.mesh.visible = riftState.open;
+scene.add(riftLook.mesh);
+const riftNote = document.createElement('div');
+riftNote.style.cssText = 'position:fixed;top:30%;left:50%;transform:translateX(-50%);padding:10px 18px;font:bold 20px sans-serif;color:#fff;'
+  + 'background:#e0207a;border:3px solid #111;box-shadow:5px 5px 0 #111;display:none;pointer-events:none;text-align:center;';
+document.body.appendChild(riftNote);
+let riftNoteUntil = 0;
+function note(text) { riftNote.textContent = text; riftNote.style.display = 'block'; riftNoteUntil = performance.now() + 5000; }
+function openRift() {
+  if (riftState.open) return;
+  riftState.open = true;
+  riftLook.mesh.visible = true;
+  saveRift(riftState);
+  note('Ein Riss hat sich geöffnet! Folge dem Pfeil.');
+}
+function switchWorld() {
+  const comicNow = comic.toggle();
+  if (comicNow && !riftState.visited) { riftState.visited = true; saveRift(riftState); }
+  sound.goal();
+}
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.repeat && !e.metaKey && !e.ctrlKey && riftState.open) switchWorld(); });
 
 // Bots zum Zuschauen (Florian): lernen gleichzeitig mit derselben Physik in derselben Stadt, jeder mit eigenem Zufall.
 // Taste B: Kamera folgt dem naechsten Bot, nach dem letzten zurueck zu einem selbst. ?bot=aus schaltet sie ab, ?bots=5 die Anzahl.
@@ -326,7 +356,9 @@ function showRace() {
 const wayfinder = createWayfinder();
 const viewDir = new THREE.Vector3();
 function showWay(from) {
-  const goal = racing && !route.done && !watching && !paused && !menu?.open && !editor.open_ ? goals[route.target] : null;
+  const free = !watching && !paused && !menu?.open && !editor.open_;
+  const toRift = !racing && riftState.open && (!riftState.visited || comic.on); // hin, bis man einmal drin war; in der Comic-Welt zurueck
+  const goal = free ? (racing && !route.done ? goals[route.target] : toRift ? RIFT : null) : null;
   const p = goal && edgePointer(camera.position, camera.getWorldDirection(viewDir), goal, camera.fov, camera.aspect);
   wayfinder.show(p, p && pointerText(from, goal));
 }
@@ -570,10 +602,11 @@ function frame() {
         ghostRun.step(player);
         if (targetChanged) {
           showMarks(goalMarks, route.target);
-          if (route.done) sound.finish();
+          if (route.done) { sound.finish(); openRift(); }
           else if (!player.restarted) sound.goal(); // step meldet auch das Zuruecksetzen beim Neustart
         }
       } else for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); sound.goal(); }
+      if (riftGate.step(player) && riftState.open) switchWorld();
     }
     pending -= PHYSICS_DT;
   }
@@ -602,5 +635,7 @@ function frame() {
   const flying = watching ? ghosts[watched].bot.state : player;
   sound.wind(paused || menu?.open || editor.open_ ? 0 : Math.hypot(flying.vx, flying.vy, flying.vz));
   updateMarker(performance.now());
+  riftLook.update(camera, performance.now() / 1000);
+  if (riftNoteUntil && performance.now() > riftNoteUntil) { riftNote.style.display = 'none'; riftNoteUntil = 0; }
   comic.render(scene, camera);
 }

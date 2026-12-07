@@ -1,7 +1,7 @@
 // Comic-Look (Entwurf, Florian 2026-12-07: Spider-Verse-inspiriert, "man tritt in eine andere Welt ein").
 // Nachbearbeitung ueber das fertige Bild: die Szene wird in ein Bild mit Tiefe gemalt, ein Bildschirm-Shader macht daraus Comic.
 // Stufen (?comic=1|2|3): 1 = Umrisse + flaechige Farben, 2 = dazu Rasterpunkte im Schatten, 3 = dazu verrutschter Druck (Rot/Blau-Versatz).
-// Uebergang: Taste K; der Comic "druckt" sich in wachsenden Punkten von der Bildmitte aus ein (0,8 s). ?welt=0.5 haelt ihn fuer Screenshots an.
+// Uebergang: durch den Riss fliegen (game/rift.js) oder Taste K, sobald der Riss offen ist; der Comic "druckt" sich in wachsenden Punkten von der Bildmitte aus ein (0,8 s). ?welt=0.5 haelt ihn fuer Screenshots an.
 // Aus (Anteil 0) wird direkt gerendert, dann kostet der Comic nichts.
 import * as THREE from 'three';
 
@@ -109,6 +109,7 @@ export function createComic(renderer, { level = 3, on = false, hold = null } = {
 
   return {
     toggle() { goal = goal ? 0 : 1; return goal === 1; },
+    get on() { return goal === 1; },
     setSize(w, h) { target.setSize(w, h); material.uniforms.res.value.set(w, h); },
     render(scene, camera) {
       const now = performance.now();
