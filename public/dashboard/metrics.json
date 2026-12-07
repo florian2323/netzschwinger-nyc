@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T11:48:30.471Z",
+ "generated": "2026-12-07T14:03:40.121Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -6876,6 +6876,44 @@
     "green": 2
    },
    "costUsd": 0.8166164
+  },
+  {
+   "id": "3e33e4f2-a66a-45a1-acc0-3c8ab30c9848",
+   "start": "2026-12-07T11:48:33.729Z",
+   "end": "2026-12-07T14:03:33.958Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 18,
+   "tools": {
+    "Bash": 17,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 144089,
+    "cacheRead": 967151,
+    "output": 9488
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 144089,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 144089,
+     "cacheRead": 967151,
+     "output": 9488
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.7680151
   }
  ],
  "history": [
@@ -9550,6 +9588,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 22
+  },
+  {
+   "hash": "01c79c7",
+   "date": "2026-12-07T15:03:24+01:00",
+   "tests": 268,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 22
   }
  ],
  "commits": [
@@ -11556,6 +11602,12 @@
    "date": "2026-12-07T12:48:03+01:00",
    "subject": "Kontrolle bis fa5ca0f: check (405 Tests) und check:bots (19 Tests) grün, Tasks 148, 149 und Taskliste 149, 150 geprüft; keine Prüfung aufgeweicht, nichts zurückgenommen, nichts richtiggestellt; Pult weiter nicht erreichbar (ArtifactData fehlt)",
    "fix": false
+  },
+  {
+   "hash": "01c79c7",
+   "date": "2026-12-07T15:03:24+01:00",
+   "subject": "Task 128: Südspitze, Zurückgehen bei Stillstand (Variante A) hilft: 12 statt 7 von 12 Startwerten kommen an. A nur als Option VARIANTE=A im Messskript, Bot unverändert; check grün",
+   "fix": false
   }
  ],
  "tasks": [
@@ -12058,6 +12110,11 @@
    "nr": 108,
    "title": "Gespeichertes passt zusammen in den Browser",
    "date": "2026-12-06"
+  },
+  {
+   "nr": 128,
+   "title": "Südspitze: Zurückgehen bei Stillstand messen",
+   "date": "2026-12-07"
   }
  ],
  "problems": {
