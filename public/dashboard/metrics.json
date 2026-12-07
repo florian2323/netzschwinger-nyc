@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T00:05:53.948Z",
+ "generated": "2026-12-07T00:33:56.667Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -5501,6 +5501,45 @@
     "green": 7
    },
    "costUsd": 0.9753712
+  },
+  {
+   "id": "f5f16d21-2ac2-454b-a5d4-e319eaf1448d",
+   "start": "2026-12-07T00:05:57.101Z",
+   "end": "2026-12-07T00:33:51.948Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 24,
+   "toolCalls": 23,
+   "tools": {
+    "Bash": 18,
+    "Read": 3,
+    "ToolSearch": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 48,
+    "cacheWrite": 70675,
+    "cacheRead": 1551901,
+    "output": 6139
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 24,
+     "input": 48,
+     "cacheWrite": 70675,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 70675,
+     "cacheRead": 1551901,
+     "output": 6139
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.9987522
   }
  ],
  "history": [
@@ -7887,6 +7926,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 20
+  },
+  {
+   "hash": "461b94c",
+   "date": "2026-12-07T01:33:21+01:00",
+   "tests": 263,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 20
   }
  ],
  "commits": [
@@ -9676,6 +9723,12 @@
    "hash": "597ccdf",
    "date": "2026-12-07T01:05:43+01:00",
    "subject": "Task 134: ganzes Gesichtsblatt sichtbar (Blatt auf 0 bis 0,7 der Kopfhöhe gelegt, Hilfslinien mitgeschoben, Sichtgrenze entfällt). Streifen bei 0,5 bis 0,97 alle von vorn zu sehen (vorher bis 0,68). Entscheidung: Blatt stauchen statt Kopf weiter belegen, weil die Rückseite nie zu sehen ist (Grundsatz 3 vor 7); check grün",
+   "fix": false
+  },
+  {
+   "hash": "461b94c",
+   "date": "2026-12-07T01:33:21+01:00",
+   "subject": "Kontrolle bis 597ccdf: check und check:bots grün, Tasks 126 und 134 sowie Taskliste 133, 134 geprüft; keine Prüfung aufgeweicht, nichts zurückgenommen; UNO im Ostbild nach Augenschein weiter schwer zu sehen, prüft 127; Pult weiter nicht erreichbar (ArtifactData fehlt)",
    "fix": false
   }
  ],
