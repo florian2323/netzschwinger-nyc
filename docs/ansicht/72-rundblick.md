@@ -70,3 +70,16 @@ Abweichung Test gegen Bild: Test Ost 3, im Bild 2 (Queensboro bleibt im Dunst un
 
 ## Nach Task 125 (2026-12-06)
 West zählt jetzt 3 (Hudson Yards, Madison Square Garden, New Yorker Hotel; Test, Untergrenze West 3). Im neuen Bild `125-rundblick-west.png` fällt das rote Schriftband des New Yorker Hotels unten in der Mitte ohne Vergrößerung auf.
+
+## Abnahme nach 125 und 126 (Task 127, 2026-12-07): Bild gegen Test
+Bilder `127-rundblick-nord.png`, `-ost.png`, `-sued.png`, `-west.png` (Aufnahme wie in 117). Gezählt ist, was man ohne Vergrößerung erkennt.
+Welches Bauteil wo im Bild liegt, ist diesmal aus der Kamera nachgerechnet (Wegwerf-Skript), nicht geraten.
+
+| Richtung | Test zählt | im Bild erkennbar | nicht erkennbar | Urteil |
+|---|---|---|---|---|
+| Nord | 3 | Chrysler Building, Rockefeller Center (helle Scheibe in der Mitte), Central Park (grün mit Wasser) | Bank of America (blaugrauer Klotz links, unauffällig; 117 hatte den falschen Turm dafür gehalten) | 3, erreicht |
+| Ost | 3 | UNO (helle Minzscheibe links, klein), Hängebrücke rechts am Horizont (Williamsburg, im Test im Südsektor) | Daily News (nur ein gestreiftes Stück zwischen Häusern), Queensboro (links, blass) | 2, Lücke: Task 145 |
+| Süd | 3 | One WTC, Metropolitan Life Tower, New York Life Building | Flatiron, Brücken (blass) | 3, erreicht |
+| West | 3 | New Yorker Hotel (rotes Band), Hudson Yards (höchster Turm der Gruppe, schwach) | Madison Square Garden (fast ganz verdeckt) | 2, Lücke: Task 146 |
+
+Der Test zählt in Ost und West mehr als das Bild: er prüft nur, ob die Spitze frei, groß genug und nicht im Dunst ist, nicht ob die Form auffällt.

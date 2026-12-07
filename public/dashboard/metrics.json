@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T08:03:09.898Z",
+ "generated": "2026-12-07T08:33:51.200Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -6342,6 +6342,81 @@
     "green": 1
    },
    "costUsd": 0.5516968000000001
+  },
+  {
+   "id": "79280bec-5daf-43e9-8f79-35cb96a2f907",
+   "start": "2026-12-07T08:03:13.411Z",
+   "end": "2026-12-07T08:32:46.200Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 8,
+   "tools": {
+    "Bash": 7,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 50551,
+    "cacheRead": 447164,
+    "output": 4457
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 50551,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 50551,
+     "cacheRead": 447164,
+     "output": 4457
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.2915304
+  },
+  {
+   "id": "4d749240-6905-42a4-bec7-3c3d82b91029",
+   "start": "2026-12-07T08:32:54.230Z",
+   "end": "2026-12-07T08:33:46.735Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 11
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 46595,
+    "cacheRead": 493150,
+    "output": 4551
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 46595,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 46595,
+     "cacheRead": 493150,
+     "output": 4551
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.562506
   }
  ],
  "history": [
@@ -8904,6 +8979,22 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 21
+  },
+  {
+   "hash": "6cb8442",
+   "date": "2026-12-07T09:32:42+01:00",
+   "tests": 266,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 21
+  },
+  {
+   "hash": "cec1ca8",
+   "date": "2026-12-07T09:33:42+01:00",
+   "tests": 266,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 21
   }
  ],
  "commits": [
@@ -10825,6 +10916,18 @@
    "hash": "72c79fc",
    "date": "2026-12-07T09:02:58+01:00",
    "subject": "Taskliste: neu 143 (Midtown und Downtown im heutigen Standard mit drei Startwertsaetzen als Vergleichsbasis fuer 93). Grund: 142 zeigt Downtown unter 93 nur in 1 von 3 Saetzen 3/3; ohne Basis ist offen, ob 93 die Ursache ist (Grundsatz 9). Eingeordnet nach 142, vor 93. Sonst nichts Neues schneidbar: Ziel 2 wartet auf 127, Ziel 4 erledigt, Ziel 1 und 3 sonst nur mit Florian (93, 102, 121); damit 5 machbare Tasks (143, 127, 128, 133, 120)",
+   "fix": false
+  },
+  {
+   "hash": "6cb8442",
+   "date": "2026-12-07T09:32:42+01:00",
+   "subject": "Task 143: Vergleichsbasis heutiger Standard auf Midtown und Downtown mit drei Startwertsaetzen: unter TUNE=93 schneiden die Bots schlechter ab. Bot und Skript unveraendert. Grund: Grundsatz 9; check gruen",
+   "fix": false
+  },
+  {
+   "hash": "cec1ca8",
+   "date": "2026-12-07T09:33:42+01:00",
+   "subject": "Taskliste: neu 144 (Downtown im heutigen Standard: warum Startwertsatz 200000 Ziel 3 verfehlt, dazu Saetze 300000 und 400000; Bot unveraendert). Grund: 143 zeigt, dass Downtown auch ohne TUNE nur in 2 von 3 Saetzen alle Ziele schafft, das verletzt Ziel 1 unabhaengig von 93 (Grundsatz 9). Eingeordnet nach 133. Sonst nichts Neues schneidbar: Ziel 2 wartet auf 127, Ziel 4 erledigt, Ziel 1 und 3 sonst nur mit Florian (93, 102, 121); damit 5 machbare Tasks (127, 128, 133, 144, 120)",
    "fix": false
   }
  ],
