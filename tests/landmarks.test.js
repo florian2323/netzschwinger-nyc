@@ -4,7 +4,7 @@ import { buildings, startPoint } from '../src/world/city.js';
 import { createGoals } from '../src/game/goals.js';
 import * as THREE from 'three';
 import { top } from '../src/player/movement.js';
-import { HUDSON_YARDS, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, createNewYorker, createHudsonYards, createUno, createRockefeller, createDailyNews, createMetLife, createNyLife, createBankOfAmerica } from '../src/world/landmarks.js';
+import { HUDSON_YARDS, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, createNewYorker, createHudsonYards, createUno, createRockefeller, createDailyNews, createMetLife, createNyLife, createBankOfAmerica, SPIRAL, createSpiral } from '../src/world/landmarks.js';
 
 describe('Chrysler Building', () => {
   const parts = buildings.filter((b) => b.id.startsWith('chrysler-'));
@@ -114,6 +114,7 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
     ['New York Life', NY_LIFE, createNyLife],
     ['Bank of America Tower', BOA, createBankOfAmerica],
     ['New Yorker Hotel', NEW_YORKER, createNewYorker],
+    ['The Spiral', SPIRAL, createSpiral],
   ];
   const inside = (p, x, y, z, tol) => Math.abs(x - p.x) <= p.width / 2 + tol && Math.abs(z - p.z) <= p.depth / 2 + tol && y >= (p.base ?? 0) - tol && y <= top(p) + tol;
   const samples = (x0, x1, y0, y1, z0, z1) => {

@@ -3,7 +3,7 @@
 // Im Blick heisst: nicht von Bloecken verdeckt, gross genug und nicht im Dunst versunken (Task 114).
 import { describe, it, expect } from 'vitest';
 import { buildings, bridges, startPoint } from '../src/world/city.js';
-import { FLATIRON, HUDSON_YARDS, MSG, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER } from '../src/world/landmarks.js';
+import { FLATIRON, HUDSON_YARDS, MSG, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, SPIRAL } from '../src/world/landmarks.js';
 import { PARK_WATER } from '../src/world/park.js';
 import { top } from '../src/player/movement.js';
 import { fogRange } from '../src/world/sky.js';
@@ -45,6 +45,7 @@ const landmarks = [
   tower('New York Life Building', `${NY_LIFE}-`),
   tower('Bank of America Tower', `${BOA}-`),
   tower('New Yorker Hotel', `${NEW_YORKER}-`),
+  tower('The Spiral', `${SPIRAL}-`),
   // Central Park: Ziel ist das Reservoir am Boden, Größe = Breite des Parks (rund 800 m)
   { name: 'Central Park', x: PARK_WATER[0].x, y: 0, z: PARK_WATER[0].z, size: 800, skip: null },
   ...bridges.map(bridge),
@@ -88,7 +89,7 @@ for (const l of landmarks) {
 }
 
 // Untergrenze je Richtung: die heutige Zahl mit Dunst, darf nur steigen (Task 114, siehe docs/ansicht/72-rundblick.md; Liste: RUNDBLICK_LISTE=1 npx vitest run tests/rundblick.test.js)
-const MINIMUM = { Nord: 3, Ost: 3, Sued: 3, West: 3 };
+const MINIMUM = { Nord: 3, Ost: 3, Sued: 3, West: 4 };
 
 describe('Rundblick vom Empire State Building', () => {
   it('insgesamt mindestens sechs Wahrzeichen im Blick', () => {

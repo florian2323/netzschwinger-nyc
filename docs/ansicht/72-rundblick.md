@@ -96,3 +96,7 @@ die Bildpunkte für Ost und West sind aus der Kamera nachgerechnet (Wegwerf-Skri
 | West | 3 | Hudson Yards (weißer Balken der Plattform), New Yorker Hotel (rotes Band) | Madison Square Garden (465/473, fast ganz verdeckt) | 2, Lücke: Task 148 |
 
 Ziel 2 ist damit noch nicht abgenommen: im Westen fehlt ein drittes Wahrzeichen.
+
+## Nach Task 148 (2026-12-07): Ziel 2 erreicht
+West im Bild jetzt 3: Hudson Yards (weißer Balken), New Yorker Hotel (rotes Band), The Spiral (schwarzer Turm mit grünem Band), Bild `148-rundblick-west.png`. Der Test zählt West 4 (Untergrenze 4).
+Zusammen mit der Abnahme 147 (Nord 4, Ost 3 knapp, Süd 3) zeigt jede Richtung mindestens 3 erkennbare Wahrzeichen: **Ziel 2 erreicht.**

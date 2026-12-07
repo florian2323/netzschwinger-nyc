@@ -454,3 +454,44 @@ export function createNewYorker(parts) {
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
+
+// The Spiral (66 Hudson Boulevard, nyc1090122, 314 m = 1031 ft; Task 148): Terrassen mit Gruen winden sich um den Turm nach oben.
+// Dunkles Glas (genau die Quader), davor ein hellgruenes Band, 0,3 m vor der Wand; beides ohne Dunst, damit man es vom ESB (1,4 km) erkennt.
+export const SPIRAL = 'nyc1090122';
+
+export function createSpiral(parts) {
+  const group = new THREE.Group();
+  const glass = new THREE.MeshStandardMaterial({ color: 0x16263c, metalness: 0.3, roughness: 0.3, fog: false });
+  const green = new THREE.MeshStandardMaterial({ color: 0x7ee04a, roughness: 0.8, emissive: 0x3f8a1e, side: THREE.DoubleSide, fog: false });
+  addBoxes(group, parts, glass);
+  const out = 0.3;
+  const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
+  // Der Grundriss hat 1 m tiefe Stufen: jede Wand des Bandes nimmt die Kanten des Quaders, der dort aussen steht
+  const edge = (n) => {
+    const p = parts.find((q) => q.id === `${SPIRAL}-${n}`);
+    return { x0: p.x - p.width / 2, x1: p.x + p.width / 2, z0: p.z - p.depth / 2, z1: p.z + p.depth / 2 };
+  };
+  const north = edge(2);
+  const main = edge(3);
+  const south = edge(4);
+  // Umlauf Ost, Nord, West, Sued: [Anfang x, z, Ende x, z]
+  const walls = [
+    [main.x1 + out, main.z1, main.x1 + out, main.z0],
+    [north.x1, north.z0 - out, north.x0, north.z0 - out],
+    [main.x0 - out, main.z0, main.x0 - out, main.z1],
+    [south.x0, south.z1 + out, main.x1, south.z1 + out],
+  ];
+  const RISE = 24; // m je Wand
+  const BAND = 11; // m hoch
+  for (let i = 0, y = 40; y + RISE + BAND < height; i++, y += RISE) {
+    const [ax, az, bx, bz] = walls[i % 4];
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([ax, y, az, bx, y + RISE, bz, bx, y + RISE + BAND, bz, ax, y + BAND, az], 3));
+    geo.setIndex([0, 1, 2, 0, 2, 3]);
+    geo.computeVertexNormals();
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); // wie die Quader, fuers Zusammenfassen
+    group.add(new THREE.Mesh(geo, green));
+  }
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}
