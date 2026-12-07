@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T11:19:47.981Z",
+ "generated": "2026-12-07T11:48:30.471Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -6837,6 +6837,45 @@
     "green": 1
    },
    "costUsd": 0.719899
+  },
+  {
+   "id": "118ce7f1-40d8-4c61-b3a3-30ff1aef195e",
+   "start": "2026-12-07T11:19:51.824Z",
+   "end": "2026-12-07T11:48:24.808Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 22,
+   "tools": {
+    "Bash": 18,
+    "Read": 3,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 61560,
+    "cacheRead": 1112782,
+    "output": 5071
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 61560,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 61560,
+     "cacheRead": 1112782,
+     "output": 5071
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.8166164
   }
  ],
  "history": [
@@ -9503,6 +9542,14 @@
    "directives": 6,
    "learnings": 54,
    "scripts": 22
+  },
+  {
+   "hash": "f574d12",
+   "date": "2026-12-07T12:48:03+01:00",
+   "tests": 268,
+   "directives": 6,
+   "learnings": 54,
+   "scripts": 22
   }
  ],
  "commits": [
@@ -11502,6 +11549,12 @@
    "hash": "fa5ca0f",
    "date": "2026-12-07T12:19:38+01:00",
    "subject": "Taskliste: neu 150 (Südspitze: zweite Sitzung mit gespeichertem Wissen kommt im ersten Flug an?); Wartet-Eintrag 148 auf Ostbild 149 nachgezogen (Osten nicht mehr knapp). Grund: Ziel 1 „neue Sitzung macht weiter“ ist nur für die drei Strecken belegt (Task 100), für die Inselenden nicht (Grundsatz 9); Ziel 2 und 4 erledigt, Ziel 3 wartet auf Florian (93); damit 5 machbare Tasks (128, 133, 144, 150, 120)",
+   "fix": false
+  },
+  {
+   "hash": "f574d12",
+   "date": "2026-12-07T12:48:03+01:00",
+   "subject": "Kontrolle bis fa5ca0f: check (405 Tests) und check:bots (19 Tests) grün, Tasks 148, 149 und Taskliste 149, 150 geprüft; keine Prüfung aufgeweicht, nichts zurückgenommen, nichts richtiggestellt; Pult weiter nicht erreichbar (ArtifactData fehlt)",
    "fix": false
   }
  ],
