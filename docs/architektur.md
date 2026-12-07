@@ -157,7 +157,8 @@ flowchart TD
   editor --> figure & avatar & zeichenblatt
   zeichenblatt --> avatar
   zeichenblatt --> face
-  figure --> avatar
+  editor --> face
+  figure --> avatar & face
   marks --> goals
   deco -.poles.-> movement
   deco -.ortho.-> geo[scripts/osm-geo.mjs]
