@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T00:40:20.733Z",
+ "generated": "2026-12-08T01:07:53.187Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -7725,6 +7725,46 @@
     "green": 8
    },
    "costUsd": 0.6716401999999999
+  },
+  {
+   "id": "a5cc5e4f-b1dc-409d-a52c-6dd160f45578",
+   "start": "2026-12-08T00:40:24.155Z",
+   "end": "2026-12-08T01:07:47.386Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 22,
+   "toolCalls": 22,
+   "tools": {
+    "Bash": 19,
+    "ToolSearch": 1,
+    "Monitor": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 44,
+    "cacheWrite": 75688,
+    "cacheRead": 1403651,
+    "output": 8259
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 22,
+     "input": 44,
+     "cacheWrite": 75688,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 75688,
+     "cacheRead": 1403651,
+     "output": 8259
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 1.0515902
   }
  ],
  "history": [
@@ -10623,6 +10663,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 22
+  },
+  {
+   "hash": "869cd6e",
+   "date": "2026-12-08T02:07:39+01:00",
+   "tests": 286,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 22
   }
  ],
  "commits": [
@@ -12796,6 +12844,12 @@
    "hash": "338741b",
    "date": "2026-12-08T01:40:10+01:00",
    "subject": "Task 154: ?kissen=b, versetzte Hauskanten mitten im Block halten nicht an",
+   "fix": false
+  },
+  {
+   "hash": "869cd6e",
+   "date": "2026-12-08T02:07:39+01:00",
+   "subject": "Kontrolle bis 338741b: check (430 Tests) und check:bots (19 Tests) grün; Tasks 153, 154 und Blockaden 93, 156 geprüft, keine Prüfung aufgeweicht; Issues #13, #14 angelegt; Modell-Probe ergänzt",
    "fix": false
   }
  ],
