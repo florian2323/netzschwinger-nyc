@@ -8,6 +8,7 @@
 // wand: 'b' = Polster ohne Extraschub (?wand=b); ecke: 'b' = an knapp gestreiften Hausecken seitlich vorbei (?ecke=b);
 // schweben: 'b' = ein Seil durch ein Haus loest sich, wenn man an ihm fast steht (?schweben=b); dann traegt das Ergebnis
 // cut: true (der Aufrufer loest den Faden).
+// kissen: 'b' = allein die Form des Polsters entscheidet (?kissen=b, Task 153), siehe KISSEN_FRONTAL.
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, reel, swingPush } from '../physics/rope.js';
@@ -43,6 +44,16 @@ const CATCH_RATE = 1.5; // 1/s: aus 30 m/s Fall greift es etwa 25 m ueber der St
 // 0,5 bis 1 m/s). STALL_TIME ist halb so lang: geloest wird vorher, aber nicht beim kurzen Stillstand im Umkehrpunkt.
 export const STALL_SPEED = 2; // m/s
 export const STALL_TIME = 0.5; // s so langsam, dann loest sich das Seil
+// ?kissen=b (Florian, Task 153): frontal gibt es keine Hilfe, streifend kostet es nichts, ohne jeden Abstoss.
+// Winkel zwischen Anflug und Wandnormale: bis KISSEN_FRONTAL wirkt kein Polster, an der Wand bleibt man stehen; ab
+// KISSEN_FULL wird mit vollem Tempo umgelenkt; dazwischen faellt nur der Anteil zur Wand hin weg, ab KISSEN_RISE
+// ansteigend bis zum vollen Tempo. Dazu das Achteck fuer knapp gestreifte Ecken (cornerPass).
+const sinDeg = (deg) => Math.sin((deg * Math.PI) / 180);
+const KISSEN_FRONTAL = sinDeg(20.5); // 20 Grad zaehlt noch als frontal
+const KISSEN_RISE = sinDeg(45);
+const KISSEN_FULL = sinDeg(69.5);
+const KISSEN_STOP = Math.tan((20.5 * Math.PI) / 180);
+const kissenKeep = (sin) => (sin <= KISSEN_FRONTAL ? -1 : Math.max(0, Math.min(1, (sin - KISSEN_RISE) / (KISSEN_FULL - KISSEN_RISE))));
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
 export const top = (b) => (b.base ?? 0) + b.height;
@@ -93,7 +104,7 @@ export function reelIn(buildings, state, rope, factor, g) {
 // gebremst (Florian, Task 55; gemessen 30 Grad an einer 45-Grad-Treppe: 25 -> 17 m/s).
 // plain (?wand=b, Task 86): kein Extraschub. Nur der Anteil zur Wand hin wird weggenommen, entlang bleibt, was ohnehin
 // entlang ging; Anflugwinkel und Seil durchs Haus spielen dann keine Rolle.
-export function cushion(buildings, s, dt, rope = null, plain = false, skip = null) {
+export function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shaped = false) {
   let { vx, vz } = s;
   let acted = false;
   let entryKeep = Infinity;
@@ -138,11 +149,13 @@ export function cushion(buildings, s, dt, rope = null, plain = false, skip = nul
     // Tempo nur bei schraegem Anflug erhalten (Haeuserreihe); je frontaler, desto mehr wird nur gebremst. Sonst blies das
     // Polster einen winzigen Rest entlang der Wand auf volles Tempo auf, und das Seil lenkte es nach oben (Florian: fast
     // senkrecht auf eine Wand, dann nach oben geflogen; gemessen bis 22 m hoeher als ohne Wand)
-    const angleKeep = Math.max(0, Math.min(1, (t / speed - KEEP_FROM) / (KEEP_FULL - KEEP_FROM)));
+    const angleKeep = shaped ? kissenKeep(t / speed) : Math.max(0, Math.min(1, (t / speed - KEEP_FROM) / (KEEP_FULL - KEEP_FROM)));
     entryKeep = Math.min(entryKeep, angleKeep);
     acted = true;
     hit = Math.max(hit, -vn);
-    const keep = plain || through ? 0 : (s.cushionKeep ?? angleKeep);
+    const latched = s.cushionKeep ?? angleKeep;
+    if (shaped && latched < 0) continue; // frontal: keine Hilfe
+    const keep = plain || through ? 0 : latched;
     const full = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 1;
     const f = 1 + (full - 1) * keep; // Rest geht entlang der Wand
     vx = left * nx + tx * f;
@@ -301,12 +314,12 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   const hBefore = Math.hypot(next.vx, next.vz);
   if (!grounded) {
     let passing = null;
-    if (tune.ecke === 'b') {
+    if (tune.ecke === 'b' || tune.kissen === 'b') {
       const corner = cornerPass(buildings, next, dt);
       next = { ...next, x: corner.x, z: corner.z };
       passing = corner.passing;
     }
-    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b', passing);
+    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && tune.kissen !== 'b', passing, tune.kissen === 'b');
   }
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
@@ -321,7 +334,7 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   // der Wand warf der feste Abstoss einen quer weg (gemessen 44 Grad), deshalb ist er an dieses Tempo gebunden (Task 67).
   // An Hauskanten und schraegen Fassaden reichte das nicht (Task 80), daher PUSH_ANGLE und PUSH_STAND
   const away = (v, moved, along) => {
-    if (grounded) return 0;
+    if (grounded || tune.kissen === 'b') return 0;
     if (bounce === 'a') return -Math.sign(v) * PUSH_OFF;
     if (bounce === 'd') return -Math.sign(moved) * PUSH_STAND; // immer gleich, egal wie schnell man entlang der Wand ist
     const old = bounce === 'b'; // Regel aus Task 67: im Stand 2 m/s, sonst bis 25 Grad
@@ -329,8 +342,14 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
       : Math.min(PUSH_OFF, Math.abs(along) * (old ? PUSH_ANGLE_67 : PUSH_ANGLE));
     return -Math.sign(moved) * speed;
   };
-  if (blocked(buildings, next.x, state.z, state.y)) next = { ...next, x: state.x, vx: away(next.vx, next.x - state.x, next.vz) };
-  if (blocked(buildings, next.x, next.z, state.y)) next = { ...next, z: state.z, vz: away(next.vz, next.z - state.z, next.vx) };
+  // ?kissen=b: wer frontal aufschlaegt, verliert auch das Tempo entlang der Wand, sonst kaeme eine neue Richtung heraus
+  const dead = (into, along) => tune.kissen === 'b' && !grounded && Math.abs(along) <= Math.abs(into) * KISSEN_STOP;
+  if (blocked(buildings, next.x, state.z, state.y)) {
+    next = dead(next.vx, next.vz) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, x: state.x, vx: away(next.vx, next.x - state.x, next.vz) };
+  }
+  if (blocked(buildings, next.x, next.z, state.y)) {
+    next = dead(next.vz, next.vx) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, z: state.z, vz: away(next.vz, next.z - state.z, next.vx) };
+  }
   // Abbremsen durch Haeuser am Seil aufsummieren (Anteil des Tempos); ohne Seil vergessen
   const braked = rope ? (sameRope ? state.braked ?? 0 : 0) + Math.max(0, hBefore - Math.hypot(next.vx, next.vz)) / Math.max(hBefore, WALL_STOP_MIN_SPEED) : 0;
   next = { ...next, turning: state.turning, braked, wallStop: rope ? wallStop || braked > WALL_STOP : false, ropeAt: rope ? { x: rope.x, y: rope.y, z: rope.z } : null };

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T20:34:46.613Z",
+ "generated": "2026-12-07T23:37:59.588Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -7609,6 +7609,46 @@
     "green": 1
    },
    "costUsd": 1.0117258
+  },
+  {
+   "id": "812f09c4-abf8-445e-ac3c-c0e1cd427c28",
+   "start": "2026-12-07T20:34:51.023Z",
+   "end": "2026-12-07T23:37:52.417Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 67,
+   "toolCalls": 52,
+   "tools": {
+    "Bash": 34,
+    "Read": 1,
+    "ToolSearch": 1,
+    "Monitor": 16
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 134,
+    "cacheWrite": 135511,
+    "cacheRead": 7641902,
+    "output": 27684
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 67,
+     "input": 134,
+     "cacheWrite": 135511,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 135511,
+     "cacheRead": 7641902,
+     "output": 27684
+    }
+   },
+   "checks": {
+    "runs": 18,
+    "green": 11
+   },
+   "costUsd": 1.5833422000000001
   }
  ],
  "history": [
@@ -10475,6 +10515,22 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 22
+  },
+  {
+   "hash": "7829115",
+   "date": "2026-12-07T22:39:00+01:00",
+   "tests": 283,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 22
+  },
+  {
+   "hash": "475b540",
+   "date": "2026-12-08T00:37:46+01:00",
+   "tests": 283,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 22
   }
  ],
  "commits": [
@@ -12625,6 +12681,18 @@
    "date": "2026-12-07T21:34:18+01:00",
    "subject": "Kontrolle bis 90233f3: check (423 Tests) und check:bots (19 Tests) grün; Tasks 162, 163, Taskliste #11 und Riss-Änderung geprüft, keine Prüfung aufgeweicht; Modell-Probe ergänzt",
    "fix": false
+  },
+  {
+   "hash": "7829115",
+   "date": "2026-12-07T22:39:00+01:00",
+   "subject": "Task 93 blockiert: ohne Ausrichten sind 4 Bot-Tests rot (PROBLEME.md); Stand liegt auf Zweig task-93",
+   "fix": false
+  },
+  {
+   "hash": "475b540",
+   "date": "2026-12-08T00:37:46+01:00",
+   "subject": "Task 156 blockiert: Downtown-Streckentest ohne Fangen nicht in der Zeit (PROBLEME.md); Stand liegt auf Zweig task-156",
+   "fix": false
   }
  ],
  "tasks": [
@@ -13135,8 +13203,8 @@
   }
  ],
  "problems": {
-  "total": 4,
-  "open": 1,
+  "total": 6,
+  "open": 3,
   "repeated": 0,
   "list": [
    {
@@ -13169,6 +13237,23 @@
     "task": "102",
     "kinds": [
      "Geschmack"
+    ],
+    "status": "offen"
+   },
+   {
+    "date": "2026-12-07",
+    "task": "93",
+    "kinds": [
+     "Geschmack",
+     "Daten"
+    ],
+    "status": "offen"
+   },
+   {
+    "date": "2026-12-08",
+    "task": "156",
+    "kinds": [
+     "Daten"
     ],
     "status": "offen"
    }
