@@ -377,25 +377,69 @@ export function createUno(parts) {
   return group;
 }
 
-// Rockefeller Center, 30 Rockefeller Plaza (GE Building, nyc1076262, 254 m): Kalksteinscheibe mit Gesimsbändern und dunkler Krone.
-// Die Quader bleiben fuer die Physik und sind die gezeichnete Form (Task 115): die Rücksprünge aus 112 waren unsichtbare Wände, jetzt zeigen
-// schmale Bänder die Stufenhöhen, die Scheibe selbst springt nicht zurück.
+// Rockefeller Center, 30 Rockefeller Plaza (GE Building, nyc1076262, 254 m): schmale Kalksteinscheibe mit senkrechten Pfeilern,
+// Fensterstreifen, Geschossbaendern und dunkler Krone. Die Quader bleiben fuer die Physik und sind die gezeichnete Form (Task 115);
+// alles Aufgesetzte steht hoechstens 0,45 m vor. Ruecksprünge sind deshalb nur gemalt (Task 166): ab der Stufenhoehe ist der Stein
+// dunkler, darunter liegt ein helles Gesims, nach aussen hin tiefer.
 export const ROCKEFELLER = 'nyc1076262';
-const BANDS = [140, 200]; // m: Höhen der Gesimsbänder
+const PIER_GAP = 6; // m: Abstand der Pfeiler
+const STOREY = 8; // m: Abstand der Geschossbaender (zwei Stockwerke, auch von weitem sichtbar)
+// ab diesem Anteil der halben Laenge (0 Mitte, 1 Ende) liegt die Stufe in dieser Hoehe
+const STEPS = [[0.72, 165], [0.42, 212]]; // [Anteil, m]
 
 export function createRockefeller(parts) {
   const group = new THREE.Group();
   const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
   const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
-  const stone = new THREE.MeshStandardMaterial({ color: 0xd9d0bb, roughness: 0.85 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x3d4350, roughness: 0.5, metalness: 0.3 });
+  const lit = (color, emissive) => new THREE.MeshStandardMaterial({ color, emissive, roughness: 0.85 });
+  const stone = lit(0xe8ddc2, 0x39332a);
+  const shade = lit(0x978d79, 0x1c1914);
+  const glass = new THREE.MeshStandardMaterial({ color: 0x353c4c, roughness: 0.4, metalness: 0.3 });
+  const spandrel = lit(0x6f6a62, 0x141210); // dunkler als die Pfeiler, damit die senkrechten Linien fuehren
   addBoxes(group, parts, stone);
-  for (const y of BANDS) {
-    const band = new THREE.Mesh(new THREE.BoxGeometry(main.width + 0.6, 3, main.depth + 0.6), dark);
-    band.position.set(main.x, y, main.z);
-    group.add(band);
+  // Fassade je Richtung: axis laeuft die Wand entlang, normal zeigt hinaus
+  for (const [axis, normal, size, depth] of [['x', 'z', 'width', 'depth'], ['z', 'x', 'depth', 'width']]) {
+    for (const side of [-1, 1]) {
+      const cuts = [...new Set(parts.flatMap((p) => [p[axis] - p[size] / 2, p[axis] + p[size] / 2]))].sort((a, b) => a - b);
+      const [from, to] = [cuts[0], cuts.at(-1)];
+      // vorderste Wand an der Stelle u
+      const front = (u) => side * Math.max(...parts.filter((p) => Math.abs(u - p[axis]) <= p[size] / 2).map((p) => side * p[normal] + p[depth] / 2));
+      const stepAt = (u) => {
+        const rel = axis === 'x' ? Math.abs(u - (from + to) / 2) / ((to - from) / 2) : 1;
+        return STEPS.find(([r]) => rel > r)?.[1] ?? height;
+      };
+      // Platte vor der Wand: Mitte u, Breite w, Hoehe y0 bis y1, steht out Meter vor
+      const slab = (u, w, y0, y1, out, material, wall = front(u)) => {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1, y1 - y0, 1), material);
+        box.scale[axis] = w;
+        box.scale[normal] = out + 0.2;
+        box.position[axis] = u;
+        box.position[normal] = wall + side * (out - 0.2) / 2;
+        box.position.y = (y0 + y1) / 2;
+        group.add(box);
+      };
+      for (let i = 1; i < cuts.length; i++) {
+        const n = Math.max(1, Math.round((cuts[i] - cuts[i - 1]) / PIER_GAP));
+        const w = (cuts[i] - cuts[i - 1]) / n;
+        const wall = front((cuts[i] + cuts[i - 1]) / 2);
+        for (let k = 0; k < n; k++) {
+          const u = cuts[i - 1] + (k + 0.5) * w;
+          const step = stepAt(u);
+          slab(u, w * 0.5, 12, height - 5, 0.1, glass, wall); // Fensterstreifen
+          for (const edge of [-1, 1]) { // Pfeiler, je zur Haelfte an beiden Raendern des Felds
+            const e = u + edge * (w / 2 - w * 0.11);
+            slab(e, w * 0.22, 0, Math.min(step, height), 0.4, stone, wall);
+            if (step < height) slab(e, w * 0.22, step, height, 0.35, shade, wall);
+          }
+          if (step < height) slab(u, w, step - 1.5, step + 2, 0.45, stone, wall); // Gesims der Stufe
+        }
+        const [mid, len] = [(cuts[i] + cuts[i - 1]) / 2, cuts[i] - cuts[i - 1]];
+        for (let y = 12; y < height - 5; y += STOREY) slab(mid, len, y, y + 1.2, 0.2, spandrel, wall); // Geschossbaender
+        slab(mid, len, height - 5, height, 0.45, stone, wall); // Dachgesims
+      }
+    }
   }
-  const crown = new THREE.Mesh(new THREE.BoxGeometry(main.width * 0.3, 10, main.depth * 0.5), dark); // Schriftband und Dachaufbau
+  const crown = new THREE.Mesh(new THREE.BoxGeometry(main.width * 0.3, 10, main.depth * 0.5), glass); // Schriftband und Dachaufbau
   crown.position.set(main.x, height + 5, main.z);
   group.add(crown);
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });

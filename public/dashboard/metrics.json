@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T15:00:21.834Z",
+ "generated": "2026-12-08T15:06:42.326Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -8462,6 +8462,44 @@
     "green": 3
    },
    "costUsd": 1.1075472
+  },
+  {
+   "id": "80c71a12-6314-423b-ba23-bcdf89919956",
+   "start": "2026-12-08T15:00:27.213Z",
+   "end": "2026-12-08T15:06:34.596Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 7,
+   "toolCalls": 9,
+   "tools": {
+    "Read": 3,
+    "Bash": 6
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 14,
+    "cacheWrite": 67156,
+    "cacheRead": 340890,
+    "output": 6706
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 7,
+     "input": 14,
+     "cacheWrite": 67156,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 67156,
+     "cacheRead": 340890,
+     "output": 6706
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.369801
   }
  ],
  "history": [
@@ -11408,6 +11446,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 23
+  },
+  {
+   "hash": "a56d718",
+   "date": "2026-12-08T16:06:26+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
   }
  ],
  "commits": [
@@ -13617,6 +13663,12 @@
    "hash": "4430c00",
    "date": "2026-12-08T15:59:07+01:00",
    "subject": "Kontrolle bis 91a1756: check (437 Tests) und check:bots (19 Tests) grün; Tasks 155, 157, 158, 165 geprüft, keine Prüfung aufgeweicht; Florians Ton-Antworten (#1, #2) als Task 181",
+   "fix": false
+  },
+  {
+   "hash": "a56d718",
+   "date": "2026-12-08T16:06:26+01:00",
+   "subject": "Task 181: Toene leiser und weniger (#1, #2)",
    "fix": false
   }
  ],
