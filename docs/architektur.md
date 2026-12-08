@@ -132,7 +132,7 @@ flowchart TD
     editor[editor.js<br/>Avatar-Editor]
     zeichenblatt[zeichenblatt.js<br/>Zeichenblatt]
     wayfinder[wayfinder.js<br/>Pfeil zum nächsten Ziel]
-    sound[sound.js<br/>Ton: Seil, Wind, Aufprall, Ziele]
+    sound[sound.js<br/>Ton: Seil, Wind, Ziele]
   end
 
   main --> city & buildings & grid & deco & figure & marks
@@ -331,7 +331,7 @@ Belegt durch `public/dashboard/metrics.json`: bis 2026-12-04 nur Opus, Haiku in 
 | ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
 | eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
 | das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c`, alte Abprallregeln `?abprall=a` (erste) und `?abprall=b` (vor Task 80), fester kleiner Abstoß `?abprall=d`, Seil um Hauskanten `?seil=b`, Seil ohne Ausrichten und Abbiegen `?kreuzung=a`, Abbiegen nur am Seil `?kurve=a`, ohne Fangen über der Straße `?boden=a`, Polster ohne Extraschub `?wand=b`, an knapp gestreiften Hausecken seitlich vorbei `?ecke=b`, frontal keine Hilfe, streifend kein Tempoverlust, ohne Abstoß `?kissen=b` (enthält die Ecken-Regel), Seil durch ein Haus löst sich, wenn man fast steht, `?schweben=b`, ohne freie Masten an der Nordspitze `?inwood=a` (`parkPoles` in `src/world/poles.js`), Wassertürme, Kräne und Ballons auf langen Strecken `?halt=b` (`src/world/holds.js`, von `city.js` dazugeladen) |
-| den Ton | Konstanten und `WIND_STYLES` in `src/ui/sound.js`; zum Ausprobieren `?ton=a|b` (Wind), `?klang=a|b` (Zielklänge), im Spiel Taste M |
+| den Ton | Konstanten (`WIND`, `HISS_*`, `CHIME`) in `src/ui/sound.js`; im Spiel Taste M |
 | die Comic-Welt | Aussehen in `src/world/comic.js` (Stufen `?comic=1|2|3`, startet darin und öffnet den Riss), Übergang anhalten `?welt=0.5`; Lage des Risses in `src/game/rift.js`, sein Aussehen in `src/world/rift-look.js`; im Spiel Taste K, sobald der Riss offen ist |
 | Läufe starten | einmalig `scripts/dauerbetrieb-einrichten.sh` (Dienst); `scripts/dauerbetrieb.sh --probe` zeigt, was als Nächstes käme |
 | Läufe anhalten | `touch STOP` im Projektordner (hält nach dem laufenden Lauf, auch nach Neustart) |

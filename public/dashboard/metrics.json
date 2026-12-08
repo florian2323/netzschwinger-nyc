@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T14:27:38.179Z",
+ "generated": "2026-12-08T15:00:21.834Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -8422,6 +8422,46 @@
     "green": 6
    },
    "costUsd": 0.590378
+  },
+  {
+   "id": "6084f25c-6c77-40ac-b689-9c6c66428e5d",
+   "start": "2026-12-08T14:27:41.334Z",
+   "end": "2026-12-08T15:00:14.694Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 34,
+   "toolCalls": 32,
+   "tools": {
+    "Bash": 28,
+    "Read": 1,
+    "ToolSearch": 1,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 68,
+    "cacheWrite": 64375,
+    "cacheRead": 1944176,
+    "output": 10172
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 34,
+     "input": 68,
+     "cacheWrite": 64375,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 64375,
+     "cacheRead": 1944176,
+     "output": 10172
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 1.1075472
   }
  ],
  "history": [
@@ -11360,6 +11400,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 23
+  },
+  {
+   "hash": "4430c00",
+   "date": "2026-12-08T15:59:07+01:00",
+   "tests": 291,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
   }
  ],
  "commits": [
@@ -13563,6 +13611,12 @@
    "hash": "91a1756",
    "date": "2026-12-08T15:27:24+01:00",
    "subject": "Task 165: One World Trade Center mit Glasraster, abgesetzten Dreiecksflaechen und Sockel (#4)",
+   "fix": false
+  },
+  {
+   "hash": "4430c00",
+   "date": "2026-12-08T15:59:07+01:00",
+   "subject": "Kontrolle bis 91a1756: check (437 Tests) und check:bots (19 Tests) grün; Tasks 155, 157, 158, 165 geprüft, keine Prüfung aufgeweicht; Florians Ton-Antworten (#1, #2) als Task 181",
    "fix": false
   }
  ],

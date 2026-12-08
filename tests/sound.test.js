@@ -1,7 +1,6 @@
-// Ton (Task 60): Abbildung Tempo -> Wind und Stummschalten. Web Audio ist durch eine Attrappe ersetzt, gehoert wird nichts.
+// Ton (Task 60, 181): Abbildung Tempo -> Wind und Stummschalten. Web Audio ist durch eine Attrappe ersetzt, gehoert wird nichts.
 import { describe, it, expect } from 'vitest';
-import { createSound, windSound, loadMuted, impactSpeed, thudGain, WIND_FULL, WIND_MAX, WIND_STYLES, CHIME_STYLES, THUD_GAP, THUD_FULL } from '../src/ui/sound.js';
-import { update, PHYSICS_DT } from '../src/player/movement.js';
+import { createSound, windSound, loadMuted, WIND_FULL, WIND_MAX, WIND, CHIME, HISS_PEAK, HISS_LENGTH } from '../src/ui/sound.js';
 
 function memory() {
   const data = new Map();
@@ -31,20 +30,24 @@ function fakeContext() {
 }
 
 describe('Wind', () => {
-  it.each(Object.keys(WIND_STYLES))('Variante %s: im Stand still, stetig steigend, nach oben begrenzt', (name) => {
-    const style = WIND_STYLES[name];
-    expect(windSound(0, style)).toEqual({ gain: 0, frequency: style.low });
-    let last = windSound(0, style);
+  it('im Stand still, stetig steigend, nach oben begrenzt', () => {
+    expect(windSound(0)).toEqual({ gain: 0, frequency: WIND.low });
+    let last = windSound(0);
     for (let v = 0.1; v <= 100; v += 0.1) {
-      const now = windSound(v, style);
+      const now = windSound(v);
       expect(now.gain).toBeGreaterThanOrEqual(last.gain);
       expect(now.frequency).toBeGreaterThanOrEqual(last.frequency);
       expect(now.gain - last.gain).toBeLessThan(0.002); // keine Spruenge
       expect(now.frequency - last.frequency).toBeLessThan(10);
       last = now;
     }
-    expect(windSound(WIND_FULL, style)).toEqual(windSound(1000, style));
-    expect(last).toEqual({ gain: WIND_MAX, frequency: style.high });
+    expect(windSound(WIND_FULL)).toEqual(windSound(1000));
+    expect(last).toEqual({ gain: WIND_MAX, frequency: WIND.high });
+  });
+
+  it('hoechstens halb so laut wie das fruehere Pfeifen (0,36)', () => {
+    expect(WIND_MAX).toBeLessThanOrEqual(0.18);
+    expect(WIND.filter).toBe('bandpass');
   });
 
   it('unsinniges Tempo ist still', () => {
@@ -72,14 +75,23 @@ describe('Ton', () => {
     expect(made()).toBe(1);
   });
 
-  it('Schuss: Zisch, und Tock nur beim Festmachen', () => {
+  it('Schuss: nur ein Zisch, Festmachen ist still', () => {
     const { ctx, sound } = setup();
     sound.unlock();
     ctx.started.length = 0; // die Windschleife
     sound.shot(false);
-    expect(ctx.started).toEqual(['noise']);
     sound.shot(true);
-    expect(ctx.started).toEqual(['noise', 'noise', 'tone']);
+    expect(ctx.started).toEqual(['noise', 'noise']);
+  });
+
+  it('Zisch kurz und leise, Glocke leiser (frueher 0,12 / 0,14 s / 0,16)', () => {
+    expect(HISS_LENGTH + 0.01).toBeLessThanOrEqual(0.08); // bis stop()
+    expect(HISS_PEAK).toBeLessThanOrEqual(0.06);
+    expect(CHIME.peak).toBeLessThan(0.16);
+  });
+
+  it('Aufprall und Landung haben keinen Ton', () => {
+    expect(setup().sound.thud).toBeUndefined();
   });
 
   it('Wind geht auch bei kleinem Rest ganz auf null', () => {
@@ -121,78 +133,24 @@ describe('Ton', () => {
   });
 });
 
-// Eine lange Wand bei x = 10 (Westseite), 100 m hoch
-const wall = [{ id: 'w', x: 20, z: 0, width: 20, depth: 400, height: 100 }];
-const idle = { forward: 0, right: 0, yaw: 0 };
-const start = { x: 0, y: 50, z: 0, vx: 0, vy: 0, vz: 0 };
-
-// Physik laufen lassen und je Schritt das Aufprall-Tempo sammeln
-function impacts(from, seconds, buildings = wall) {
-  const found = [];
-  let s = from;
-  for (let i = 0; i < seconds / PHYSICS_DT; i++) {
-    const next = update(s, idle, PHYSICS_DT, buildings, start);
-    const speed = impactSpeed(s, next);
-    if (speed) found.push({ at: i * PHYSICS_DT, speed });
-    s = next;
-  }
-  return found;
-}
-
-describe('Aufprall', () => {
-  it('Anflug aufs Polster: genau ein Schlag, schneller ist lauter', () => {
-    const slow = impacts({ ...start, x: -5, vx: 8 }, 2);
-    const fast = impacts({ ...start, x: -5, vx: 25 }, 2);
-    expect(slow).toHaveLength(1);
-    expect(fast).toHaveLength(1);
-    expect(thudGain(fast[0].speed)).toBeGreaterThan(thudGain(slow[0].speed));
-    expect(thudGain(1000)).toBe(thudGain(THUD_FULL));
-    expect(thudGain(0)).toBe(0);
-  });
-
-  it('Entlangschrammen an der Wand bleibt still', () => {
-    expect(impacts({ ...start, x: 9, vx: 1, vz: 25 }, 2)).toEqual([]);
-  });
-
-  it('harte Landung auf dem Dach: ein Schlag; Sprung und Neustart: keiner', () => {
-    const roof = [{ id: 'r', x: 0, z: 0, width: 20, depth: 20, height: 40 }];
-    expect(impacts({ ...start, y: 60 }, 4, roof)).toHaveLength(1);
-    expect(impacts({ ...start, y: 40, vy: 7 }, 3, roof)).toEqual([]);
-    expect(impacts({ ...start, y: 30 }, 4, [])).toEqual([]);
-  });
-
-  it('hoechstens ein Schlag je 0,3 s', () => {
+describe('Klang bei Zielen', () => {
+  it('Ziel und Zieleinlauf klingen verschieden, stumm gar nicht', () => {
     const ctx = fakeContext();
     const sound = createSound({ storage: memory(), makeContext: () => ctx });
-    sound.unlock();
-    for (let i = 0; i < 120; i++) { ctx.currentTime = i * PHYSICS_DT; sound.thud(20); } // 1 s Dauerfeuer
-    expect(sound.state().played.thud).toBe(Math.ceil((119 * PHYSICS_DT) / (THUD_GAP + PHYSICS_DT)));
-    sound.thud(0);
-    ctx.currentTime = 10;
-    sound.thud(0);
-    expect(sound.state().played.thud).toBeLessThanOrEqual(4);
-  });
-});
-
-describe('Klang bei Zielen', () => {
-  it.each(Object.keys(CHIME_STYLES))('Variante %s: Ziel und Zieleinlauf klingen verschieden, stumm gar nicht', (name) => {
-    const ctx = fakeContext();
-    const sound = createSound({ chime: name, storage: memory(), makeContext: () => ctx });
     sound.goal(); // vor dem ersten Klick: nichts
     sound.unlock();
     ctx.started.length = 0;
     sound.goal();
-    expect(ctx.started).toHaveLength(CHIME_STYLES[name].goal.length);
+    expect(ctx.started).toHaveLength(CHIME.goal.length);
     ctx.started.length = 0;
     sound.finish();
-    expect(ctx.started).toHaveLength(CHIME_STYLES[name].finish.length);
-    expect(CHIME_STYLES[name].finish).not.toEqual(CHIME_STYLES[name].goal);
-    expect(sound.state().played).toEqual({ thud: 0, goal: 1, finish: 1 });
+    expect(ctx.started).toHaveLength(CHIME.finish.length);
+    expect(CHIME.finish).not.toEqual(CHIME.goal);
+    expect(sound.state().played).toEqual({ goal: 1, finish: 1 });
     sound.toggleMute();
     ctx.started.length = 0;
     sound.goal();
     sound.finish();
-    sound.thud(20);
     expect(ctx.started).toEqual([]);
   });
 });

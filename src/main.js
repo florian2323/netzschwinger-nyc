@@ -21,7 +21,7 @@ import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { createMenu, menuWanted, FREE } from './ui/menu.js';
 import { createWayfinder, edgePointer, pointerText } from './ui/wayfinder.js';
-import { createSound, impactSpeed } from './ui/sound.js';
+import { createSound } from './ui/sound.js';
 import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
 import { loadAvatar, saveAvatar } from './game/avatar.js';
@@ -151,8 +151,8 @@ window.addEventListener('keydown', (e) => {
   watched = watched + 1 < ghosts.length ? watched + 1 : -1;
   watching = watched >= 0;
 });
-// Ton (Task 60, 61): startet mit dem ersten Klick (Browser-Regel), M schaltet stumm, ?ton=b: pfeifender Wind, ?klang=b: andere Zielklaenge
-const sound = createSound({ style: params.get('ton') ?? 'a', chime: params.get('klang') ?? 'a' });
+// Ton (Task 60, 61, 181): startet mit dem ersten Klick (Browser-Regel), M schaltet stumm
+const sound = createSound();
 window.addEventListener('pointerdown', () => sound.unlock(), true);
 window.addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey) sound.toggleMute(); });
 document.addEventListener('visibilitychange', () => sound.hide(document.hidden));
@@ -163,7 +163,7 @@ function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   if (p && TUNE.flow) p = align(player, p, dir);
   rope = hit && { ...p, hit, pole: hit.pole, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) };
   reelLeft = 1;
-  sound.shot(rope !== null);
+  sound.shot();
   return rope;
 }
 const release = (jump = true) => {
@@ -602,7 +602,6 @@ function frame() {
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted || player.cut) release(false); // cut: Seil durchs Haus (?schweben=b)
       if (TUNE.seil === 'b' && rope) ({ state: player, rope } = wrapStep(near, prevPlayer, player, rope));
-      sound.thud(impactSpeed(prevPlayer, player));
       if (racing) {
         const targetChanged = route.step(player, PHYSICS_DT);
         ghostRun.step(player);
