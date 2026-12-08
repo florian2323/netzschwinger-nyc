@@ -100,6 +100,7 @@ export function createEsbTop(parts) {
 
 // Glasscheibe mit hellen Sprossen; UVs in Metern (Achse 4 m, Band 8 m = zwei Stockwerke, damit man es auch von weitem sieht)
 function glassMaterial(color, line) {
+  if (!globalThis.document) return new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide }); // Tests ohne Browser
   const c = document.createElement('canvas');
   c.width = 32;
   c.height = 64;
@@ -530,15 +531,60 @@ export function createNyLife(parts) {
 }
 
 // Bank of America Tower (nyc1087268, 2009, 1 Bryant Park; Task 119): Glasturm mit Kristallkrone und langer Nadel. Die Krone besteht aus
-// eigenen Quadern (-100 bis -103, siehe city.js), der Rest ist der Klotz aus den NYC-Daten, hier als helles Glas gezeichnet.
+// eigenen Quadern (-100 bis -103, siehe city.js), die letzte ist die Nadel. Die Quader bleiben die gezeichnete Form (Huelle = Physik);
+// die schraegen Kristallflaechen sind deshalb aufgesetzt (Task 167): helle und dunkle Dreiecke 0,2 m vor der Wand, mit weissen Graten.
 export const BOA = 'nyc1087268';
+
+// Quader mit Texturkoordinaten in Metern, damit das Glasraster auf jeder Wand gleich gross ist
+function glassBox(p, material) {
+  const geo = new THREE.BoxGeometry(p.width, p.height, p.depth);
+  const { position, normal, uv } = geo.attributes;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, Math.abs(normal.getX(i)) > 0.5 ? position.getZ(i) : position.getX(i), position.getY(i) + (p.base ?? 0) + p.height / 2);
+  }
+  const box = new THREE.Mesh(geo, material);
+  box.position.set(p.x, (p.base ?? 0) + p.height / 2, p.z);
+  return box;
+}
 
 export function createBankOfAmerica(parts) {
   const group = new THREE.Group();
-  const glass = new THREE.MeshStandardMaterial({ color: 0xa9d0e4, metalness: 0.5, roughness: 0.12, emissive: 0x16303f, flatShading: true });
-  const steel = new THREE.MeshStandardMaterial({ color: 0xe8eef2, metalness: 0.7, roughness: 0.25, emissive: 0x2a3238 });
-  addBoxes(group, parts.filter((p) => !isCrown(p)), glass);
-  addBoxes(group, parts.filter(isCrown), steel);
+  const glass = glassMaterial('#8fbdd8', '#d8ecf6');
+  const light = glassMaterial('#d3eefb', '#ffffff');
+  const deep = glassMaterial('#3f6f96', '#86abc8');
+  const steel = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.5, roughness: 0.25, emissive: 0x6a747c });
+  const needle = parts.find((p) => p.id.endsWith('-103'));
+  for (const p of parts.filter((q) => q !== needle)) group.add(glassBox(p, glass));
+  if (needle) addBoxes(group, [needle], steel);
+
+  const body = parts.filter((p) => !isCrown(p));
+  const roof = Math.max(...body.map((p) => (p.base ?? 0) + p.height));
+  const OUT = 0.2;
+  // Der Grundriss hat schmale Vorspruenge: jede Seite nimmt den Quader, der dort am weitesten aussen steht
+  const edges = body.map((p) => ({ x0: p.x - p.width / 2, x1: p.x + p.width / 2, z0: p.z - p.depth / 2, z1: p.z + p.depth / 2 }));
+  const outermost = (key, sign) => edges.reduce((m, e) => (sign * (e[key] - m[key]) > 0.01 || (Math.abs(e[key] - m[key]) <= 0.01 && e.x1 - e.x0 + e.z1 - e.z0 > m.x1 - m.x0 + m.z1 - m.z0) ? e : m));
+  const [s, e, n, w] = [outermost('z1', 1), outermost('x1', 1), outermost('z0', -1), outermost('x0', -1)];
+  // je Wand: Anfang und Ende [x, z], von aussen gesehen links nach rechts
+  const walls = [[[s.x0, s.z1 + OUT], [s.x1, s.z1 + OUT]], [[e.x1 + OUT, e.z1], [e.x1 + OUT, e.z0]], [[n.x1, n.z0 - OUT], [n.x0, n.z0 - OUT]], [[w.x0 - OUT, w.z0], [w.x0 - OUT, w.z1]]];
+  walls.forEach(([a, b], i) => {
+    // Punkt auf der Wand: u 0 (links) bis 1 (rechts), Hoehe y
+    const at = (u, y) => [a[0] + (b[0] - a[0]) * u, y, a[1] + (b[1] - a[1]) * u];
+    const width = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const facet = (corners, material) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap(([u, y]) => at(u, y)), 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(corners.flatMap(([u, y]) => [u * width, y]), 2));
+      geo.computeVertexNormals();
+      group.add(new THREE.Mesh(geo, material));
+    };
+    const peak = i % 2 ? 0.3 : 0.7; // Spitze der Facetten abwechselnd links und rechts
+    const side = peak < 0.5 ? 0 : 1; // die naehere Kante
+    facet([[side, 0], [1 - side, 0], [peak, roof]].sort((p, q) => p[0] - q[0]), deep); // grosses dunkles Dreieck von unten
+    facet([[1 - side, roof * 0.25], [peak, roof], [1 - side, roof]].sort((p, q) => p[0] - q[0] || p[1] - q[1]), light); // helles Dreieck bis zur Dachkante
+    for (const [from, to] of [[[side, 0], [peak, roof]], [[1 - side, 0], [peak, roof]], [[1 - side, roof * 0.25], [peak, roof]]]) {
+      group.add(strut(at(from[0], from[1]), at(to[0], to[1]), 0.28, steel)); // Grat
+    }
+  });
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
