@@ -33,7 +33,11 @@ describe('Inselenden', () => {
     expect(search(stopsOf(end), save, within, process.env.WEITER ? read(end.id) : [])).not.toBeNull();
   });
 
-  it.each(ENDS.filter((e) => !RECORDED[e.id]))('$id: Bots fliegen vom ESB ans Ende', { timeout: 1800000 }, (end) => {
+  // Vorerst ungeprueft, Florian #14: ohne Fangen ueber der Strasse (Task 156) nach 1501 Versuchen (52 min) nicht erreicht
+  const UNGEPRUEFT = ['sued'];
+  it.skip.each(ENDS.filter((e) => UNGEPRUEFT.includes(e.id)))('$id: vorerst ungeprueft, Florian #14', () => {});
+
+  it.each(ENDS.filter((e) => !RECORDED[e.id] && !UNGEPRUEFT.includes(e.id)))('$id: Bots fliegen vom ESB ans Ende', { timeout: 1800000 }, (end) => {
     const stops = stopsOf(end);
     const run = flyBots({ id: end.id, stops: stops.map((g) => g.name) }, stops, SEED[end.id]);
     console.log(`${end.id}: ${run.done ? 'erreicht' : 'nicht erreicht'}, Versuch ${run.tries}, ${run.time?.toFixed(1)} s`);

@@ -60,11 +60,10 @@ const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Losl
 // ?abprall=a: erste Abprallregel (Task 67), ?abprall=b: die aus Task 67, vor Task 80, ?abprall=d: fester kleiner Stoss (Task 90)
 // ?kreuzung=a: Seil wie frueher, ohne Ausrichten auf die Flugbahn und ohne Abbiegen mit A/D (Task 68)
 // ?kurve=a: Abbiegen nur am Seil, ohne Weiterdrehen in der Luft (Task 83)
-// ?boden=a: ein zu langes Seil faengt nicht ueber der Strasse (Task 84)
 // ?wand=b: Polster vor Waenden ohne Extraschub, man rutscht nur mit dem Tempo entlang der Wand weiter (Task 86)
 // ?seil=b: das Seil legt sich um Hauskanten, man schwingt dann um die Kante (Task 92)
 // ?ecke=b: wer eine Hausecke nur knapp streift, wird bei gleicher Flugrichtung seitlich vorbeigeschoben (Task 87)
-const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', catch: params.get('boden') !== 'a', wand: params.get('wand'), ecke: params.get('ecke'), schweben: params.get('schweben'), seil: params.get('seil'), kissen: params.get('kissen') };
+const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', wand: params.get('wand'), ecke: params.get('ecke'), schweben: params.get('schweben'), seil: params.get('seil'), kissen: params.get('kissen') };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut

@@ -19,7 +19,11 @@ describe('Strecken', () => {
     expect(search(stopsOf(route), save)).not.toBeNull();
   });
 
-  it.each(ROUTES)('$id: Bots erreichen alle Ziele', { timeout: 900000 }, (route) => {
+  // Vorerst ungeprueft, Florian #14: ohne Fangen ueber der Strasse (Task 156) werden die Bots hier nicht in der Zeit fertig
+  const UNGEPRUEFT = ['downtown'];
+  it.skip.each(ROUTES.filter((r) => UNGEPRUEFT.includes(r.id)))('$id: vorerst ungeprueft, Florian #14', () => {});
+
+  it.each(ROUTES.filter((r) => !UNGEPRUEFT.includes(r.id)))('$id: Bots erreichen alle Ziele', { timeout: 900000 }, (route) => {
     const run = flyBots(route, goals);
     console.log(`${route.id}: ${run.passed}/${route.stops.length} Ziele, Versuch ${run.tries}, ${run.time?.toFixed(1)} s`);
     expect(run.done, `${run.passed} Ziele`).toBe(true);

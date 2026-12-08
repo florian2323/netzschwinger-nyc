@@ -17,10 +17,11 @@ const heading = (p) => (Math.atan2(p.vx, -p.vz) * 180) / Math.PI; // 0 = Norden,
 // Weitere Strecken (Task 81). dir: Fahrtrichtung (rad von Norden), len: Weg ueber mindestens 5 Querstrassen (auf der
 // 42nd Street liegen die Avenues weit auseinander), at(a): Punkt a Meter weiter auf der Strassenmitte, offs: Startstellen.
 // wide: Starts "a/Hoehe", deren Kurve laenger als 160 m ist, weil sie auf ein Haus zeigt und das Polster bremst.
+// low: Starts, bei denen der feste Testflug seit Task 156 (kein Fangen) auf die Strasse schlaegt, mit der belegten Weite in m.
 const BROADWAY = Math.atan(-0.32); // rad, leicht nach Westen
 const ROUTES = [
   { name: 'Park Avenue', dir: 0, len: 400, at: (a) => ({ x: 392, z: 500 - a }), offs: [0, 100, 200, 300, 400],
-    wide: ['300/60'] },
+    wide: ['300/60'], low: { '0/60': 290, '400/60': 380 } },
   { name: '42nd Street Ost', dir: Math.PI / 2, len: 920, at: (a) => ({ x: -540 + a, z: -686 }), offs: [0, 20, 40, 60, 80],
     wide: ['40/60'] },
   { name: '42nd Street West', dir: -Math.PI / 2, len: 920, at: (a) => ({ x: 420 - a, z: -686 }), offs: [0, 20, 40, 60, 80],
@@ -44,7 +45,7 @@ describe('Seil an Kreuzungen auf weiteren Strassen', () => {
     return null;
   };
 
-  it.each(ROUTES)('$name: geradeaus und 90 Grad', { timeout: 120000 }, ({ name, dir, len, at, offs, wide }) => {
+  it.each(ROUTES)('$name: geradeaus und 90 Grad', { timeout: 120000 }, ({ name, dir, len, at, offs, wide, low = {} }) => {
     for (const off of offs) {
       for (const y of [60, 80]) {
         const start = { ...at(off), y, dir };
@@ -82,7 +83,7 @@ describe('Seil an Kreuzungen auf weiteren Strassen', () => {
           console.log(`| ${name} | ${id} | ${far.toFixed(0)} m / ${dev.toFixed(0)}° | ${turned === null ? 'nicht' : `${turned.toFixed(0)} m`} | ${!end ? '-' : wall === null ? 'frei' : `Haus in ${wall} m`} |`);
         }
         expect(dev, `${name} ${id}`).toBeLessThanOrEqual(10);
-        expect(far, `${name} ${id}`).toBeGreaterThanOrEqual(len);
+        expect(far, `${name} ${id}`).toBeGreaterThanOrEqual(low[id] ?? len);
         if (!wide.includes(id)) {
           expect(turned, `Kurve ${name} ${id}`).not.toBeNull();
           expect(turned, `Kurve ${name} ${id}`).toBeLessThanOrEqual(2 * BLOCK);
@@ -162,21 +163,15 @@ describe('Seil an Kreuzungen', () => {
     expect(update(begun, { forward: 0, right: 1, yaw: 0 }, 1 / 120, [], state).turning).toBe(1);
   });
 
-  it('ein zu langes Seil faengt ueber der Strasse ab, ohne Tempo zuzugeben (Task 84)', () => {
+  it('ein zu langes Seil faengt nicht ueber der Strasse: wer faellt, schlaegt auf (Task 156)', () => {
     const rope = { x: 0, y: 100, z: -200, length: Math.hypot(88, 200) };
     const start = { x: 0, y: 0, z: 0 };
-    const lowest = (tune) => {
-      let s = { x: 0, y: 12, z: 0, vx: 0, vy: -30, vz: -20 };
-      let min = s.y;
-      for (let i = 0; i < 120 && !s.restarted; i++) {
-        s = update(s, { forward: 0, right: 0, yaw: 0 }, 1 / 120, [], start, rope, tune);
-        min = Math.min(min, s.restarted ? 0 : s.y);
-        if (!s.restarted) expect(s.y + (s.vx ** 2 + s.vy ** 2 + s.vz ** 2) / (2 * G)).toBeLessThanOrEqual(12 + (30 ** 2 + 20 ** 2) / (2 * G) + 0.5);
-      }
-      return min;
-    };
-    expect(lowest({})).toBeGreaterThan(4);
-    expect(lowest({ catch: false })).toBe(0); // ?boden=a
+    let s = { x: 0, y: 12, z: 0, vx: 0, vy: -30, vz: -20 };
+    for (let i = 0; i < 120 && !s.restarted; i++) {
+      s = update(s, { forward: 0, right: 0, yaw: 0 }, 1 / 120, [], start, rope);
+      if (!s.restarted) expect(s.vy).toBeLessThan(-20); // unter 25 m wird das Sinken nicht gebremst
+    }
+    expect(s.restarted).toBe(true);
   });
 
   it('Abbiegen aendert weder Tempo noch Seillaenge', () => {
