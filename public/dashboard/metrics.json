@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T23:37:59.588Z",
+ "generated": "2026-12-08T00:07:00.673Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -7649,6 +7649,44 @@
     "green": 11
    },
    "costUsd": 1.5833422000000001
+  },
+  {
+   "id": "6654dff8-55b3-427a-9cae-b6e8efefd947",
+   "start": "2026-12-07T23:38:07.121Z",
+   "end": "2026-12-08T00:06:53.420Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 15,
+   "toolCalls": 16,
+   "tools": {
+    "Read": 6,
+    "Bash": 10
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 30,
+    "cacheWrite": 85848,
+    "cacheRead": 1080482,
+    "output": 12021
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 15,
+     "input": 30,
+     "cacheWrite": 85848,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 85848,
+     "cacheRead": 1080482,
+     "output": 12021
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 0.5717102
   }
  ],
  "history": [
@@ -10531,6 +10569,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 22
+  },
+  {
+   "hash": "e4bd6e6",
+   "date": "2026-12-08T01:06:49+01:00",
+   "tests": 285,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 22
   }
  ],
  "commits": [
@@ -12692,6 +12738,12 @@
    "hash": "475b540",
    "date": "2026-12-08T00:37:46+01:00",
    "subject": "Task 156 blockiert: Downtown-Streckentest ohne Fangen nicht in der Zeit (PROBLEME.md); Stand liegt auf Zweig task-156",
+   "fix": false
+  },
+  {
+   "hash": "e4bd6e6",
+   "date": "2026-12-08T01:06:49+01:00",
+   "subject": "Task 153: ?kissen=b, frontal keine Hilfe, streifend kein Tempoverlust, ohne Abstoss (#12)",
    "fix": false
   }
  ],

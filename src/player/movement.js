@@ -211,6 +211,51 @@ export function cornerPass(buildings, s, dt) {
   return { x, z, passing };
 }
 
+// Versetzte Hauskanten mitten im Block (?kissen=b, Task 154): Wer an einer Fassade entlangfliegt (hoechstens 20 Grad zur
+// Wand) und auf die Seitenflaeche eines bis STEP_MAX vorspringenden Hauses zufliegt, wird wie an einer Ecke daran vorbei
+// geschoben, bei gleichem Tempo. Mitten im Block heisst: vor der Stufe steht die zurueckgesetzte Wand. An Kreuzungen ist
+// dort Strasse, es bleibt bei CORNER_CUT. Gerechnet je Quader, die Quader liegen alle achsparallel.
+export const STEP_MAX = 3; // m Versatz
+export function stepPass(buildings, s, dt) {
+  const passing = new Set();
+  const [u, w] = Math.abs(s.vx) >= Math.abs(s.vz) ? ['x', 'z'] : ['z', 'x']; // u = Flugachse, w = quer
+  const speed = u === 'x' ? s.vx : s.vz;
+  const slope = (w === 'x' ? s.vx : s.vz) / Math.abs(speed || 1); // Querweg je Meter Flug
+  if (speed === 0 || Math.abs(slope) > KISSEN_STOP) return { x: s.x, z: s.z, passing };
+  const dir = Math.sign(speed);
+  const at = (along, across) => (u === 'x' ? [along, across] : [across, along]);
+  let shift = 0;
+  let near = Infinity;
+  for (const b of buildings) {
+    if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue;
+    const halfU = (u === 'x' ? b.width : b.depth) / 2;
+    const halfW = (u === 'x' ? b.depth : b.width) / 2;
+    const face = b[u] - dir * halfU; // Seitenflaeche der Stufe
+    const dist = dir * (face - s[u]) - RADIUS; // bis zur Beruehrung; -RADIUS = Mitte auf Hoehe der Kante
+    if (dist < -RADIUS || dist > LOOK_AHEAD) continue;
+    const there = s[w] + slope * Math.max(dist, 0); // Querlage beim Erreichen der Stufe
+    for (const side of [1, -1]) {
+      const edge = b[w] + side * halfW;
+      const target = edge + side * (RADIUS + CORNER_SPARE);
+      const need = side * (target - there); // so weit muss man noch zur Seite, negativ: schon daneben
+      if (need > STEP_MAX + RADIUS || need < -CUSHION) continue;
+      if (!blocked(buildings, ...at(face - dir * 0.6, edge - side * (STEP_MAX + 0.2)), s.y)) continue; // keine Wand davor
+      if (blocked(buildings, ...at(face, target), s.y)) continue; // kein Platz daneben
+      passing.add(buildingKey(b)); // das Polster der Stufe haelt still, auch wenn man knapp daneben fliegt
+      if (need > 0 && dist >= 0 && dist <= CORNER_AHEAD && dist < near) { near = dist; shift = side * need; }
+      break;
+    }
+  }
+  const out = { x: s.x, z: s.z, passing };
+  if (shift !== 0) {
+    const way = Math.abs(speed) * dt;
+    const moved = { x: s.x, z: s.z };
+    moved[w] += shift * (way / Math.max(near - CORNER_DONE, way));
+    if (!blocked(buildings, moved.x, moved.z, s.y)) { out.x = moved.x; out.z = moved.z; }
+  }
+  return out;
+}
+
 // Weg in m, bis der Strahl ab (x, z) in Richtung (ux, uz, Laenge 1) den um RADIUS vergroesserten Grundriss trifft,
 // hoechstens max; sonst Infinity
 function pathEntry(x, z, ux, uz, b, max) {
@@ -318,6 +363,11 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
       const corner = cornerPass(buildings, next, dt);
       next = { ...next, x: corner.x, z: corner.z };
       passing = corner.passing;
+    }
+    if (tune.kissen === 'b') {
+      const step = stepPass(buildings, next, dt);
+      next = { ...next, x: step.x, z: step.z };
+      for (const key of step.passing) passing.add(key);
     }
     next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && tune.kissen !== 'b', passing, tune.kissen === 'b');
   }
