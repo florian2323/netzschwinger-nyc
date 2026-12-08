@@ -366,26 +366,32 @@ export function createMsg(parts) {
   return group;
 }
 
-// UNO-Sekretariat (nyc1038758, 154 m = 505 ft passt zum echten Hochhaus): gruene Glasscheibe mit weissen Marmorstirnseiten.
-// Die Quader aus NYC Open Data bleiben fuer die Physik; die Scheibe deckt den groessten Quader, die schmalen Randquader sind Marmorrippen
-// (Task 115: vorher unsichtbare Waende).
+// UNO-Sekretariat (nyc1038758, 154 m = 505 ft passt zum echten Hochhaus): gruene Rasterscheibe mit dunklen Technikbaendern zwischen
+// weissen Marmorstirnseiten (Task 169). Die Quader aus NYC Open Data sind die gezeichnete Form (Task 115): auch die schmalen
+// Randquader tragen Glas bzw. Marmor, nur die Baender stehen 0,3 m vor.
 export const UNO = 'nyc1038758';
 
 export function createUno(parts) {
   const group = new THREE.Group();
   const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
-  const glass = new THREE.MeshStandardMaterial({ color: 0x8fe0cc, metalness: 0.3, roughness: 0.2, emissive: 0x2a7060 });
+  const glass = glassMaterial('#2f8f7c', '#bfeee0');
   const marble = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, emissive: 0x9a9a92 }); // Task 126: leuchtet gegen das graue Stadtbild
+  const band = new THREE.MeshStandardMaterial({ color: 0x17332f, roughness: 0.6 });
   const END = 7; // m: Dicke der Marmorstirnwand
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(main.width - 2 * END, main.height, main.depth), glass);
-  slab.position.set(main.x, (main.base ?? 0) + main.height / 2, main.z);
-  group.add(slab);
-  for (const side of [-1, 1]) {
-    const end = new THREE.Mesh(new THREE.BoxGeometry(END, main.height, main.depth), marble);
-    end.position.set(main.x + side * (main.width / 2 - END / 2), (main.base ?? 0) + main.height / 2, main.z);
-    group.add(end);
+  const from = main.x - main.width / 2 + END;
+  const to = main.x + main.width / 2 - END;
+  const top = (main.base ?? 0) + main.height;
+  const BANDS = [0, 0.25, 0.5, 0.75].map((f) => f * top).concat(top - 4); // m: Unterkante je Technikband, 4 m hoch
+  for (const p of parts) {
+    const [x0, x1] = [p.x - p.width / 2, p.x + p.width / 2];
+    // Stueck des Quaders zwischen a und b entlang x
+    const cut = (a, b) => (Math.min(b, x1) > Math.max(a, x0) ? { ...p, x: (Math.max(a, x0) + Math.min(b, x1)) / 2, width: Math.min(b, x1) - Math.max(a, x0) } : null);
+    addBoxes(group, [cut(-Infinity, from), cut(to, Infinity)].filter(Boolean), marble);
+    const middle = cut(from, to);
+    if (!middle) continue;
+    group.add(glassBox(middle, glass));
+    addBoxes(group, BANDS.map((y) => ({ ...middle, depth: p.depth + 0.6, base: y, height: 4 })), band);
   }
-  addBoxes(group, parts.filter((p) => p !== main), marble);
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }

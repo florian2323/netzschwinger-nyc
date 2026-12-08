@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T16:29:17.994Z",
+ "generated": "2026-12-08T16:58:35.510Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -8614,6 +8614,46 @@
     "green": 4
    },
    "costUsd": 0.4248685
+  },
+  {
+   "id": "70a8c99d-9601-4cd7-aa9f-64bcecaf3a5e",
+   "start": "2026-12-08T16:29:21.466Z",
+   "end": "2026-12-08T16:58:29.527Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 19,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 18,
+    "Read": 4,
+    "ToolSearch": 1,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 76828,
+    "cacheRead": 1251944,
+    "output": 6335
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 76828,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 76828,
+     "cacheRead": 1251944,
+     "output": 6335
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.9918648000000001
   }
  ],
  "history": [
@@ -11592,6 +11632,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 23
+  },
+  {
+   "hash": "566177f",
+   "date": "2026-12-08T17:58:05+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
   }
  ],
  "commits": [
@@ -13825,6 +13873,12 @@
    "hash": "9a89cd4",
    "date": "2026-12-08T17:29:05+01:00",
    "subject": "Task 168: 30 Hudson Yards mit Glasraster, weisser Dachkante und glatterer Dachschraege (#4)",
+   "fix": false
+  },
+  {
+   "hash": "566177f",
+   "date": "2026-12-08T17:58:05+01:00",
+   "subject": "Kontrolle bis 9a89cd4: check (437 Tests) und check:bots (19 Tests) grün; Tasks 181, 166, 167, 168 geprüft, keine Prüfung aufgeweicht; #2 wegen offener Rückfrage wieder geöffnet",
    "fix": false
   }
  ],
