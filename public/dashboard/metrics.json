@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T17:13:20.450Z",
+ "generated": "2026-12-08T20:59:36.921Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -8692,6 +8692,83 @@
     "green": 4
    },
    "costUsd": 0.46147259999999996
+  },
+  {
+   "id": "fbe561ff-d7b8-463f-a466-b73decaffa44",
+   "start": "2026-12-08T17:13:23.839Z",
+   "end": "2026-12-08T17:15:18.487Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 13,
+   "tools": {
+    "Bash": 13
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 56310,
+    "cacheRead": 675120,
+    "output": 7824
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 56310,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 56310,
+     "cacheRead": 675120,
+     "output": 7824
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.742096
+  },
+  {
+   "id": "9c9b5bd0-911f-4725-96f8-8599d6d2bb8d",
+   "start": "2026-12-08T17:15:30.034Z",
+   "end": "2026-12-08T20:59:29.477Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 36,
+   "toolCalls": 37,
+   "tools": {
+    "Read": 4,
+    "Bash": 31,
+    "ToolSearch": 1,
+    "TaskStop": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 72,
+    "cacheWrite": 254642,
+    "cacheRead": 3441141,
+    "output": 26529
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 36,
+     "input": 72,
+     "cacheWrite": 254642,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 254642,
+     "cacheRead": 3441141,
+     "output": 26529
+    }
+   },
+   "checks": {
+    "runs": 12,
+    "green": 8
+   },
+   "costUsd": 1.6281161000000002
   }
  ],
  "history": [
@@ -11686,6 +11763,30 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 23
+  },
+  {
+   "hash": "9322af5",
+   "date": "2026-12-08T18:15:03+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
+  },
+  {
+   "hash": "66dd4eb",
+   "date": "2026-12-08T18:59:28+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
+  },
+  {
+   "hash": "95b7fd1",
+   "date": "2026-12-08T21:59:23+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
   }
  ],
  "commits": [
@@ -13932,6 +14033,24 @@
    "date": "2026-12-08T18:13:08+01:00",
    "subject": "Task 169: UNO-Sekretariat mit gruenem Glasraster und Technikbaendern (#4)",
    "fix": false
+  },
+  {
+   "hash": "9322af5",
+   "date": "2026-12-08T18:15:03+01:00",
+   "subject": "Vorlage 2026-12-08: Geschmacksentscheidungen seit 2026-12-07 gemeldet; Antworten #13 (Variante A, neuer Task 182 Bots lenken gegen, vor 93) und #14 (Variante B, 156 entsperrt, Downtown vorerst ungeprüft) übernommen; #10, #16 gelesen; alle vier geschlossen",
+   "fix": false
+  },
+  {
+   "hash": "66dd4eb",
+   "date": "2026-12-08T18:59:28+01:00",
+   "subject": "Task 182 blockiert: Gegenlenken gemessen, 10 von 12 Bot-Pruefungen gruen (PROBLEME.md 2026-12-08)",
+   "fix": false
+  },
+  {
+   "hash": "95b7fd1",
+   "date": "2026-12-08T21:59:23+01:00",
+   "subject": "Task 156: Zwischenstand vermerkt (Zweig task-156-neu, Nordflug 26 von 28)",
+   "fix": false
   }
  ],
  "tasks": [
@@ -14442,8 +14561,8 @@
   }
  ],
  "problems": {
-  "total": 6,
-  "open": 3,
+  "total": 7,
+  "open": 4,
   "repeated": 0,
   "list": [
    {
@@ -14493,6 +14612,14 @@
     "task": "156",
     "kinds": [
      "Daten"
+    ],
+    "status": "offen"
+   },
+   {
+    "date": "2026-12-08",
+    "task": "182",
+    "kinds": [
+     "Regel"
     ],
     "status": "offen"
    }
