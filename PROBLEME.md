@@ -72,3 +72,12 @@ Hier trägt ein Lauf ein, was er nicht lösen darf oder kann. Format und Ablauf:
   - B: `task-156` übernehmen und Downtown als offene Ausnahme führen. + Entscheidung sofort im Spiel. − eine Strecke ist ungeprüft.
   - Vorschlag: B, weil Florians Entscheidung eindeutig ist; die Ausnahme braucht aber Florians Ja.
 - **Entscheidung:** offen
+
+## 2026-12-08 – Task 182, Gegenlenken: Bots besser, aber 12 von 12 Prüfungen nicht erreicht
+
+- **Art:** Regel
+- **Status:** offen
+- **Was nicht passt:** „Mit A/D gegenlenken“ und „alle 12 Bot-Prüfungen grün, nicht gelockert“ gelingen nicht zusammen.
+- **Gefunden:** `docs/ansicht/182-gegenlenken.md`. W plus gelerntes A/D ist über 24 Startwerte besser als heute (19/14/6 gegen 14/10/3), 2 von 12 Prüfungen bleiben rot; beide hängen an einem festen Startwert. Nur W (ohne A/D) ist 12/12 grün, lenkt aber nicht gegen. Weitere Schwellen durchzuprobieren, bis die Startwerte passen, wäre Würfeln.
+- **Varianten:** (A) W + gelerntes A/D (Zweig `task-182`) und die Startwert-Prüfungen auf mehrere Startwerte umstellen, mit gleicher Aussage (Vorschlag; die Prüfungen ändern sich, darum nicht ohne Zustimmung). (B) Nur W: Prüfungen bleiben, aber es ist kein Gegenlenken, und auf Strecke 1 nicht besser als heute (9 gegen 10). (C) Bot grundlegend neu (#10).
+- **Entscheidung:** offen
