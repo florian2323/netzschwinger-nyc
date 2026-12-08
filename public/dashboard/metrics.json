@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T16:58:35.510Z",
+ "generated": "2026-12-08T17:13:20.450Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -8654,6 +8654,44 @@
     "green": 2
    },
    "costUsd": 0.9918648000000001
+  },
+  {
+   "id": "3302cbf5-fec7-461b-b17c-a1c415284cb0",
+   "start": "2026-12-08T16:58:40.280Z",
+   "end": "2026-12-08T17:13:13.808Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 13,
+   "toolCalls": 19,
+   "tools": {
+    "Read": 9,
+    "Bash": 10
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 26,
+    "cacheWrite": 77603,
+    "cacheRead": 819486,
+    "output": 6906
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 13,
+     "input": 26,
+     "cacheWrite": 77603,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 77603,
+     "cacheRead": 819486,
+     "output": 6906
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.46147259999999996
   }
  ],
  "history": [
@@ -11640,6 +11678,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 23
+  },
+  {
+   "hash": "a89595b",
+   "date": "2026-12-08T18:13:08+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
   }
  ],
  "commits": [
@@ -13879,6 +13925,12 @@
    "hash": "566177f",
    "date": "2026-12-08T17:58:05+01:00",
    "subject": "Kontrolle bis 9a89cd4: check (437 Tests) und check:bots (19 Tests) grün; Tasks 181, 166, 167, 168 geprüft, keine Prüfung aufgeweicht; #2 wegen offener Rückfrage wieder geöffnet",
+   "fix": false
+  },
+  {
+   "hash": "a89595b",
+   "date": "2026-12-08T18:13:08+01:00",
+   "subject": "Task 169: UNO-Sekretariat mit gruenem Glasraster und Technikbaendern (#4)",
    "fix": false
   }
  ],
