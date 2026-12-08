@@ -98,6 +98,35 @@ export function createEsbTop(parts) {
   return group;
 }
 
+// Glasscheibe mit hellen Sprossen; UVs in Metern (Achse 4 m, Band 8 m = zwei Stockwerke, damit man es auch von weitem sieht)
+function glassMaterial(color, line) {
+  const c = document.createElement('canvas');
+  c.width = 32;
+  c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = color;
+  g.fillRect(0, 0, 32, 64);
+  g.fillStyle = line;
+  g.fillRect(0, 0, 32, 7); // Geschossband
+  g.fillRect(0, 0, 3, 64); // Sprosse
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(1 / 4, 1 / 8);
+  map.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map, metalness: 0.3, roughness: 0.2, emissive: 0x101a2a, side: THREE.DoubleSide, flatShading: true });
+}
+
+// gerader Stab von a nach b (Kanten des Turms)
+function strut(a, b, radius, material) {
+  const from = new THREE.Vector3(...a);
+  const dir = new THREE.Vector3(...b).sub(from);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, dir.length(), 6), material);
+  mesh.position.copy(from).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  return mesh;
+}
+
 // One World Trade Center: Sockelwuerfel (bis 57 m), darueber verjuengt sich der Turm vom Quadrat zum um 45 Grad gedrehten
 // Quadrat (acht Dreiecke), Bruestung bis 429 m, Spitze bis 541 m. Die gestuften Quader (one-wtc-*) bleiben fuer die Physik
 // und liegen innen; gezeichnet wird nur diese Form.
@@ -106,7 +135,9 @@ export const oneWtcIds = (parts) => parts.map((p) => p.id);
 
 export function createOneWtc(parts) {
   const group = new THREE.Group();
-  const glass = new THREE.MeshStandardMaterial({ color: 0x8fb4d8, metalness: 0.3, roughness: 0.15, emissive: 0x16243a, side: THREE.DoubleSide, flatShading: true });
+  // Dreiecke abwechselnd hell (Spitze oben) und dunkel (Spitze unten), damit die acht Flaechen sich absetzen
+  const light = glassMaterial('#a9cdee', '#e8f2fb');
+  const deep = glassMaterial('#4f78a8', '#9dbbd9');
   const [base] = parts;
   const { x, z } = base;
   const half = base.width / 2;
@@ -116,28 +147,55 @@ export function createOneWtc(parts) {
   const r = half; // Ecken des oberen Quadrats liegen ueber den Kantenmitten des unteren
   const B = [[half, half], [-half, half], [-half, -half], [half, -half]];
   const T = [[0, r], [-r, 0], [0, -r], [r, 0]];
-  const v = [];
-  const tri = (a, ya, b, yb, c, yc) => v.push(a[0], ya, a[1], b[0], yb, b[1], c[0], yc, c[1]);
+  const metal = silver();
+  // Flaeche aus Dreiecken; u laeuft in Metern entlang der waagrechten Kante, v ist die Hoehe
+  const face = (corners, edge, material) => {
+    const [ex, ez] = [edge[1][0] - edge[0][0], edge[1][1] - edge[0][1]];
+    const len = Math.hypot(ex, ez);
+    const hull = new THREE.BufferGeometry();
+    hull.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap(([p, y]) => [p[0], y, p[1]]), 3));
+    hull.setAttribute('uv', new THREE.Float32BufferAttribute(corners.flatMap(([p, y]) => [(p[0] * ex + p[1] * ez) / len, y]), 2));
+    hull.computeVertexNormals();
+    const mesh = new THREE.Mesh(hull, material);
+    mesh.position.set(x, 0, z);
+    group.add(mesh);
+  };
+  const at = (p, y) => [x + p[0], y, z + p[1]];
   for (let i = 0; i < 4; i++) {
-    tri(B[i], y0, B[(i + 1) % 4], y0, T[i], roof); // Dreieck ueber jeder unteren Kante
-    tri(B[(i + 1) % 4], y0, T[(i + 1) % 4], roof, T[i], roof); // Dreieck unter jeder oberen Kante
+    const n = (i + 1) % 4;
+    face([[B[i], y0], [B[n], y0], [T[i], roof]], [B[i], B[n]], light); // Dreieck ueber jeder unteren Kante
+    face([[B[n], y0], [T[n], roof], [T[i], roof]], [T[i], T[n]], deep); // Dreieck unter jeder oberen Kante
+    group.add(strut(at(B[i], y0), at(T[i], roof), 0.7, metal), strut(at(B[n], y0), at(T[i], roof), 0.7, metal));
+    group.add(strut(at(T[i], top), at(T[n], top), 0.8, metal)); // Kranz auf der Bruestung
   }
-  const hull = new THREE.BufferGeometry();
-  hull.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-  hull.computeVertexNormals();
-  const tower = new THREE.Mesh(hull, glass);
-  tower.position.set(x, 0, z);
-  const cube = new THREE.Mesh(new THREE.BoxGeometry(base.width, y0, base.depth), glass);
-  cube.position.set(x, y0 / 2, z);
-  const parapet = new THREE.Mesh(new THREE.BoxGeometry(r * Math.SQRT2, top - roof, r * Math.SQRT2), glass);
+  // Sockel: heller Stein mit eng stehenden senkrechten Lamellen, dunkle Eingangshalle, Gesims
+  const stone = new THREE.MeshStandardMaterial({ color: 0xcfd6dd, roughness: 0.6 });
+  const shade = dark();
+  const box = (w, h, d, px, y, pz, material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x + px, y, z + pz);
+    group.add(mesh);
+  };
+  box(base.width, y0, base.depth, 0, y0 / 2, 0, shade);
+  box(base.width + 1.6, 3, base.depth + 1.6, 0, y0 - 1.5, 0, stone); // Gesims
+  box(base.width + 0.8, 2, base.depth + 0.8, 0, 14, 0, stone); // Dach der Eingangshalle
+  const FINS = 14; // je Seite
+  for (let side = 0; side < 4; side++) {
+    for (let k = 0; k <= FINS; k++) {
+      const along = -half + (k * base.width) / FINS;
+      const out = (side < 2 ? 1 : -1) * half;
+      const [px, pz] = side % 2 ? [out, along] : [along, out];
+      box(1.4, y0 - 17, 1.4, px, 15 + (y0 - 17) / 2, pz, stone);
+    }
+  }
+  const parapet = new THREE.Mesh(new THREE.BoxGeometry(r * Math.SQRT2, top - roof, r * Math.SQRT2), deep);
   parapet.position.set(x, (roof + top) / 2, z);
   parapet.rotation.y = Math.PI / 4;
-  const metal = silver();
   const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 2, WTC_SPIRE - top, 8), metal);
   spire.position.set(x, (top + WTC_SPIRE) / 2, z);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.6, 6, 16).rotateX(Math.PI / 2), metal);
   ring.position.set(x, top + 25, z);
-  group.add(tower, cube, parapet, spire, ring);
+  group.add(parapet, spire, ring);
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }

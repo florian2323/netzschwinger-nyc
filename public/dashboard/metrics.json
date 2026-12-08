@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T03:07:38.592Z",
+ "generated": "2026-12-08T13:44:04.900Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -7846,6 +7846,542 @@
     "green": 5
    },
    "costUsd": 0.9862531000000001
+  },
+  {
+   "id": "ce989d45-c67c-45b5-bc5a-36e365170069",
+   "start": "2026-12-08T03:07:44.558Z",
+   "end": "2026-12-08T03:39:53.965Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 41,
+   "tools": {
+    "Read": 28,
+    "Bash": 13
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 105564,
+    "cacheRead": 1147225,
+    "output": 15456
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 105564,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 105564,
+     "cacheRead": 1147225,
+     "output": 15456
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 2
+   },
+   "costUsd": 0.6916065
+  },
+  {
+   "id": "2a94ef3e-7095-477a-8e1d-6f9bc5a3f538",
+   "start": "2026-12-08T03:40:06.499Z",
+   "end": "2026-12-08T03:40:13.895Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 3,
+   "toolCalls": 3,
+   "tools": {
+    "Read": 1,
+    "Bash": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 4,
+    "cacheWrite": 27128,
+    "cacheRead": 34430,
+    "output": 267
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 2,
+     "input": 4,
+     "cacheWrite": 27128,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 27128,
+     "cacheRead": 34430,
+     "output": 267
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.114633
+  },
+  {
+   "id": "cbf041d7-ad10-4733-9388-5058ff4d1417",
+   "start": "2026-12-08T04:10:23.658Z",
+   "end": "2026-12-08T04:10:25.635Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "7c3dc949-63f4-40ec-89be-c07862d23c0a",
+   "start": "2026-12-08T04:40:34.342Z",
+   "end": "2026-12-08T04:40:35.845Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "93a8c69e-e498-4472-b9e7-188956b69de0",
+   "start": "2026-12-08T05:10:45.519Z",
+   "end": "2026-12-08T05:10:47.362Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "e85a8561-e318-48e6-84e9-af8b017df184",
+   "start": "2026-12-08T05:40:58.063Z",
+   "end": "2026-12-08T05:40:59.306Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "8eb5a487-72f7-40c1-9b67-9c9e97697efd",
+   "start": "2026-12-08T06:11:09.344Z",
+   "end": "2026-12-08T06:11:11.982Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "005b7e3c-b9f8-4e0c-b03b-0089502455df",
+   "start": "2026-12-08T06:41:20.617Z",
+   "end": "2026-12-08T06:41:21.922Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "1da22f5d-e1a5-4cd1-8728-d5e4e29f1616",
+   "start": "2026-12-08T07:11:31.239Z",
+   "end": "2026-12-08T07:11:33.151Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "253c3157-ec28-4b54-9861-df2236aee373",
+   "start": "2026-12-08T07:41:44.950Z",
+   "end": "2026-12-08T07:41:51.245Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "6015bfe1-33c7-4f76-9288-c080ad98566e",
+   "start": "2026-12-08T08:12:01.102Z",
+   "end": "2026-12-08T08:12:03.100Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "b2887353-69ba-4831-ba3a-80a9c2cea3c4",
+   "start": "2026-12-08T08:42:11.659Z",
+   "end": "2026-12-08T08:42:12.911Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "d9aeeb59-884c-4cd4-a5a4-f91611ecb27a",
+   "start": "2026-12-08T09:12:22.154Z",
+   "end": "2026-12-08T09:12:23.972Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "04733b9e-5909-4275-82a0-eb0fed453adc",
+   "start": "2026-12-08T09:42:32.939Z",
+   "end": "2026-12-08T09:42:34.402Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "83ac4251-40d6-4a22-a5c3-ee20e9895155",
+   "start": "2026-12-08T10:12:43.512Z",
+   "end": "2026-12-08T10:12:44.888Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "6814e8c7-449a-44c2-8ec1-b68aef9d789e",
+   "start": "2026-12-08T10:42:54.085Z",
+   "end": "2026-12-08T10:42:55.859Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "494a0dc5-d564-433a-a275-4a933c52858a",
+   "start": "2026-12-08T11:13:04.672Z",
+   "end": "2026-12-08T11:13:05.946Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "9f9d15a3-30a3-48b9-b00e-339717ab43bb",
+   "start": "2026-12-08T11:43:15.274Z",
+   "end": "2026-12-08T11:43:17.175Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "6948b3be-3c1c-46e4-8d74-0dd5622c3833",
+   "start": "2026-12-08T12:13:26.487Z",
+   "end": "2026-12-08T12:13:28.109Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "0998672e-ace4-415e-80d9-cbb234042f45",
+   "start": "2026-12-08T12:43:36.897Z",
+   "end": "2026-12-08T12:43:38.334Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "a0704090-cf3e-4bbf-8166-a13fd72f648e",
+   "start": "2026-12-08T13:13:47.774Z",
+   "end": "2026-12-08T13:13:49.075Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "189318e1-dadc-460e-b561-8de97431753c",
+   "start": "2026-12-08T13:43:57.515Z",
+   "end": "2026-12-08T13:43:58.893Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
   }
  ],
  "history": [
@@ -10768,6 +11304,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 23
+  },
+  {
+   "hash": "16e8a1b",
+   "date": "2026-12-08T04:39:47+01:00",
+   "tests": 291,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
   }
  ],
  "commits": [
@@ -12959,6 +13503,12 @@
    "hash": "667e62c",
    "date": "2026-12-08T04:07:25+01:00",
    "subject": "Task 157: ?halt=b, Kraene, Wasserturm und Ballons zum Festhalten (#6, #15)",
+   "fix": false
+  },
+  {
+   "hash": "16e8a1b",
+   "date": "2026-12-08T04:39:47+01:00",
+   "subject": "Task 155: Wahrzeichen aus der Naehe eingestuft (4 gut, 12 etwas Details, 4 Block), Tasks 165-180 (#4)",
    "fix": false
   }
  ],
