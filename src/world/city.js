@@ -2,7 +2,9 @@
 // und Antenne aus OSM (data/osm/0_0.json), die Tuerme und Widerlager der Bruecken (data/bridges/bridges.json), und der Startpunkt.
 import { top } from '../player/movement.js';
 import osmCenter from '../../data/osm/0_0.json';
-import { parkPoles } from './poles.js';
+import { parkPoles, polePositions } from './poles.js';
+import { createGrid } from './grid.js';
+import { placeHolds } from './holds.js';
 import { decodeBuildings } from './buildings-bin.js';
 import { GOTHIC, towerBlocks, towerBoxes, towerPoles as polesOfTower } from './tower-shape.js';
 import bridgeData from '../../data/bridges/bridges.json';
@@ -95,6 +97,15 @@ for (const bridge of bridgeData.bridges.filter((b) => GOTHIC.includes(b.name))) 
 }
 const supports = bridgeData.supports.filter((b) => !towerSupports.includes(b));
 export const buildings = [...esb, ...numbered(nyc.filter((b) => !replaced(b))), ...crowns(numbered(nyc)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...hudsonEdge(HUDSON_CORE, HUDSON_EDGE), ...liberty, ...supports, ...gothicTowers];
+// ?halt=b (Task 157): Wassertuerme, Kraene und Ballons als Halt auf den langen Strecken; die Quader kommen zur Stadt dazu
+export const holdBoxes = [];
+if (new URLSearchParams(globalThis.location?.search ?? '').get('halt') === 'b') {
+  const near = createGrid(buildings);
+  const { boxes, points } = placeHolds(near, [...polePositions(buildings, near), ...towerPoles]);
+  holdBoxes.push(...boxes);
+  buildings.push(...boxes);
+  towerPoles.push(...points);
+}
 export const bridges = bridgeData.bridges; // Fahrbahnen und Tragseile, nur Grafik (src/world/bridges.js)
 
 // Start: Mitte des hoechsten Stuecks des Empire State Building (die Antennenspitze)

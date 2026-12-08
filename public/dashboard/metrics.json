@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T01:07:53.187Z",
+ "generated": "2026-12-08T01:47:25.242Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -7765,6 +7765,47 @@
     "green": 2
    },
    "costUsd": 1.0515902
+  },
+  {
+   "id": "e2cfd484-3fa5-410b-8e54-9f4312323488",
+   "start": "2026-12-08T01:07:57.604Z",
+   "end": "2026-12-08T01:47:18.109Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 21,
+   "toolCalls": 21,
+   "tools": {
+    "Read": 4,
+    "Bash": 14,
+    "Write": 1,
+    "ToolSearch": 1,
+    "Monitor": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 42,
+    "cacheWrite": 92626,
+    "cacheRead": 1477256,
+    "output": 13759
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 21,
+     "input": 42,
+     "cacheWrite": 92626,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 92626,
+     "cacheRead": 1477256,
+     "output": 13759
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 1
+   },
+   "costUsd": 0.6559036
   }
  ],
  "history": [
@@ -10671,6 +10712,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 22
+  },
+  {
+   "hash": "7be7f5b",
+   "date": "2026-12-08T02:47:13+01:00",
+   "tests": 286,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
   }
  ],
  "commits": [
@@ -12850,6 +12899,12 @@
    "hash": "869cd6e",
    "date": "2026-12-08T02:07:39+01:00",
    "subject": "Kontrolle bis 338741b: check (430 Tests) und check:bots (19 Tests) grün; Tasks 153, 154 und Blockaden 93, 156 geprüft, keine Prüfung aufgeweicht; Issues #13, #14 angelegt; Modell-Probe ergänzt",
+   "fix": false
+  },
+  {
+   "hash": "7be7f5b",
+   "date": "2026-12-08T02:47:13+01:00",
+   "subject": "Task 158: Mastluecke auf Downtown gemessen, Vorschlag am Bot (Task 164)",
    "fix": false
   }
  ],

@@ -1,7 +1,8 @@
 // Einstieg: Szene mit Boden, Licht und Gebaeuden aus OSM; man startet oben auf dem Empire State Building.
 import * as THREE from 'three';
 import { createBuildings, updateDetail, detailDistance } from './world/buildings.js';
-import { buildings, bridges, startPoint, GROUND, ESB_ID, towerPoles } from './world/city.js';
+import { buildings, bridges, startPoint, GROUND, ESB_ID, towerPoles, holdBoxes } from './world/city.js';
+import { createHolds } from './world/holds.js';
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
 import { mergeByMaterial } from './world/merge.js';
@@ -265,6 +266,10 @@ const city = createBuildings(buildings, materialsAt);
 applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | c
 for (const m of city.children) m.castShadow = true; // empfangen: buildings.js
 scene.add(city);
+if (holdBoxes.length) { // ?halt=b: eigene Farben statt Hausfassade
+  hideBlocks(city, buildings, holdBoxes.map((b) => b.id));
+  scene.add(createHolds(holdBoxes));
+}
 const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: alles im vollen Material, zum Vergleichen
 let polesAdded = false;
 function addPolesAndLamps() {
@@ -272,7 +277,7 @@ function addPolesAndLamps() {
   polesAdded = true;
   poles.push(...polePositions(buildings, near), ...towerPoles); // dazu die Masten der Brooklyn-Tuerme (tower-shape.js)
   prepareAnchors(buildings, poles); // Suchindex jetzt, nicht erst beim ersten Schuss
-  scene.add(createPoles(poles)); // Masten an den Fassaden
+  scene.add(createPoles(poles.filter((p) => !p.hold))); // Masten an den Fassaden
   scene.add(createLamps(buildings, GROUND)); // Strassenlampen
   renderer.shadowMap.needsUpdate = true;
   window.netzschwinger.polesReadyMs = Math.round(performance.now());

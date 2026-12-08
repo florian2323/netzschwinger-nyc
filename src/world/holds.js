@@ -1,0 +1,101 @@
+// Dinge zum Festhalten (Task 157, ?halt=b): Wo auf "Midtown kurz" und "Downtown lang" hohe Masten fehlen, stehen Wassertuerme
+// auf Daechern, Baukraene und einzelne Heissluftballons (schwebend an fester Stelle). Alle sind Quader: Physik = Zeichnung.
+import * as THREE from 'three';
+import { top } from '../player/movement.js';
+
+// Wege der beiden Strecken (Start am ESB, dann die Ziele aus goals.js)
+export const HOLD_PATHS = {
+  kurz: [[0, 0], [-314, -733], [-136, -1286]],
+  downtown: [[0, 0], [102, 868], [-117, 4569]],
+};
+export const HOLD_REACH = 75; // m waagerecht um den Weg: damit liegt hoechstens alle 150 m ein Halt
+export const HOLD_MIN_Y = 40; // m, tiefere Anker reichen nicht zum Schwingen
+const STEP = 25; // m, Abstand der Pruefstellen entlang des Wegs
+const HOOK = 0.2; // m, der Anker haengt knapp ausserhalb des Quaders, damit er ihn nicht selbst verdeckt
+
+export function pathSamples(path, step = STEP) {
+  const out = [];
+  for (let i = 1; i < path.length; i++) {
+    const [ax, az] = path[i - 1], [bx, bz] = path[i];
+    const n = Math.ceil(Math.hypot(bx - ax, bz - az) / step);
+    for (let k = 0; k <= n; k++) out.push({ x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n });
+  }
+  return out;
+}
+
+const overlaps = (a, b) => Math.abs(a.x - b.x) < (a.width + b.width) / 2 && Math.abs(a.z - b.z) < (a.depth + b.depth) / 2
+  && (a.base ?? 0) < top(b) && top(a) > (b.base ?? 0);
+const free = (boxes, near) => boxes.every((a) => !near(a.x, a.z, Math.max(a.width, a.depth) / 2).some((b) => overlaps(a, b)));
+const box = (kind, color, x, z, width, depth, base, height) => ({ kind, color, x, z, width, depth, base, height });
+const point = (x, y, z) => ({ x, y, z, dx: 0, dz: 0, hold: true });
+
+// Wasserturm: Gestell und Fass auf einem vorhandenen Dach; Anker an den vier Seiten oben am Fass
+function waterTower(s, near) {
+  const roofs = near(s.x, s.z, 50)
+    .filter((b) => top(b) >= HOLD_MIN_Y - 12 && top(b) <= 90 && Math.min(b.width, b.depth) >= 8 && Math.hypot(b.x - s.x, b.z - s.z) <= 50)
+    .sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z));
+  for (const r of roofs) {
+    const y = top(r);
+    const boxes = [box('water', 0x4a3a2c, r.x, r.z, 3, 3, y, 7), box('water', 0xa8693a, r.x, r.z, 7, 7, y + 7, 7), box('water', 0x6e4426, r.x, r.z, 4, 4, y + 14, 2)];
+    const h = 3.5 + HOOK;
+    if (free(boxes, near)) return { boxes, points: [[h, 0], [-h, 0], [0, h], [0, -h]].map(([dx, dz]) => point(r.x + dx, y + 13.5, r.z + dz)) };
+  }
+  return null;
+}
+
+// Baukran: Turm vom Boden, Ausleger zur Wegstelle; Anker unter der Spitze und unter der Mitte des Auslegers
+function crane(s, near) {
+  const arm = 24;
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const x = s.x - dx * (arm - 4), z = s.z - dz * (arm - 4); // Fuss, die Spitze liegt kurz hinter der Wegstelle
+    const mid = (d) => [x + dx * d, z + dz * d];
+    const boxes = [box('crane', 0xf2b701, x, z, 2.5, 2.5, 0, 60),
+      box('crane', 0xf2b701, ...mid(1.25 + arm / 2), dx ? arm : 1.5, dz ? arm : 1.5, 58, 1.5),
+      box('crane', 0x555a60, ...mid(-4), 4, 4, 57, 4)]; // Gegengewicht
+    if (free(boxes, near)) return { boxes, points: [arm, arm / 2].map((d) => point(...[mid(d)[0], 58 - HOOK, mid(d)[1]])) };
+  }
+  return null;
+}
+
+// Heissluftballon: Korb und Huelle, Anker unter dem Korb. Steigt, bis er in kein Haus ragt
+function balloon(s, near) {
+  for (let y = 55; ; y += 10) {
+    const boxes = [box('balloon', 0x7a4a22, s.x, s.z, 3, 3, y, 2), box('balloon', 0xe63946, s.x, s.z, 8, 8, y + 4, 3),
+      box('balloon', 0xf4f1de, s.x, s.z, 13, 13, y + 7, 5), box('balloon', 0xe63946, s.x, s.z, 9, 9, y + 12, 3)];
+    if (free(boxes, near)) return { boxes, points: [point(s.x, y - HOOK, s.z)] };
+  }
+}
+
+// poles: vorhandene Masten, near: Gebaeude-Raster (grid.js). Ergebnis: { boxes (fuer die Physik), points (Anker) }
+export function placeHolds(near, poles) {
+  const high = poles.filter((p) => p.y >= HOLD_MIN_Y);
+  const boxes = [], points = [];
+  const covered = (s) => [high, points].some((list) => list.some((p) => Math.hypot(p.x - s.x, p.z - s.z) <= HOLD_REACH));
+  const kinds = [waterTower, crane, waterTower, crane, balloon];
+  let count = 0;
+  // Reihum die Arten; passt eine nicht (kein Dach, kein Platz), die naechste, zuletzt immer ein Ballon
+  for (const s of Object.values(HOLD_PATHS).flatMap((p) => pathSamples(p))) {
+    if (covered(s)) continue;
+    let made = null;
+    for (const make of [kinds[count % kinds.length], waterTower, crane, balloon]) {
+      made = make(s, near);
+      // der neue Halt muss die Stelle auch wirklich abdecken
+      if (made && made.points.some((p) => p.y >= HOLD_MIN_Y && Math.hypot(p.x - s.x, p.z - s.z) <= HOLD_REACH)) break;
+    }
+    const id = `halt${count++}`;
+    boxes.push(...made.boxes.map((b, i) => ({ ...b, id: `${id}-${i}`, hold: true, source: 'estimate' })));
+    points.push(...made.points);
+  }
+  return { boxes, points };
+}
+
+export function createHolds(boxes) {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.7 }), boxes.length);
+  const matrix = new THREE.Matrix4(), color = new THREE.Color();
+  boxes.forEach((b, i) => {
+    mesh.setMatrixAt(i, matrix.makeScale(b.width, b.height, b.depth).setPosition(b.x, b.base + b.height / 2, b.z));
+    mesh.setColorAt(i, color.set(b.color));
+  });
+  mesh.computeBoundingSphere();
+  return mesh;
+}

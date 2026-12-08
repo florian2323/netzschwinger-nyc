@@ -42,6 +42,7 @@ export function createGoals(buildings, start) {
     .reduce((a, b) => (!a || top(b) > top(a) ? b : a), null);
   const goals = [{ name: 'Empire State Building', x: start.x, y: top(terrace) + RING_ABOVE, z: terrace.z + terrace.depth / 2 + RING_OUT, through: true }];
   const nearby = buildings
+    .filter((b) => !b.hold)
     .filter((b) => { const d = Math.hypot(b.x - start.x, b.z - start.z); return d >= NEAR_START[0] && d <= NEAR_START[1] && Math.min(b.width, b.depth) >= MIN_ROOF && top(b) >= NEAR_TOP[0] && top(b) <= NEAR_TOP[1]; })
     .sort((a, b) => top(b) - top(a));
   for (const b of nearby) {

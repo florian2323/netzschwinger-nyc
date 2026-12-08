@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-07, mit Rückmeldungen als GitHub-Issues (Abschnitt 7) und Comic-Welt (Abschnitt 3).
+Stand: 2026-12-08, mit Dingen zum Festhalten (`holds.js`), mit Rückmeldungen als GitHub-Issues (Abschnitt 7) und Comic-Welt (Abschnitt 3).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `public/dashboard/metrics.json`, `docs/laeufe.tsv`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 9.
@@ -120,7 +120,7 @@ flowchart TD
     bbin[buildings-bin.js]
     buildings[buildings.js<br/>Quader → Meshes, Detailstufen]
     grid[grid.js<br/>Gebäude in der Nähe finden]
-    deco[facade · windows · merge<br/>landmarks · tower-shape<br/>bridges · bridge-details<br/>lamps · poles · park · sky · ortho]
+    deco[facade · windows · merge<br/>landmarks · tower-shape<br/>bridges · bridge-details<br/>lamps · poles · holds · park · sky · ortho]
     figure[figure.js + face.js<br/>Figur und Gesicht]
     marks[goal-marks.js]
     comic[comic.js<br/>Comic-Look als Nachbearbeitung,<br/>Überblendung in Punkten]
@@ -330,7 +330,7 @@ Belegt durch `public/dashboard/metrics.json`: bis 2026-12-04 nur Opus, Haiku in 
 | wie viel er allein darf | „Autonomie“ in `directives/task-lauf.md`, Grenzen in `CLAUDE.md`, Rechte in `.claude/settings.json` |
 | ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
 | eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
-| das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c`, alte Abprallregeln `?abprall=a` (erste) und `?abprall=b` (vor Task 80), fester kleiner Abstoß `?abprall=d`, Seil um Hauskanten `?seil=b`, Seil ohne Ausrichten und Abbiegen `?kreuzung=a`, Abbiegen nur am Seil `?kurve=a`, ohne Fangen über der Straße `?boden=a`, Polster ohne Extraschub `?wand=b`, an knapp gestreiften Hausecken seitlich vorbei `?ecke=b`, frontal keine Hilfe, streifend kein Tempoverlust, ohne Abstoß `?kissen=b` (enthält die Ecken-Regel), Seil durch ein Haus löst sich, wenn man fast steht, `?schweben=b`, ohne freie Masten an der Nordspitze `?inwood=a` (`parkPoles` in `src/world/poles.js`) |
+| das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c`, alte Abprallregeln `?abprall=a` (erste) und `?abprall=b` (vor Task 80), fester kleiner Abstoß `?abprall=d`, Seil um Hauskanten `?seil=b`, Seil ohne Ausrichten und Abbiegen `?kreuzung=a`, Abbiegen nur am Seil `?kurve=a`, ohne Fangen über der Straße `?boden=a`, Polster ohne Extraschub `?wand=b`, an knapp gestreiften Hausecken seitlich vorbei `?ecke=b`, frontal keine Hilfe, streifend kein Tempoverlust, ohne Abstoß `?kissen=b` (enthält die Ecken-Regel), Seil durch ein Haus löst sich, wenn man fast steht, `?schweben=b`, ohne freie Masten an der Nordspitze `?inwood=a` (`parkPoles` in `src/world/poles.js`), Wassertürme, Kräne und Ballons auf langen Strecken `?halt=b` (`src/world/holds.js`, von `city.js` dazugeladen) |
 | den Ton | Konstanten und `WIND_STYLES` in `src/ui/sound.js`; zum Ausprobieren `?ton=a|b` (Wind), `?klang=a|b` (Zielklänge), im Spiel Taste M |
 | die Comic-Welt | Aussehen in `src/world/comic.js` (Stufen `?comic=1|2|3`, startet darin und öffnet den Riss), Übergang anhalten `?welt=0.5`; Lage des Risses in `src/game/rift.js`, sein Aussehen in `src/world/rift-look.js`; im Spiel Taste K, sobald der Riss offen ist |
 | Läufe starten | einmalig `scripts/dauerbetrieb-einrichten.sh` (Dienst); `scripts/dauerbetrieb.sh --probe` zeigt, was als Nächstes käme |
