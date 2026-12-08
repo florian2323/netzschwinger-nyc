@@ -32,8 +32,9 @@ const isEsb = (b) => b.id === ESB_ID || b.id.startsWith(`${ESB_ID}-`);
 // Wahrzeichen von Hand (data/landmarks/): ersetzen die Bloecke aus NYC Open Data, die dort nur ein Klotz bis zum Dach sind
 const REPLACED = ['nyc1036156', 'nyc1088469', 'nyc1000002', 'nyc1087229', 'nyc1088961']; // Chrysler, One WTC, Freiheitsstatue mit Anbau, 30 Hudson Yards
 // 30 Hudson Yards (Task 115): NYC Open Data gibt 9 Quader gleicher Hoehe ueber 115 x 165 m (breit, Dach flach). Ersetzt durch den
-// schlanken Hochhausteil (60 x 80 m), dessen Dach in Stufen zum Hudson (Westen) abfaellt; gezeichnet werden genau diese Quader.
-export const HUDSON_CORE = { x0: -1428, x1: -1368, z0: 90, z1: 170, steps: 8, drop: 40, height: 385.6 };
+// schlanken Hochhausteil (60 x 80 m), dessen Dach zum Hudson (Westen) abfaellt; gezeichnet werden genau diese Quader.
+// 30 Stufen von je 1,4 m (Task 168, vorher 8 von 5,7 m), damit die Schraege glatt wirkt.
+export const HUDSON_CORE = { x0: -1428, x1: -1368, z0: 90, z1: 170, steps: 30, drop: 40, height: 385.6 };
 function hudsonCore({ x0, x1, z0, z1, steps, drop, height }) {
   const w = (x1 - x0) / steps;
   return Array.from({ length: steps }, (_, i) => ({

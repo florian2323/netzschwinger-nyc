@@ -300,7 +300,8 @@ export function createFlatiron(parts) {
   return group;
 }
 
-// Hudson Yards (30 Hudson Yards, nyc1088961): schlanker Glasturm, dessen Dach in Stufen zum Hudson (Westen) hin abfaellt. Die Quader (HUDSON_CORE
+// Hudson Yards (30 Hudson Yards, nyc1088961): schlanker Glasturm, dessen Dach schraeg zum Hudson (Westen) hin abfaellt,
+// mit Glasraster und weisser Dachkante (Task 168). Die Quader (HUDSON_CORE
 // in city.js, Task 115) sind genau die gezeichnete Form: kein Glas ohne Quader, keine unsichtbare Wand. Die 9 Quader aus NYC Open Data
 // deckten 115 x 165 m ab und liessen das Dach flach.
 // Madison Square Garden (nyc1082908): die Quader bilden eine Kreistreppe; gezeichnet wird eine runde Trommel mit hellem Dachring.
@@ -327,11 +328,22 @@ function addBoxes(group, parts, material) {
 
 export function createHudsonYards(parts) {
   const group = new THREE.Group();
-  const glass = new THREE.MeshStandardMaterial({ color: 0x6fa6c4, metalness: 0.4, roughness: 0.15, emissive: 0x10283a, flatShading: true });
+  const glass = glassMaterial('#5f98bc', '#cfe6f2');
   const deck = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, emissive: 0xc8c4b8, fog: false }); // Task 146: Plattform "Edge"
   const isDeck = (p) => p.id.startsWith(`${HUDSON_YARDS}-e`);
-  addBoxes(group, parts.filter((p) => !isDeck(p)), glass);
+  const tower = parts.filter((p) => !isDeck(p));
+  for (const p of tower) group.add(glassBox(p, glass));
   addBoxes(group, parts.filter(isDeck), deck);
+  // weisse Dachkante: je Stufe ein Stueck an Nord- und Suedwand, dazu die vier Hausecken
+  const edge = (x, y, z, w, h) => addBoxes(group, [{ x, z, width: w, depth: 0.6, height: h, base: y - h }], deck);
+  const { x0, x1, z0, z1 } = bounds(tower);
+  for (const p of tower) for (const z of [z0, z1]) edge(p.x, p.base ?? p.height, z, p.width, 2.5);
+  const west = tower.reduce((a, b) => (b.x < a.x ? b : a));
+  const east = tower.reduce((a, b) => (b.x > a.x ? b : a));
+  for (const z of [z0, z1]) {
+    edge(x0 + 0.3, west.height, z, 0.6, west.height);
+    edge(x1 - 0.3, east.height, z, 0.6, east.height);
+  }
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
@@ -540,7 +552,7 @@ function glassBox(p, material) {
   const geo = new THREE.BoxGeometry(p.width, p.height, p.depth);
   const { position, normal, uv } = geo.attributes;
   for (let i = 0; i < uv.count; i++) {
-    uv.setXY(i, Math.abs(normal.getX(i)) > 0.5 ? position.getZ(i) : position.getX(i), position.getY(i) + (p.base ?? 0) + p.height / 2);
+    uv.setXY(i, Math.abs(normal.getX(i)) > 0.5 ? position.getZ(i) + p.z : position.getX(i) + p.x, position.getY(i) + (p.base ?? 0) + p.height / 2);
   }
   const box = new THREE.Mesh(geo, material);
   box.position.set(p.x, (p.base ?? 0) + p.height / 2, p.z);
