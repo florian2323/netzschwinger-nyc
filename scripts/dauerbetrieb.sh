@@ -21,10 +21,11 @@ offene_tasks() { # offen, nicht blockiert (⛔), oberhalb von „Später“
   awk '/^## Später/{exit} /^- \[ \]/ && !/⛔/{n++} END{print n+0}' TASKS.md
 }
 # Unbearbeitete Rückmeldungen von Florian (directives/task-lauf.md, „Rückmeldungen von Florian“):
-# offene feedback-Issues von florian2323 ohne Kommentar oder mit einem letzten Kommentar ohne 🤖 (Läufe kommentieren mit 🤖)
+# offene feedback-Issues von florian2323 ohne Kommentar, mit einem letzten Kommentar ohne 🤖 (Läufe kommentieren mit 🤖)
+# oder mit einem angehakten Kästchen (Florians Antwort auf eine Rückfrage, #7 und #9), nach dem noch kein „🤖 Übernommen“ kam
 feedback_offen() {
   gh issue list --label feedback --state open --author florian2323 --json comments \
-    --jq '[.[] | select((.comments | length) == 0 or (.comments[-1].body | startswith("🤖") | not))] | length' 2>/dev/null || echo 0
+    --jq '[.[] | select((.comments | length) == 0 or (.comments[-1].body | startswith("🤖") | not) or (([.comments | to_entries[] | select(.value.body | test("- \\[x\\]")) | .key] | max // -1) > ([.comments | to_entries[] | select(.value.body | startswith("🤖 Übernommen")) | .key] | max // -1)))] | length' 2>/dev/null || echo 0
 }
 art_bestimmen() {
   local vorlage kontrolle seit letzte
