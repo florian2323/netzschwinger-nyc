@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T07:29:38.220Z",
+ "generated": "2026-12-09T08:00:12.871Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -9658,6 +9658,45 @@
     "green": 7
    },
    "costUsd": 1.0568989
+  },
+  {
+   "id": "a2c44c2b-1fbe-4125-94e4-352135626168",
+   "start": "2026-12-09T07:29:42.240Z",
+   "end": "2026-12-09T08:00:03.532Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 36,
+   "toolCalls": 38,
+   "tools": {
+    "Bash": 34,
+    "Read": 3,
+    "TaskStop": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 72,
+    "cacheWrite": 97934,
+    "cacheRead": 2801842,
+    "output": 16667
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 36,
+     "input": 72,
+     "cacheWrite": 97934,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 97934,
+     "cacheRead": 2801842,
+     "output": 16667
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 5
+   },
+   "costUsd": 1.6774684
   }
  ],
  "history": [
@@ -12846,35 +12885,51 @@
    "scripts": 24
   },
   {
-   "hash": "85e574a",
-   "date": "2026-12-09T07:38:55+01:00",
+   "hash": "5da9027",
+   "date": "2026-12-09T08:39:18+01:00",
+   "tests": 299,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 24
+  },
+  {
+   "hash": "7d611c5",
+   "date": "2026-12-09T08:59:05+01:00",
    "tests": 302,
    "directives": 6,
    "learnings": 55,
    "scripts": 24
   },
   {
-   "hash": "91ba3f2",
-   "date": "2026-12-09T07:51:12+01:00",
+   "hash": "f5c8dc0",
+   "date": "2026-12-09T08:59:05+01:00",
    "tests": 310,
    "directives": 6,
    "learnings": 55,
    "scripts": 24
   },
   {
-   "hash": "ec321dd",
-   "date": "2026-12-09T07:52:28+01:00",
+   "hash": "568364c",
+   "date": "2026-12-09T08:59:05+01:00",
    "tests": 310,
    "directives": 6,
    "learnings": 55,
    "scripts": 24
   },
   {
-   "hash": "f922701",
-   "date": "2026-12-09T08:29:22+01:00",
+   "hash": "88b692d",
+   "date": "2026-12-09T08:59:06+01:00",
    "tests": 310,
    "directives": 6,
    "learnings": 55,
+   "scripts": 24
+  },
+  {
+   "hash": "e618cf7",
+   "date": "2026-12-09T08:59:25+01:00",
+   "tests": 310,
+   "directives": 6,
+   "learnings": 56,
    "scripts": 24
   }
  ],
@@ -15268,27 +15323,39 @@
    "fix": false
   },
   {
-   "hash": "85e574a",
-   "date": "2026-12-09T07:38:55+01:00",
+   "hash": "5da9027",
+   "date": "2026-12-09T08:39:18+01:00",
+   "subject": "Rueckmeldungen: nur Kommentare von florian2323 zaehlen",
+   "fix": false
+  },
+  {
+   "hash": "7d611c5",
+   "date": "2026-12-09T08:59:05+01:00",
    "subject": "Task 183: sportliche Figur mit Schultern, Brust und schmaler Hüfte (#9)",
    "fix": false
   },
   {
-   "hash": "91ba3f2",
-   "date": "2026-12-09T07:51:12+01:00",
+   "hash": "f5c8dc0",
+   "date": "2026-12-09T08:59:05+01:00",
    "subject": "Task 184: Dachaufbauten (Brüstungen, Technikhäuschen, Wassertanks, Dachgärten) (#7)",
    "fix": false
   },
   {
-   "hash": "ec321dd",
-   "date": "2026-12-09T07:52:28+01:00",
+   "hash": "568364c",
+   "date": "2026-12-09T08:59:05+01:00",
    "subject": "Taskliste: neu 185 (Wahrzeichen-Abnahme nach 165–180) und 186 (Leistung nach Figur und Dachaufbauten)",
    "fix": false
   },
   {
-   "hash": "f922701",
-   "date": "2026-12-09T08:29:22+01:00",
+   "hash": "88b692d",
+   "date": "2026-12-09T08:59:06+01:00",
    "subject": "Task 185: Wahrzeichen-Abnahme: kein nackter Block mehr (11 gut, 9 etwas Details); Queensboro und Flatiron ohne brauchbares Bild",
+   "fix": false
+  },
+  {
+   "hash": "e618cf7",
+   "date": "2026-12-09T08:59:25+01:00",
+   "subject": "Kontrolle bis 88b692d: check (454 Tests) und check:bots (17 Tests) grün; Tasks 183–185 geprüft; Antworten #12, #15, #17, #18 übernommen (neu 187, 188; 182 entsperrt)",
    "fix": false
   }
  ],
@@ -15801,7 +15868,7 @@
  ],
  "problems": {
   "total": 7,
-  "open": 3,
+  "open": 2,
   "repeated": 0,
   "list": [
    {
@@ -15860,7 +15927,7 @@
     "kinds": [
      "Regel"
     ],
-    "status": "offen"
+    "status": "erledigt"
    }
   ]
  }
