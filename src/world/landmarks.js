@@ -546,19 +546,63 @@ export function createDailyNews(parts) {
   return group;
 }
 
-// Metropolitan Life Tower (nyc1016741, 1909, 1 Madison Ave; Task 118): weisser Marmorschaft mit vier Uhren und goldener Laterne.
-// Die Laterne besteht aus eigenen Quadern (-100 bis -102, siehe city.js); Schaft und Laterne sind die Huelle, die Uhren stehen 0,3 m vor.
+// Metropolitan Life Tower (nyc1016741, 1909, 1 Madison Ave; Task 118, 171): weisser Marmorschaft mit Fensterreihen und vier Uhren,
+// darueber ein Saeulengeschoss, ein gestuftes Pyramidendach und die goldene Laterne. Dach (-100 bis -111) und Laterne (-112, -113)
+// sind eigene Quader (city.js) und mit dem Schaft die Huelle; Uhren, Saeulen und Gesimse stehen hoechstens 0,5 m vor.
 export const MET_LIFE = 'nyc1016741';
+const MET_LOGGIA = [157, 175]; // Hoehe des Saeulengeschosses
+
+// Heller Stein mit dunklen Fenstern; UVs in Metern (glassBox): Achse 3,25 m, Geschoss 5 m
+function stoneMaterial() {
+  if (!globalThis.document) return new THREE.MeshStandardMaterial({ color: 0xf1ece0, roughness: 0.7 }); // Tests ohne Browser
+  const c = document.createElement('canvas');
+  c.width = 32;
+  c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f1ece0';
+  g.fillRect(0, 0, 32, 64);
+  g.fillStyle = '#465266';
+  g.fillRect(8, 14, 16, 38);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(1 / 3.25, 1 / 5);
+  map.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map, roughness: 0.7 });
+}
 
 export function createMetLife(parts) {
   const group = new THREE.Group();
   const shaft = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
   const marble = new THREE.MeshStandardMaterial({ color: 0xf1ece0, roughness: 0.7 });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xe0b440, roughness: 0.35, metalness: 0.5, emissive: 0x4a3508 });
+  const roof = new THREE.MeshStandardMaterial({ color: 0xc9c2b2, roughness: 0.7 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf0bc30, roughness: 0.35, metalness: 0.5, emissive: 0x7a5608 });
   const face = new THREE.MeshStandardMaterial({ color: 0xfff6dc, roughness: 0.5, emissive: 0x3a3320 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.6 });
-  addBoxes(group, parts.filter((p) => p === shaft), marble);
-  addBoxes(group, parts.filter((p) => p !== shaft), gold);
+  group.add(glassBox(shaft, stoneMaterial()));
+  const lantern = (p) => p !== shaft && p.width <= 7;
+  addBoxes(group, parts.filter((p) => p !== shaft && !lantern(p)), roof);
+  addBoxes(group, parts.filter(lantern), gold);
+  const box = (w, h, d, x, y, z, material) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    m.position.set(x, y, z);
+    group.add(m);
+  };
+  const [low, high] = MET_LOGGIA;
+  // Saeulengeschoss: dunkle Nische rundum, davor helle Saeulen
+  box(shaft.width + 0.3, high - low, shaft.depth + 0.3, shaft.x, (low + high) / 2, shaft.z, dark);
+  for (const [along, across, turned] of [[shaft.width, shaft.depth, false], [shaft.depth, shaft.width, true]]) {
+    const count = 5;
+    for (let i = 0; i < count; i++) {
+      const t = (i / (count - 1) - 0.5) * (along - 1.6);
+      for (const side of [-1, 1]) {
+        const out = side * (across / 2 - 0.15);
+        box(1.2, high - low, 1.2, shaft.x + (turned ? out : t), (low + high) / 2, shaft.z + (turned ? t : out), marble);
+      }
+    }
+  }
+  // Gesimse unter und ueber den Saeulen und an der Dachkante
+  for (const y of [low - 0.6, high + 0.6, shaft.height - 0.5]) box(shaft.width + 1, 1.2, shaft.depth + 1, shaft.x, y, shaft.z, marble);
   const y = (shaft.base ?? 0) + shaft.height * 0.78; // Uhren ueber dem Hauptschaft
   const R = 5;
   for (const [dx, dz, ry] of [[0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]]) {
