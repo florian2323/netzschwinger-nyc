@@ -545,3 +545,14 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   }
   return next;
 }
+
+// Einstellungen des Spiels aus den URL-Schaltern (get(name) liefert den Wert oder null). Standard seit Task 93 (Florian):
+// ohne Ausrichten und Abbiegen (?kreuzung=b schaltet es ein, ?kurve=b dazu das Weiterdrehen), Seil um Hauskanten (?seil=a aus),
+// Kissen c (?kissen=a das alte Polster).
+export function tuneFrom(get, { swing, gravity }) {
+  return {
+    swing, gravity, bounce: get('abprall'), flow: get('kreuzung') === 'b', carry: get('kurve') === 'b',
+    wand: get('wand'), ecke: get('ecke'), schweben: get('schweben'), seil: get('seil') === 'a' ? undefined : 'b',
+    kissen: get('kissen') === 'a' ? undefined : get('kissen') ?? 'c', luft: get('luft'),
+  };
+}

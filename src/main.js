@@ -26,7 +26,7 @@ import { createSound } from './ui/sound.js';
 import { createEditor } from './ui/editor.js';
 import { followCamera } from './player/follow.js';
 import { loadAvatar, saveAvatar } from './game/avatar.js';
-import { update, jump, standing, PHYSICS_DT, reelIn } from './player/movement.js';
+import { update, jump, standing, PHYSICS_DT, reelIn, tuneFrom } from './player/movement.js';
 import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot, loadPool, savePool } from './game/bot.js';
@@ -61,13 +61,13 @@ const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Losl
 // Kissen Standard seit 2026-12-09 (Florian): Variante c, Polster ueber Paare bis 5 m gespannt, schraege Ecken, lenkt mit
 // vollem Tempo um (src/player/movement.js, KISSEN_*). ?kissen=a: das alte Polster ohne diese Regeln
 // ?abprall=a: erste Abprallregel (Task 67), ?abprall=b: die aus Task 67, vor Task 80, ?abprall=d: fester kleiner Stoss (Task 90)
-// ?kreuzung=a: Seil wie frueher, ohne Ausrichten auf die Flugbahn und ohne Abbiegen mit A/D (Task 68)
-// ?kurve=a: Abbiegen nur am Seil, ohne Weiterdrehen in der Luft (Task 83)
+// Standard seit Task 93 (Florian): ohne Ausrichten auf die Flugbahn, ohne Abbiegen mit A/D, Seil um Hauskanten
+// ?kreuzung=b: Ausrichten auf die Flugbahn und Abbiegen mit A/D (Task 68); ?kurve=b dazu: Weiterdrehen in der Luft (Task 83)
 // ?wand=b: Polster vor Waenden ohne Extraschub, man rutscht nur mit dem Tempo entlang der Wand weiter (Task 86)
 // ?luft=b: am Seil im Schwung verschiebt WASD nur ein Zehntel, kein Kreisen um das Haus (Task 189)
-// ?seil=b: das Seil legt sich um Hauskanten, man schwingt dann um die Kante (Task 92)
+// ?seil=a: das Seil legt sich nicht um Hauskanten (Task 92, Standard seit Task 93)
 // ?ecke=b: wer eine Hausecke nur knapp streift, wird bei gleicher Flugrichtung seitlich vorbeigeschoben (Task 87)
-const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', wand: params.get('wand'), ecke: params.get('ecke'), schweben: params.get('schweben'), seil: params.get('seil'), kissen: params.get('kissen') === 'a' ? undefined : params.get('kissen') ?? 'c', luft: params.get('luft') };
+const TUNE = tuneFrom((name) => params.get(name), { swing: SWING, gravity: FEEL.gravity }); // Standard und Schalter: src/player/movement.js
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
