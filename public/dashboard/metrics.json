@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T11:26:10.957Z",
+ "generated": "2026-12-09T12:02:06.089Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -9994,6 +9994,43 @@
     "green": 0
    },
    "costUsd": 0
+  },
+  {
+   "id": "a2f13a60-29aa-4a2b-9709-2852af671af8",
+   "start": "2026-12-09T11:56:12.794Z",
+   "end": "2026-12-09T12:01:57.227Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 7,
+   "toolCalls": 6,
+   "tools": {
+    "Bash": 6
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 14,
+    "cacheWrite": 40891,
+    "cacheRead": 257109,
+    "output": 2049
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 7,
+     "input": 14,
+     "cacheWrite": 40891,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 40891,
+     "cacheRead": 257109,
+     "output": 2049
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.2097929
   }
  ],
  "history": [
@@ -13268,6 +13305,14 @@
    "directives": 6,
    "learnings": 58,
    "scripts": 25
+  },
+  {
+   "hash": "12eb758",
+   "date": "2026-12-09T13:01:52+01:00",
+   "tests": 314,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 26
   }
  ],
  "commits": [
@@ -15723,6 +15768,12 @@
    "hash": "399e511",
    "date": "2026-12-09T10:29:59+01:00",
    "subject": "Kontrolle bis 5c0935c: check (456 Tests) und check:bots (17 Tests) grün; Architektur um luecke-messen ergänzt; Antworten #2 als Tasks 193 und 194, Rückfrage Dach/Wand",
+   "fix": false
+  },
+  {
+   "hash": "12eb758",
+   "date": "2026-12-09T13:01:52+01:00",
+   "subject": "Task 189: Kreisen am ESB gemessen, Schalter ?luft=b (Standard unverändert)",
    "fix": false
   }
  ],
