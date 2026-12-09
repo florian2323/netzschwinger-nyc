@@ -718,18 +718,20 @@ export function createNewYorker(parts) {
   return group;
 }
 
-// The Spiral (66 Hudson Boulevard, nyc1090122, 314 m = 1031 ft; Task 148): Terrassen mit Gruen winden sich um den Turm nach oben.
-// Dunkles Glas (genau die Quader), davor ein hellgruenes Band, 0,3 m vor der Wand; beides ohne Dunst, damit man es vom ESB (1,4 km) erkennt.
+// The Spiral (66 Hudson Boulevard, nyc1090122, 314 m = 1031 ft; Task 148, 172): Terrassen mit Gruen winden sich um den Turm nach oben.
+// Dunkles Glas mit Raster (genau die Quader), davor eine Treppe aus Terrassen: je Stufe eine helle Deckenkante und Gruen darauf,
+// hoechstens 0,5 m vor der Wand; alles ohne Dunst, damit man es vom ESB (1,4 km) erkennt.
 export const SPIRAL = 'nyc1090122';
 
 export function createSpiral(parts) {
   const group = new THREE.Group();
-  const glass = new THREE.MeshStandardMaterial({ color: 0x16263c, metalness: 0.3, roughness: 0.3, fog: false });
-  const green = new THREE.MeshStandardMaterial({ color: 0x7ee04a, roughness: 0.8, emissive: 0x3f8a1e, side: THREE.DoubleSide, fog: false });
-  addBoxes(group, parts, glass);
-  const out = 0.3;
+  const glass = glassMaterial('#16263c', '#56789c');
+  const green = new THREE.MeshStandardMaterial({ color: 0x7ee04a, roughness: 0.8, emissive: 0x3f8a1e, fog: false });
+  const slab = new THREE.MeshStandardMaterial({ color: 0xe8ecf0, roughness: 0.6, emissive: 0x30343a, fog: false });
+  glass.fog = false;
+  for (const p of parts) group.add(glassBox(p, glass));
   const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
-  // Der Grundriss hat 1 m tiefe Stufen: jede Wand des Bandes nimmt die Kanten des Quaders, der dort aussen steht
+  // Der Grundriss hat 1 m tiefe Stufen: jedes Wandstueck nimmt die Kante des Quaders, der dort aussen steht
   const edge = (n) => {
     const p = parts.find((q) => q.id === `${SPIRAL}-${n}`);
     return { x0: p.x - p.width / 2, x1: p.x + p.width / 2, z0: p.z - p.depth / 2, z1: p.z + p.depth / 2 };
@@ -737,24 +739,40 @@ export function createSpiral(parts) {
   const north = edge(2);
   const main = edge(3);
   const south = edge(4);
-  // Umlauf Ost, Nord, West, Sued: [Anfang x, z, Ende x, z]
+  // Umlauf Ost, Nord, West, Sued: [Anfang x, z, Ende x, z, Richtung nach aussen x, z]
   const walls = [
-    [main.x1 + out, main.z1, main.x1 + out, main.z0],
-    [north.x1, north.z0 - out, north.x0, north.z0 - out],
-    [main.x0 - out, main.z0, main.x0 - out, main.z1],
-    [south.x0, south.z1 + out, main.x1, south.z1 + out],
+    [main.x1, main.z1, main.x1, main.z0, 1, 0],
+    [main.x1, north.z0, north.x0, north.z0, 0, -1],
+    [north.x0, main.z0, main.x0, main.z0, 0, -1],
+    [main.x0, main.z0, main.x0, main.z1, -1, 0],
+    [main.x0, main.z1, south.x0, main.z1, 0, 1],
+    [south.x0, south.z1, main.x1, south.z1, 0, 1],
   ];
-  const RISE = 24; // m je Wand
-  const BAND = 11; // m hoch
-  for (let i = 0, y = 40; y + RISE + BAND < height; i++, y += RISE) {
-    const [ax, az, bx, bz] = walls[i % 4];
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute([ax, y, az, bx, y + RISE, bz, bx, y + RISE + BAND, bz, ax, y + BAND, az], 3));
-    geo.setIndex([0, 1, 2, 0, 2, 3]);
-    geo.computeVertexNormals();
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); // wie die Quader, fuers Zusammenfassen
-    group.add(new THREE.Mesh(geo, green));
+  const STEP = 12; // m Breite einer Terrasse (hoechstens)
+  const SLOPE = 1 / 3; // Anstieg je m Umlauf: rund 97 m je Runde
+  const GREEN = 9; // m hoch
+  const SLAB = 1.2; // m Deckenkante
+  let y = 40;
+  for (let i = 0; ; i = (i + 1) % walls.length) {
+    const [ax, az, bx, bz, nx, nz] = walls[i];
+    const length = Math.hypot(bx - ax, bz - az);
+    const count = Math.ceil(length / STEP);
+    const width = length / count;
+    for (let k = 0; k < count; k++, y += width * SLOPE) {
+      if (y + SLAB + GREEN > height) {
+        group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+        return group;
+      }
+      const t = (k + 0.5) / count;
+      const x = ax + (bx - ax) * t + nx * 0.2;
+      const z = az + (bz - az) * t + nz * 0.2;
+      const along = width + 0.5; // etwas ueberlappen, damit an den Ecken keine Luecke bleibt
+      for (const [from, h, material] of [[y, SLAB, slab], [y + SLAB, GREEN, green]]) {
+        const out = material === slab ? 0.55 : 0.4; // die Deckenkante steht etwas weiter vor
+        const m = new THREE.Mesh(new THREE.BoxGeometry(nx ? out : along, h, nx ? along : out), material);
+        m.position.set(x, from + h / 2, z);
+        group.add(m);
+      }
+    }
   }
-  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
-  return group;
 }
