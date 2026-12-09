@@ -553,15 +553,15 @@ export const MET_LIFE = 'nyc1016741';
 const MET_LOGGIA = [157, 175]; // Hoehe des Saeulengeschosses
 
 // Heller Stein mit dunklen Fenstern; UVs in Metern (glassBox): Achse 3,25 m, Geschoss 5 m
-function stoneMaterial() {
-  if (!globalThis.document) return new THREE.MeshStandardMaterial({ color: 0xf1ece0, roughness: 0.7 }); // Tests ohne Browser
+function stoneMaterial(wall = '#f1ece0', glass = '#465266') {
+  if (!globalThis.document) return new THREE.MeshStandardMaterial({ color: wall, roughness: 0.7 }); // Tests ohne Browser
   const c = document.createElement('canvas');
   c.width = 32;
   c.height = 64;
   const g = c.getContext('2d');
-  g.fillStyle = '#f1ece0';
+  g.fillStyle = wall;
   g.fillRect(0, 0, 32, 64);
-  g.fillStyle = '#465266';
+  g.fillStyle = glass;
   g.fillRect(8, 14, 16, 38);
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
@@ -704,18 +704,55 @@ export function createBankOfAmerica(parts) {
   return group;
 }
 
-// New Yorker Hotel (nyc1013561, 1930, 8th Avenue/34th Street; Task 125): heller Art-deco-Turm mit Stufen und dem roten Leuchtschriftband
-// ueber dem Dach. Stufen sind eigene Quader (-100 bis -103, siehe city.js); die zweite (-101) ist das rote Band und leuchtet.
+// New Yorker Hotel (nyc1013561, 1930, 8th Avenue/34th Street; Task 125, 173): heller Art-deco-Turm mit Fensterreihen, Gesimsen und der roten Leuchtschrift
+// ueber dem Dach. Stufen sind eigene Quader (-100 bis -103, siehe city.js); die zweite (-101) traegt den Schriftzug "NEW YORKER".
 export const NEW_YORKER = 'nyc1013561';
 
 export function createNewYorker(parts) {
   const group = new THREE.Group();
   const stone = new THREE.MeshStandardMaterial({ color: 0xcfc3a8, roughness: 0.8 });
-  const sign = new THREE.MeshStandardMaterial({ color: 0xe0242a, roughness: 0.4, emissive: 0xc01418, emissiveIntensity: 0.9 });
-  addBoxes(group, parts.filter((p) => !isCrown(p) || !p.id.endsWith('-101')), stone);
-  addBoxes(group, parts.filter((p) => p.id.endsWith('-101')), sign);
+  const windows = stoneMaterial('#cfc3a8', '#3d3a40');
+  const sign = signMaterial();
+  for (const p of parts) {
+    if (p.id.endsWith('-101')) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(p.width, p.height, p.depth), [sign, sign, stone, stone, sign, sign]);
+      box.position.set(p.x, p.base + p.height / 2, p.z);
+      group.add(box);
+    } else if (p.width <= 3) addBoxes(group, [p], stone); // Nadel
+    else {
+      group.add(glassBox(p, windows));
+      // Gesims an jeder Dachkante, damit sich die Stufen abheben
+      addBoxes(group, [{ ...p, width: p.width + 0.8, depth: p.depth + 0.8, base: (p.base ?? 0) + p.height - 1.2, height: 1.3 }], stone);
+    }
+  }
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
+}
+
+// Rote Leuchtschrift in zwei Zeilen, damit die Buchstaben gross bleiben; ohne Licht und Dunst, damit sie vom ESB leuchtet
+function signMaterial() {
+  if (!globalThis.document) return new THREE.MeshBasicMaterial({ color: 0xff2a24, fog: false }); // Tests ohne Browser
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#2b1414';
+  g.fillRect(0, 0, 512, 256);
+  g.fillStyle = g.strokeStyle = '#ff2a24';
+  g.lineWidth = 10;
+  g.strokeRect(5, 5, 502, 246);
+  g.font = 'bold 128px Arial, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineWidth = 5;
+  for (const [word, y] of [['NEW', 72], ['YORKER', 190]]) {
+    g.fillText(word, 256, y, 476);
+    g.strokeText(word, 256, y, 476);
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return new THREE.MeshBasicMaterial({ map, fog: false });
 }
 
 // The Spiral (66 Hudson Boulevard, nyc1090122, 314 m = 1031 ft; Task 148, 172): Terrassen mit Gruen winden sich um den Turm nach oben.
