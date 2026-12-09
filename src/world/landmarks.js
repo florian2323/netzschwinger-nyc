@@ -292,9 +292,30 @@ export function createFlatiron(parts) {
   const stone = new THREE.MeshStandardMaterial({ map: windowTexture(), roughness: 0.85 });
   const plain = new THREE.MeshStandardMaterial({ color: 0xd9ccb2, roughness: 0.85 });
   const body = new THREE.Mesh(new THREE.ExtrudeGeometry(plan(0.3), { depth: height, bevelEnabled: false }).rotateX(-Math.PI / 2), [plain, stone]);
-  const cornice = new THREE.Mesh(new THREE.ExtrudeGeometry(plan(1.2), { depth: 2.5, bevelEnabled: false }).rotateX(-Math.PI / 2), plain);
-  cornice.position.y = height - 3;
-  group.add(body, cornice);
+  group.add(body);
+  // Sockel (dunkler, kraeftiger Stein) und Bandgesimse; oben ein tiefes Hauptgesims mit Deckplatte (Task 179)
+  const base = new THREE.MeshStandardMaterial({ color: 0xa8967a, roughness: 0.9 });
+  const ring = (inset, y, h, mat) => {
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(plan(inset), { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), mat);
+    m.position.y = y;
+    group.add(m);
+  };
+  ring(0.9, 0, 9, base);
+  ring(1.2, 9, 1, plain);
+  ring(0.8, height - 14, 1, plain);
+  ring(1.2, height - 5, 1.5, plain);
+  ring(1.5, height - 3.5, 2.5, plain);
+  ring(0.9, height - 1, 1, base);
+  // runde Spitze: ein Zylinder rundet die Nordkante, auch an Sockel und Gesims
+  const tipX = west + 0.75; const tipZ = z0 + 0.4;
+  for (const [r, y, h, mat] of [[1.9, 0, 9, base], [2.1, 9, 1, plain], [1.9, height - 5, 1.5, plain], [2.3, height - 3.5, 2.5, plain], [1.6, height - 1, 1, base]]) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), mat);
+    c.position.set(tipX, y + h / 2, tipZ);
+    group.add(c);
+  }
+  const roundTip = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, height, 16), plain);
+  roundTip.position.set(tipX, height / 2, tipZ);
+  group.add(roundTip);
   // empfaengt keine Schatten: die schraege Ostseite steht fast parallel zur Sonne, die Schattenkarte zeichnete dort Treppen
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;

@@ -1,5 +1,5 @@
 // Wahrzeichen von Hand: ersetzen die Klotz-Bloecke aus NYC Open Data, Ziel liegt auf der obersten Stufe.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { buildings, startPoint } from '../src/world/city.js';
 import { createGoals } from '../src/game/goals.js';
 import * as THREE from 'three';
@@ -80,6 +80,27 @@ describe('Flatiron Building', () => {
     const parts = buildings.filter((b) => b.id.startsWith(`${FLATIRON}-`)).sort((a, b) => a.z - b.z);
     expect(parts.length).toBe(7);
     expect(parts[0].width).toBeLessThan(parts.at(-1).width);
+  });
+
+  it('Sockel, Gesimse und runde Spitze (Task 179): Zylinder an der Nordspitze, Ringe bleiben hoechstens 3 m ausserhalb der Quader', async () => {
+    const { FLATIRON, createFlatiron } = await import('../src/world/landmarks.js');
+    const parts = buildings.filter((b) => b.id.startsWith(`${FLATIRON}-`));
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ fillRect() {}, fillStyle: '' }) }) }); // Fenstertextur braucht ein Canvas
+    const g = createFlatiron(parts);
+    vi.unstubAllGlobals();
+    expect(g.children.filter((m) => m.geometry.type === 'CylinderGeometry').length).toBeGreaterThanOrEqual(6);
+    const x0 = Math.min(...parts.map((p) => p.x - p.width / 2));
+    const x1 = Math.max(...parts.map((p) => p.x + p.width / 2));
+    const z0 = Math.min(...parts.map((p) => p.z - p.depth / 2));
+    const z1 = Math.max(...parts.map((p) => p.z + p.depth / 2));
+    for (const m of g.children) {
+      m.geometry.computeBoundingBox();
+      const b = m.geometry.boundingBox.clone().translate(m.position);
+      expect(b.min.x, 'West').toBeGreaterThan(x0 - 3);
+      expect(b.max.x, 'Ost').toBeLessThan(x1 + 3);
+      expect(b.min.z, 'Nord').toBeGreaterThan(z0 - 3);
+      expect(b.max.z, 'Sued').toBeLessThan(z1 + 3);
+    }
   });
 });
 
