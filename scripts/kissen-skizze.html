@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Unsichtbares Kissen – Skizze von oben</title>
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; display: flex; height: 100vh; background: #f4f3ef; color: #222; }
+  #wrap { flex: 1; position: relative; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  #panel { width: 300px; padding: 14px 16px; overflow-y: auto; background: #fff; border-left: 1px solid #ddd; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  h2 { font-size: 13px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: #666; }
+  label { display: block; margin: 6px 0; }
+  select, input[type=range] { width: 100%; }
+  .sw { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; border: 1px solid #0002; }
+  .legend div { margin: 4px 0; }
+  #info, #result { font-variant-numeric: tabular-nums; background: #f6f6f6; padding: 6px 8px; border-radius: 4px; margin-top: 6px; white-space: pre-line; }
+  button { margin-top: 6px; padding: 4px 10px; }
+  .hint { color: #555; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="panel">
+  <h1>Unsichtbares Kissen</h1>
+  <div class="hint">Echter Block aus den NYC-Daten, von oben, Norden oben.<br><b>Linke Maus ziehen</b> = Start und Richtung, loslassen = fliegen.<br><b>Rechte Maus ziehen</b> = verschieben, Mausrad = Zoom.<br>Die Flüge rechnet der Spielcode, ohne Schwerkraft und ohne Seil.</div>
+
+  <h2>Einstellung</h2>
+  <label>Regel
+    <select id="mode">
+      <option value="">Standard: rund (heute im Spiel)</option>
+      <option value="b">?kissen=b: rund + Achteck-Regel</option>
+      <option value="c" selected>?kissen=c: Ecken schräg (B)</option>
+    </select></label>
+  <label id="cutl">Schräge an der Hausecke: <b id="cv"></b> m<input id="cut" type="range" min="0.5" max="5" step="0.5" value="1.5"></label>
+  <label>Flughöhe (Füße): <b id="hv"></b> m<input id="h" type="range" min="1" max="120" value="25"></label>
+  <label>Tempo: <b id="vv"></b> m/s<input id="v" type="range" min="5" max="40" value="20"></label>
+  <label>Flüge je Ziehen
+    <select id="fan">
+      <option value="1">einer</option>
+      <option value="par">9 nebeneinander, je 1 m</option>
+      <option value="ang">9 Winkel, −20° bis +20°</option>
+    </select></label>
+  <label><input id="cmp" type="checkbox"> Standard gestrichelt daneben</label>
+  <button id="clear">Flüge löschen</button>
+  <div id="result">Noch kein Flug.</div>
+
+  <h2>Legende</h2>
+  <div class="legend">
+    <div><span class="sw" style="background:#5a6270"></span>Haus reicht bis auf Flughöhe</div>
+    <div><span class="sw" style="background:#e4e2dc"></span>Haus endet darunter (kein Kissen)</div>
+    <div><span class="sw" style="background:#b7d4f3"></span>Kissen (6 m)</div>
+    <div><span class="sw" style="background:#e0453a"></span>Körper berührt die Wand (0,3 m)</div>
+    <div><span class="sw" style="background:linear-gradient(90deg,#d7301f,#f2c400,#1a9850)"></span>Flugbahn: Tempo 0 → voll</div>
+    <div><span style="color:#b00;font-weight:bold;margin-right:6px">✕</span>hier bleibt man stehen</div>
+  </div>
+  <div class="hint" style="margin-top:8px">Das Kissen ist eine Zone. Je näher man der Wand kommt, desto stärker lenkt es um. Es wirkt nur, wenn man sich auf das Haus zubewegt und die Flugbahn es treffen würde.</div>
+  <h2>Unter der Maus</h2>
+  <div id="info">–</div>
+</div>
+<script>
+/*DATA*/
+/*ENGINE*/
+const { update, blocked, blockedCut, cutCorners, cutDist, RADIUS, CUSHION, HEAD, PHYSICS_DT, top: roof } = MOVE;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const $ = (id) => document.getElementById(id);
+const dpr = devicePixelRatio;
+let scale = 0, ox = 0, oz = 0; // Bildschirm = (Welt - o) * scale
+let flights = [], drag = null, pan = null;
+
+function fit() {
+  const r = cv.getBoundingClientRect();
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  if (!scale) {
+    scale = Math.min(cv.width / VIEW.w, cv.height / VIEW.d);
+    ox = VIEW.cx - cv.width / 2 / scale; oz = VIEW.cz - cv.height / 2 / scale;
+  }
+  draw();
+}
+const sx = (x) => (x - ox) * scale, sz = (z) => (z - oz) * scale;
+const wx = (px) => px / scale + ox, wz = (pz) => pz / scale + oz;
+const feet = () => +$('h').value;
+const mode = () => $('mode').value;
+const cut = () => (mode() === 'c' ? +$('cut').value : 0);
+const active = (b, y = feet()) => !(y >= roof(b) - 0.01 || y + HEAD <= (b.base ?? 0));
+
+// Grundriss als Vieleck (Uhrzeigersinn auf dem Bild), Ecken wie im Spiel (cutCorners)
+function outline(b, c) {
+  const hw = b.width / 2, hd = b.depth / 2;
+  const cuts = c > 0 ? cutCorners(b, BOXES, c, feet()) : [];
+  const pts = [];
+  for (const [kx, kz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    const x0 = b.x + kx * hw, z0 = b.z + kz * hd;
+    const k = cuts.find((q) => q.kx === kx && q.kz === kz);
+    if (!k) { pts.push([x0, z0]); continue; }
+    const a = [x0, z0 - kz * k.c], e = [x0 - kx * k.c, z0];
+    pts.push(...(kx * kz > 0 ? [a, e] : [e, a]));
+  }
+  return pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
+}
+// Vieleck um d nach aussen, mit spitzen Ecken (so misst das Spiel bei ?kissen=c: Abstand je Kante)
+function grow(pts, d) {
+  const n = pts.length, lines = [];
+  for (let i = 0; i < n; i++) {
+    const [x1, z1] = pts[i], [x2, z2] = pts[(i + 1) % n];
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    lines.push({ x: x1 + ((z2 - z1) / len) * d, z: z1 - ((x2 - x1) / len) * d, dx: x2 - x1, dz: z2 - z1 });
+  }
+  return lines.map((q, i) => {
+    const p = lines[(i + n - 1) % n], den = p.dx * q.dz - p.dz * q.dx;
+    if (Math.abs(den) < 1e-9) return [q.x, q.z];
+    const t = ((q.x - p.x) * q.dz - (q.z - p.z) * q.dx) / den;
+    return [p.x + p.dx * t, p.z + p.dz * t];
+  });
+}
+function poly(pts) {
+  ctx.beginPath();
+  pts.forEach(([x, z], i) => (i ? ctx.lineTo(sx(x), sz(z)) : ctx.moveTo(sx(x), sz(z))));
+  ctx.closePath();
+}
+function roundRect(b, g) {
+  ctx.beginPath();
+  ctx.roundRect(sx(b.x - b.width / 2 - g), sz(b.z - b.depth / 2 - g), (b.width + 2 * g) * scale, (b.depth + 2 * g) * scale, Math.max(0, g * scale));
+}
+function speedColor(f) {
+  f = Math.max(0, Math.min(1, f));
+  const a = f < 0.5 ? [215, 48, 31] : [242, 196, 0], b = f < 0.5 ? [242, 196, 0] : [26, 152, 80];
+  const t = f < 0.5 ? f * 2 : (f - 0.5) * 2;
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+}
+
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#f4f3ef'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const c = cut();
+  const on = BOXES.filter((b) => active(b));
+  const outl = on.map((b) => outline(b, c));
+  ctx.fillStyle = '#e4e2dc'; ctx.strokeStyle = '#c9c6bd'; ctx.lineWidth = 1;
+  for (const b of BOXES) if (!active(b) && feet() >= roof(b) - 0.01) { roundRect(b, 0); ctx.fill(); ctx.stroke(); }
+  for (const [g, col] of [[CUSHION, '#b7d4f3'], [0, '#e0453a']]) {
+    ctx.fillStyle = col;
+    on.forEach((b, i) => { if (c > 0) poly(grow(outl[i], g + RADIUS)); else roundRect(b, g + RADIUS); ctx.fill(); });
+  }
+  ctx.fillStyle = '#5a6270'; ctx.strokeStyle = '#3d434d';
+  outl.forEach((p) => { poly(p); ctx.fill(); ctx.stroke(); });
+  const y0 = cv.height - 20 * dpr;
+  ctx.fillStyle = '#222'; ctx.fillRect(16, y0, 20 * scale, 3);
+  ctx.font = `${12 * dpr}px system-ui`; ctx.fillText('20 m', 16, y0 - 6);
+  for (const f of flights) drawFlight(f);
+  if (drag) {
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(sx(drag.x), sz(drag.z)); ctx.lineTo(sx(drag.x2), sz(drag.z2)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function drawFlight(f) {
+  const lw = Math.max(2, Math.min(5, 0.5 * scale));
+  ctx.lineWidth = f.ghost ? lw * 0.7 : lw;
+  ctx.setLineDash(f.ghost ? [5, 5] : []);
+  for (let i = 1; i < f.pts.length; i++) {
+    const p = f.pts[i - 1], q = f.pts[i];
+    ctx.strokeStyle = f.ghost ? '#333a' : speedColor(q.v / f.v0);
+    ctx.beginPath(); ctx.moveTo(sx(p.x), sz(p.z)); ctx.lineTo(sx(q.x), sz(q.z)); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const s = f.pts[0];
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(sx(s.x), sz(s.z), 3 * dpr, 0, 7); ctx.fill();
+  if (f.stopAt) {
+    const p = f.stopAt, r = 6 * dpr;
+    ctx.strokeStyle = '#b00'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(sx(p.x) - r, sz(p.z) - r); ctx.lineTo(sx(p.x) + r, sz(p.z) + r);
+    ctx.moveTo(sx(p.x) + r, sz(p.z) - r); ctx.lineTo(sx(p.x) - r, sz(p.z) + r); ctx.stroke();
+  }
+}
+
+function fly(x, z, ang, v0, m, ghost) {
+  const y = feet();
+  const tune = { gravity: 0, kissen: m || undefined, cut: +$('cut').value };
+  if (m === 'c' ? blockedCut(BOXES, x, z, y, tune.cut) : blocked(BOXES, x, z, y)) return null;
+  const start = { x, y, z, vx: Math.cos(ang) * v0, vy: 0, vz: Math.sin(ang) * v0 };
+  let s = start, stopAt = null, minV = v0;
+  const pts = [{ x, z, v: v0 }];
+  const steps = Math.min(8, 160 / v0) / PHYSICS_DT;
+  for (let i = 0; i < steps; i++) {
+    const near = BOXES.filter((b) => Math.abs(b.x - s.x) < b.width / 2 + 14 && Math.abs(b.z - s.z) < b.depth / 2 + 14);
+    s = update(s, { forward: 0, right: 0, yaw: 0 }, PHYSICS_DT, near, start, null, tune);
+    const v = Math.hypot(s.vx, s.vz);
+    minV = Math.min(minV, v);
+    if (i % 3 === 0) pts.push({ x: s.x, z: s.z, v });
+    if (v < 0.5) { stopAt = { x: s.x, z: s.z }; break; }
+  }
+  pts.push({ x: s.x, z: s.z, v: Math.hypot(s.vx, s.vz) });
+  return { pts, v0, stopAt, ghost, end: Math.hypot(s.vx, s.vz) / v0, min: minV / v0 };
+}
+
+function launch(x, z, ang) {
+  const v0 = +$('v').value, fan = $('fan').value, starts = [];
+  if (fan === '1') starts.push([x, z, ang]);
+  if (fan === 'par') for (let k = -4; k <= 4; k++) starts.push([x - Math.sin(ang) * k, z + Math.cos(ang) * k, ang]);
+  if (fan === 'ang') for (let k = -4; k <= 4; k++) starts.push([x, z, ang + (k * 5 * Math.PI) / 180]);
+  const made = [];
+  for (const [a, b, c] of starts) {
+    if ($('cmp').checked) { const g = fly(a, b, c, v0, '', true); if (g) flights.push(g); }
+    const f = fly(a, b, c, v0, mode(), false); if (f) { flights.push(f); made.push(f); }
+  }
+  const pct = (f) => `${Math.round(f * 100)} %`;
+  $('result').textContent = made.length === 0 ? 'Start liegt im Haus.'
+    : `${$('mode').selectedOptions[0].text.split(':')[0]}, ${v0} m/s, ${feet()} m hoch\n`
+      + made.map((f, i) => `Flug ${i + 1}: ${f.stopAt ? 'bleibt stehen' : `Ende ${pct(f.end)}`}, langsamste Stelle ${pct(f.min)}`).join('\n');
+  draw();
+}
+
+function info(x, z) {
+  const c = cut();
+  let best = Infinity, id = '';
+  for (const b of BOXES) {
+    if (!active(b)) continue;
+    let d;
+    if (c > 0) d = cutDist(b, x, z, cutCorners(b, BOXES, c, feet())).d;
+    else {
+      const qx = Math.max(Math.abs(x - b.x) - b.width / 2, 0), qz = Math.max(Math.abs(z - b.z) - b.depth / 2, 0);
+      d = qx || qz ? Math.hypot(qx, qz) : -1;
+    }
+    if (d < best) { best = d; id = b.id; }
+  }
+  const gap = best - RADIUS;
+  const where = best < 0 ? 'im Haus' : gap < 0 ? 'berührt die Wand' : gap < CUSHION ? `im Kissen, ${gap.toFixed(1)} m vor der Wand` : `frei, ${gap.toFixed(1)} m bis zur Wand`;
+  return `x ${x.toFixed(1)}, z ${z.toFixed(1)}\n${where}${id ? `\nnächstes Haus: ${id}` : ''}`;
+}
+
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+cv.addEventListener('mousedown', (e) => {
+  const px = e.offsetX * dpr, pz = e.offsetY * dpr;
+  if (e.button !== 0) { pan = { px, pz, ox, oz }; return; }
+  drag = { x: wx(px), z: wz(pz), x2: wx(px), z2: wz(pz) };
+});
+cv.addEventListener('mousemove', (e) => {
+  const px = e.offsetX * dpr, pz = e.offsetY * dpr;
+  if (pan) { ox = pan.ox - (px - pan.px) / scale; oz = pan.oz - (pz - pan.pz) / scale; draw(); }
+  if (drag) { drag.x2 = wx(px); drag.z2 = wz(pz); draw(); }
+  $('info').textContent = info(wx(px), wz(pz));
+});
+addEventListener('mouseup', () => {
+  if (pan) { pan = null; return; }
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (Math.hypot(d.x2 - d.x, d.z2 - d.z) < 1) { draw(); return; }
+  launch(d.x, d.z, Math.atan2(d.z2 - d.z, d.x2 - d.x));
+});
+cv.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const px = e.offsetX * dpr, pz = e.offsetY * dpr, x = wx(px), z = wz(pz);
+  scale *= Math.exp(-e.deltaY * 0.0015);
+  ox = x - px / scale; oz = z - pz / scale; draw();
+}, { passive: false });
+const sync = () => {
+  $('hv').textContent = $('h').value; $('vv').textContent = $('v').value;
+  $('cv').textContent = String($('cut').value).replace('.', ',');
+  $('cutl').style.display = mode() === 'c' ? '' : 'none';
+  draw();
+};
+for (const id of ['h', 'v', 'cut', 'mode']) $(id).addEventListener('input', sync);
+for (const id of ['h', 'cut', 'mode']) $(id).addEventListener('change', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
+$('clear').addEventListener('click', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
+addEventListener('resize', fit);
+fit(); sync();
+</script>
+</body>
+</html>

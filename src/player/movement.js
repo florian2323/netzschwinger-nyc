@@ -9,6 +9,7 @@
 // schweben: 'b' = ein Seil durch ein Haus loest sich, wenn man an ihm fast steht (?schweben=b); dann traegt das Ergebnis
 // cut: true (der Aufrufer loest den Faden).
 // kissen: 'b' = allein die Form des Polsters entscheidet (?kissen=b, Task 153), siehe KISSEN_FRONTAL.
+// kissen: 'c' = wie b, Ecken schraeg abgeschnitten (KISSEN_CUT, tune.cut in m)
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, reel, swingPush } from '../physics/rope.js';
@@ -70,6 +71,44 @@ export function blocked(buildings, x, z, feetY) {
   return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY + HEAD > (b.base ?? 0) + EPSILON);
 }
 
+// ?kissen=c (Florian, Variante B): Aussenecken der Quader sind schraeg abgeschnitten, Haus und Polster folgen der Schraege,
+// ohne Rundung (Abstand je Kante gemessen, das Polster ist ein Achteck). Ersetzt die Sonderregel cornerPass. Abgeschnitten
+// wird nur eine Ecke, an die auf dieser Hoehe kein anderer Quader anschliesst; schmale Quader kuerzen die Schraege nur,
+// wenn die Nachbarecke auf derselben Kante auch abgeschnitten ist (sonst blieb am Ende einer Hausreihe die Ecke fast eckig).
+export const KISSEN_CUT = 1.5; // m an der Hausecke
+const atLevel = (b, y) => y < top(b) - EPSILON && y + HEAD > (b.base ?? 0) + EPSILON;
+const inBox = (b, x, z) => Math.abs(x - b.x) < b.width / 2 && Math.abs(z - b.z) < b.depth / 2;
+export function cutCorners(b, buildings, cut, y) {
+  const e = 0.2; // m neben der Ecke wird geprueft
+  const free = (x, z) => !buildings.some((o) => o !== b && atLevel(o, y) && inBox(o, x, z));
+  const hw = b.width / 2;
+  const hd = b.depth / 2;
+  const all = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([kx, kz]) => {
+    const x0 = b.x + kx * hw;
+    const z0 = b.z + kz * hd;
+    return { x0, z0, kx, kz, open: free(x0 + kx * e, z0 + kz * e) && free(x0 + kx * e, z0 - kz * e) && free(x0 - kx * e, z0 + kz * e) };
+  });
+  const open = (kx, kz) => all.find((k) => k.kx === kx && k.kz === kz).open;
+  return all.filter((k) => k.open).map((k) => ({ ...k, c: Math.min(cut, open(-k.kx, k.kz) ? hw : 2 * hw, open(k.kx, -k.kz) ? hd : 2 * hd) }));
+}
+// Abstand zum abgeschnittenen Quader (negativ: innen) als groesster Abstand zu einer Kante, dazu deren Richtung nach aussen
+export function cutDist(b, x, z, corners) {
+  const hw = b.width / 2;
+  const hd = b.depth / 2;
+  let best = { d: x - b.x - hw, nx: 1, nz: 0 };
+  for (const c of [{ d: b.x - hw - x, nx: -1, nz: 0 }, { d: z - b.z - hd, nx: 0, nz: 1 }, { d: b.z - hd - z, nx: 0, nz: -1 }]) {
+    if (c.d > best.d) best = c;
+  }
+  for (const k of corners) {
+    const d = (k.kx * (x - k.x0) + k.kz * (z - k.z0) + k.c) / Math.SQRT2;
+    if (d > best.d) best = { d, nx: k.kx / Math.SQRT2, nz: k.kz / Math.SQRT2 };
+  }
+  return best;
+}
+export function blockedCut(buildings, x, z, feetY, cut) {
+  return buildings.some((b) => over(b, x, z) && atLevel(b, feetY) && cutDist(b, x, z, cutCorners(b, buildings, cut, feetY)).d < RADIUS);
+}
+
 // Einholen mit Kollision (Task 95): reel() setzt die Figur direkt auf die kuerzere Laenge. Fuehrt dieser Weg in ein Haus
 // (Dachkante, Ecke), wird in diesem Schritt nicht eingeholt: sonst steckte man im Quader fest und schwebte.
 const REEL_SAMPLE = 0.2; // m, Abstand der Pruefpunkte auf dem Weg
@@ -99,7 +138,8 @@ export function reelIn(buildings, state, rope, factor, g) {
 // gebremst (Florian, Task 55; gemessen 30 Grad an einer 45-Grad-Treppe: 25 -> 17 m/s).
 // plain (?wand=b, Task 86): kein Extraschub. Nur der Anteil zur Wand hin wird weggenommen, entlang bleibt, was ohnehin
 // entlang ging; Anflugwinkel und Seil durchs Haus spielen dann keine Rolle.
-export function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shaped = false) {
+// cut > 0 (?kissen=c): Abstand und Richtung zum abgeschnittenen Quader (cutDist), siehe KISSEN_CUT.
+export function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shaped = false, cut = 0) {
   let { vx, vz } = s;
   let acted = false;
   let entryKeep = Infinity;
@@ -107,17 +147,26 @@ export function cushion(buildings, s, dt, rope = null, plain = false, skip = nul
   const walls = new Map(); // Gebaeude -> { sx, sz (gewichtete Richtung), gap (kleinster Abstand), boxes }
   for (const b of buildings) {
     if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue; // Koerper nicht auf Hoehe dieses Quaders
-    const cx = Math.max(b.x - b.width / 2, Math.min(s.x, b.x + b.width / 2)); // naechster Punkt des Quaders
-    const cz = Math.max(b.z - b.depth / 2, Math.min(s.z, b.z + b.depth / 2));
-    const d = Math.hypot(s.x - cx, s.z - cz);
+    let d;
+    let dx;
+    let dz;
+    if (cut > 0) {
+      ({ d, nx: dx, nz: dz } = cutDist(b, s.x, s.z, cutCorners(b, buildings, cut, s.y)));
+    } else {
+      const cx = Math.max(b.x - b.width / 2, Math.min(s.x, b.x + b.width / 2)); // naechster Punkt des Quaders
+      const cz = Math.max(b.z - b.depth / 2, Math.min(s.z, b.z + b.depth / 2));
+      d = Math.hypot(s.x - cx, s.z - cz);
+      dx = (s.x - cx) / d;
+      dz = (s.z - cz) / d;
+    }
     const gap = d - RADIUS;
-    if (d === 0 || gap >= CUSHION) continue;
+    if (d <= 0 || gap >= CUSHION) continue;
     const key = buildingKey(b);
     if (skip?.has(key)) continue; // an dieser Ecke wird vorbeigeschoben (cornerPass)
     const w = (1 - Math.max(gap, 0) / CUSHION) ** 2; // nahe Quader zaehlen mehr
     const wall = walls.get(key) ?? { sx: 0, sz: 0, gap: Infinity, boxes: [] };
-    wall.sx += ((s.x - cx) / d) * w;
-    wall.sz += ((s.z - cz) / d) * w;
+    wall.sx += dx * w;
+    wall.sz += dz * w;
     wall.gap = Math.min(wall.gap, gap);
     wall.boxes.push(b);
     walls.set(key, wall);
@@ -309,6 +358,8 @@ export function jump(state, buildings) {
 
 export function update(state, input, dt, buildings, start, rope = null, tune = {}) {
   const { swing = 0, gravity, bounce } = tune;
+  const shaped = tune.kissen === 'b' || tune.kissen === 'c'; // c = b mit abgeschnittenen Ecken statt cornerPass
+  const cut = tune.kissen === 'c' ? tune.cut ?? KISSEN_CUT : 0;
   const grounded = standing(buildings, state);
   let { vx, vz } = state;
   // Eingabe als Richtung in der Ebene, schraeg nicht staerker als geradeaus
@@ -350,18 +401,18 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   if (rope && swing > 0 && !wallStop) next = swingPush(next, rope, dt, swing, undefined, gravity);
   const hBefore = Math.hypot(next.vx, next.vz);
   if (!grounded) {
-    let passing = null;
+    let passing = new Set();
     if (tune.ecke === 'b' || tune.kissen === 'b') {
       const corner = cornerPass(buildings, next, dt);
       next = { ...next, x: corner.x, z: corner.z };
       passing = corner.passing;
     }
-    if (tune.kissen === 'b') {
+    if (shaped) {
       const step = stepPass(buildings, next, dt);
       next = { ...next, x: step.x, z: step.z };
       for (const key of step.passing) passing.add(key);
     }
-    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && tune.kissen !== 'b', passing, tune.kissen === 'b');
+    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && !shaped, passing, shaped, cut);
   }
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
@@ -376,7 +427,7 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   // der Wand warf der feste Abstoss einen quer weg (gemessen 44 Grad), deshalb ist er an dieses Tempo gebunden (Task 67).
   // An Hauskanten und schraegen Fassaden reichte das nicht (Task 80), daher PUSH_ANGLE und PUSH_STAND
   const away = (v, moved, along) => {
-    if (grounded || tune.kissen === 'b') return 0;
+    if (grounded || shaped) return 0;
     if (bounce === 'a') return -Math.sign(v) * PUSH_OFF;
     if (bounce === 'd') return -Math.sign(moved) * PUSH_STAND; // immer gleich, egal wie schnell man entlang der Wand ist
     const old = bounce === 'b'; // Regel aus Task 67: im Stand 2 m/s, sonst bis 25 Grad
@@ -385,11 +436,12 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
     return -Math.sign(moved) * speed;
   };
   // ?kissen=b: wer frontal aufschlaegt, verliert auch das Tempo entlang der Wand, sonst kaeme eine neue Richtung heraus
-  const dead = (into, along) => tune.kissen === 'b' && !grounded && Math.abs(along) <= Math.abs(into) * KISSEN_STOP;
-  if (blocked(buildings, next.x, state.z, state.y)) {
+  const dead = (into, along) => shaped && !grounded && Math.abs(along) <= Math.abs(into) * KISSEN_STOP;
+  const wallAt = (x, z) => (cut > 0 && !grounded ? blockedCut(buildings, x, z, state.y, cut) : blocked(buildings, x, z, state.y));
+  if (wallAt(next.x, state.z)) {
     next = dead(next.vx, next.vz) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, x: state.x, vx: away(next.vx, next.x - state.x, next.vz) };
   }
-  if (blocked(buildings, next.x, next.z, state.y)) {
+  if (wallAt(next.x, next.z)) {
     next = dead(next.vz, next.vx) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, z: state.z, vz: away(next.vz, next.z - state.z, next.vx) };
   }
   // Abbremsen durch Haeuser am Seil aufsummieren (Anteil des Tempos); ohne Seil vergessen
