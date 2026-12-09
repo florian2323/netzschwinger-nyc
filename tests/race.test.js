@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildings, startPoint } from '../src/world/city.js';
 import { createGoals, raceGoals, FREE_RINGS } from '../src/game/goals.js';
-import { createRace, loadBest, saveBest, raceTime, ROUTES } from '../src/game/race.js';
+import { createRace, loadBest, saveBest, raceTime, ROUTES, TOURS, stopLabel } from '../src/game/race.js';
 
 const start = startPoint();
 const goals = raceGoals(createGoals(buildings, start)); // Strecken nehmen Ziele und freie Ringe
@@ -110,5 +110,41 @@ describe('Zeitrennen', () => {
   it('Zeit als Minuten:Sekunden,Zehntel', () => {
     expect(raceTime(0)).toBe('0:00,0');
     expect(raceTime(65.49)).toBe('1:05,4');
+  });
+});
+
+describe('Sightseeing-Tour (Task 192)', () => {
+  const tour = TOURS[0];
+  const dir = (g) => { // Himmelsrichtung vom ESB in 90-Grad-Sektoren: 0 N, 1 O, 2 S, 3 W
+    const a = (Math.atan2(g.x - start.x, -(g.z - start.z)) * 180 / Math.PI + 360 + 45) % 360;
+    return Math.floor(a / 90);
+  };
+
+  it('ist keine Zeitstrecke: nicht in ROUTES, damit Bots, Bestzeiten und Geist sie nicht kennen', () => {
+    expect(ROUTES.some((r) => r.id === tour.id)).toBe(false);
+    expect(tour.tour).toBe(true);
+  });
+
+  it('hat mindestens sechs vorhandene Ziele in allen vier Himmelsrichtungen und einen freien Ring', () => {
+    const race = createRace(tour, goals, start, memory());
+    expect(race.stops.length).toBeGreaterThanOrEqual(6);
+    expect(race.stops.every((i) => i >= 0)).toBe(true);
+    expect(new Set(race.stops).size).toBe(race.stops.length);
+    expect(new Set(race.stops.map((i) => dir(goals[i])))).toEqual(new Set([0, 1, 2, 3]));
+    expect(race.stops.some((i) => FREE_RINGS.includes(goals[i]))).toBe(true);
+    tour.stops.forEach((s) => expect(stopLabel(s)).toBeTruthy());
+  });
+
+  it('keine Uhr, keine Bestzeit; das naechste Ziel folgt nach dem Durchfliegen; am Ende ist die Tour geschafft', () => {
+    const storage = memory();
+    const race = createRace(tour, goals, start, storage);
+    race.step({ ...start, x: start.x + 50 }, 1); // losgelaufen
+    expect(race.time).toBe(0);
+    fly(race, 2);
+    expect(race.done).toBe(true);
+    expect(race.time).toBe(0);
+    expect(race.best).toBeNull();
+    expect(loadBest(tour.id, storage)).toBeNull();
+    expect(storage.getItem('netzschwinger.best.' + tour.id)).toBeNull();
   });
 });

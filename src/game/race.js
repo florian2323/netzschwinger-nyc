@@ -9,6 +9,24 @@ export const ROUTES = [
   // Task 191: freie Ringe (goals.js FREE_RINGS), ueber die Ostseite nach Sueden an den drei Bruecken vorbei
   { id: 'bruecken', name: 'Brücken', stops: ['Vor dem Chrysler Building', 'Unter der Williamsburg Bridge', 'Unter der Manhattan Bridge', 'Unter der Brooklyn Bridge'] },
 ];
+// Task 192: Sightseeing-Tour ohne Uhr. Eigene Liste (nicht in ROUTES): Bots, Bestzeiten, Geist und Bot-Tests kennen nur Zeitrennen.
+// Ein Halt ist ein Name oder { name, nth, label }: nth waehlt unter gleichnamigen Zielen das n-te (die vier „Dach nahe am Start“
+// unterscheiden sich nur durch die Lage), label ist der Name, der am Ziel erscheint.
+export const TOURS = [
+  { id: 'sightseeing', name: 'Sightseeing', tour: true, stops: [
+    { name: 'Dach nahe am Start', nth: 2, label: 'Dach an der East Side' }, // Osten, nahe am ESB
+    { name: 'Vor dem Chrysler Building', label: 'Chrysler Building' }, // freier Ring auf Hoehe der Krone, Aussicht nach Osten
+    'One Vanderbilt',
+    'Rockefeller Center',
+    'Bank of America Tower',
+    { name: 'Dach nahe am Start', nth: 0, label: 'Dach im Westen' }, // Westen
+    'Flatiron Building',
+    'One World Trade Center',
+    { name: 'Unter der Brooklyn Bridge', label: 'Brooklyn Bridge' }, // freier Ring unter der Fahrbahn, Blick auf den East River
+  ] },
+];
+export const stopName = (stop) => (typeof stop === 'string' ? stop : stop.name);
+export const stopLabel = (stop) => (typeof stop === 'string' ? stop : stop.label ?? stop.name);
 export const START_RADIUS = 3; // m um den Startpunkt: wer weiter weg ist, ist losgelaufen
 const KEY = 'netzschwinger.best.';
 
@@ -30,9 +48,13 @@ export function saveBest(id, time, storage = globalThis.localStorage) {
 }
 
 export function createRace(route, goals, start, storage = globalThis.localStorage) {
-  const stops = route.stops.map((name) => goals.findIndex((g) => g.name === name));
+  const stops = route.stops.map((stop) => {
+    const all = goals.map((g, i) => (g.name === stopName(stop) ? i : -1)).filter((i) => i >= 0);
+    return all[stop.nth ?? 0] ?? -1;
+  });
+  const tour = route.tour === true; // ohne Uhr, ohne Bestzeit
   let next, time, running, tracker;
-  let best = loadBest(route.id, storage);
+  let best = tour ? null : loadBest(route.id, storage);
   const aim = () => { tracker = createTracker([goals[stops[next]]]); };
   function reset() { next = 0; time = 0; running = false; aim(); }
   reset();
@@ -40,12 +62,12 @@ export function createRace(route, goals, start, storage = globalThis.localStorag
   function step(s, dt) {
     if (next >= stops.length) return false; // im Ziel: Zeit bleibt stehen
     if (s.restarted) { const moved = next > 0; reset(); return moved; }
-    running ||= Math.hypot(s.x - start.x, s.y - start.y, s.z - start.z) > START_RADIUS;
+    running ||= !tour && Math.hypot(s.x - start.x, s.y - start.y, s.z - start.z) > START_RADIUS;
     if (running) time += dt;
     if (!tracker.check(s).length) return false;
     next += 1;
     if (next < stops.length) aim();
-    else best = saveBest(route.id, time, storage);
+    else if (!tour) best = saveBest(route.id, time, storage);
     return true;
   }
   return {
@@ -56,6 +78,7 @@ export function createRace(route, goals, start, storage = globalThis.localStorag
     get passed() { return next; },
     get time() { return time; },
     get best() { return best; },
+    get tour() { return tour; },
     get done() { return next >= stops.length; },
   };
 }

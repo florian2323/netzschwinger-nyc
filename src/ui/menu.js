@@ -59,7 +59,7 @@ export function createMenu({ onPlay, onAvatar = null, routes = () => [] }) {
     list.replaceChildren(...[{ id: FREE, name: 'Freies Schwingen' }, ...routes()].map((r) => {
       const b = document.createElement('button');
       const on = r.id === choice.picked;
-      b.textContent = r.id === FREE ? r.name : `${r.name} · ${r.best ?? '–'}`;
+      b.textContent = r.id === FREE || r.tour ? r.name : `${r.name} · ${r.best ?? '–'}`;
       b.setAttribute('aria-pressed', on);
       b.style.cssText = CHOICE + (on ? 'background:#d7262e;border:2px solid #fff;' : 'background:transparent;border:2px solid #4a5580;');
       b.addEventListener('click', () => { choice.pick(r.id); drawChoices(); });

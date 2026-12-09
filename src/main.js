@@ -31,7 +31,7 @@ import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from '.
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot, loadPool, savePool } from './game/bot.js';
 import { createGoals, createTracker, FREE_RINGS, raceGoals } from './game/goals.js';
-import { createRace, loadBest, raceTime, ROUTES } from './game/race.js';
+import { createRace, loadBest, raceTime, ROUTES, TOURS, stopLabel } from './game/race.js';
 import { createGhostRun, ghostPose } from './game/ghost.js';
 import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
@@ -192,7 +192,7 @@ let paused = false;
 const menu = menuWanted() ? createMenu({
   onPlay: (choice) => { if (choice) selectRoute(choice); if (paused) menu.show(); else hint.hidden = false; lock(); },
   onAvatar: () => editor.open(),
-  routes: () => ROUTES.map((r) => { const best = loadBest(r.id); return { ...r, best: best === null ? null : raceTime(best) }; }),
+  routes: () => [...ROUTES, ...TOURS].map((r) => { const best = loadBest(r.id); return { ...r, best: best === null ? null : raceTime(best) }; }),
 }) : null;
 if (menu) hint.hidden = true;
 function pause() {
@@ -356,8 +356,16 @@ showGoals();
 let routeId = 'midtown';
 let route = null; // createRace der laufenden oder letzten Strecke
 let racing = false;
+let routeDef = null; // Strecke oder Tour, die laeuft
+let tourNote = null; // Name des zuletzt erreichten Ziels der Tour und bis wann er steht
+let tourNoteUntil = 0;
 let ghostRun = null; // Geist der Bestzeit (Task 65): schreibt den Flug mit und haelt den Weg, gegen den man fliegt
 function showRace() {
+  if (route.tour) { // Task 192: keine Uhr, keine Bestzeit; nach jedem Ziel kurz sein Name
+    const note = performance.now() < tourNoteUntil ? tourNote : null;
+    goalHud.textContent = route.done ? `Tour geschafft\n${note ?? ''} · T neu` : `${note ? `${note}\n` : ''}${route.passed + 1}/${route.stops.length} ${stopLabel(routeDef.stops[route.passed])}`;
+    return;
+  }
   const best = route.best === null ? '–' : raceTime(route.best);
   // zwei kurze Zeilen: eine lange lief in schmalen Fenstern in die Tafel der Bots
   goalHud.textContent = route.done
@@ -382,8 +390,10 @@ function selectRoute(id) {
 function setRacing(on) {
   racing = on;
   freeTracker.forget();
-  const def = ROUTES.find((r) => r.id === routeId);
-  flyBots(racing ? def : null);
+  const def = [...ROUTES, ...TOURS].find((r) => r.id === routeId);
+  routeDef = def;
+  tourNoteUntil = 0;
+  flyBots(racing && !def.tour ? def : null); // die Bots fliegen die Tour nicht (keine Zeit zu messen)
   if (racing) {
     route = createRace(def, lapGoals, START); // neu: Uhr auf 0, Bestzeit dieser Strecke
     ghostRun = createGhostRun(routeId, route);
@@ -546,7 +556,7 @@ ghostBody.visible = false;
 scene.add(ghostBody);
 // lag: s, um die das gezeichnete Bild dem letzten Physikschritt nachlaeuft (wie bei between)
 function drawGhost(lag) {
-  const pose = racing && !route.done ? ghostPose(ghostRun.ghost, Math.max(0, route.time - lag)) : null;
+  const pose = racing && !route.done && !route.tour ? ghostPose(ghostRun.ghost, Math.max(0, route.time - lag)) : null;
   ghostBody.visible = pose !== null && camera.position.distanceTo(pose) > GHOST_HIDE_NEAR;
   if (ghostBody.visible) poseFigure(ghostBody, pose, null);
 }
@@ -614,7 +624,8 @@ function frame() {
         ghostRun.step(player);
         if (targetChanged) {
           showMarks(goalMarks, route.target);
-          if (route.done) { sound.finish(); openRift(); }
+          if (route.tour && !player.restarted) { tourNote = `✔ ${stopLabel(routeDef.stops[route.passed - 1])}`; tourNoteUntil = performance.now() + 4000; }
+          if (route.done) { sound.finish(); if (!route.tour) openRift(); }
           else if (!player.restarted) sound.goal(); // step meldet auch das Zuruecksetzen beim Neustart
         }
       } else for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); sound.goal(); }
