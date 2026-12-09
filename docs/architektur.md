@@ -120,7 +120,7 @@ flowchart TD
     bbin[buildings-bin.js]
     buildings[buildings.js<br/>Quader → Meshes, Detailstufen]
     grid[grid.js<br/>Gebäude in der Nähe finden]
-    deco[facade · windows · merge<br/>landmarks · tower-shape<br/>bridges · bridge-details<br/>lamps · poles · holds · park · sky · ortho]
+    deco[facade · windows · merge<br/>landmarks · tower-shape<br/>bridges · bridge-details<br/>lamps · rooftops · poles · holds · park · sky · ortho]
     figure[figure.js + face.js<br/>Figur und Gesicht]
     marks[goal-marks.js]
     comic[comic.js<br/>Comic-Look als Nachbearbeitung,<br/>Überblendung in Punkten]
@@ -160,6 +160,7 @@ flowchart TD
   editor --> face
   figure --> avatar & face
   marks --> goals
+  deco -.rooftops: Zielring-Abstand.-> goals
   deco -.poles.-> movement
   deco -.ortho.-> geo[scripts/osm-geo.mjs]
 ```

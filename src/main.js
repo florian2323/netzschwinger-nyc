@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createBuildings, updateDetail, detailDistance } from './world/buildings.js';
 import { buildings, bridges, startPoint, GROUND, ESB_ID, towerPoles, holdBoxes } from './world/city.js';
 import { createHolds } from './world/holds.js';
+import { createRooftops } from './world/rooftops.js';
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
 import { mergeByMaterial } from './world/merge.js';
@@ -278,6 +279,7 @@ function addPolesAndLamps() {
   prepareAnchors(buildings, poles); // Suchindex jetzt, nicht erst beim ersten Schuss
   scene.add(createPoles(poles.filter((p) => !p.hold))); // Masten an den Fassaden
   scene.add(createLamps(buildings, GROUND)); // Strassenlampen
+  scene.add(createRooftops(buildings)); // Dachaufbauten (Task 184), nur Bild
   renderer.shadowMap.needsUpdate = true;
   window.netzschwinger.polesReadyMs = Math.round(performance.now());
 }
