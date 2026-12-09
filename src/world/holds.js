@@ -12,7 +12,7 @@ export const HOLD_PATHS = {
   bruecken: [[0, 0], [540, -731], [2590, 2874], [1663, 4057], [1330, 4536]], // Task 191: Ringe der Strecke „Brücken“
   // Task 195: Central Park (PARK in park.js, x -783..40, z -6240..-2065): der Laenge nach 59th bis 110th Street, quer auf Hoehe des Reservoirs
   park: [[-371, -2065], [-371, -6240]],
-  parkquer: [[-783, -4538], [40, -4538]],
+  parkquer: [[-640, -4538], [40, -4538]], // Kontrolle bis fe3f319: Weg beginnt bei -640 statt am Westrand -783, sonst griff der feste Nordflug (island-route) einen Ballon; die Strecke bis -783 decken Haeuser und Ballons trotzdem ab (nachgemessen)
 };
 export const HOLD_BALLOON_ONLY = ['park', 'parkquer']; // im Park stehen keine Haeuser: nur Ballons
 export const HOLD_REACH = 75; // m waagerecht um den Weg: damit liegt hoechstens alle 150 m ein Halt
