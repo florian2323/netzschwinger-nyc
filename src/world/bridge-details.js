@@ -132,12 +132,48 @@ function cantilever(bridge, towers, group, material) {
 export const queensboroTowers = (bridge, supports) =>
   supports.filter((q) => q.height > bridge.deck[1].y * 2 && Math.abs(q.z - bridge.deck[1].z) < bridge.width);
 
-// Williamsburg: dunkle Huelle um die Turmquader, 1,5 m groesser, damit die hellen Quader darin verschwinden (Task 149)
-function towerShell(blocks, group, material) {
-  for (const b of blocks) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.width + 3, b.height + 1.5, b.depth + 3), material);
-    mesh.position.set(b.x, (b.height + 1.5) / 2, b.z);
+// Williamsburg: fast schwarze Huelle um die Turmquader, 1,5 m groesser, damit die hellen Quader darin verschwinden
+// (Task 149). Davor rostrotes Stahlfachwerk (Pfosten, Riegel, Kreuzstreben): der dunkle Grund liest sich als offener
+// Turm. Wirklich offen waere unsichtbare Wand, denn die Physik bleibt beim vollen Quader (Task 176).
+const SHELL = 1.5; // m je Seite
+const BAR = 1.6; // m dick
+const BAY = 14; // m: Hoehe eines Fachwerkfelds
+function towerShell(blocks, group, back, steel) {
+  const add = (material, w, h, d, x, y, z) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
     group.add(mesh);
+    return mesh;
+  };
+  for (const b of blocks) {
+    const height = b.height + SHELL;
+    const half = { x: b.width / 2 + SHELL, z: b.depth / 2 + SHELL };
+    add(back, half.x * 2, height, half.z * 2, b.x, height / 2, b.z);
+    if (b.depth < 5) continue; // schmale OSM-Splitter bleiben glatt
+    const rows = Math.round(height / BAY);
+    const step = height / rows;
+    for (const [flat, across] of [['x', 'z'], ['z', 'x']]) {
+      for (const side of [-1, 1]) {
+        // Punkt auf der Seitenflaeche: u quer ueber die Flaeche, y Hoehe
+        const at = (u, y) => {
+          const p = new THREE.Vector3(b.x, y, b.z);
+          p[flat] += side * half[flat];
+          p[across] += u;
+          return p;
+        };
+        const beam = (p, q) => {
+          const mid = p.clone().add(q).multiplyScalar(0.5);
+          add(steel, BAR, BAR, p.distanceTo(q), mid.x, mid.y, mid.z).lookAt(q);
+        };
+        const edge = half[across] - BAR / 2;
+        for (const u of [-edge, edge]) beam(at(u, 0), at(u, height));
+        for (let k = 0; k < rows; k++) {
+          beam(at(-edge, (k + 1) * step - BAR / 2), at(edge, (k + 1) * step - BAR / 2));
+          beam(at(-edge, k * step), at(edge, (k + 1) * step));
+          beam(at(edge, k * step), at(-edge, (k + 1) * step));
+        }
+      }
+    }
   }
 }
 
@@ -161,6 +197,8 @@ export function createBridgeDetails(bridges, supports, evening) {
   const hidden = [];
   const lines = [];
   const spots = [];
+  const back = new THREE.MeshStandardMaterial({ color: 0x1c0a07, roughness: 0.9, fog: false });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xa63c24, roughness: 0.7, fog: false });
   for (const bridge of bridges) {
     const material = bridgeMaterial(bridge);
     rails(bridge, material, group);
@@ -168,7 +206,7 @@ export function createBridgeDetails(bridges, supports, evening) {
     if (bridge.towers.length !== 2) continue;
     if (!bridge.cantilever) truss(bridge, lines);
     if (evening) cableLights(bridge, spots);
-    if (isBold(bridge)) for (const tower of bridge.towers) towerShell(towerBlocks(supports, tower), group, material);
+    if (isBold(bridge)) for (const tower of bridge.towers) towerShell(towerBlocks(supports, tower), group, back, steel);
     if (!GOTHIC.includes(bridge.name)) continue;
     for (const tower of bridge.towers) {
       const blocks = towerBlocks(supports, tower);

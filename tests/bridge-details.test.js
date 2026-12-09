@@ -1,5 +1,6 @@
 // Brueckendetails: Brooklyn-Tuerme werden ersetzt (alte Quader unsichtbar), Lichter nur abends.
 import { describe, it, expect } from 'vitest';
+import { Box3 } from 'three';
 import { bridges, buildings } from '../src/world/city.js';
 import { createBridgeDetails, queensboroTowers, towerBlocks } from '../src/world/bridge-details.js';
 
@@ -17,6 +18,24 @@ describe('Brueckendetails', () => {
   it('Queensboro: die vier Tuerme aus den Daten tragen das Fachwerk', () => {
     const queensboro = bridges.find((b) => b.cantilever);
     expect(queensboroTowers(queensboro, supports).map((t) => t.x).sort((a, b) => a - b)).toEqual([1392, 1753, 1943.5, 2244]);
+  });
+
+  it('Williamsburg: Fachwerk an beiden Tuermen steht hoechstens 2,5 m ueber die festen Quader hinaus', () => {
+    const williamsburg = bridges.find((b) => b.name === 'Williamsburg Bridge');
+    const { group } = createBridgeDetails([williamsburg], supports, false);
+    const steel = group.children.filter((c) => c.material?.color.getHex() === 0xa63c24);
+    for (const tower of williamsburg.towers) {
+      const blocks = towerBlocks(supports, tower);
+      const own = steel.filter((m) => Math.abs(m.position.x - tower.x) < 30);
+      expect(own.length).toBeGreaterThan(100);
+      for (const mesh of own) {
+        mesh.updateMatrixWorld();
+        const box = new Box3().setFromObject(mesh);
+        const fits = blocks.some((b) => box.min.x >= b.x - b.width / 2 - 2.5 && box.max.x <= b.x + b.width / 2 + 2.5
+          && box.min.z >= b.z - b.depth / 2 - 2.5 && box.max.z <= b.z + b.depth / 2 + 2.5 && box.max.y <= b.height + 3);
+        expect(fits).toBe(true);
+      }
+    }
   });
 
   it('Lichter an den Seilen nur abends', () => {
