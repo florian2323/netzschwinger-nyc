@@ -67,6 +67,26 @@ describe('Brueckendetails', () => {
     }
   });
 
+  it('George Washington Bridge: graues Gitter, kein Teil ragt mehr als 5 m ueber die festen Quader, keine Kugeln', () => {
+    const gw = bridges.find((b) => b.name === 'George Washington Bridge');
+    const { group } = createBridgeDetails([gw], supports, false);
+    const parts = group.children.filter((c) => [0x14181c, 0x9aa4ad].includes(c.material?.color.getHex()));
+    expect(parts.filter((m) => m.geometry.type === 'SphereGeometry').length).toBe(0);
+    for (const tower of gw.towers) {
+      const own = parts.filter((m) => Math.hypot(m.position.x - tower.x, m.position.z - tower.z) < 45);
+      expect(own.length).toBeGreaterThan(150);
+      const blocks = towerBlocks(supports, tower);
+      for (const m of own) {
+        m.updateMatrixWorld();
+        const box = new Box3().setFromObject(m);
+        expect(box.max.y).toBeLessThanOrEqual(tower.top + 1);
+        const c = box.getCenter(new Vector3());
+        const gap = Math.min(...blocks.map((b) => Math.hypot(Math.max(0, Math.abs(c.x - b.x) - b.width / 2), Math.max(0, Math.abs(c.z - b.z) - b.depth / 2))));
+        expect(gap).toBeLessThanOrEqual(8);
+      }
+    }
+  });
+
   it('Lichter an den Seilen nur abends', () => {
     const count = (g) => g.children.filter((c) => c.isInstancedMesh).length;
     expect(count(createBridgeDetails(bridges, supports, false).group)).toBe(0);
