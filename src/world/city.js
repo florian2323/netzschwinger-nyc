@@ -75,9 +75,11 @@ function crown(list, id, steps, dx = 0) {
 const numbered = (list) => list.map((b) => (b.id === MET_LIFE_ID || b.id === NY_LIFE_ID || b.id === NEW_YORKER_ID ? { ...b, id: `${b.id}-0` } : b));
 // 12 flache Stufen, damit es als Pyramide liest (26 x 22 m unten, 8 x 6 m oben, 18 m hoch)
 const MET_ROOF = Array.from({ length: 12 }, (_, i) => [25 - i * 1.5, 21 - i * 1.35, 1.5]);
+// New York Life: zwei steinerne Ruecksprung-Stufen (-100, -101), darauf die spitze goldene Pyramide aus 16 flachen Stufen und die Spitze
+const NY_ROOF = Array.from({ length: 16 }, (_, i) => [34 - i * 2, 34 - i * 2, 1.8]);
 const crowns = (list) => [
   ...crown(list, MET_LIFE_ID, [...MET_ROOF, [7, 6, 6], [3, 3, 2]]), // Pyramidendach, darauf die Laterne (Task 171)
-  ...crown(list, NY_LIFE_ID, [[34, 34, 8], [26, 26, 8], [18, 18, 8], [10, 10, 8]]),
+  ...crown(list, NY_LIFE_ID, [[88, 50, 6], [54, 42, 6], ...NY_ROOF, [1.5, 1.5, 5]]), // Task 174
   ...crown(list, NEW_YORKER_ID, [[42, 46, 8], [30, 34, 16], [18, 20, 8], [3, 3, 26]]), // zweite Stufe (-101) ist das Schriftband
   ...crown(list, BOA_ID, [[36, 24, 10], [18, 12, 14], [8, 6, 20], [3, 3, 50]], 45), // Kristallkrone, dann die schlanke Spitze; 45 m ostlich der Mitte, damit das Ziel (goals.js, -314/-733) auf dem freien Dach bleibt
 ];

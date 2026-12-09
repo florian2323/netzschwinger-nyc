@@ -625,22 +625,23 @@ export function createMetLife(parts) {
   return group;
 }
 
-// New York Life Building (nyc1016880, 1928, 51 Madison Ave; Task 118): heller Kalksteinblock, oben eine goldene Stufenpyramide
-// (eigene Quader -100 bis -103, siehe city.js) und ein goldenes Gesims ueber dem Block.
+// New York Life Building (nyc1016880, 1928, 51 Madison Ave; Task 118, 174): heller Kalksteinblock mit Fensterreihen, zwei Ruecksprung-Stufen
+// und darauf die spitze goldene Pyramide. Stufen (-100, -101) und Pyramide (ab -102) sind eigene Quader (city.js); Gesimse stehen 0,4 m vor.
 export const NY_LIFE = 'nyc1016880';
 
 const isCrown = (p) => Number(p.id.split('-').at(-1)) >= 100; // Aufsatz-Quader (city.js)
 
 export function createNyLife(parts) {
   const group = new THREE.Group();
-  const block = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
   const stone = new THREE.MeshStandardMaterial({ color: 0xd9d0bb, roughness: 0.8 });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xe0b440, roughness: 0.35, metalness: 0.5, emissive: 0x4a3508 });
-  addBoxes(group, parts.filter((p) => !isCrown(p)), stone);
-  addBoxes(group, parts.filter(isCrown), gold);
-  const band = new THREE.Mesh(new THREE.BoxGeometry(block.width + 0.6, 2, block.depth + 0.6), gold);
-  band.position.set(block.x, (block.base ?? 0) + block.height - 3, block.z); // knapp unter dem Dach, die Dachfläche bleibt Stein
-  group.add(band);
+  const windows = stoneMaterial('#d9d0bb', '#43424c');
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf0bc30, roughness: 0.35, metalness: 0.5, emissive: 0x7a5608 });
+  const isGold = (p) => Number(p.id.split('-').at(-1)) >= 102;
+  addBoxes(group, parts.filter(isGold), gold);
+  for (const p of parts.filter((q) => !isGold(q))) {
+    group.add(glassBox(p, windows));
+    if (p.depth > 2) addBoxes(group, [{ ...p, width: p.width + 0.8, depth: p.depth + 0.8, base: (p.base ?? 0) + p.height - 1.5, height: 1.6 }], stone);
+  }
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }
