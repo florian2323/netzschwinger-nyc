@@ -1,11 +1,11 @@
 // Zeitrennen: Uhr ab dem Verlassen des Starts, nur das naechste Ziel zaehlt, nur bessere Zeiten werden gespeichert.
 import { describe, it, expect } from 'vitest';
 import { buildings, startPoint } from '../src/world/city.js';
-import { createGoals } from '../src/game/goals.js';
+import { createGoals, raceGoals, FREE_RINGS } from '../src/game/goals.js';
 import { createRace, loadBest, saveBest, raceTime, ROUTES } from '../src/game/race.js';
 
 const start = startPoint();
-const goals = createGoals(buildings, start);
+const goals = raceGoals(createGoals(buildings, start)); // Strecken nehmen Ziele und freie Ringe
 const memory = () => {
   const map = new Map();
   return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
@@ -94,6 +94,17 @@ describe('Zeitrennen', () => {
       fly(race, k + 1);
       expect(loadBest(r.id, storage)).toBe(race.time);
     });
+  });
+
+  it('Bruecken-Strecke (Task 191): Ringe an allen drei Bruecken, von Nord nach Sued, mit Menue-Namen', () => {
+    const r = byId('bruecken');
+    expect(r.name).toBe('Brücken');
+    const race = createRace(r, goals, start, memory());
+    const named = race.stops.map((i) => goals[i]);
+    expect(named.every((g) => FREE_RINGS.includes(g))).toBe(true);
+    expect(named.filter((g) => g.name.includes('Bridge')).map((g) => g.name.split(' ')[2])).toEqual(['Williamsburg', 'Manhattan', 'Brooklyn']);
+    const zs = named.map((g) => g.z);
+    expect(zs).toEqual([...zs].sort((a, b) => a - b));
   });
 
   it('Zeit als Minuten:Sekunden,Zehntel', () => {

@@ -35,7 +35,8 @@ const BOTS = 6; // teilen sich ihr Wissen (pool), wie im Spiel
 const VERSATZ = Number(process.env.VERSATZ ?? 0);
 const near = createGrid(buildings);
 const poles = [...polePositions(buildings, near), ...towerPoles];
-const goals = createGoals(buildings, startPoint());
+const { raceGoals } = await load('/src/game/goals.js');
+const goals = raceGoals(createGoals(buildings, startPoint()));
 
 // Eine Sitzung; untilDone: aufhoeren, sobald alle Ziele erreicht sind. offset: andere Zufallswerte
 function session(route, storage, offset, untilDone) {

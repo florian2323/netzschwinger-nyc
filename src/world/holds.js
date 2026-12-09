@@ -9,6 +9,7 @@ export const HOLD_PATHS = {
   downtown: [[0, 0], [102, 868], [-117, 4569]],
   // Task 187: von Downtown bis zur Suedspitze (Gebaeude dort hoechstens 27 m, Masten ab z 5500 duenn bis keine; gemessen)
   sued: [[-117, 4569], [200, 5500], [400, 5780]],
+  bruecken: [[0, 0], [540, -731], [2590, 2874], [1663, 4057], [1330, 4536]], // Task 191: Ringe der Strecke „Brücken“
 };
 export const HOLD_REACH = 75; // m waagerecht um den Weg: damit liegt hoechstens alle 150 m ein Halt
 export const HOLD_REACH_SUED = 50; // m: im Suedzipfel dichter, hoechstens alle 100 m ein Halt

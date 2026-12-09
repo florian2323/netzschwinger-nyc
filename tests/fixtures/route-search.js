@@ -2,7 +2,7 @@
 import { buildings, startPoint, towerPoles } from '../../src/world/city.js';
 import { createGrid } from '../../src/world/grid.js';
 import { polePositions } from '../../src/world/poles.js';
-import { createGoals, createTracker } from '../../src/game/goals.js';
+import { createGoals, createTracker, raceGoals } from '../../src/game/goals.js';
 import { findAnchor, MAX_WEB_DISTANCE } from '../../src/player/web.js';
 import { play } from './route-play.js';
 
@@ -10,7 +10,7 @@ const WIDTH = Number(process.env.WIDTH ?? 90); // Suche: so viele Staende bleibe
 
 export const near = createGrid(buildings);
 export const start = startPoint();
-export const goals = createGoals(buildings, start);
+export const goals = raceGoals(createGoals(buildings, start)); // Ziele und freie Ringe: Strecken duerfen beides nehmen (Task 191)
 const stopsOf = (route) => route.stops.map((name) => goals.find((g) => g.name === name));
 
 // Nur zum Beschleunigen: Quader und Masten in Schussweite je Zelle merken (eher zu viele als zu wenige)

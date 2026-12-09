@@ -88,7 +88,7 @@ describe('Freie Ringe (Task 190)', () => {
 
   it('Luft-Ring hoch und mit Aussicht, Bruecken-Ring unter der Fahrbahn', () => {
     expect(find('Chrysler').y).toBeGreaterThan(150);
-    expect(find('Brooklyn Bridge').y + THROUGH_RADIUS).toBeLessThan(41); // Fahrbahn 41 m
+    for (const g of FREE_RINGS.filter((h) => h.name.includes('Bridge'))) expect(g.y + THROUGH_RADIUS, g.name).toBeLessThan(37); // Fahrbahn dort 38 bis 41 m
   });
 
   it('jeder Ring hat in Seilreichweite einen Anker (Gebaeude oder Mast)', () => {

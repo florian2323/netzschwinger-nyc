@@ -6,6 +6,8 @@ export const ROUTES = [
   { id: 'kurz', name: 'Midtown kurz', stops: ['Bank of America Tower', 'Rockefeller Center'] }, // Einsteiger: kein Ring, abwaerts
   { id: 'midtown', name: 'Midtown', stops: ['Empire State Building', 'Chrysler Building', 'One Vanderbilt', 'Rockefeller Center'] },
   { id: 'downtown', name: 'Downtown lang', stops: ['Dach nahe am Start', 'Flatiron Building', 'One World Trade Center'] },
+  // Task 191: freie Ringe (goals.js FREE_RINGS), ueber die Ostseite nach Sueden an den drei Bruecken vorbei
+  { id: 'bruecken', name: 'Brücken', stops: ['Vor dem Chrysler Building', 'Unter der Williamsburg Bridge', 'Unter der Manhattan Bridge', 'Unter der Brooklyn Bridge'] },
 ];
 export const START_RADIUS = 3; // m um den Startpunkt: wer weiter weg ist, ist losgelaufen
 const KEY = 'netzschwinger.best.';

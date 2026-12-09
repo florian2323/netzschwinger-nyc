@@ -32,7 +32,12 @@ export const FREE_RINGS = [
   { name: 'Gasse in Midtown', x: 130, y: 14, z: -288, through: true }, // Querstrasse, Daecher ringsum mindestens 35 m
   { name: 'Vor dem Chrysler Building', x: 540, y: 230, z: -731, through: true }, // 43 m westlich der Turmwand, auf Hoehe der Krone
   { name: 'Unter der Brooklyn Bridge', x: 1330, y: 26, z: 4536, through: true }, // 44 m vom Turm, 15 m unter der Fahrbahn
+  // Task 191: dazu die beiden anderen Bruecken der Strecke „Brücken“, gleiche Lage zum Turm (Fahrbahn dort rund 38 bis 39 m)
+  { name: 'Unter der Williamsburg Bridge', x: 2590, y: 26, z: 2874, through: true },
+  { name: 'Unter der Manhattan Bridge', x: 1663, y: 26, z: 4057, through: true },
 ];
+// Alles, was eine Strecke als Ziel nehmen kann: die Ziele und die freien Ringe (Index wie in dieser Liste)
+export const raceGoals = (goals) => [...goals, ...FREE_RINGS];
 
 const inside = (b, x, z) => Math.abs(b.x - x) <= b.width / 2 && Math.abs(b.z - z) <= b.depth / 2;
 

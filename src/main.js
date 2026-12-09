@@ -30,7 +30,7 @@ import { update, jump, standing, PHYSICS_DT, reelIn } from './player/movement.js
 import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot, loadPool, savePool } from './game/bot.js';
-import { createGoals, createTracker, FREE_RINGS } from './game/goals.js';
+import { createGoals, createTracker, FREE_RINGS, raceGoals } from './game/goals.js';
 import { createRace, loadBest, raceTime, ROUTES } from './game/race.js';
 import { createGhostRun, ghostPose } from './game/ghost.js';
 import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
@@ -90,6 +90,7 @@ let rope = null; // haengender Faden { x, y, z, length } oder null; length gemes
 const poles = [];
 const goals = createGoals(buildings, START); // Ziele (Florian): rote Kreise auf markanten Daechern
 const goalTracker = createTracker(goals);
+const lapGoals = raceGoals(goals); // Ziele der Strecken: dazu die freien Ringe (Task 191)
 // Riss in die Comic-Welt (Florian 2026-12-07): oeffnet sich nach der ersten geschafften Strecke, durchschwingen wechselt die Welt.
 // Taste K wechselt ebenfalls, aber erst wenn der Riss offen ist. ?comic=... oeffnet ihn sofort (zum Ausprobieren).
 const riftState = loadRift();
@@ -127,7 +128,7 @@ const BOT_COUNT = BOT ? Math.max(1, Math.min(8, Number(params.get('bots')) || 3)
 const IMPROVE = params.has('botnach') ? 1 - Math.max(0, Math.min(1, Number(params.get('botnach')))) : undefined;
 const botPool = loadPool(); // Bots tauschen ihre besten Einstellungen (Task 46) und behalten sie ueber die Sitzung (Task 70)
 botPool.changed = () => savePool(botPool);
-const makeBots = (pool, route) => Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals, pool, route, improve: IMPROVE })); // starten wie man selbst oben auf dem ESB
+const makeBots = (pool, route) => Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals: route ? lapGoals : goals, pool, route, improve: IMPROVE })); // starten wie man selbst oben auf dem ESB
 const freeBots = makeBots(botPool, null);
 let ghosts = freeBots; // die Bots, die gerade fliegen
 // Im Zeitrennen (Task 101) fliegen sie die Strecke des Spielers, mit eigenem gespeicherten Wissen je Strecke (Task 100); ihre
@@ -337,11 +338,9 @@ if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, 
   scene.add(mergeByMaterial(details.group)); // ein Zeichenaufruf je Material statt je Geländerstück (Task 47)
   hideBlocks(city, buildings, details.hidden);
 }
-const goalMarks = createGoalMarks(goals);
+const goalMarks = createGoalMarks(lapGoals); // Ziele, dann die freien Ringe (Task 190); im Rennen zeigt es nur das naechste Ziel
 scene.add(goalMarks);
-const freeMarks = createGoalMarks(FREE_RINGS); // freie Ringe (Task 190): nur im freien Schwingen
 const freeTracker = createTracker(FREE_RINGS);
-scene.add(freeMarks);
 const goalHud = document.createElement('div'); // Anzeige oben in der Mitte: erreichte Ziele
 goalHud.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;font:14px monospace;color:#fff;'
   + 'background:rgba(0,0,0,0.5);border-radius:4px;pointer-events:none;white-space:pre;text-align:center;';
@@ -361,7 +360,7 @@ function showRace() {
   // zwei kurze Zeilen: eine lange lief in schmalen Fenstern in die Tafel der Bots
   goalHud.textContent = route.done
     ? `Im Ziel: ${raceTime(route.time)}\nBeste ${best} · T neu`
-    : `Zeit ${raceTime(route.time)} · Beste ${best}\n${route.passed + 1}/${route.stops.length} ${goals[route.target].name}`;
+    : `Zeit ${raceTime(route.time)} · Beste ${best}\n${route.passed + 1}/${route.stops.length} ${lapGoals[route.target].name}`;
 }
 // Wegweiser (Task 64): nur im Rennen, nicht in Pause, Menue oder beim Zuschauen
 const wayfinder = createWayfinder();
@@ -369,7 +368,7 @@ const viewDir = new THREE.Vector3();
 function showWay(from) {
   const free = !watching && !paused && !menu?.open && !editor.open_;
   const toRift = !racing && riftState.open && (!riftState.visited || comic.on); // hin, bis man einmal drin war; in der Comic-Welt zurueck
-  const goal = free ? (racing && !route.done ? goals[route.target] : toRift ? RIFT : null) : null;
+  const goal = free ? (racing && !route.done ? lapGoals[route.target] : toRift ? RIFT : null) : null;
   const p = goal && edgePointer(camera.position, camera.getWorldDirection(viewDir), goal, camera.fov, camera.aspect);
   wayfinder.show(p, p && pointerText(from, goal));
 }
@@ -380,12 +379,11 @@ function selectRoute(id) {
 }
 function setRacing(on) {
   racing = on;
-  freeMarks.visible = !on;
   freeTracker.forget();
   const def = ROUTES.find((r) => r.id === routeId);
   flyBots(racing ? def : null);
   if (racing) {
-    route = createRace(def, goals, START); // neu: Uhr auf 0, Bestzeit dieser Strecke
+    route = createRace(def, lapGoals, START); // neu: Uhr auf 0, Bestzeit dieser Strecke
     ghostRun = createGhostRun(routeId, route);
     release(false);
     player = { ...START };
@@ -618,7 +616,7 @@ function frame() {
           else if (!player.restarted) sound.goal(); // step meldet auch das Zuruecksetzen beim Neustart
         }
       } else for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); sound.goal(); }
-      if (!racing) for (const i of freeTracker.check(player)) { markReached(freeMarks, i); showGoals(FREE_RINGS[i].name); sound.goal(); }
+      if (!racing) for (const i of freeTracker.check(player)) { markReached(goalMarks, goals.length + i); showGoals(FREE_RINGS[i].name); sound.goal(); }
       if (riftGate.step(player) && riftState.open) switchWorld();
     }
     pending -= PHYSICS_DT;
