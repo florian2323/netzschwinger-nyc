@@ -91,6 +91,17 @@ function backTexture(url, shell) {
   return t;
 }
 
+// Sportlicher Rumpf (Task 183): Drehkoerper von der Hueft- bis zur Halsbasis, unten schmal, an der Brust breit, mit weichem
+// Uebergang zu Schulter und Hals; etwas flacher als breit. Blatt wie vorher: u laeuft um den Rumpf (0,25 = vorn, +z), v von unten nach oben.
+export const SHOULDER_Y = 1.4; // Schulterhoehe: hier setzen die Arme an
+export const HIP_Y = 0.92; // Hueftgelenk: hier setzen die Beine an
+const TORSO = [[0.0, 0.8], [0.1, 0.82], [0.14, 0.9], [0.15, 1.0], [0.155, 1.1], [0.19, 1.2], [0.24, 1.3], [0.26, 1.37], [0.23, 1.43], [0.14, 1.47], [0.07, 1.5], [0.0, 1.52]];
+export function torsoGeometry() {
+  const geo = new THREE.LatheGeometry(TORSO.map(([r, y]) => new THREE.Vector2(r, y)), 28, -Math.PI / 2, Math.PI * 2);
+  geo.scale(1, 1, 0.72);
+  return geo;
+}
+
 // Arme und Beine mit Gelenk (Task 163): Oberteil dreht an Schulter/Huefte, Unterteil haengt am Ellbogen/Knie, Hand/Fuss am Unterteil.
 // Die Gruppe des Unterteils ist userData.joint. Das Muster laeuft wie auf einem Stueck: Oberteil obere, Unterteil untere Haelfte.
 export const ARM_PART = 0.34; // m je Ober- und Unterarm
@@ -118,12 +129,12 @@ export function createLimbs(group, suit, ends) {
   const arm = (side) => {
     const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), ends);
     hand.position.set(0, -ARM_PART, 0);
-    return limb(side * 0.27, 1.42, ARM_PART, 0.07, hand);
+    return limb(side * 0.3, 1.42, ARM_PART, 0.072, hand);
   };
   const leg = (side) => {
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.24), ends);
     foot.position.set(0, -LEG_PART, 0.05);
-    return limb(side * 0.11, 0.86, LEG_PART, 0.078, foot);
+    return limb(side * 0.1, 0.86, LEG_PART, 0.078, foot);
   };
   return { armR: arm(-1), armL: arm(1), legR: leg(-1), legL: leg(1) };
 }
@@ -140,7 +151,7 @@ export function createFigure(input = 'a') {
   const head = []; // Kopfteile: bleiben rund, wenn die Statur den Koerper verbreitert
   const part = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
 
-  part(new THREE.CapsuleGeometry(0.2, 0.45, 4, 10), suit, 0, 1.15, 0); // Rumpf
+  part(torsoGeometry(), suit, 0, 0, 0); // Rumpf: Schultern, Brust, schmale Hueften (Task 183)
   if (masked(avatar) && !avatar.drawing.face) { // Maske: Kopf im Anzug mit Visier (Bots, Standard)
     head.push(part(new THREE.SphereGeometry(0.15, 16, 12), suit, 0, 1.62, 0)); // Kopf
     head.push(part(new THREE.BoxGeometry(0.22, 0.07, 0.06), visor, 0, 1.64, 0.13)); // Visier

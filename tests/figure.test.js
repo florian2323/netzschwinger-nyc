@@ -1,7 +1,7 @@
 // Bot-Designs: acht Designs, jedes mit eigener Grund- und Erkennungsfarbe.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { BOT_STYLES, styleMark, backHeadGeometry, createLimbs, poseFigure, ARM_PART, LEG_PART } from '../src/world/figure.js';
+import { BOT_STYLES, styleMark, backHeadGeometry, torsoGeometry, createLimbs, poseFigure, ARM_PART, LEG_PART } from '../src/world/figure.js';
 
 describe('Bot-Designs', () => {
   it('acht Designs, Erkennungsfarben alle verschieden, unbekanntes Design faellt auf a zurueck', () => {
@@ -84,5 +84,38 @@ describe('Gelenke (Task 163)', () => {
     const { armR, legR, legL } = g.userData;
     expect(armR.rotation.x * legR.rotation.x).toBeLessThan(0);
     expect(legR.rotation.x * legL.rotation.x).toBeLessThan(0);
+  });
+});
+
+describe('Sportlicher Rumpf (Task 183)', () => {
+  // Breite des Rumpfes (x) in Hoehe y
+  const width = (y) => {
+    const p = torsoGeometry().attributes.position;
+    let w = 0;
+    for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - y) < 0.03) w = Math.max(w, Math.abs(p.getX(i)));
+    return 2 * w;
+  };
+  it('Schultern mindestens 1,5-mal so breit wie die Hueften', () => {
+    expect(width(1.37)).toBeGreaterThanOrEqual(1.5 * width(0.97));
+  });
+  it('Blatt: Mitte der Zeichnung liegt vorn (+z), u waechst nach +x, v nach oben', () => {
+    const { uv, position: p } = torsoGeometry().attributes;
+    const at = (u) => { let b = 0; for (let i = 1; i < uv.count; i++) if (Math.abs(uv.getX(i) - u) + Math.abs(p.getY(i) - 1.2) < Math.abs(uv.getX(b) - u) + Math.abs(p.getY(b) - 1.2)) b = i; return b; };
+    expect(p.getZ(at(0.25))).toBeGreaterThan(0.1);
+    expect(p.getZ(at(0.75))).toBeLessThan(-0.1);
+    expect(p.getX(at(0.5))).toBeGreaterThan(0.1);
+    expect(p.getX(at(0))).toBeLessThan(-0.1);
+    const v = (i) => uv.getY(i);
+    expect(v(at(0.25) )).toBeGreaterThan(0.2);
+  });
+  it('Dreiecke je Figur: mit neuem Rumpf hoechstens doppelt so viele wie mit der alten Kapsel', () => {
+    const tri = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+    const g = new THREE.Group();
+    createLimbs(g, new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial());
+    let limbs = 0;
+    g.traverse((o) => { if (o.isMesh) limbs += tri(o.geometry); });
+    const rest = limbs + tri(new THREE.SphereGeometry(0.15, 16, 12)); // Gliedmassen und kleinster Kopf (Maske)
+    const alt = rest + tri(new THREE.CapsuleGeometry(0.2, 0.45, 4, 10));
+    expect(rest + tri(torsoGeometry())).toBeLessThanOrEqual(2 * alt);
   });
 });
