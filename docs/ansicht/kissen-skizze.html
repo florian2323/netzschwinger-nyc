@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Unsichtbares Kissen – Skizze von oben</title>
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; display: flex; height: 100vh; background: #f4f3ef; color: #222; }
+  #wrap { flex: 1; position: relative; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  #panel { width: 300px; padding: 14px 16px; overflow-y: auto; background: #fff; border-left: 1px solid #ddd; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  h2 { font-size: 13px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: #666; }
+  label { display: block; margin: 6px 0; }
+  select, input[type=range] { width: 100%; }
+  .sw { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; border: 1px solid #0002; }
+  .legend div { margin: 4px 0; }
+  #info, #result { font-variant-numeric: tabular-nums; background: #f6f6f6; padding: 6px 8px; border-radius: 4px; margin-top: 6px; white-space: pre-line; }
+  button { margin-top: 6px; padding: 4px 10px; }
+  .hint { color: #555; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="panel">
+  <h1>Unsichtbares Kissen</h1>
+  <div class="hint">Echter Block aus den NYC-Daten, von oben, Norden oben.<br><b>Linke Maus ziehen</b> = Start und Richtung, loslassen = fliegen.<br><b>Rechte Maus ziehen</b> = verschieben, Mausrad = Zoom.<br>Die Flüge rechnet der Spielcode, ohne Schwerkraft und ohne Seil.</div>
+
+  <h2>Einstellung</h2>
+  <label>Regel
+    <select id="mode">
+      <option value="">Standard: rund (heute im Spiel)</option>
+      <option value="b">?kissen=b: rund + Achteck-Regel</option>
+      <option value="c" selected>?kissen=c: gespannt, schräge Ecken (B)</option>
+    </select></label>
+  <label id="cutl">Lücken füllen bis: <b id="cv"></b> m<input id="cut" type="range" min="0" max="20" step="1" value="5"></label>
+  <label id="schl">Kissen vor freien rechtwinkligen Ecken: <b id="sv"></b> m<input id="sch" type="range" min="1" max="6.3" step="0.5" value="3"></label>
+  <label>Flughöhe (Füße): <b id="hv"></b> m<input id="h" type="range" min="1" max="120" value="15"></label>
+  <label>Tempo: <b id="vv"></b> m/s<input id="v" type="range" min="5" max="40" value="20"></label>
+  <label>Flüge je Ziehen
+    <select id="fan">
+      <option value="1">einer</option>
+      <option value="par">9 nebeneinander, je 1 m</option>
+      <option value="ang">9 Winkel, −20° bis +20°</option>
+    </select></label>
+  <label><input id="cmp" type="checkbox"> Standard gestrichelt daneben</label>
+  <button id="clear">Flüge löschen</button>
+  <div id="result">Noch kein Flug.</div>
+
+  <h2>Legende</h2>
+  <div class="legend">
+    <div><span class="sw" style="background:#5a6270"></span>Haus reicht bis auf Flughöhe</div>
+    <div><span class="sw" style="background:#e4e2dc"></span>Haus endet darunter (kein Kissen)</div>
+    <div id="lg"></div>
+    <div><span class="sw" style="background:#e0453a"></span>Körper berührt die Wand (0,3 m)</div>
+    <div><span class="sw" style="background:linear-gradient(90deg,#d7301f,#f2c400,#1a9850)"></span>Flugbahn: Tempo 0 → voll</div>
+    <div><span style="color:#b00;font-weight:bold;margin-right:6px">✕</span>hier bleibt man stehen</div>
+  </div>
+  <div class="hint" style="margin-top:8px">Das Kissen ist eine Zone. Standard und ?kissen=b: je näher an der Wand, desto stärker. ?kissen=c: gleich hinter dem äußersten Meter voll stark. Es wirkt nur, wenn man sich auf das Haus zubewegt und die Flugbahn es treffen würde.</div>
+  <h2>Unter der Maus</h2>
+  <div id="info">–</div>
+</div>
+<script>
+const VIEW = {"cx":-190,"cz":1690,"w":320,"d":220};
+const BOXES = [{"id":"nyc1009509-1","x":-193,"z":1811.5,"width":36,"depth":17,"height":26.7},{"id":"nyc1009509-2","x":-204,"z":1821,"width":14,"depth":2,"height":26.7},{"id":"nyc1009509-3","x":-183,"z":1821,"width":16,"depth":2,"height":26.7},{"id":"nyc1009510-1","x":-202,"z":1794.5,"width":18,"depth":3,"height":22.6},{"id":"nyc1009510-2","x":-200,"z":1797.5,"width":22,"depth":3,"height":22.6},{"id":"nyc1009510-3","x":-206.5,"z":1801,"width":9,"depth":4,"height":22.6},{"id":"nyc1009510-4","x":-190,"z":1800.5,"width":10,"depth":3,"height":22.6},{"id":"nyc1009510-5","x":-187.5,"z":1802.5,"width":15,"depth":1,"height":22.6},{"id":"nyc1009512-1","x":-166.5,"z":1797.5,"width":7,"depth":5,"height":19.2},{"id":"nyc1009512-2","x":-168,"z":1810.5,"width":10,"depth":21,"height":19.2},{"id":"nyc1009513","x":-159.5,"z":1801,"width":7,"depth":16,"height":14.4},{"id":"nyc1009514","x":-139.5,"z":1807,"width":7,"depth":30,"height":14.4},{"id":"nyc1009515","x":-132.5,"z":1800.5,"width":7,"depth":17,"height":15.1},{"id":"nyc1009516","x":-122.5,"z":1804.5,"width":9,"depth":25,"height":27.9},{"id":"nyc1009517","x":-114,"z":1799.5,"width":4,"depth":15,"height":12},{"id":"nyc1009518","x":-106,"z":1800.5,"width":6,"depth":17,"height":11.9},{"id":"nyc1009519","x":-99.5,"z":1799.5,"width":7,"depth":15,"height":12.3},{"id":"nyc1009520-1","x":-92.5,"z":1798.5,"width":7,"depth":13,"height":12.4},{"id":"nyc1009520-2","x":-90.5,"z":1807,"width":3,"depth":4,"height":12.4},{"id":"nyc1009521","x":-84.5,"z":1802.5,"width":3,"depth":21,"height":12.4},{"id":"nyc1009522","x":-79.5,"z":1799,"width":7,"depth":14,"height":12},{"id":"nyc1009523","x":-73,"z":1801.5,"width":6,"depth":19,"height":12},{"id":"nyc1009524","x":-66.5,"z":1801,"width":5,"depth":18,"height":11.7},{"id":"nyc1009525-1","x":-60,"z":1798.5,"width":8,"depth":13,"height":12.4},{"id":"nyc1009525-2","x":-57,"z":1813,"width":2,"depth":16,"height":12.4},{"id":"nyc1009526","x":-52,"z":1805,"width":4,"depth":26,"height":12.3},{"id":"nyc1009527","x":-46.5,"z":1801,"width":7,"depth":18,"height":12.2},{"id":"nyc1009528","x":-39.5,"z":1800,"width":7,"depth":16,"height":11.8},{"id":"nyc1009529","x":-34,"z":1803.5,"width":2,"depth":23,"height":12.4},{"id":"nyc1009530","x":-26.5,"z":1803,"width":5,"depth":20,"height":15.8},{"id":"nyc1009531","x":-19,"z":1804,"width":6,"depth":18,"height":12.3},{"id":"nyc1009532","x":-12,"z":1804,"width":6,"depth":18,"height":12.7},{"id":"nyc1009562","x":-200.5,"z":1767.5,"width":21,"depth":13,"height":9.4},{"id":"nyc1009563-1","x":-202.5,"z":1722,"width":17,"depth":18,"height":19.9},{"id":"nyc1009563-2","x":-203.5,"z":1736,"width":15,"depth":10,"height":19.9},{"id":"nyc1009564-1","x":-188.5,"z":1710.5,"width":5,"depth":1,"height":20.3},{"id":"nyc1009564-2","x":-184.5,"z":1715.5,"width":13,"depth":9,"height":20.3},{"id":"nyc1009564-3","x":-184.5,"z":1725,"width":5,"depth":10,"height":20.3},{"id":"nyc1009564-4","x":-184,"z":1734,"width":12,"depth":8,"height":20.3},{"id":"nyc1009565","x":-175,"z":1717,"width":6,"depth":12,"height":11.9},{"id":"nyc1009566","x":-168,"z":1722.5,"width":4,"depth":23,"height":12.1},{"id":"nyc1009567-1","x":-157,"z":1748,"width":2,"depth":18,"height":19.2},{"id":"nyc1009567-2","x":-161,"z":1765.5,"width":30,"depth":17,"height":19.2},{"id":"nyc1009568","x":-79,"z":1721.5,"width":6,"depth":19,"height":16},{"id":"nyc1009569","x":-72.5,"z":1722.5,"width":7,"depth":21,"height":16.5},{"id":"nyc1009570","x":-67,"z":1727.5,"width":4,"depth":31,"height":16.5},{"id":"nyc1009571","x":-60,"z":1721.5,"width":6,"depth":19,"height":16.6},{"id":"nyc1009572","x":-53.5,"z":1723,"width":7,"depth":22,"height":16.6},{"id":"nyc1009573","x":-47,"z":1722,"width":6,"depth":20,"height":16.5},{"id":"nyc1009574","x":-41,"z":1720.5,"width":6,"depth":17,"height":16.5},{"id":"nyc1009575","x":-33.5,"z":1727.5,"width":7,"depth":31,"height":17.1},{"id":"nyc1009576","x":-27,"z":1725,"width":6,"depth":26,"height":17.7},{"id":"nyc1009577-1","x":-19.5,"z":1721,"width":9,"depth":18,"height":16.6},{"id":"nyc1009577-2","x":-22,"z":1734,"width":4,"depth":8,"height":16.6},{"id":"nyc1009577-3","x":-25,"z":1740.5,"width":10,"depth":5,"height":16.6},{"id":"nyc1009578","x":-9.5,"z":1725,"width":5,"depth":26,"height":16.3},{"id":"nyc1009586","x":-11,"z":1767.5,"width":4,"depth":13,"height":14.4},{"id":"nyc1009587-1","x":-18,"z":1761,"width":2,"depth":2,"height":13.7},{"id":"nyc1009587-2","x":-16,"z":1768,"width":6,"depth":12,"height":13.7},{"id":"nyc1009588","x":-25.5,"z":1760,"width":9,"depth":28,"height":20.3},{"id":"nyc1009590","x":-50.5,"z":1765,"width":7,"depth":18,"height":13},{"id":"nyc1009591","x":-57.5,"z":1766.5,"width":7,"depth":15,"height":13.3},{"id":"nyc1009592","x":-64,"z":1767.5,"width":6,"depth":19,"height":15},{"id":"nyc1009593","x":-71,"z":1764.5,"width":6,"depth":17,"height":13.1},{"id":"nyc1009594","x":-77.5,"z":1764,"width":7,"depth":18,"height":13.2},{"id":"nyc1009595-1","x":-88,"z":1752.5,"width":14,"depth":9,"height":26.9},{"id":"nyc1009595-2","x":-88,"z":1761,"width":4,"depth":8,"height":26.9},{"id":"nyc1009595-3","x":-88,"z":1770,"width":14,"depth":10,"height":26.9},{"id":"nyc1009596","x":-99,"z":1764.5,"width":8,"depth":17,"height":16.3},{"id":"nyc1009597","x":-106.5,"z":1764.5,"width":7,"depth":17,"height":16.3},{"id":"nyc1009599-1","x":-139,"z":1751.5,"width":10,"depth":9,"height":30.8},{"id":"nyc1009599-2","x":-124,"z":1751.5,"width":10,"depth":9,"height":30.8},{"id":"nyc1009599-3","x":-131.5,"z":1760,"width":25,"depth":8,"height":30.8},{"id":"nyc1009599-4","x":-140,"z":1769,"width":12,"depth":10,"height":30.8},{"id":"nyc1009599-5","x":-123,"z":1769,"width":12,"depth":10,"height":30.8},{"id":"nyc1009600","x":-179.5,"z":1764.5,"width":7,"depth":17,"height":14.9},{"id":"nyc1009601","x":-187.5,"z":1758.5,"width":5,"depth":31,"height":16},{"id":"nyc1009602","x":-121,"z":1719.5,"width":6,"depth":17,"height":11.2},{"id":"nyc1009603","x":-115.5,"z":1719,"width":5,"depth":16,"height":11.3},{"id":"nyc1009604","x":-110,"z":1717,"width":6,"depth":12,"height":11.2},{"id":"nyc1009605","x":-104,"z":1717,"width":6,"depth":12,"height":10.8},{"id":"nyc1009606","x":-98,"z":1717,"width":6,"depth":12,"height":10.8},{"id":"nyc1009607","x":-91.5,"z":1721.5,"width":7,"depth":19,"height":16.1},{"id":"nyc1009609-1","x":-202,"z":1671,"width":18,"depth":18,"height":44.1},{"id":"nyc1009609-2","x":-199.5,"z":1680.5,"width":23,"depth":1,"height":44.1},{"id":"nyc1009609-3","x":-197,"z":1687,"width":28,"depth":12,"height":44.1},{"id":"nyc1009610-1","x":-205,"z":1656.5,"width":12,"depth":1,"height":12.7},{"id":"nyc1009610-2","x":-199.5,"z":1659.5,"width":23,"depth":5,"height":12.7},{"id":"nyc1009611","x":-196,"z":1640.5,"width":30,"depth":7,"height":3.4},{"id":"nyc1009612","x":-138,"z":1645.5,"width":6,"depth":31,"height":10.8},{"id":"nyc1009613-1","x":-122,"z":1639,"width":26,"depth":18,"height":19.9},{"id":"nyc1009613-2","x":-131.5,"z":1654,"width":7,"depth":12,"height":19.9},{"id":"nyc1009613-3","x":-116,"z":1648.5,"width":14,"depth":1,"height":19.9},{"id":"nyc1009615","x":-99,"z":1646,"width":16,"depth":32,"height":25.9},{"id":"nyc1009624","x":-11,"z":1682,"width":8,"depth":20,"height":17},{"id":"nyc1009625-1","x":-22.5,"z":1673.5,"width":1,"depth":1,"height":15.8},{"id":"nyc1009625-2","x":-19,"z":1683,"width":8,"depth":18,"height":15.8},{"id":"nyc1009626","x":-26.5,"z":1680.5,"width":5,"depth":23,"height":17.7},{"id":"nyc1009627-1","x":-33,"z":1673.5,"width":4,"depth":13,"height":40.2},{"id":"nyc1009627-2","x":-39,"z":1672,"width":2,"depth":2,"height":40.2},{"id":"nyc1009627-3","x":-42,"z":1676.5,"width":8,"depth":7,"height":40.2},{"id":"nyc1009627-4","x":-38.5,"z":1686,"width":15,"depth":12,"height":40.2},{"id":"nyc1009628","x":-50.5,"z":1685.5,"width":5,"depth":13,"height":11.6},{"id":"nyc1009629","x":-70.5,"z":1685.5,"width":5,"depth":13,"height":12.8},{"id":"nyc1009630","x":-79.5,"z":1687.5,"width":5,"depth":9,"height":10.8},{"id":"nyc1009631","x":-85.5,"z":1684.5,"width":7,"depth":15,"height":15.2},{"id":"nyc1009632-1","x":-104.5,"z":1673.5,"width":23,"depth":7,"height":27},{"id":"nyc1009632-2","x":-102.5,"z":1678,"width":27,"depth":2,"height":27},{"id":"nyc1009632-3","x":-104.5,"z":1685,"width":31,"depth":12,"height":27},{"id":"nyc1009632-4","x":-104,"z":1691.5,"width":16,"depth":1,"height":27},{"id":"nyc1009634-1","x":-166.5,"z":1671,"width":27,"depth":8,"height":19.2},{"id":"nyc1009634-2","x":-167.5,"z":1678.5,"width":9,"depth":7,"height":19.2},{"id":"nyc1009634-3","x":-156,"z":1675.5,"width":6,"depth":1,"height":19.2},{"id":"nyc1009634-4","x":-168.5,"z":1682.5,"width":15,"depth":1,"height":19.2},{"id":"nyc1009634-5","x":-169.5,"z":1683.5,"width":21,"depth":1,"height":19.2},{"id":"nyc1009634-6","x":-166.5,"z":1688.5,"width":27,"depth":9,"height":19.2},{"id":"nyc1009635","x":-74.5,"z":1685.5,"width":3,"depth":13,"height":13.1},{"id":"nyc1009636","x":-167.5,"z":1643.5,"width":27,"depth":21,"height":36.6},{"id":"nyc1009706-1","x":-195,"z":1563.5,"width":28,"depth":29,"height":54.9},{"id":"nyc1009706-2","x":-192,"z":1594.5,"width":38,"depth":33,"height":54.9},{"id":"nyc1009707","x":-173,"z":1563.5,"width":16,"depth":29,"height":36.7},{"id":"nyc1009708","x":-161.5,"z":1563.5,"width":7,"depth":29,"height":42.7},{"id":"nyc1009709","x":-154,"z":1564.5,"width":8,"depth":31,"height":16},{"id":"nyc1009710","x":-146.5,"z":1564.5,"width":7,"depth":31,"height":24.6},{"id":"nyc1009711","x":-125.5,"z":1564.5,"width":7,"depth":31,"height":23.3},{"id":"nyc1009712","x":-118,"z":1564.5,"width":8,"depth":31,"height":21.5},{"id":"nyc1009713","x":-94.5,"z":1580,"width":37,"depth":64,"height":25.5},{"id":"nyc1009714-1","x":-22.5,"z":1564.5,"width":15,"depth":31,"height":19.4},{"id":"nyc1009714-2","x":-30.5,"z":1585,"width":31,"depth":10,"height":19.4},{"id":"nyc1009714-3","x":-26.5,"z":1599.5,"width":39,"depth":19,"height":19.4},{"id":"nyc1009714-4","x":-26.5,"z":1609.5,"width":31,"depth":1,"height":19.4},{"id":"nyc1009721","x":-120,"z":1596,"width":14,"depth":32,"height":40.4},{"id":"nyc1009722-1","x":-165.5,"z":1579,"width":15,"depth":2,"height":42.7},{"id":"nyc1009722-2","x":-158,"z":1595.5,"width":30,"depth":31,"height":42.7},{"id":"nyc1009722-3","x":-154.5,"z":1611.5,"width":23,"depth":1,"height":42.7},{"id":"nyc1010538","x":-370,"z":1803.5,"width":6,"depth":19,"height":15.6},{"id":"nyc1010539","x":-363.5,"z":1805,"width":7,"depth":22,"height":16},{"id":"nyc1010540","x":-356.5,"z":1804,"width":7,"depth":20,"height":17.3},{"id":"nyc1010541","x":-349.5,"z":1804.5,"width":7,"depth":21,"height":14},{"id":"nyc1010542","x":-339.5,"z":1810,"width":9,"depth":36,"height":22.3},{"id":"nyc1010543-1","x":-316.5,"z":1794,"width":33,"depth":4,"height":14.8},{"id":"nyc1010543-2","x":-293,"z":1803,"width":80,"depth":14,"height":14.8},{"id":"nyc1010543-3","x":-295,"z":1813,"width":76,"depth":6,"height":14.8},{"id":"nyc1010543-4","x":-312.5,"z":1822,"width":39,"depth":12,"height":14.8},{"id":"nyc1010544-1","x":-241.5,"z":1798,"width":1,"depth":6,"height":9.7},{"id":"nyc1010544-2","x":-243.5,"z":1802.5,"width":5,"depth":3,"height":9.7},{"id":"nyc1010545","x":-245,"z":1807,"width":8,"depth":6,"height":9.7},{"id":"nyc1010546-1","x":-247,"z":1813,"width":12,"depth":6,"height":9.9},{"id":"nyc1010546-2","x":-249,"z":1816.5,"width":16,"depth":1,"height":9.9},{"id":"nyc1010547","x":-250,"z":1820,"width":18,"depth":6,"height":11.9},{"id":"nyc1010575","x":-302.5,"z":1722,"width":7,"depth":18,"height":14.9},{"id":"nyc1010576","x":-295,"z":1722,"width":6,"depth":18,"height":13.8},{"id":"nyc1010577-1","x":-284.5,"z":1716,"width":15,"depth":10,"height":19.4},{"id":"nyc1010577-2","x":-256,"z":1716,"width":30,"depth":10,"height":19.4},{"id":"nyc1010577-3","x":-266.5,"z":1731.5,"width":51,"depth":21,"height":19.4},{"id":"nyc1010577-4","x":-272,"z":1742.5,"width":22,"depth":1,"height":19.4},{"id":"nyc1010577-5","x":-262.5,"z":1744,"width":3,"depth":2,"height":19.4},{"id":"nyc1010578","x":-250.5,"z":1745.5,"width":19,"depth":7,"height":10.9},{"id":"nyc1010579","x":-250.5,"z":1752,"width":19,"depth":6,"height":11.2},{"id":"nyc1010580","x":-249,"z":1758,"width":16,"depth":6,"height":11.6},{"id":"nyc1010581-1","x":-258,"z":1760.5,"width":2,"depth":1,"height":13.2},{"id":"nyc1010581-2","x":-250,"z":1763.5,"width":18,"depth":5,"height":13.2},{"id":"nyc1010582","x":-250,"z":1770,"width":18,"depth":8,"height":12.7},{"id":"nyc1010583","x":-262.5,"z":1763,"width":7,"depth":16,"height":13.9},{"id":"nyc1010584","x":-271,"z":1758,"width":4,"depth":26,"height":17.1},{"id":"nyc1010585","x":-276,"z":1762.5,"width":6,"depth":17,"height":13.5},{"id":"nyc1010586","x":-283,"z":1757.5,"width":8,"depth":27,"height":18.9},{"id":"nyc1010587","x":-291.5,"z":1762.5,"width":7,"depth":17,"height":13},{"id":"nyc1010588","x":-298,"z":1760.5,"width":6,"depth":21,"height":16.5},{"id":"nyc1010589","x":-302.5,"z":1760.5,"width":3,"depth":21,"height":13.7},{"id":"nyc1010590","x":-311.5,"z":1761.5,"width":7,"depth":19,"height":13.5},{"id":"nyc1010591","x":-318,"z":1762.5,"width":6,"depth":17,"height":13.5},{"id":"nyc1010592","x":-324.5,"z":1764.5,"width":7,"depth":13,"height":15.6},{"id":"nyc1010593","x":-331.5,"z":1759,"width":7,"depth":24,"height":20.4},{"id":"nyc1010594","x":-338.5,"z":1762.5,"width":7,"depth":17,"height":16.2},{"id":"nyc1010595","x":-345.5,"z":1763,"width":7,"depth":16,"height":16.8},{"id":"nyc1010609","x":-370.5,"z":1639.5,"width":7,"depth":15,"height":14.9},{"id":"nyc1010610","x":-362.5,"z":1642,"width":3,"depth":20,"height":14},{"id":"nyc1010611-1","x":-354,"z":1633,"width":8,"depth":8,"height":21},{"id":"nyc1010611-2","x":-354.5,"z":1647,"width":7,"depth":20,"height":21},{"id":"nyc1010612","x":-331,"z":1641,"width":6,"depth":18,"height":13.4},{"id":"nyc1010613-1","x":-318.5,"z":1644,"width":19,"depth":24,"height":33},{"id":"nyc1010613-2","x":-325,"z":1658.5,"width":6,"depth":5,"height":33},{"id":"nyc1010614","x":-306,"z":1641,"width":6,"depth":18,"height":14.1},{"id":"nyc1010615","x":-300.5,"z":1639.5,"width":3,"depth":15,"height":16.1},{"id":"nyc1010616","x":-293,"z":1640.5,"width":6,"depth":17,"height":12.4},{"id":"nyc1010617","x":-284.5,"z":1644.5,"width":7,"depth":25,"height":20.5},{"id":"nyc1010618","x":-275,"z":1646.5,"width":6,"depth":29,"height":13},{"id":"nyc1010619-1","x":-254.5,"z":1651,"width":25,"depth":42,"height":57.4},{"id":"nyc1010619-2","x":-266,"z":1681,"width":50,"depth":18,"height":57.4},{"id":"nyc1010619-3","x":-256.5,"z":1691,"width":31,"depth":2,"height":57.4},{"id":"nyc1010619-4","x":-250.5,"z":1692.5,"width":19,"depth":1,"height":57.4},{"id":"nyc1010619-5","x":-257,"z":1694.5,"width":6,"depth":3,"height":57.4},{"id":"nyc1010620","x":-294.5,"z":1681,"width":7,"depth":18,"height":13.8},{"id":"nyc1010621-1","x":-309.5,"z":1669.5,"width":23,"depth":9,"height":20.4},{"id":"nyc1010621-2","x":-309,"z":1674.5,"width":14,"depth":1,"height":20.4},{"id":"nyc1010621-3","x":-311.5,"z":1677.5,"width":9,"depth":5,"height":20.4},{"id":"nyc1010621-4","x":-309,"z":1681,"width":14,"depth":2,"height":20.4},{"id":"nyc1010621-5","x":-309.5,"z":1686,"width":23,"depth":8,"height":20.4},{"id":"nyc1010622","x":-323,"z":1681,"width":4,"depth":18,"height":15.9},{"id":"nyc1010623","x":-331.5,"z":1682,"width":5,"depth":18,"height":16.7},{"id":"nyc1010624","x":-338,"z":1682,"width":6,"depth":18,"height":15.7},{"id":"nyc1010625","x":-344.5,"z":1682,"width":7,"depth":18,"height":16.7},{"id":"nyc1010639-2","x":-348.5,"z":1564.5,"width":45,"depth":31,"height":63.5},{"id":"nyc1010639-3","x":-339.5,"z":1595,"width":29,"depth":30,"height":63.5},{"id":"nyc1010639-4","x":-350,"z":1610.5,"width":8,"depth":1,"height":63.5},{"id":"nyc1010639-5","x":-326.5,"z":1610.5,"width":7,"depth":1,"height":63.5},{"id":"nyc1010640-1","x":-318,"z":1563,"width":16,"depth":30,"height":44.8},{"id":"nyc1010640-2","x":-313,"z":1578.5,"width":4,"depth":1,"height":44.8},{"id":"nyc1010641","x":-302.5,"z":1563.5,"width":15,"depth":31,"height":18},{"id":"nyc1010642-1","x":-291,"z":1563.5,"width":8,"depth":31,"height":36.1},{"id":"nyc1010642-2","x":-283.5,"z":1580,"width":7,"depth":2,"height":36.1},{"id":"nyc1010643","x":-283.5,"z":1562.5,"width":7,"depth":29,"height":12.1},{"id":"nyc1010650","x":-251.5,"z":1582,"width":19,"depth":6,"height":9.7},{"id":"nyc1010651","x":-251,"z":1587.5,"width":18,"depth":5,"height":9.6},{"id":"nyc1010652","x":-251,"z":1593,"width":18,"depth":6,"height":10.2},{"id":"nyc1010653-1","x":-267.5,"z":1588.5,"width":13,"depth":15,"height":46.1},{"id":"nyc1010653-2","x":-258,"z":1602.5,"width":32,"depth":13,"height":46.1},{"id":"nyc1010653-3","x":-251.5,"z":1610,"width":19,"depth":2,"height":46.1},{"id":"nyc1010654","x":-280,"z":1596,"width":12,"depth":26,"height":31.6},{"id":"nyc1010655","x":-289,"z":1600.5,"width":6,"depth":17,"height":12.4},{"id":"nyc1010656","x":-295,"z":1595,"width":6,"depth":28,"height":12.4},{"id":"nyc1010657-1","x":-317,"z":1584.5,"width":12,"depth":1,"height":20},{"id":"nyc1010657-2","x":-310.5,"z":1588.5,"width":25,"depth":7,"height":20},{"id":"nyc1010657-3","x":-310.5,"z":1596,"width":11,"depth":8,"height":20},{"id":"nyc1010657-4","x":-310.5,"z":1604.5,"width":25,"depth":9,"height":20},{"id":"nyc1066990","x":-127.5,"z":1718.5,"width":7,"depth":15,"height":11},{"id":"nyc1066991","x":-196,"z":1647,"width":30,"depth":6,"height":12.5},{"id":"nyc1066992-1","x":-135.5,"z":1675,"width":23,"depth":14,"height":60.7},{"id":"nyc1066992-2","x":-133.5,"z":1682.5,"width":27,"depth":1,"height":60.7},{"id":"nyc1066992-3","x":-138,"z":1688,"width":30,"depth":10,"height":60.7},{"id":"nyc1067309","x":-352,"z":1757,"width":6,"depth":28,"height":15.2},{"id":"nyc1067540","x":-369,"z":1600,"width":6,"depth":18,"height":12.4},{"id":"nyc1076074","x":-113.5,"z":1759.5,"width":5,"depth":29,"height":16.5},{"id":"nyc1077928","x":-75.5,"z":1653,"width":13,"depth":46,"height":22.4},{"id":"nyc1077930-1","x":-55,"z":1662,"width":4,"depth":16,"height":20.2},{"id":"nyc1077930-2","x":-58.5,"z":1670.5,"width":11,"depth":1,"height":20.2},{"id":"nyc1077930-3","x":-60.5,"z":1681.5,"width":15,"depth":21,"height":20.2},{"id":"nyc1077931","x":-85.5,"z":1649.5,"width":5,"depth":39,"height":26.9},{"id":"nyc1077932-1","x":-51,"z":1633,"width":14,"depth":2,"height":44.9},{"id":"nyc1077932-2","x":-17,"z":1633,"width":10,"depth":2,"height":44.9},{"id":"nyc1077932-3","x":-35.5,"z":1642.5,"width":65,"depth":17,"height":44.9},{"id":"nyc1077932-4","x":-54,"z":1651.5,"width":14,"depth":1,"height":44.9},{"id":"nyc1077932-5","x":-20,"z":1653,"width":6,"depth":4,"height":44.9},{"id":"nyc1077932-6","x":-52,"z":1653,"width":10,"depth":2,"height":44.9},{"id":"nyc1077932-7","x":-50,"z":1654.5,"width":6,"depth":1,"height":44.9},{"id":"nyc1078118","x":-337,"z":1645.5,"width":6,"depth":27,"height":14},{"id":"nyc1078119","x":-344,"z":1645.5,"width":6,"depth":27,"height":13.8},{"id":"nyc1078120","x":-354.5,"z":1679,"width":9,"depth":28,"height":20.4},{"id":"nyc1078121","x":-367,"z":1679,"width":8,"depth":28,"height":20.4},{"id":"nyc1080140","x":-200.5,"z":1758,"width":21,"depth":6,"height":9.8},{"id":"nyc1080141","x":-200.5,"z":1752.5,"width":21,"depth":5,"height":9.9},{"id":"nyc1080142","x":-200.5,"z":1747,"width":21,"depth":6,"height":10.2},{"id":"nyc1080143","x":-196,"z":1653,"width":30,"depth":6,"height":12.5},{"id":"nyc1080145","x":-202,"z":1633.5,"width":18,"depth":7,"height":3.8},{"id":"nyc1080146","x":-187,"z":1633.5,"width":12,"depth":7,"height":10},{"id":"nyc1080148-1","x":-147.5,"z":1641,"width":13,"depth":22,"height":52.4},{"id":"nyc1080148-2","x":-144,"z":1652.5,"width":6,"depth":1,"height":52.4},{"id":"nyc1080153","x":-131.5,"z":1596,"width":7,"depth":32,"height":35.4},{"id":"nyc1080154-1","x":-136,"z":1564.5,"width":14,"depth":31,"height":26.1},{"id":"nyc1080154-2","x":-139,"z":1596,"width":8,"depth":32,"height":26.1},{"id":"nyc1080195","x":-357,"z":1600,"width":6,"depth":18,"height":12.4},{"id":"nyc1080196","x":-363,"z":1600,"width":6,"depth":18,"height":12.3},{"id":"nyc1083084","x":-85,"z":1721.5,"width":6,"depth":19,"height":15.8},{"id":"nyc1083136","x":-142.5,"z":1727,"width":23,"depth":30,"height":32},{"id":"nyc1083137","x":-160,"z":1727.5,"width":12,"depth":23,"height":32.9},{"id":"nyc1083516-1","x":-53,"z":1565.5,"width":46,"depth":29,"height":20.4},{"id":"nyc1083516-2","x":-64,"z":1585,"width":24,"depth":10,"height":20.4},{"id":"nyc1083516-3","x":-61,"z":1600,"width":30,"depth":20,"height":20.4},{"id":"nyc1085657","x":-146.5,"z":1807,"width":7,"depth":30,"height":14.4},{"id":"nyc1085658","x":-151.5,"z":1807,"width":3,"depth":30,"height":14.1},{"id":"nyc1087759-1","x":-44,"z":1747.5,"width":6,"depth":1,"height":27.1},{"id":"nyc1087759-2","x":-39,"z":1752,"width":16,"depth":8,"height":27.1},{"id":"nyc1087759-3","x":-39.5,"z":1761,"width":7,"depth":10,"height":27.1},{"id":"nyc1087759-4","x":-39.5,"z":1770,"width":15,"depth":8,"height":27.1},{"id":"nyc1088513","x":-7.5,"z":1564.5,"width":15,"depth":31,"height":5.2},{"id":"nyc1088864-1","x":-336.5,"z":1712,"width":7,"depth":2,"height":42.7},{"id":"nyc1088864-2","x":-323,"z":1718,"width":34,"depth":10,"height":42.7},{"id":"nyc1088864-3","x":-323,"z":1729.5,"width":24,"depth":13,"height":42.7},{"id":"nyc1089806-1","x":-412,"z":1722,"width":144,"depth":22,"height":62.5},{"id":"nyc1089806-4","x":-419.5,"z":1760.5,"width":129,"depth":15,"height":62.5},{"id":"nyc1089806-6","x":-402.5,"z":1769.5,"width":95,"depth":3,"height":62.5},{"id":"nyc1091089","x":-260.5,"z":1563,"width":39,"depth":32,"height":41.1}];
+
+const GRAV = (() => {
+// Schwerkraft als reine Funktion: bekommt Zustand und Zeitschritt, gibt den neuen Zustand zurueck.
+// Zustand: { y: Hoehe in m, vy: Geschwindigkeit nach oben in m/s }. Kennt die Szene nicht.
+const G = 9.81; // m/s^2
+
+function step(state, dt, g = G) {
+  const vy = state.vy - g * dt;
+  // Mittelwert aus alter und neuer Geschwindigkeit: exakt fuer konstante Beschleunigung
+  const y = state.y + ((state.vy + vy) / 2) * dt;
+  return { ...state, y, vy };
+}
+
+return { G, step };
+})();
+const G = GRAV.G;
+const gravityStep = GRAV.step;
+const ROPE = (() => {
+
+// Faden als Seil: haelt die Laenge nur auf Zug. Reine Funktion, kennt die Szene nicht.
+// state: { x, y, z, vx, vy, vz }, rope: { x, y, z, length } (Einhaengepunkt und Laenge in m).
+function constrain(state, rope) {
+  const dx = state.x - rope.x;
+  const dy = state.y - rope.y;
+  const dz = state.z - rope.z;
+  const dist = Math.hypot(dx, dy, dz);
+  if (dist <= rope.length || dist === 0) return state; // Seil locker: keine Kraft
+
+  // Zurueck auf die Kugel um den Einhaengepunkt
+  const nx = dx / dist;
+  const ny = dy / dist;
+  const nz = dz / dist;
+  const x = rope.x + nx * rope.length;
+  const y = rope.y + ny * rope.length;
+  const z = rope.z + nz * rope.length;
+
+  // Geschwindigkeit nach aussen faellt weg, die Bewegung entlang der Kugel bleibt
+  const outward = state.vx * nx + state.vy * ny + state.vz * nz;
+  if (outward <= 0) return { ...state, x, y, z };
+  return { ...state, x, y, z, vx: state.vx - outward * nx, vy: state.vy - outward * ny, vz: state.vz - outward * nz };
+}
+
+// Seil einholen (Florians Idee: je Tastendruck 5 % kuerzer). Wie beim Schaukeln mit Schwungholen: Der Drehimpuls um den
+// Einhaengepunkt bleibt erhalten, das Tempo quer zum Seil waechst also mit L_alt / L_neu, und man kommt dem Punkt naeher.
+const MIN_LENGTH = 3; // m, kuerzer wird das Seil nicht
+// Ein Druck auf die Leertaste kuerzt um REEL_STEP (10 %), aber hoechstens um REEL_MAX: an langen Seilen fuehlten sich
+// 10 % an wie 10 m auf einmal (Florian, Task 53). Ergebnis: Faktor fuer die neue Laenge.
+const REEL_STEP = 0.9;
+const REEL_MAX = 4; // m je Druck
+const reelPress = (length) => (length > 0 ? Math.max(REEL_STEP, (length - REEL_MAX) / length) : 1);
+// Obergrenze fuer alle Hilfen (Einholen, Schwung-Zug, Sprung beim Loslassen): Sie heben die erreichbare Hoehe nie ueber
+// HELP_CAP ueber dem Einhaengepunkt. Eigener Schwung bleibt echte Physik (Florian, Task 44: mit langem Seil und viel
+// Anschwung weit ueber das ESB hinaus; gemessen: Einholen brachte bis 190 m ueber den Anker).
+const HELP_CAP = 20; // m
+const reach = (s, g = G) => s.y + (s.vx * s.vx + s.vy * s.vy + s.vz * s.vz) / (2 * g); // so hoch traegt das Tempo
+// Tempo so weit senken, dass after hoechstens bis limit traegt (aber nie unter das Tempo vor der Hilfe)
+function capReach(after, limit, g = G) {
+  const speed2 = after.vx * after.vx + after.vy * after.vy + after.vz * after.vz;
+  const allowed = 2 * g * (limit - after.y);
+  if (speed2 <= allowed || speed2 === 0) return after;
+  const f = Math.sqrt(Math.max(allowed, 0) / speed2);
+  return { ...after, vx: after.vx * f, vy: after.vy * f, vz: after.vz * f };
+}
+function reel(state, rope, factor, g = G) {
+  const length = Math.max(MIN_LENGTH, rope.length * factor);
+  if (length >= rope.length) return { state, rope };
+  const dx = state.x - rope.x;
+  const dy = state.y - rope.y;
+  const dz = state.z - rope.z;
+  const dist = Math.hypot(dx, dy, dz);
+  if (dist <= length || dist === 0) return { state, rope: { ...rope, length } }; // Seil locker: nur kuerzer
+  const n = { x: dx / dist, y: dy / dist, z: dz / dist };
+  const radial = state.vx * n.x + state.vy * n.y + state.vz * n.z;
+  const keep = Math.min(radial, 0); // Bewegung zum Punkt hin bleibt, nach aussen nicht
+  const scale = dist / length; // Drehimpuls erhalten
+  const t = { x: state.vx - radial * n.x, y: state.vy - radial * n.y, z: state.vz - radial * n.z };
+  return {
+    rope: { ...rope, length },
+    // Drehimpuls erhalten, aber nicht hoeher tragen als vorher oder HELP_CAP ueber den Punkt
+    state: capReach({
+      ...state,
+      x: rope.x + n.x * length, y: rope.y + n.y * length, z: rope.z + n.z * length,
+      vx: t.x * scale + keep * n.x, vy: t.y * scale + keep * n.y, vz: t.z * scale + keep * n.z,
+    }, Math.max(reach(state, g), rope.y + HELP_CAP), g),
+  };
+}
+
+// Schwung-Zug (Spiele-Trick, wie in den grossen Spider-Man-Spielen): Haengt man gespannt unter dem Einhaengepunkt,
+// schiebt eine unsichtbare Kraft entlang der Flugbahn. Sonst gaebe ein Pendel nur die Fallhoehe zurueck, unten wird es
+// immer langsamer. accel in m/s^2, oberhalb von maxSpeed wirkt sie nicht mehr. Sie fuellt nur auf, bis der Schwung hoechstens
+// SWING_HEADROOM_SHARE der Seillaenge (mindestens SWING_HEADROOM) ueber den Einhaengepunkt traegt: sonst schoss man an langen Seilen weit darueber hinaus (Mondspruenge, gemessen bis 83 m).
+const SWING_PUSH = 4; // m/s^2
+const SWING_MAX_SPEED = 40; // m/s
+const SWING_HEADROOM = 5; // m, mindestens
+const SWING_HEADROOM_SHARE = 0.3; // Anteil der Seillaenge (Florian: feste 5 m sind zu knapp, lange Seile brauchen mehr)
+const TAUT = 0.05; // m: so nah an der Seillaenge gilt das Seil als gespannt
+function swingPush(state, rope, dt, accel = SWING_PUSH, maxSpeed = SWING_MAX_SPEED, g = G) {
+  const dist = Math.hypot(state.x - rope.x, state.y - rope.y, state.z - rope.z);
+  const speed = Math.hypot(state.vx, state.vy, state.vz);
+  if (accel <= 0 || state.y >= rope.y || dist < rope.length - TAUT || speed === 0 || speed >= maxSpeed) return state;
+  const headroom = Math.min(Math.max(SWING_HEADROOM, SWING_HEADROOM_SHARE * rope.length), HELP_CAP);
+  if (state.y + (speed * speed) / (2 * g) >= rope.y + headroom) return state; // Schwung reicht schon bis ueber den Punkt
+  const f = Math.min(speed + accel * dt, maxSpeed) / speed;
+  return { ...state, vx: state.vx * f, vy: state.vy * f, vz: state.vz * f };
+}
+
+// Sprung beim Loslassen: wer auf dem Weg nach oben loslaesst, bekommt einen Schub nach oben und in Flugrichtung
+// (wie ein Salto am Ende des Schwungs). boost in m/s, wirkt nur beim Steigen. Nach oben gibt es eine feste Hoehe
+// (boost in m, bei 5: 5 m) statt fester Geschwindigkeit: +4 m/s trug bei hohem Tempo viel hoeher als bei niedrigem
+// (Florian, Task 44: wirkte prozentual). Mit rope (dem Seil vor dem Loslassen) gilt zusaetzlich HELP_CAP.
+const RELEASE_BOOST = 5; // m/s
+function releaseBoost(state, boost = RELEASE_BOOST, rope = null, g = G) {
+  if (boost <= 0 || state.vy <= 0) return state;
+  const h = Math.hypot(state.vx, state.vz);
+  const fx = h > 0 ? state.vx / h : 0;
+  const fz = h > 0 ? state.vz / h : 0;
+  const vy = Math.sqrt(state.vy * state.vy + 2 * g * boost);
+  const after = { ...state, vx: state.vx + fx * boost * 0.6, vy, vz: state.vz + fz * boost * 0.6 };
+  return rope ? capReach(after, Math.max(reach(state, g), rope.y + HELP_CAP), g) : after;
+}
+
+// Lockeres Seil nachgreifen (Florian, Task 25): Fliegt man schnell auf den Einhaengepunkt zu, wird das Seil locker, und man
+// fiel durch, obwohl der Mast gut getroffen war. Unterhalb des Punkts wird das Seil deshalb sofort auf den Abstand verkuerzt,
+// wie mit der anderen Hand nachgegriffen; es bleibt gespannt. Ueber dem Punkt darf es locker sein (man fliegt darueber).
+// Nicht kuerzer als TAKE_UP_MIN: sonst schleuderte einen der knappe Vorbeiflug an einem Mast im winzigen Kreis herum.
+const TAKE_UP_MIN = 6; // m
+function takeUp(state, rope) {
+  if (state.y >= rope.y) return rope;
+  const dist = Math.hypot(state.x - rope.x, state.y - rope.y, state.z - rope.z);
+  const length = Math.max(TAKE_UP_MIN, dist);
+  return length < rope.length ? { ...rope, length } : rope;
+}
+
+// Kreuzungen: Geradeaus leicht, Abbiegen mit Absicht (Task 68). Die Masten haengen links und rechts der Strasse, jeder
+// Schwung zog darum zur Seite. Wer etwa in Flugrichtung schiesst, dessen Drehpunkt wird auf die Flugbahn gedreht (gleiche
+// Hoehe, gleiche Seillaenge, der Faden wird weiter bis zum Mast gezeichnet). Wer deutlich daneben zielt oder wessen Treffer
+// weit seitlich liegt, will dorthin: dann bleibt der Drehpunkt, wo er ist.
+const ALIGN_LOOK = (30 * Math.PI) / 180; // rad: so weit darf der Blick von der Flugrichtung abweichen
+const ALIGN_ANCHOR = (45 * Math.PI) / 180; // rad: so weit seitlich darf der Treffer liegen
+const ALIGN_MIN_SPEED = 5; // m/s waagerecht: langsamer gibt es keine Richtung zu halten
+const TURN_RATE = (60 * Math.PI) / 180; // rad/s mit gehaltenem A oder D am Seil
+const between = (ax, az, bx, bz) => Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+
+// look = Blickrichtung { x, z }. Ergebnis: Drehpunkt { x, y, z }
+function align(state, point, look) {
+  const speed = Math.hypot(state.vx, state.vz);
+  const dx = point.x - state.x;
+  const dz = point.z - state.z;
+  if (speed < ALIGN_MIN_SPEED || between(state.vx, state.vz, look.x, look.z) > ALIGN_LOOK
+    || between(state.vx, state.vz, dx, dz) > ALIGN_ANCHOR) return point;
+  const f = Math.hypot(dx, dz) / speed;
+  return { x: state.x + state.vx * f, y: point.y, z: state.z + state.vz * f };
+}
+
+// Abbiegen: A (side < 0) oder D (side > 0) dreht Flugrichtung und Drehpunkt gemeinsam um die Figur. Tempo, Hoehe und
+// Seillaenge bleiben, es entsteht keine Energie. Eine am Seil angefangene Kurve (state.turning) dreht ohne Seil weiter,
+// solange dieselbe Taste gehalten bleibt (Task 83); wer erst in der Luft drueckt, verschiebt sich nur wie bisher.
+// carry = false: nur am Seil (?kurve=a). Liegt das Seil um eine Hauskante (rope.parent, wrap.js), dreht nichts: der Knick
+// ist die Kante und wandert nicht.
+function turn(state, rope, side, dt, carry = true) {
+  if (rope?.parent) return { state, rope };
+  const dir = Math.sign(side);
+  const going = carry && dir !== 0 && (rope !== null || state.turning === dir);
+  if (state.turning && !going) state = { ...state, turning: 0 };
+  if (!dir || (!rope && !going)) return { state, rope };
+  const a = dir * TURN_RATE * dt;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const flown = { ...state, vx: state.vx * cos - state.vz * sin, vz: state.vx * sin + state.vz * cos, turning: carry ? dir : 0 };
+  if (!rope) return { state: flown, rope };
+  const dx = rope.x - state.x;
+  const dz = rope.z - state.z;
+  const turned = { ...rope, x: state.x + dx * cos - dz * sin, z: state.z + dx * sin + dz * cos };
+  return {
+    rope: turned,
+    // ropeAt mitdrehen: sonst hielte update() das gedrehte Seil fuer ein neues
+    state: { ...flown, ropeAt: { x: turned.x, y: turned.y, z: turned.z } },
+  };
+}
+
+return { constrain, MIN_LENGTH, REEL_STEP, REEL_MAX, reelPress, HELP_CAP, reel, SWING_PUSH, SWING_MAX_SPEED, SWING_HEADROOM, SWING_HEADROOM_SHARE, swingPush, RELEASE_BOOST, releaseBoost, TAKE_UP_MIN, takeUp, ALIGN_LOOK, ALIGN_ANCHOR, ALIGN_MIN_SPEED, TURN_RATE, align, turn };
+})();
+const { constrain, reel, swingPush } = ROPE;
+const MOVE = (() => {
+// Laufen, Fallen, Schwingen, Kollision und Neustart als reine Funktion. Kennt die Szene nicht, nur die Gebaeudedaten.
+// Zustand: { x, y, z, vx, vy, vz } mit y = Hoehe der Fuesse.
+// Eingabe: { forward, right } je -1..1, yaw = Blickrichtung (rad, 0 = Blick nach -z).
+// rope: { x, y, z, length } solange ein Faden haengt, sonst null.
+// tune: { swing, gravity, bounce } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus), Schwerkraft in m/s^2
+// bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b),
+// 'd' = fester kleiner Stoss ohne Winkelregeln (?abprall=d, Task 90);
+// wand: 'b' = Polster ohne Extraschub (?wand=b); ecke: 'b' = an knapp gestreiften Hausecken seitlich vorbei (?ecke=b);
+// schweben: 'b' = ein Seil durch ein Haus loest sich, wenn man an ihm fast steht (?schweben=b); dann traegt das Ergebnis
+// cut: true (der Aufrufer loest den Faden).
+// kissen: 'b' = allein die Form des Polsters entscheidet (?kissen=b, Task 153), siehe KISSEN_FRONTAL.
+// kissen: 'c' = wie b, Polster als Achteck, Luecken bis KISSEN_GAP gefuellt (tune.gap in m)
+// Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
+
+
+
+const WALK_SPEED = 10; // m/s (Florian: 6 war zu langsam)
+const AIR_SHIFT = 12; // m/s (Florian: 6 zu schwach): in der Luft verschiebt WASD die Figur, solange die Taste gedrueckt ist, ohne Schwung zu erzeugen
+// (Florian: einer Kante ausweichen wie beim Schaukeln; als Schub war es erst zu traege, dann sollte es nur eine Korrektur sein)
+const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
+const HEAD = 1.9; // m, Koerperhoehe: das Auge (1,8 m, src/main.js) liegt darunter, so bleibt die Kamera draussen
+const EPSILON = 0.01; // m, Toleranz beim Stehen auf einem Dach
+const EDGE_JUMP_UP = 6; // m/s: wer ueber eine Dachkante laeuft, springt ab (Florian: langsames Hinueberlaufen sah komisch aus)
+const EDGE_JUMP_SPEED = 12; // m/s waagerecht beim Absprung, schneller als Laufen: gibt Schwung fuer den ersten Faden
+const EDGE_DROP = 1; // m: erst bei so viel Tiefe dahinter ist es eine Kante, kleine Stufen geht man einfach hinunter
+const PUSH_OFF = 2; // m/s, Notfall: beruehrt man in der Luft doch eine Wand, loest man sich so schnell von ihr
+const PUSH_ANGLE = Math.tan((15 * Math.PI) / 180); // der Abstoss dreht die Flugrichtung hoechstens so weit von der Wand weg
+// 15 statt 25 Grad: schraege Fassaden sind Treppen, abgestossen wird von der Stufe, dazu kommen bis 14 Grad Schraege (Task 80)
+const PUSH_STAND = 0.5; // m/s: so loest man sich, wenn entlang der Wand nichts uebrig ist (frontal, Hauskante; Task 80)
+const PUSH_ANGLE_67 = Math.tan((25 * Math.PI) / 180); // ?abprall=b
+const PUSH_ALONG_MIN = 0.5; // m/s: darunter steht man entlang der Wand praktisch, dann zaehlt keine Richtung
+const CUSHION = 6; // m, so weit vor einer Wand beginnt das Polster
+const WALL_STOP = 0.25; // Anteil des Tempos, den Haeuser an einem Seil wegbremsen duerfen, bevor der Schwung-Zug fuer dieses Seil endet
+const WALL_STOP_MIN_SPEED = 5; // m/s: langsamer zaehlt das Bremsen wie bei diesem Tempo (sonst zaehlte jede Beruehrung im Stand voll)
+const KEEP_FULL = 0.7; // Anteil entlang der Wand am Tempo (etwa 45 Grad), ab dem das Polster das Tempo ganz erhaelt
+const KEEP_FROM = 0.2; // darunter (fast frontal, ab etwa 78 Grad) bremst es nur
+const STEER = 25; // 1/s, wie kraeftig das Polster direkt an der Wand umlenkt (nach aussen hin weniger)
+// Nie schweben (?schweben=b, Task 88): Laeuft das Seil durch ein Haus, zieht es einen an die Wand und man haengt dort fest.
+// STALL_SPEED ist die Grenze, ab der das Testflug-Paket (Task 85) „Schweben“ zaehlt (dort laenger als 1 s; die Lage misst
+// 0,5 bis 1 m/s). STALL_TIME ist halb so lang: geloest wird vorher, aber nicht beim kurzen Stillstand im Umkehrpunkt.
+const STALL_SPEED = 2; // m/s
+const STALL_TIME = 0.5; // s so langsam, dann loest sich das Seil
+// ?kissen=b (Florian, Task 153): frontal gibt es keine Hilfe, streifend kostet es nichts, ohne jeden Abstoss.
+// Winkel zwischen Anflug und Wandnormale: bis KISSEN_FRONTAL wirkt kein Polster, an der Wand bleibt man stehen; ab
+// KISSEN_FULL wird mit vollem Tempo umgelenkt; dazwischen faellt nur der Anteil zur Wand hin weg, ab KISSEN_RISE
+// ansteigend bis zum vollen Tempo. Dazu das Achteck fuer knapp gestreifte Ecken (cornerPass).
+const sinDeg = (deg) => Math.sin((deg * Math.PI) / 180);
+const KISSEN_FRONTAL = sinDeg(20.5); // 20 Grad zaehlt noch als frontal
+const KISSEN_RISE = sinDeg(45);
+const KISSEN_FULL = sinDeg(69.5);
+const KISSEN_STOP = Math.tan((20.5 * Math.PI) / 180);
+const KISSEN_HEAD_ON = sinDeg(5); // ?kissen=c: bis 5 Grad zur Wandnormalen gibt es keine Richtung zum Umlenken
+const kissenKeep = (sin) => (sin <= KISSEN_FRONTAL ? -1 : Math.max(0, Math.min(1, (sin - KISSEN_RISE) / (KISSEN_FULL - KISSEN_RISE))));
+const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
+
+const top = (b) => (b.base ?? 0) + b.height;
+const buildingKey = (b) => b.id.replace(/-\d+$/, ''); // Teile eines Gebaeudes heissen <gebaeude>-<n>
+const over = (b, x, z) => Math.abs(x - b.x) <= b.width / 2 + RADIUS && Math.abs(z - b.z) <= b.depth / 2 + RADIUS;
+
+// Hoechstes Dach unter (x, z), das nicht ueber den Fuessen liegt; sonst der Boden (0).
+function supportHeight(buildings, x, z, feetY) {
+  let best = 0;
+  for (const b of buildings) {
+    if (over(b, x, z) && top(b) <= feetY + EPSILON && top(b) > best) best = top(b);
+  }
+  return best;
+}
+
+// Steckt die Figur an (x, z) mit den Fuessen auf feetY in einem Gebaeude? Geprueft wird der ganze Koerper bis zum Kopf,
+// sonst rutscht der Kopf unter Vorspruengen und Stufen hindurch ins Gebaeude.
+function blocked(buildings, x, z, feetY) {
+  return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY + HEAD > (b.base ?? 0) + EPSILON);
+}
+
+// ?kissen=c (Florian, Variante B): Die Haeuser bleiben Quader, nur das Polster hat eine eigene Form, ohne Rundung und ohne
+// Zacken. Es wird ueber je zwei Quader gespannt, die hoechstens KISSEN_GAP auseinanderliegen (konvexe Huelle, wie ein
+// gespanntes Tuch): Luecken schliessen sich, Stufen werden zu flachen Rampen. Breitere Luecken bleiben offen (Florian: nur
+// dort soll man hineinfliegen koennen). An freien Ecken ist das Polster schraeg abgeschnitten, an rechtwinkligen bis
+// KISSEN_CORNER vor die Hausecke, an flachen Knicken kaum. Ersetzt cornerPass und stepPass.
+// KISSEN_CORNER: so weit reicht das Polster vor einer freien rechtwinkligen Hausecke (Florian: an Kreuzungen deutlich
+// mehr abschneiden, aber die Ecke darf nicht herausragen; 6,3 m = der runde Bogen von heute)
+const KISSEN_CORNER = 3; // m
+// Staerke bei ?kissen=c: ueberall voll, nur auf dem aeussersten KISSEN_EDGE ansteigend (Florian: aussen zu schwach, an
+// Ecken haengen bleiben). Wer schraeg hineinfliegt, fliegt so mit Abstand parallel zur Wand weiter.
+const KISSEN_EDGE = 1; // m
+const KISSEN_GAP = 5; // m (Florian)
+const atLevel = (b, y) => y < top(b) - EPSILON && y + HEAD > (b.base ?? 0) + EPSILON;
+const inBox = (b, x, z) => Math.abs(x - b.x) < b.width / 2 && Math.abs(z - b.z) < b.depth / 2;
+const corners4 = (b) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([kx, kz]) => [b.x + (kx * b.width) / 2, b.z + (kz * b.depth) / 2]);
+const rectGap = (a, b) => Math.hypot(Math.max(0, Math.abs(a.x - b.x) - (a.width + b.width) / 2), Math.max(0, Math.abs(a.z - b.z) - (a.depth + b.depth) / 2));
+function hull(pts) { // konvexe Huelle (monotone Kette)
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const h = [];
+    for (const q of list) {
+      while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], q) <= 1e-9) h.pop();
+      h.push(q);
+    }
+    h.pop();
+    return h;
+  };
+  return [...half(p), ...half([...p].reverse())];
+}
+// Kanten eines konvexen Vielecks (Halbebenen: Abstand = n.p - c) und seine Ecken mit Winkelhalbierender nach aussen
+function shapeOf(pts, level) {
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const cz = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  const edges = pts.map((p, i) => {
+    const q = pts[(i + 1) % pts.length];
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    let nx = (q[1] - p[1]) / len;
+    let nz = -(q[0] - p[0]) / len;
+    if (nx * (cx - p[0]) + nz * (cz - p[1]) > 0) { nx = -nx; nz = -nz; }
+    return { nx, nz, c: nx * p[0] + nz * p[1] };
+  });
+  const free = (x, z) => !level.some((o) => inBox(o, x, z));
+  const e = 0.2;
+  const corners = [];
+  pts.forEach((v, i) => {
+    const n1 = edges[(i + pts.length - 1) % pts.length];
+    const n2 = edges[i];
+    const dot = n1.nx * n2.nx + n1.nz * n2.nz;
+    if (dot > 0.98) return; // fast gerade
+    const bl = Math.hypot(n1.nx + n2.nx, n1.nz + n2.nz);
+    const bx = (n1.nx + n2.nx) / bl;
+    const bz = (n1.nz + n2.nz) / bl;
+    const open = free(v[0] + bx * e, v[1] + bz * e) && free(v[0] + (n1.nx - n2.nx) * e, v[1] + (n1.nz - n2.nz) * e)
+      && free(v[0] + (n2.nx - n1.nx) * e, v[1] + (n2.nz - n1.nz) * e);
+    corners.push({ x: v[0], z: v[1], bx, bz, dot, open });
+  });
+  return { edges, corners };
+}
+const CORNER_NEAR = 20; // m: weiter entfernte Ecken spielen fuer ein Teil keine Rolle
+// Polsterstuecke auf Hoehe y: jeder Quader und je zwei Quader mit hoechstens gap Abstand (Huelle). b = umgebendes Rechteck.
+// Schraegen: Die Schraege einer freien Ecke gilt fuer jedes Teil, das ganz hinter dieser Ecke liegt (in Richtung der
+// Winkelhalbierenden). Sonst schraegte jedes Teil eines gestaffelten Hauses an anderer Stelle ab, und Teile ragten ueber
+// die Schraege des Nachbarn (Zacken). Ein Teil, das weiter hinausreicht, behaelt seine eigene Ecke samt 3 m Polster.
+function cushionParts(buildings, y, gap = KISSEN_GAP, corner = KISSEN_CORNER) {
+  const level = buildings.filter((b) => atLevel(b, y));
+  const raw = level.map((b) => ({ b, pts: corners4(b) }));
+  for (let i = 0; i < level.length; i++) {
+    for (let j = i + 1; j < level.length; j++) {
+      const a = level[i];
+      const c = level[j];
+      if (rectGap(a, c) > gap) continue;
+      const base = Math.max(a.base ?? 0, c.base ?? 0);
+      const height = Math.min(top(a), top(c)) - base;
+      if (height <= 0) continue;
+      const pts = hull([...corners4(a), ...corners4(c)]);
+      const xs = pts.map((p) => p[0]);
+      const zs = pts.map((p) => p[1]);
+      const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+      raw.push({ b: { id: `huelle:${a.id}|${c.id}`, x: (x0 + x1) / 2, z: (z0 + z1) / 2, width: x1 - x0, depth: z1 - z0, height, base, fill: true }, pts });
+    }
+  }
+  const shapes = raw.map((r) => ({ ...r, ...shapeOf(r.pts, level) }));
+  const open = shapes.flatMap((s) => s.corners.filter((k) => k.open));
+  return shapes.map(({ b, pts, edges }) => {
+    const planes = [...edges];
+    for (const w of open) {
+      if (Math.abs(w.x - b.x) > b.width / 2 + CORNER_NEAR || Math.abs(w.z - b.z) > b.depth / 2 + CORNER_NEAR) continue;
+      if (pts.some(([x, z]) => w.bx * (x - w.x) + w.bz * (z - w.z) > 1e-6)) continue; // Teil reicht ueber die Ecke hinaus
+      const reach = corner + (CUSHION + RADIUS - corner) * Math.max(0, w.dot); // rechtwinklig: corner, flach: volles Polster
+      planes.push({ nx: w.bx, nz: w.bz, c: w.bx * w.x + w.bz * w.z - CUSHION - RADIUS + reach });
+    }
+    return { b, planes, pts };
+  });
+}
+// Abstand zum Polsterstueck (negativ: innen) und Richtung nach aussen
+function octDist(planes, x, z) {
+  let best = { d: -Infinity, nx: 0, nz: 0 };
+  for (const p of planes) {
+    const d = p.nx * x + p.nz * z - p.c;
+    if (d > best.d) best = { d, nx: p.nx, nz: p.nz };
+  }
+  return best;
+}
+
+// Einholen mit Kollision (Task 95): reel() setzt die Figur direkt auf die kuerzere Laenge. Fuehrt dieser Weg in ein Haus
+// (Dachkante, Ecke), wird in diesem Schritt nicht eingeholt: sonst steckte man im Quader fest und schwebte.
+const REEL_SAMPLE = 0.2; // m, Abstand der Pruefpunkte auf dem Weg
+function reelIn(buildings, state, rope, factor, g) {
+  const pulled = reel(state, rope, factor, g);
+  const { x, y, z } = pulled.state;
+  const n = Math.ceil(Math.hypot(x - state.x, y - state.y, z - state.z) / REEL_SAMPLE);
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    if (blocked(buildings, state.x + (x - state.x) * t, state.z + (z - state.z) * t, state.y + (y - state.y) * t)) {
+      return { state, rope };
+    }
+  }
+  return pulled;
+}
+
+// Polster vor den Waenden (Florians Idee): In der Luft wird die Bewegung auf eine Wand zu nach und nach in Bewegung
+// an ihr entlang umgelenkt, das waagerechte Tempo bleibt. An Ecken zeigt die Richtung schraeg, man gleitet um sie herum.
+// Ausnahme: Laeuft das Seil durch genau dieses Haus, wird nur gebremst. Sonst hielt das Seil einen an der Wand und lenkte
+// das umgelenkte Tempo nach oben (Florian: Kollision mit einer Kante schiesst einen hoch; gemessen bis 61 m hoeher als ohne
+// Haus). Immer nur zu bremsen kostete beim Schwingen in Haeuserreihen zu viel Tempo (Florian).
+// Der Anflugwinkel (keep) wird beim Eintritt ins Polster festgehalten (s.cushionKeep) und gilt, bis man es verlaesst: neu
+// je Schritt berechnet, machte jedes bisschen Umlenkung den Anflug schraeger, bis aus frontal ein voller Seitwaertsflug
+// wurde (Florian, Task 54: „bleibt kurz stehen und bewegt sich dann zur Seite nach oben“; gemessen 5 -> 15 m/s quer).
+// Ein Gebaeude aus vielen Quadern (schraege Fassaden sind Treppen) zaehlt als eine Wand: Richtung gemittelt ueber seine
+// nahen Quader, das Polster wirkt je Gebaeude einmal. An jeder Treppenstufe einzeln traf man frontal auf und wurde
+// gebremst (Florian, Task 55; gemessen 30 Grad an einer 45-Grad-Treppe: 25 -> 17 m/s).
+// plain (?wand=b, Task 86): kein Extraschub. Nur der Anteil zur Wand hin wird weggenommen, entlang bleibt, was ohnehin
+// entlang ging; Anflugwinkel und Seil durchs Haus spielen dann keine Rolle.
+// fill >= 0 (?kissen=c): Polster als Achteck mit Lueckenfuellern bis fill m (cushionParts, octDist), siehe KISSEN_GAP.
+function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shaped = false, fill = -1, corner = KISSEN_CORNER) {
+  let { vx, vz } = s;
+  let acted = false;
+  let entryKeep = Infinity;
+  let hit = 0; // Tempo auf die Wand zu (m/s), nur fuer den Ton
+  const walls = new Map(); // Gebaeude -> { sx, sz (gewichtete Richtung), gap (kleinster Abstand), boxes }
+  const reach = CUSHION + RADIUS + Math.max(fill, 0); // weiter weg liegt weder Polster noch Lueckenfueller in Reichweite
+  const parts = fill >= 0
+    ? cushionParts(buildings.filter((b) => Math.abs(s.x - b.x) <= b.width / 2 + reach && Math.abs(s.z - b.z) <= b.depth / 2 + reach), s.y, fill, corner)
+    : buildings.map((b) => ({ b, planes: null }));
+  for (const { b, planes } of parts) {
+    if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue; // Koerper nicht auf Hoehe dieses Quaders
+    let d;
+    let dx;
+    let dz;
+    if (planes) {
+      ({ d, nx: dx, nz: dz } = octDist(planes, s.x, s.z));
+    } else {
+      const cx = Math.max(b.x - b.width / 2, Math.min(s.x, b.x + b.width / 2)); // naechster Punkt des Quaders
+      const cz = Math.max(b.z - b.depth / 2, Math.min(s.z, b.z + b.depth / 2));
+      d = Math.hypot(s.x - cx, s.z - cz);
+      dx = (s.x - cx) / d;
+      dz = (s.z - cz) / d;
+    }
+    const gap = d - RADIUS;
+    if (d <= 0 || gap >= CUSHION) continue;
+    const key = buildingKey(b);
+    if (skip?.has(key)) continue; // an dieser Ecke wird vorbeigeschoben (cornerPass)
+    const w = (1 - Math.max(gap, 0) / CUSHION) ** 2; // nahe Quader zaehlen mehr
+    const wall = walls.get(key) ?? { sx: 0, sz: 0, gap: Infinity, boxes: [] };
+    wall.sx += dx * w;
+    wall.sz += dz * w;
+    wall.gap = Math.min(wall.gap, gap);
+    wall.boxes.push(b);
+    walls.set(key, wall);
+  }
+  for (const wall of walls.values()) {
+    const len = Math.hypot(wall.sx, wall.sz);
+    if (len === 0) continue;
+    const nx = wall.sx / len;
+    const nz = wall.sz / len;
+    const { gap } = wall;
+    const vn = vx * nx + vz * nz;
+    if (vn >= 0) continue; // bewegt sich nicht auf die Wand zu
+    // Nur wenn die Flugbahn das Gebaeude auch trifft: Wer parallel an einer Hausreihe entlangfliegt, kommt der naechsten
+    // Blockecke nahe, ohne sie zu beruehren. Das Polster lenkte dort ueber die schraege Eckrichtung quer ueber die Strasse
+    // (Florian, Task 43: man wechselt aus Versehen die Richtung; gemessen 8,5 m/s quer bei 3,6 m Abstand zur Wandflucht)
+    if (gap > 0 && !wall.boxes.some((b) => pathHits(s.x, s.z, vx, vz, b))) continue;
+    const strength = fill >= 0 ? Math.min(1, (CUSHION - gap) / KISSEN_EDGE) : 1 - Math.max(gap, 0) / CUSHION;
+    const k = Math.min(1, STEER * strength * dt);
+    const speed = Math.hypot(vx, vz);
+    const tx = vx - vn * nx;
+    const tz = vz - vn * nz;
+    const t = Math.hypot(tx, tz);
+    const left = vn * (1 - k); // verbleibender Anteil zur Wand hin
+    const through = rope !== null && wall.boxes.some((b) => !b.fill && segmentHitsBox(s, rope, b)); // Seil laeuft durch dieses Haus: nur bremsen
+    // Tempo nur bei schraegem Anflug erhalten (Haeuserreihe); je frontaler, desto mehr wird nur gebremst. Sonst blies das
+    // Polster einen winzigen Rest entlang der Wand auf volles Tempo auf, und das Seil lenkte es nach oben (Florian: fast
+    // senkrecht auf eine Wand, dann nach oben geflogen; gemessen bis 22 m hoeher als ohne Wand)
+    // ?kissen=c: umlenken statt bremsen (Florian), volles Tempo bei jedem Winkel ausser fast frontal (KISSEN_HEAD_ON)
+    const angleKeep = fill >= 0 ? (t / speed <= KISSEN_HEAD_ON ? -1 : 1) : shaped ? kissenKeep(t / speed) : Math.max(0, Math.min(1, (t / speed - KEEP_FROM) / (KEEP_FULL - KEEP_FROM)));
+    entryKeep = Math.min(entryKeep, angleKeep);
+    acted = true;
+    hit = Math.max(hit, -vn);
+    // ?kissen=c: Winkel je Schritt, nicht beim Eintritt festgehalten (Florian: frontal auf die Wandmitte ist Pech, frontal auf
+    // eine Ecke lenkt die Schraege um). Man tritt an einer Ecke meist ueber die gerade Seite ein, das hielt sonst "frontal" fest.
+    // Das Hochkriechen aus Task 54 kann nicht entstehen: frontal wirkt hier gar nichts, sonst volles Tempo.
+    const latched = fill >= 0 ? angleKeep : s.cushionKeep ?? angleKeep;
+    if (shaped && latched < 0) continue; // frontal: keine Hilfe
+    const keep = plain || through ? 0 : latched;
+    const full = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 1;
+    const f = 1 + (full - 1) * keep; // Rest geht entlang der Wand
+    vx = left * nx + tx * f;
+    vz = left * nz + tz * f;
+  }
+  return { ...s, vx, vz, cushionKeep: acted ? (s.cushionKeep ?? entryKeep) : undefined, cushionHit: acted ? hit : undefined };
+}
+
+// Eckenkorrektur (?ecke=b, Florians Idee, Task 87): Von oben ist das Polster ein Achteck. Streift die Flugbahn ein Haus nur
+// knapp (Mitte der Figur hoechstens CORNER_CUT hinter der Hausflucht), wird die Figur quer zur Flugrichtung an der Ecke
+// vorbeigeschoben; das Tempo bleibt unveraendert. Gemessen wird quer ueber alle nahen Quader des Gebaeudes, so zaehlt an
+// Treppenfassaden die Ecke des Hauses, nicht jeder Stufe. Wer tiefer drin ist, trifft die Wand.
+const CORNER_CUT = 1.5; // m
+const CORNER_AHEAD = 8; // m vor der Ecke beginnt das Schieben (etwas vor dem Polster)
+const CORNER_DONE = 0.5; // m vor der Ecke ist man ganz daneben
+const CORNER_SPARE = 0.02; // m Luft neben der Ecke
+// Ergebnis: { x, z } verschoben und passing = Gebaeude, an denen das Polster nicht wirken soll
+function cornerPass(buildings, s, dt) {
+  const passing = new Set();
+  let { x, z } = s;
+  const speed = Math.hypot(s.vx, s.vz);
+  if (speed === 0) return { x, z, passing };
+  const ux = s.vx / speed;
+  const uz = s.vz / speed;
+  const px = -uz; // quer zur Flugrichtung
+  const pz = ux;
+  const houses = new Map(); // Gebaeude -> { lo, hi (Ausdehnung quer zur Flugbahn), dist (bis zum ersten Treffer) }
+  for (const b of buildings) {
+    if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue;
+    const mid = (b.x - s.x) * px + (b.z - s.z) * pz;
+    const half = (b.width / 2 + RADIUS) * Math.abs(px) + (b.depth / 2 + RADIUS) * Math.abs(pz);
+    const key = buildingKey(b);
+    const house = houses.get(key) ?? { lo: Infinity, hi: -Infinity, dist: Infinity };
+    house.lo = Math.min(house.lo, mid - half);
+    house.hi = Math.max(house.hi, mid + half);
+    house.dist = Math.min(house.dist, pathEntry(s.x, s.z, ux, uz, b, LOOK_AHEAD));
+    houses.set(key, house);
+  }
+  for (const [key, { lo, hi, dist }] of houses) {
+    if (dist === Infinity) continue; // die Flugbahn trifft das Haus nicht
+    const side = hi < -lo ? hi + CORNER_SPARE : lo - CORNER_SPARE; // kuerzerer Weg vorbei
+    if (Math.abs(side) > CORNER_CUT + RADIUS + 2 * CORNER_SPARE) continue;
+    // nur wenn neben der Ecke wirklich Platz ist (kein Nachbarhaus)
+    if (blocked(buildings, s.x + ux * dist + px * side, s.z + uz * dist + pz * side, s.y)) continue;
+    passing.add(key);
+    if (dist > CORNER_AHEAD) continue;
+    const way = speed * dt;
+    const share = way / Math.max(dist - CORNER_DONE, way);
+    const nx = x + px * side * share;
+    const nz = z + pz * side * share;
+    if (!blocked(buildings, nx, nz, s.y)) { x = nx; z = nz; }
+  }
+  return { x, z, passing };
+}
+
+// Versetzte Hauskanten mitten im Block (?kissen=b, Task 154): Wer an einer Fassade entlangfliegt (hoechstens 20 Grad zur
+// Wand) und auf die Seitenflaeche eines bis STEP_MAX vorspringenden Hauses zufliegt, wird wie an einer Ecke daran vorbei
+// geschoben, bei gleichem Tempo. Mitten im Block heisst: vor der Stufe steht die zurueckgesetzte Wand. An Kreuzungen ist
+// dort Strasse, es bleibt bei CORNER_CUT. Gerechnet je Quader, die Quader liegen alle achsparallel.
+const STEP_MAX = 3; // m Versatz
+function stepPass(buildings, s, dt) {
+  const passing = new Set();
+  const [u, w] = Math.abs(s.vx) >= Math.abs(s.vz) ? ['x', 'z'] : ['z', 'x']; // u = Flugachse, w = quer
+  const speed = u === 'x' ? s.vx : s.vz;
+  const slope = (w === 'x' ? s.vx : s.vz) / Math.abs(speed || 1); // Querweg je Meter Flug
+  if (speed === 0 || Math.abs(slope) > KISSEN_STOP) return { x: s.x, z: s.z, passing };
+  const dir = Math.sign(speed);
+  const at = (along, across) => (u === 'x' ? [along, across] : [across, along]);
+  let shift = 0;
+  let near = Infinity;
+  for (const b of buildings) {
+    if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue;
+    const halfU = (u === 'x' ? b.width : b.depth) / 2;
+    const halfW = (u === 'x' ? b.depth : b.width) / 2;
+    const face = b[u] - dir * halfU; // Seitenflaeche der Stufe
+    const dist = dir * (face - s[u]) - RADIUS; // bis zur Beruehrung; -RADIUS = Mitte auf Hoehe der Kante
+    if (dist < -RADIUS || dist > LOOK_AHEAD) continue;
+    const there = s[w] + slope * Math.max(dist, 0); // Querlage beim Erreichen der Stufe
+    for (const side of [1, -1]) {
+      const edge = b[w] + side * halfW;
+      const target = edge + side * (RADIUS + CORNER_SPARE);
+      const need = side * (target - there); // so weit muss man noch zur Seite, negativ: schon daneben
+      if (need > STEP_MAX + RADIUS || need < -CUSHION) continue;
+      if (!blocked(buildings, ...at(face - dir * 0.6, edge - side * (STEP_MAX + 0.2)), s.y)) continue; // keine Wand davor
+      if (blocked(buildings, ...at(face, target), s.y)) continue; // kein Platz daneben
+      passing.add(buildingKey(b)); // das Polster der Stufe haelt still, auch wenn man knapp daneben fliegt
+      if (need > 0 && dist >= 0 && dist <= CORNER_AHEAD && dist < near) { near = dist; shift = side * need; }
+      break;
+    }
+  }
+  const out = { x: s.x, z: s.z, passing };
+  if (shift !== 0) {
+    const way = Math.abs(speed) * dt;
+    const moved = { x: s.x, z: s.z };
+    moved[w] += shift * (way / Math.max(near - CORNER_DONE, way));
+    if (!blocked(buildings, moved.x, moved.z, s.y)) { out.x = moved.x; out.z = moved.z; }
+  }
+  return out;
+}
+
+// Weg in m, bis der Strahl ab (x, z) in Richtung (ux, uz, Laenge 1) den um RADIUS vergroesserten Grundriss trifft,
+// hoechstens max; sonst Infinity
+function pathEntry(x, z, ux, uz, b, max) {
+  let t0 = 0;
+  let t1 = max;
+  for (const [p, v, lo, hi] of [[x, ux, b.x - b.width / 2 - RADIUS, b.x + b.width / 2 + RADIUS], [z, uz, b.z - b.depth / 2 - RADIUS, b.z + b.depth / 2 + RADIUS]]) {
+    if (v === 0) { if (p < lo || p > hi) return Infinity; continue; }
+    const a = (lo - p) / v;
+    const c = (hi - p) / v;
+    t0 = Math.max(t0, Math.min(a, c));
+    t1 = Math.min(t1, Math.max(a, c));
+    if (t0 > t1) return Infinity;
+  }
+  return t0;
+}
+
+// Trifft der Strahl ab (x, z) in Richtung (vx, vz) den um RADIUS vergroesserten Grundriss innerhalb von LOOK_AHEAD?
+// (lang genug fuer flache Anfluege: bei 30 Grad liegt die Wand in 6 m Abstand 12 m voraus)
+const LOOK_AHEAD = 30; // m
+function pathHits(x, z, vx, vz, b) {
+  const speed = Math.hypot(vx, vz);
+  return speed > 0 && pathEntry(x, z, vx / speed, vz / speed, b, LOOK_AHEAD) !== Infinity;
+}
+
+// Schneidet die Strecke p -> q das Innere des Quaders (etwas verkleinert, Streifen an der Kante zaehlt nicht)?
+function segmentHitsBox(p, q, b) {
+  const m = 0.05;
+  const lo = [b.x - b.width / 2 + m, (b.base ?? 0) + m, b.z - b.depth / 2 + m];
+  const hi = [b.x + b.width / 2 - m, top(b) - m, b.z + b.depth / 2 - m];
+  const o = [p.x, p.y, p.z];
+  const d = [q.x - p.x, q.y - p.y, q.z - p.z];
+  let t0 = 0;
+  let t1 = 1;
+  for (let k = 0; k < 3; k++) {
+    if (d[k] === 0) {
+      if (o[k] <= lo[k] || o[k] >= hi[k]) return false;
+      continue;
+    }
+    const a = (lo[k] - o[k]) / d[k];
+    const c = (hi[k] - o[k]) / d[k];
+    t0 = Math.max(t0, Math.min(a, c));
+    t1 = Math.min(t1, Math.max(a, c));
+    if (t0 >= t1) return false;
+  }
+  return true;
+}
+
+// Steht die Figur auf einem Dach (nicht in der Luft)?
+const standing = (buildings, s) => s.vy === 0 && Math.abs(s.y - supportHeight(buildings, s.x, s.z, s.y)) <= EPSILON;
+
+// Sprung mit der Leertaste auf dem Dach (Florian); das Lauftempo nimmt man mit. In der Luft: nichts.
+const JUMP_UP = 7; // m/s, etwa 2,5 m hoch
+function jump(state, buildings) {
+  return standing(buildings, state) ? { ...state, vy: JUMP_UP } : state;
+}
+
+function update(state, input, dt, buildings, start, rope = null, tune = {}) {
+  const { swing = 0, gravity, bounce } = tune;
+  const shaped = tune.kissen === 'b' || tune.kissen === 'c'; // c = b mit abgeschnittenen Ecken statt cornerPass
+  const fill = tune.kissen === 'c' ? tune.gap ?? KISSEN_GAP : -1;
+  const grounded = standing(buildings, state);
+  let { vx, vz } = state;
+  // Eingabe als Richtung in der Ebene, schraeg nicht staerker als geradeaus
+  const len = Math.hypot(input.forward, input.right) || 1;
+  const f = input.forward / len;
+  const r = input.right / len;
+  const sin = Math.sin(input.yaw);
+  const cos = Math.cos(input.yaw);
+  const ix = -sin * f + cos * r;
+  const iz = -cos * f - sin * r;
+  let shiftX = 0;
+  let shiftZ = 0;
+  if (grounded) {
+    vx = ix * WALK_SPEED || 0; // auf dem Dach bestimmt die Eingabe die Geschwindigkeit (|| 0: ohne Taste +0 statt -0)
+    vz = iz * WALK_SPEED || 0;
+  } else {
+    shiftX = ix * AIR_SHIFT * dt; // in der Luft nur verschieben, die Geschwindigkeit bleibt
+    shiftZ = iz * AIR_SHIFT * dt;
+  }
+
+  // Frei bewegen, dann den Faden wirken lassen
+  const fallen = gravityStep({ y: state.y, vy: state.vy }, dt, gravity);
+  let next = { x: state.x + vx * dt + shiftX, y: fallen.y, z: state.z + vz * dt + shiftZ, vx, vy: fallen.vy, vz };
+  // Absprung: laeuft man ueber die Kante, springt man in Laufrichtung ab, statt langsam hinueberzukippen.
+  // Nur ins Freie: vor der Wand eines hoeheren Nachbarn fehlt auch ein Dach unter dem naechsten Schritt, dort warf der
+  // Absprung einen senkrecht nach oben (Florian: Kollision mit einer Kante schiesst einen hoch)
+  if (grounded && (vx !== 0 || vz !== 0) && supportHeight(buildings, next.x, next.z, state.y) < state.y - EDGE_DROP
+    && !blocked(buildings, next.x, next.z, state.y)) {
+    const k = EDGE_JUMP_SPEED / Math.hypot(vx, vz);
+    next = { ...next, y: state.y, vx: vx * k, vy: EDGE_JUMP_UP, vz: vz * k };
+  }
+  if (rope) next = constrain(next, rope);
+  // Schwung-Zug in m/s^2, 0 = aus. Nicht mehr, wenn ein Hauskontakt einen an diesem Seil weitgehend abgebremst hat: sonst
+  // pumpte er die winzige Restbewegung nach dem Stopp auf und hob einen seitlich hoch (Florian, Task 54: „bleibt kurz stehen
+  // und bewegt sich dann unlogisch zur Seite nach oben“; gemessen 17 bis 18 m in 5 s aus dem Stand)
+  // gilt je Seil: neuer Einhaengepunkt, neues Spiel (das Seil-Objekt selbst wird beim Nachgreifen jeden Schritt neu erzeugt)
+  const sameRope = rope && state.ropeAt && state.ropeAt.x === rope.x && state.ropeAt.y === rope.y && state.ropeAt.z === rope.z;
+  const wallStop = sameRope && state.wallStop;
+  if (rope && swing > 0 && !wallStop) next = swingPush(next, rope, dt, swing, undefined, gravity);
+  const hBefore = Math.hypot(next.vx, next.vz);
+  if (!grounded) {
+    let passing = new Set();
+    if (tune.ecke === 'b' || tune.kissen === 'b') {
+      const corner = cornerPass(buildings, next, dt);
+      next = { ...next, x: corner.x, z: corner.z };
+      passing = corner.passing;
+    }
+    if (tune.kissen === 'b') {
+      const step = stepPass(buildings, next, dt);
+      next = { ...next, x: step.x, z: step.z };
+      for (const key of step.passing) passing.add(key);
+    }
+    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && !shaped, passing, shaped, fill, tune.schraege ?? KISSEN_CORNER);
+  }
+
+  // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
+  if (next.y > state.y && blocked(buildings, state.x, state.z, next.y) && !blocked(buildings, state.x, state.z, state.y)) {
+    next = { ...next, y: state.y, vy: 0 };
+  }
+
+  // Waende: je Achse einzeln pruefen, so gleitet man an einer Wand entlang, statt haengen zu bleiben.
+  // In der Luft loest man sich leicht von ihr, statt zu kleben (das Polster oben verhindert die meisten Beruehrungen)
+  // Abgestossen wird gegen die versuchte Bewegung: nach dem Tempo gerichtet, drehte der zweite Schritt (WASD drueckt weiter in
+  // die Wand) den Abstoss wieder hinein, und das Polster machte daraus Tempo (gemessen 12 -> 16 m/s). Bei wenig Tempo entlang
+  // der Wand warf der feste Abstoss einen quer weg (gemessen 44 Grad), deshalb ist er an dieses Tempo gebunden (Task 67).
+  // An Hauskanten und schraegen Fassaden reichte das nicht (Task 80), daher PUSH_ANGLE und PUSH_STAND
+  const away = (v, moved, along) => {
+    if (grounded || shaped) return 0;
+    if (bounce === 'a') return -Math.sign(v) * PUSH_OFF;
+    if (bounce === 'd') return -Math.sign(moved) * PUSH_STAND; // immer gleich, egal wie schnell man entlang der Wand ist
+    const old = bounce === 'b'; // Regel aus Task 67: im Stand 2 m/s, sonst bis 25 Grad
+    const speed = Math.abs(along) < PUSH_ALONG_MIN ? (old ? PUSH_OFF : PUSH_STAND)
+      : Math.min(PUSH_OFF, Math.abs(along) * (old ? PUSH_ANGLE_67 : PUSH_ANGLE));
+    return -Math.sign(moved) * speed;
+  };
+  // ?kissen=b: wer frontal aufschlaegt, verliert auch das Tempo entlang der Wand, sonst kaeme eine neue Richtung heraus
+  const stopTan = tune.kissen === 'c' ? Math.tan(Math.asin(KISSEN_HEAD_ON)) : KISSEN_STOP;
+  const dead = (into, along) => shaped && !grounded && Math.abs(along) <= Math.abs(into) * stopTan;
+  if (blocked(buildings, next.x, state.z, state.y)) {
+    next = dead(next.vx, next.vz) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, x: state.x, vx: away(next.vx, next.x - state.x, next.vz) };
+  }
+  if (blocked(buildings, next.x, next.z, state.y)) {
+    next = dead(next.vz, next.vx) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, z: state.z, vz: away(next.vz, next.z - state.z, next.vx) };
+  }
+  // Abbremsen durch Haeuser am Seil aufsummieren (Anteil des Tempos); ohne Seil vergessen
+  const braked = rope ? (sameRope ? state.braked ?? 0 : 0) + Math.max(0, hBefore - Math.hypot(next.vx, next.vz)) / Math.max(hBefore, WALL_STOP_MIN_SPEED) : 0;
+  next = { ...next, turning: state.turning, braked, wallStop: rope ? wallStop || braked > WALL_STOP : false, ropeAt: rope ? { x: rope.x, y: rope.y, z: rope.z } : null };
+
+  if (tune.schweben === 'b' && rope && !grounded) {
+    const stalled = Math.hypot(next.vx, next.vy, next.vz) < STALL_SPEED && buildings.some((b) => segmentHitsBox(next, rope, b));
+    const stall = stalled ? (state.stall ?? 0) + dt : 0;
+    next = { ...next, stall, cut: stall >= STALL_TIME };
+  }
+
+  const support = supportHeight(buildings, next.x, next.z, state.y);
+  if (next.y <= support) {
+    if (support <= 0) return { ...start, restarted: true }; // auf der Strasse angekommen: Neustart
+    // Landung aus der Luft stoppt den Schwung; wer auf dem Dach laeuft, behaelt sein Lauftempo (fuer den Sprung)
+    return { x: next.x, y: support, z: next.z, vx: grounded ? vx : 0, vy: 0, vz: grounded ? vz : 0 };
+  }
+  return next;
+}
+
+return { WALK_SPEED, AIR_SHIFT, RADIUS, HEAD, EDGE_JUMP_UP, EDGE_JUMP_SPEED, PUSH_OFF, PUSH_STAND, CUSHION, STALL_SPEED, STALL_TIME, PHYSICS_DT, top, supportHeight, blocked, KISSEN_CORNER, KISSEN_EDGE, KISSEN_GAP, cushionParts, octDist, reelIn, cushion, CORNER_CUT, cornerPass, STEP_MAX, stepPass, standing, JUMP_UP, jump, update };
+})();
+const { update, blocked, cushionParts, octDist, RADIUS, CUSHION, HEAD, PHYSICS_DT, top: roof } = MOVE;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const $ = (id) => document.getElementById(id);
+const dpr = devicePixelRatio;
+let scale = 0, ox = 0, oz = 0; // Bildschirm = (Welt - o) * scale
+let flights = [], drag = null, pan = null;
+
+function fit() {
+  const r = cv.getBoundingClientRect();
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  if (!scale) {
+    scale = Math.min(cv.width / VIEW.w, cv.height / VIEW.d);
+    ox = VIEW.cx - cv.width / 2 / scale; oz = VIEW.cz - cv.height / 2 / scale;
+  }
+  draw();
+}
+const sx = (x) => (x - ox) * scale, sz = (z) => (z - oz) * scale;
+const wx = (px) => px / scale + ox, wz = (pz) => pz / scale + oz;
+const feet = () => +$('h').value;
+const mode = () => $('mode').value;
+const LEG_C = '<div><span class="sw" style="background:#cfe2f6"></span>Kissen, äußerster Meter (wird stärker)</div><div><span class="sw" style="background:#7fb0e6"></span>Kissen, voll stark</div>';
+const LEG_ALT = '<div><span class="sw" style="background:#cfe2f6"></span>Kissen, 4–6 m vor der Wand (schwach)</div><div><span class="sw" style="background:#a9cbef"></span>Kissen, 2–4 m</div><div><span class="sw" style="background:#7fb0e6"></span>Kissen, 0–2 m (stark)</div>';
+const gapMax = () => +$('cut').value;
+const corner = () => +$('sch').value;
+const active = (b, y = feet()) => !(y >= roof(b) - 0.01 || y + HEAD <= (b.base ?? 0));
+
+// Kissenstueck um g vergroessert als Vieleck (Uhrzeigersinn auf dem Bild): freie Ecken schraeg, wie octDist im Spiel
+// Bereich mit Abstand <= g zum Polsterstueck: umgebendes Rechteck, von jeder Halbebene beschnitten (wie octDist im Spiel)
+function octagon({ b, planes }, g) {
+  const m = g + 1, x0 = b.x - b.width / 2 - m, x1 = b.x + b.width / 2 + m, z0 = b.z - b.depth / 2 - m, z1 = b.z + b.depth / 2 + m;
+  let pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+  for (const pl of planes) {
+    const f = ([x, z]) => pl.nx * x + pl.nz * z - pl.c - g; // <= 0: bleibt
+    const out = [];
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length], fp = f(p), fq = f(q);
+      if (fp <= 0) out.push(p);
+      if ((fp <= 0) !== (fq <= 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    });
+    pts = out;
+    if (pts.length < 3) return [];
+  }
+  return pts;
+}
+function poly(pts) {
+  ctx.beginPath();
+  if (!pts.length) return;
+  pts.forEach(([x, z], i) => (i ? ctx.lineTo(sx(x), sz(z)) : ctx.moveTo(sx(x), sz(z))));
+  ctx.closePath();
+}
+function roundRect(b, g) {
+  ctx.beginPath();
+  ctx.roundRect(sx(b.x - b.width / 2 - g), sz(b.z - b.depth / 2 - g), (b.width + 2 * g) * scale, (b.depth + 2 * g) * scale, Math.max(0, g * scale));
+}
+function speedColor(f) {
+  f = Math.max(0, Math.min(1, f));
+  const a = f < 0.5 ? [215, 48, 31] : [242, 196, 0], b = f < 0.5 ? [242, 196, 0] : [26, 152, 80];
+  const t = f < 0.5 ? f * 2 : (f - 0.5) * 2;
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+}
+
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#f4f3ef'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const oct = mode() === 'c';
+  const on = BOXES.filter((b) => active(b));
+  const parts = oct ? cushionParts(BOXES, feet(), gapMax(), corner()) : [];
+  ctx.fillStyle = '#e4e2dc'; ctx.strokeStyle = '#c9c6bd'; ctx.lineWidth = 1;
+  for (const b of BOXES) if (!active(b) && feet() >= roof(b) - 0.01) { roundRect(b, 0); ctx.fill(); ctx.stroke(); }
+  for (const [g, col] of (oct ? [[CUSHION, '#cfe2f6'], [CUSHION - 1, '#7fb0e6']] : [[CUSHION, '#cfe2f6'], [4, '#a9cbef'], [2, '#7fb0e6']])) {
+    ctx.fillStyle = col;
+    if (oct) for (const p of parts) { poly(octagon(p, g + RADIUS)); ctx.fill(); }
+    else for (const b of on) { roundRect(b, g + RADIUS); ctx.fill(); }
+  }
+  ctx.fillStyle = '#e0453a'; // Kollision: Quader plus Koerperradius, eckig (wie blocked im Spiel)
+  for (const b of on) { ctx.fillRect(sx(b.x - b.width / 2 - RADIUS), sz(b.z - b.depth / 2 - RADIUS), (b.width + 2 * RADIUS) * scale, (b.depth + 2 * RADIUS) * scale); }
+  ctx.fillStyle = '#5a6270'; ctx.strokeStyle = '#3d434d';
+  for (const b of on) { roundRect(b, 0); ctx.fill(); ctx.stroke(); }
+  const y0 = cv.height - 20 * dpr;
+  ctx.fillStyle = '#222'; ctx.fillRect(16, y0, 20 * scale, 3);
+  ctx.font = `${12 * dpr}px system-ui`; ctx.fillText('20 m', 16, y0 - 6);
+  for (const f of flights) drawFlight(f);
+  if (drag) {
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(sx(drag.x), sz(drag.z)); ctx.lineTo(sx(drag.x2), sz(drag.z2)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function drawFlight(f) {
+  const lw = Math.max(2, Math.min(5, 0.5 * scale));
+  ctx.lineWidth = f.ghost ? lw * 0.7 : lw;
+  ctx.setLineDash(f.ghost ? [5, 5] : []);
+  for (let i = 1; i < f.pts.length; i++) {
+    const p = f.pts[i - 1], q = f.pts[i];
+    ctx.strokeStyle = f.ghost ? '#333a' : speedColor(q.v / f.v0);
+    ctx.beginPath(); ctx.moveTo(sx(p.x), sz(p.z)); ctx.lineTo(sx(q.x), sz(q.z)); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const s = f.pts[0];
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(sx(s.x), sz(s.z), 3 * dpr, 0, 7); ctx.fill();
+  if (f.stopAt) {
+    const p = f.stopAt, r = 6 * dpr;
+    ctx.strokeStyle = '#b00'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(sx(p.x) - r, sz(p.z) - r); ctx.lineTo(sx(p.x) + r, sz(p.z) + r);
+    ctx.moveTo(sx(p.x) + r, sz(p.z) - r); ctx.lineTo(sx(p.x) - r, sz(p.z) + r); ctx.stroke();
+  }
+}
+
+function fly(x, z, ang, v0, m, ghost) {
+  const y = feet();
+  const tune = { gravity: 0, kissen: m || undefined, gap: gapMax(), schraege: corner() };
+  if (blocked(BOXES, x, z, y)) return null;
+  const start = { x, y, z, vx: Math.cos(ang) * v0, vy: 0, vz: Math.sin(ang) * v0 };
+  let s = start, stopAt = null, minV = v0;
+  const pts = [{ x, z, v: v0 }];
+  const steps = Math.min(8, 160 / v0) / PHYSICS_DT;
+  for (let i = 0; i < steps; i++) {
+    const near = BOXES.filter((b) => Math.abs(b.x - s.x) < b.width / 2 + 14 && Math.abs(b.z - s.z) < b.depth / 2 + 14);
+    s = update(s, { forward: 0, right: 0, yaw: 0 }, PHYSICS_DT, near, start, null, tune);
+    const v = Math.hypot(s.vx, s.vz);
+    minV = Math.min(minV, v);
+    if (i % 3 === 0) pts.push({ x: s.x, z: s.z, v });
+    if (v < 0.5) { stopAt = { x: s.x, z: s.z }; break; }
+  }
+  pts.push({ x: s.x, z: s.z, v: Math.hypot(s.vx, s.vz) });
+  return { pts, v0, stopAt, ghost, end: Math.hypot(s.vx, s.vz) / v0, min: minV / v0 };
+}
+
+function launch(x, z, ang) {
+  const v0 = +$('v').value, fan = $('fan').value, starts = [];
+  if (fan === '1') starts.push([x, z, ang]);
+  if (fan === 'par') for (let k = -4; k <= 4; k++) starts.push([x - Math.sin(ang) * k, z + Math.cos(ang) * k, ang]);
+  if (fan === 'ang') for (let k = -4; k <= 4; k++) starts.push([x, z, ang + (k * 5 * Math.PI) / 180]);
+  const made = [];
+  for (const [a, b, c] of starts) {
+    if ($('cmp').checked) { const g = fly(a, b, c, v0, '', true); if (g) flights.push(g); }
+    const f = fly(a, b, c, v0, mode(), false); if (f) { flights.push(f); made.push(f); }
+  }
+  const pct = (f) => `${Math.round(f * 100)} %`;
+  $('result').textContent = made.length === 0 ? 'Start liegt im Haus.'
+    : `${$('mode').selectedOptions[0].text.split(':')[0]}, ${v0} m/s, ${feet()} m hoch\n`
+      + made.map((f, i) => `Flug ${i + 1}: ${f.stopAt ? 'bleibt stehen' : `Ende ${pct(f.end)}`}, langsamste Stelle ${pct(f.min)}`).join('\n');
+  draw();
+}
+
+function info(x, z) {
+  let best = Infinity, id = '';
+  const list = mode() === 'c' ? cushionParts(BOXES, feet(), gapMax(), corner()) : BOXES.filter((b) => active(b)).map((b) => ({ b }));
+  for (const { b, planes } of list) {
+    let d;
+    if (planes) d = octDist(planes, x, z).d;
+    else {
+      const qx = Math.max(Math.abs(x - b.x) - b.width / 2, 0), qz = Math.max(Math.abs(z - b.z) - b.depth / 2, 0);
+      d = qx || qz ? Math.hypot(qx, qz) : -1;
+    }
+    if (d < best) { best = d; id = b.fill ? 'Lückenfüller' : b.id; }
+  }
+  const gap = best - RADIUS;
+  const where = best < 0 && id === 'Lückenfüller' ? 'im Kissen (Lücke gefüllt)' : best < 0 ? 'im Haus' : gap < 0 ? 'berührt die Wand' : gap < CUSHION ? `im Kissen, ${gap.toFixed(1)} m vor der Wand` : `frei, ${gap.toFixed(1)} m bis zur Wand`;
+  return `x ${x.toFixed(1)}, z ${z.toFixed(1)}\n${where}${id ? `\nnächstes Haus: ${id}` : ''}`;
+}
+
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+cv.addEventListener('mousedown', (e) => {
+  const px = e.offsetX * dpr, pz = e.offsetY * dpr;
+  if (e.button !== 0) { pan = { px, pz, ox, oz }; return; }
+  drag = { x: wx(px), z: wz(pz), x2: wx(px), z2: wz(pz) };
+});
+cv.addEventListener('mousemove', (e) => {
+  const px = e.offsetX * dpr, pz = e.offsetY * dpr;
+  if (pan) { ox = pan.ox - (px - pan.px) / scale; oz = pan.oz - (pz - pan.pz) / scale; draw(); }
+  if (drag) { drag.x2 = wx(px); drag.z2 = wz(pz); draw(); }
+  $('info').textContent = info(wx(px), wz(pz));
+});
+addEventListener('mouseup', () => {
+  if (pan) { pan = null; return; }
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (Math.hypot(d.x2 - d.x, d.z2 - d.z) < 1) { draw(); return; }
+  launch(d.x, d.z, Math.atan2(d.z2 - d.z, d.x2 - d.x));
+});
+cv.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const px = e.offsetX * dpr, pz = e.offsetY * dpr, x = wx(px), z = wz(pz);
+  scale *= Math.exp(-e.deltaY * 0.0015);
+  ox = x - px / scale; oz = z - pz / scale; draw();
+}, { passive: false });
+const sync = () => {
+  $('hv').textContent = $('h').value; $('vv').textContent = $('v').value;
+  $('cv').textContent = $('cut').value;
+  $('sv').textContent = String($('sch').value).replace('.', ',');
+  const full = mode() === 'c';
+  $('lg').innerHTML = full ? LEG_C : LEG_ALT;
+  $('schl').style.display = mode() === 'c' ? '' : 'none';
+  $('cutl').style.display = mode() === 'c' ? '' : 'none';
+  draw();
+};
+for (const id of ['h', 'v', 'cut', 'sch', 'mode']) $(id).addEventListener('input', sync);
+for (const id of ['h', 'cut', 'sch', 'mode']) $(id).addEventListener('change', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
+$('clear').addEventListener('click', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
+addEventListener('resize', fit);
+fit(); sync();
+</script>
+</body>
+</html>
