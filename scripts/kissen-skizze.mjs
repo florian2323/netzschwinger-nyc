@@ -1,9 +1,11 @@
 // Skizze des unsichtbaren Kissens: Grundrisse eines echten Haeuserblocks von oben, Polster eingezeichnet, Flugbahnen
 // mit dem echten Spielcode (src/player/movement.js, ohne Schwerkraft und Seil) zum Anklicken.
-// Aufruf: node scripts/kissen-skizze.mjs [x] [z] [breite] [tiefe]  ->  docs/ansicht/kissen-skizze.html (eine Datei, ohne Server)
+// Aufruf: node scripts/kissen-skizze.mjs [x] [z] [breite] [tiefe] [flughoehe] [name]  ->  docs/ansicht/<name>.html
+// (eine Datei, ohne Server; name ohne Angabe: kissen-skizze)
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const [cx = -190, cz = 1690, w = 320, d = 220] = process.argv.slice(2).map(Number);
+const [cx = -190, cz = 1690, w = 320, d = 220, h = 15] = process.argv.slice(2, 7).map(Number);
+const out = `docs/ansicht/${process.argv[7] ?? 'kissen-skizze'}.html`;
 const all = JSON.parse(readFileSync('data/nyc/buildings.json', 'utf8'));
 const pad = 20; // m: Quader knapp ausserhalb zaehlen fuer die Flugbahnen mit
 const boxes = all
@@ -27,6 +29,7 @@ const MOVE = ${wrap(movement)};`;
 
 const page = readFileSync('scripts/kissen-skizze.html', 'utf8')
   .replace('/*DATA*/', () => `const VIEW = ${JSON.stringify({ cx, cz, w, d })};\nconst BOXES = ${JSON.stringify(boxes)};`)
-  .replace('/*ENGINE*/', () => engine);
-writeFileSync('docs/ansicht/kissen-skizze.html', page);
-console.log(`docs/ansicht/kissen-skizze.html: ${boxes.length} Quader um (${cx}, ${cz}), ${w} x ${d} m`);
+  .replace('/*ENGINE*/', () => engine)
+  .replace('id="h" type="range" min="1" max="120" value="15"', `id="h" type="range" min="1" max="120" value="${h}"`);
+writeFileSync(out, page);
+console.log(`${out}: ${boxes.length} Quader um (${cx}, ${cz}), ${w} x ${d} m`);
