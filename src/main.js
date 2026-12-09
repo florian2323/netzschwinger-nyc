@@ -30,7 +30,7 @@ import { update, jump, standing, PHYSICS_DT, reelIn } from './player/movement.js
 import { findAnchor, autoPole, pivot, prepareAnchors, MAX_WEB_DISTANCE } from './player/web.js';
 import { polePositions, createPoles, POLE_LENGTH } from './world/poles.js';
 import { createBot, loadPool, savePool } from './game/bot.js';
-import { createGoals, createTracker } from './game/goals.js';
+import { createGoals, createTracker, FREE_RINGS } from './game/goals.js';
 import { createRace, loadBest, raceTime, ROUTES } from './game/race.js';
 import { createGhostRun, ghostPose } from './game/ghost.js';
 import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
@@ -339,6 +339,9 @@ if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, 
 }
 const goalMarks = createGoalMarks(goals);
 scene.add(goalMarks);
+const freeMarks = createGoalMarks(FREE_RINGS); // freie Ringe (Task 190): nur im freien Schwingen
+const freeTracker = createTracker(FREE_RINGS);
+scene.add(freeMarks);
 const goalHud = document.createElement('div'); // Anzeige oben in der Mitte: erreichte Ziele
 goalHud.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;font:14px monospace;color:#fff;'
   + 'background:rgba(0,0,0,0.5);border-radius:4px;pointer-events:none;white-space:pre;text-align:center;';
@@ -377,6 +380,8 @@ function selectRoute(id) {
 }
 function setRacing(on) {
   racing = on;
+  freeMarks.visible = !on;
+  freeTracker.forget();
   const def = ROUTES.find((r) => r.id === routeId);
   flyBots(racing ? def : null);
   if (racing) {
@@ -613,6 +618,7 @@ function frame() {
           else if (!player.restarted) sound.goal(); // step meldet auch das Zuruecksetzen beim Neustart
         }
       } else for (const i of goalTracker.check(player)) { markReached(goalMarks, i); showGoals(goals[i].name); sound.goal(); }
+      if (!racing) for (const i of freeTracker.check(player)) { markReached(freeMarks, i); showGoals(FREE_RINGS[i].name); sound.goal(); }
       if (riftGate.step(player) && riftState.open) switchWorld();
     }
     pending -= PHYSICS_DT;

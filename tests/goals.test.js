@@ -1,7 +1,9 @@
 // Ziele: liegen auf den richtigen Daechern, Erreichen wird erkannt, der ESB-Ring zaehlt nur beim Durchfliegen.
 import { describe, it, expect } from 'vitest';
-import { buildings, startPoint } from '../src/world/city.js';
-import { createGoals, createTracker, GOAL_RADIUS, THROUGH_RADIUS } from '../src/game/goals.js';
+import { buildings, startPoint, towerPoles } from '../src/world/city.js';
+import { createGrid } from '../src/world/grid.js';
+import { top } from '../src/player/movement.js';
+import { createGoals, createTracker, FREE_RINGS, GOAL_RADIUS, THROUGH_RADIUS } from '../src/game/goals.js';
 
 const start = startPoint();
 const goals = createGoals(buildings, start);
@@ -54,5 +56,58 @@ describe('Ziele', () => {
     expect(t.check(start)).toEqual([]);
     expect(t.reached.size).toBe(0);
   });
+});
 
+describe('Freie Ringe (Task 190)', () => {
+  const near = createGrid(buildings);
+  const R = THROUGH_RADIUS + 2;
+  const inBox = (b, x, y, z) => Math.abs(b.x - x) <= b.width / 2 && Math.abs(b.z - z) <= b.depth / 2 && y >= (b.base ?? 0) && y <= top(b);
+  const find = (n) => FREE_RINGS.find((g) => g.name.includes(n));
+
+  it('mindestens drei, alle zum Durchfliegen, keiner in `goals`', () => {
+    expect(FREE_RINGS.length).toBeGreaterThanOrEqual(3);
+    for (const g of FREE_RINGS) { expect(g.through).toBe(true); expect(goals.some((h) => h.name === g.name)).toBe(false); }
+  });
+
+  it('kein Ring steckt in einem Gebaeude: Rand plus 2 m und je 3 m davor und dahinter frei', () => {
+    for (const g of FREE_RINGS) {
+      for (let a = 0; a < 360; a += 15) for (let k = 0; k <= R; k += 1.5) for (const dx of [-3, 0, 3]) {
+        const x = g.x + dx, y = g.y + Math.sin((a * Math.PI) / 180) * k, z = g.z + Math.cos((a * Math.PI) / 180) * k;
+        expect(near(x, z, 6).some((b) => inBox(b, x, y, z)), `${g.name} bei ${a} Grad, ${k} m`).toBe(false);
+      }
+    }
+  });
+
+  it('Gassen-Ring liegt unter den Daechern links und rechts', () => {
+    const g = find('Gasse');
+    for (const s of [-1, 1]) for (const k of [8, 12, 18]) {
+      const roofs = near(g.x, g.z + s * k, 4).filter((b) => Math.abs(b.x - g.x) <= b.width / 2 && Math.abs(b.z - (g.z + s * k)) <= b.depth / 2);
+      expect(Math.max(...roofs.map(top)), `Seite ${s}, ${k} m`).toBeGreaterThan(g.y + THROUGH_RADIUS + 20);
+    }
+  });
+
+  it('Luft-Ring hoch und mit Aussicht, Bruecken-Ring unter der Fahrbahn', () => {
+    expect(find('Chrysler').y).toBeGreaterThan(150);
+    expect(find('Brooklyn Bridge').y + THROUGH_RADIUS).toBeLessThan(41); // Fahrbahn 41 m
+  });
+
+  it('jeder Ring hat in Seilreichweite einen Anker (Gebaeude oder Mast)', () => {
+    for (const g of FREE_RINGS) {
+      const wall = near(g.x, g.z, 150).some((b) => top(b) >= g.y + 10 && Math.abs(b.x - g.x) - b.width / 2 < 150 && Math.abs(b.z - g.z) - b.depth / 2 < 150 && Math.hypot(Math.max(0, Math.abs(b.x - g.x) - b.width / 2), Math.max(0, Math.abs(b.z - g.z) - b.depth / 2)) <= 150);
+      const pole = towerPoles.some((p) => Math.hypot(p.x - g.x, p.z - g.z) <= 150 && p.y >= g.y);
+      expect(wall || pole, g.name).toBe(true);
+    }
+  });
+
+  it('Durchfliegen zaehlt, Danebenfliegen nicht', () => {
+    for (const g of FREE_RINGS) {
+      const t = createTracker(FREE_RINGS);
+      const i = FREE_RINGS.indexOf(g);
+      t.check({ x: g.x - 2, y: g.y + THROUGH_RADIUS + 1, z: g.z });
+      expect(t.check({ x: g.x + 2, y: g.y + THROUGH_RADIUS + 1, z: g.z })).toEqual([]);
+      const u = createTracker(FREE_RINGS);
+      u.check({ x: g.x - 2, y: g.y, z: g.z });
+      expect(u.check({ x: g.x + 2, y: g.y, z: g.z })).toEqual([i]);
+    }
+  });
 });

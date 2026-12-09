@@ -25,6 +25,15 @@ const LANDMARKS = [
   { name: 'One World Trade Center', x: -117, z: 4569 },
 ];
 
+// Freie Ringe (Task 190, Florian #21): senkrechte Ringe zum Durchfliegen, nicht auf einem Dach, mit fester Hoehe.
+// Gehoeren keiner Strecke und nicht zu `goals`; sichtbar und zaehlbar im freien Schwingen. Stellen per scripts/ring-suchen.mjs
+// gefunden (Ring samt 60 m Flugbahn frei von Gebaeuden, Gasse mit Daechern ab 35 m links und rechts).
+export const FREE_RINGS = [
+  { name: 'Gasse in Midtown', x: 130, y: 14, z: -288, through: true }, // Querstrasse, Daecher ringsum mindestens 35 m
+  { name: 'Vor dem Chrysler Building', x: 540, y: 230, z: -731, through: true }, // 43 m westlich der Turmwand, auf Hoehe der Krone
+  { name: 'Unter der Brooklyn Bridge', x: 1330, y: 26, z: 4536, through: true }, // 44 m vom Turm, 15 m unter der Fahrbahn
+];
+
 const inside = (b, x, z) => Math.abs(b.x - x) <= b.width / 2 && Math.abs(b.z - z) <= b.depth / 2;
 
 // Hoechstes Dach ueber dem Punkt, null wenn dort kein Gebaeude steht
