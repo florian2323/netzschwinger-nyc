@@ -9,6 +9,8 @@ import { createRace, ROUTES } from '../src/game/race.js';
 import { PHYSICS_DT as DT } from '../src/player/movement.js';
 import { SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
 
+// Die Bots fliegen ohne Ausrichten auf die Flugbahn (?kreuzung=a) mit Seil um Kanten (?seil=b), die Steuerung nach Task 93
+const OHNE_AUSRICHTEN = { flow: false, seil: 'b' };
 const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const memoryStorage = () => {
   const data = new Map();
@@ -42,28 +44,31 @@ describe('Bot-Wissen ueber die Sitzung hinaus (Task 70)', () => {
     expect(() => savePool({ bests: [entry(1)] }, { setItem: () => { throw new Error('voll'); } })).not.toThrow();
   });
 
-  // Ueber die Startwerte 5, 11, 23, 37, 41, 59 gemessen (2026-12-05): wo die erste Sitzung ein Ziel erreicht (5, 23, 41, 59),
-  // braucht die zweite dafuer 1 Versuch (vorher 5, 2, 4, 1). Hier fest mit 23.
-  it('die zweite Sitzung erreicht das erste Ziel in weniger Versuchen als die erste', { timeout: 120000 }, () => {
+  // Ohne Ausrichten (Task 182, 2026-12-09) ueber die Startwerte 5, 11, 23, 37, 41, 59 gemessen: die erste Sitzung erreicht in
+  // 5 von 6 ein Ziel (nach 1, 1, 1, 5, 4 Versuchen), die zweite (Startwert + 1000) jedes Mal im ersten Versuch. Ein einzelner
+  // Startwert haengt am Glueck, darum zaehlt die Gesamtaussage.
+  it('die zweite Sitzung erreicht das erste Ziel in weniger Versuchen als die erste', { timeout: 300000 }, () => {
     const near = createGrid(buildings);
     const poles = [...polePositions(buildings, near), ...towerPoles];
     const goals = createGoals(buildings, startPoint());
-    const storage = memoryStorage();
-    const session = (seed) => {
-      const pool = loadPool(storage);
-      pool.changed = () => savePool(pool, storage);
-      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals, rnd: seeded(seed), pool });
-      let tries = null;
-      for (let i = 0; i < 600 / DT && (tries === null || bot.tries === tries); i++) { // bis der erfolgreiche Versuch zu Ende ist
-        step(DT);
-        if (tries === null && bot.goals) tries = bot.tries;
-      }
-      return tries;
-    };
-    const first = session(23);
-    const second = session(1023);
-    expect(first).toBeGreaterThan(1);
-    expect(second).toBeLessThan(first);
+    const results = [5, 11, 23, 37, 41, 59].map((s0) => {
+      const storage = memoryStorage();
+      const session = (seed) => {
+        const pool = loadPool(storage);
+        pool.changed = () => savePool(pool, storage);
+        const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals, rnd: seeded(seed), pool });
+        let tries = null;
+        for (let i = 0; i < 600 / DT && (tries === null || bot.tries === tries); i++) { // bis der erfolgreiche Versuch zu Ende ist
+          step(DT);
+          if (tries === null && bot.goals) tries = bot.tries;
+        }
+        return tries;
+      };
+      return { first: session(s0), second: session(s0 + 1000) };
+    }).filter((r) => r.first !== null); // wo die erste Sitzung nichts erreicht, gibt es nichts nachzufliegen
+    expect(results.length).toBeGreaterThanOrEqual(3);
+    for (const r of results) expect(r.second, JSON.stringify(r)).toBeLessThanOrEqual(r.first);
+    expect(results.filter((r) => r.second < r.first).length).toBeGreaterThanOrEqual(2);
   });
 });
 
@@ -88,28 +93,34 @@ describe('Strecken-Wissen ueber die Sitzung hinaus (Task 100)', () => {
     expect(loadPool({ getItem: () => json(1, [leg]) }, 'a').legs).toHaveLength(1);
   });
 
-  // Strecke 1 mit dem Startwert 41 wie im Test unten. Erste Sitzung lernt, zweite fliegt nach, dritte mit anderem Schwung-Zug
+  // Strecke 1, Startwerte 5, 11, 23, 37, 41, 59 (Task 182: ohne Ausrichten kommen 5 und 59 in 1800 s ganz durch). Erste Sitzung
+  // lernt, zweite fliegt nach, danach lernt eine dritte mit anderem Schwung-Zug neu
   it('die naechste Sitzung fliegt die Abschnitte nach; nach geaenderter Physik lernt sie neu', { timeout: 600000 }, () => {
     const near = createGrid(buildings);
     const poles = [...polePositions(buildings, near), ...towerPoles];
     const goals = createGoals(buildings, startPoint());
-    const storage = memoryStorage();
-    const session = (seed, swing) => {
+    const session = (storage, seed, swing) => {
       const pool = loadPool(storage, ROUTES[0].id);
       pool.changed = () => savePool(pool, storage);
       const loaded = pool.legs.slice();
-      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing }, jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(seed) });
-      for (let i = 0; i < 3600 / DT && bot.routeTime === null; i++) step(DT);
+      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(seed) });
+      for (let i = 0; i < 1800 / DT && bot.routeTime === null; i++) step(DT);
       return { bot, pool, loaded };
     };
-    const first = session(41, SWING_PUSH);
-    expect(first.bot.routeTime).toBeGreaterThan(0);
-    const saved = storage.getItem(`netzschwinger.bots.route.${ROUTES[0].id}`);
-
-    const second = session(1041, SWING_PUSH);
-    expect(second.loaded.length).toBe(ROUTES[0].stops.length);
-    expect(second.bot.tries).toBe(2); // im ersten Versuch durch (spawn nach dem Ziel zaehlt als zweiter)
-    expect(second.bot.routeTime).toBe(first.bot.routeTime); // derselbe Flug
+    let saved = null;
+    let finished = 0;
+    for (const s0 of [5, 11, 23, 37, 41, 59]) {
+      const storage = memoryStorage();
+      const first = session(storage, s0, SWING_PUSH);
+      if (first.bot.routeTime === null) continue; // dieser Startwert kommt nicht durch: nichts nachzufliegen
+      finished++;
+      const second = session(storage, s0 + 1000, SWING_PUSH);
+      expect(second.loaded.length).toBe(ROUTES[0].stops.length);
+      expect(second.bot.tries).toBe(2); // im ersten Versuch durch (spawn nach dem Ziel zaehlt als zweiter)
+      expect(second.bot.routeTime).toBe(first.bot.routeTime); // derselbe Flug
+      saved ??= storage.getItem(`netzschwinger.bots.route.${ROUTES[0].id}`);
+    }
+    expect(finished).toBeGreaterThanOrEqual(2);
 
     const copy = memoryStorage();
     copy.setItem(`netzschwinger.bots.route.${ROUTES[0].id}`, saved);
@@ -118,7 +129,7 @@ describe('Strecken-Wissen ueber die Sitzung hinaus (Task 100)', () => {
     const pool = loadPool(copy, ROUTES[0].id);
     const loaded = pool.legs.slice();
     expect(loaded.length).toBeGreaterThan(0);
-    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: { swing: 3.8 },
+    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: { swing: 3.8, ...OHNE_AUSRICHTEN },
       jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(i * 18 + 5) }));
     for (let i = 0; i < 3600 / DT && bots.every((g) => g.bot.routeTime === null); i++) bots.forEach((g) => g.step(DT));
     for (const old of loaded) expect(pool.legs).not.toContain(old); // fuehrten nicht mehr ans Ziel: verworfen
@@ -136,17 +147,21 @@ describe('Bot im Zeitrennen (Task 71)', () => {
     expect(bot.goals).toBe(0);
   });
 
-  // Gemessen 2026-12-05 (Task 97) mit den Startwerten 5, 11, 23, 37, 41, 59 und je einem Bot in 30 Minuten Spielzeit: 23 und 41
-  // schaffen beide Ziele (41 nach 1455 s), zwei weitere das erste. Alle drei Strecken: scripts/bot-routes.mjs
-  it('ein Bot erreicht auf Strecke 1 das zweite Ziel', { timeout: 120000 }, () => {
+  // Ohne Ausrichten (Task 182, 2026-12-09) mit den Startwerten 5, 11, 23, 37, 41, 59 und je einem Bot in 30 Minuten Spielzeit:
+  // 5 (349 s) und 59 (211 s) schaffen beide Ziele, 11, 23 und 37 das erste. Alle drei Strecken: scripts/bot-routes.mjs
+  it('Bots erreichen auf Strecke 1 das zweite Ziel', { timeout: 300000 }, () => {
     const near = createGrid(buildings);
     const poles = [...polePositions(buildings, near), ...towerPoles];
     const goals = createGoals(buildings, startPoint());
-    const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals, route: ROUTES[0], rnd: seeded(41) });
-    for (let i = 0; i < 1800 / DT && bot.routeTime === null; i++) step(DT);
     expect(createRace(ROUTES[0], goals, startPoint(), null).stops).toHaveLength(2);
-    expect(bot.reachedAt.length).toBe(2);
-    expect(bot.routeTime).toBeGreaterThan(0);
+    let both = 0;
+    for (const s0 of [5, 11, 23, 37, 41, 59]) {
+      const pool = loadPool(memoryStorage(), ROUTES[0].id); // wie im Spiel: der Bot merkt sich die Abschnitte
+      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(s0) });
+      for (let i = 0; i < 1800 / DT && bot.routeTime === null; i++) step(DT);
+      if (bot.reachedAt.length === 2) { both++; expect(bot.routeTime).toBeGreaterThan(0); }
+    }
+    expect(both).toBeGreaterThanOrEqual(2);
   });
 });
 
@@ -175,7 +190,7 @@ describe('Bot', () => {
     let seed = 5;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const start = startPoint();
-    const { bot, step } = createBot({ start, near, poles: [...polePositions(buildings, near), ...towerPoles], tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals: createGoals(buildings, startPoint()), rnd });
+    const { bot, step } = createBot({ start, near, poles: [...polePositions(buildings, near), ...towerPoles], tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals: createGoals(buildings, startPoint()), rnd });
     expect(bot.state.x).toBe(start.x);
     expect(bot.state.y).toBe(start.y);
     let first = null;
@@ -201,7 +216,7 @@ describe('Bot', () => {
     for (const s0 of [5, 11, 23, 37, 41, 59]) {
       let seed = s0;
       const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH }, jump: RELEASE_BOOST, goals, rnd });
+      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals, rnd });
       let first = null;
       for (let i = 0; i < 600 / DT; i++) {
         step(DT);
@@ -234,7 +249,7 @@ describe('Schnellster Weg (Task 103)', () => {
       kept.push(pool.legs.at(-1).time);
       saved = pool.legs.slice();
     };
-    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH },
+    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN },
       jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(i * 18 + 5) }));
     let tries = 6;
     let unchanged = 0; // beendete Versuche nach dem ersten Durchkommen, die den Weg stehen liessen

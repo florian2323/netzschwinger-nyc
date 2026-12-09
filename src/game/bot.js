@@ -38,6 +38,7 @@ const LONG_LEG = 2000; // m: erst ab dieser Laenge (nur Flatiron - One WTC; die 
 const MARK_STEP = 200; // m naeher am Ziel als der letzte Stand: neuer Zwischenstand
 const MARK_HEIGHT = 60; // m: darunter nicht, von dort geht es selten weiter
 const DEAD_END = 100; // Versuche ohne neuen Stand: den letzten Zwischenstand verwerfen
+const COUNTER_MAX = 12; // m, groesste gelernte Duldung neben der Linie beim Gegenlenken
 const SEARCH = 160; // m, Gebaeude in diesem Umkreis zaehlen fuer die Sicht auf Masten
 
 // Gespeichertes Wissen (Task 70)
@@ -197,8 +198,18 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
   // Im Anflug steuert er wie ein Spieler mit WASD aufs Ziel zu (in der Luft verschieben, auf dem Dach laufen)
   function steer() {
     const g = nextGoal();
-    if (!g || flat(g) >= APPROACH || flat(g) < 1 || bot.state.y < g.y - (g.through ? 10 : 3)) return STILL;
+    if (!g || flat(g) >= APPROACH || flat(g) < 1 || bot.state.y < g.y - (g.through ? 10 : 3)) return correct();
     return { forward: 1, right: 0, yaw: Math.atan2(-(g.x - bot.state.x), -(g.z - bot.state.z)) };
+  }
+  // Ohne Ausrichten zieht der Faden seitlich zum Mast. Dann haelt er in der Luft wie ein Spieler W in seine Richtung und
+  // lenkt mit A oder D auf die Linie zurueck, die dort begann, wo er zuletzt geschossen hat (Task 182)
+  function correct() {
+    const s = bot.state;
+    if (tune.flow !== false || s.vy === 0) return STILL; // auf dem Dach wuerden die Tasten laufen
+    const cos = Math.cos(bot.heading), sin = Math.sin(bot.heading);
+    const off = bot.from ? (s.z - bot.from.z) * cos - (s.x - bot.from.x) * sin : 0; // m, > 0: rechts der Linie
+    const right = Math.abs(off) > (bot.trial.counter ?? COUNTER_MAX / 2) ? -Math.sign(off) : 0;
+    return { forward: 1, right, yaw: Math.atan2(-cos, -sin) };
   }
   const onGoalRoof = () => { const g = nextGoal(); return g && !g.through && flat(g) < APPROACH && Math.abs(bot.state.y - g.y) < 3; };
   const over = () => { const g = nextGoal(); return g && !g.through && flat(g) < APPROACH && bot.state.y > g.y; }; // ueber dem Ziel: fallen lassen
@@ -206,13 +217,19 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     heading: goals.length ? (rnd() - 0.5) * 1.2 : rnd() * Math.PI * 2, aimUp: 0.5 + rnd() * 0.5, fall: 0.1 + rnd() * 0.4,
     hold: 0.4 + rnd() * 0.6, drift: rnd() * 0.3, firstYaw: (rnd() - 0.5) * 2 * Math.PI, firstFall: 0.1 + rnd() * 3, climb: rnd() * 2, letGo: rnd() * 12,
     ...direct(),
+    ...counter(),
   });
   // Nur auf Strecken: sonst bleibt die Zufallsfolge der freien Ziele unveraendert
   const direct = (before) => race && bot.tries - since > DIRECT_AFTER ? { direct: before === undefined || rnd() < 0.15 ? rnd() < 0.5 : before } : {};
+  // Gegenlenken (Task 182), nur ohne Ausrichten (sonst bleibt die Zufallsfolge unveraendert): ab so vielen Metern neben
+  // seiner Linie drueckt er A oder D
+  const counter = (before) => tune.flow !== false ? {} : { counter: before === undefined ? rnd() * COUNTER_MAX
+    : Math.max(0, Math.min(COUNTER_MAX, before + (rnd() - 0.5) * 3)) };
   function mutate(p) {
     if (rnd() < 0.15) return fresh(); // ab und zu etwas ganz Neues probieren
     return {
       ...direct(p.direct),
+      ...counter(p.counter),
       heading: goals.length ? Math.max(-1, Math.min(1, p.heading + (rnd() - 0.5) * 0.4)) : p.heading + (rnd() - 0.5) * 0.6,
       aimUp: clamp('aimUp', p.aimUp * (0.8 + rnd() * 0.4)),
       fall: clamp('fall', p.fall + (rnd() - 0.5) * 0.15),
@@ -366,6 +383,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.heading = course();
     bot.state = { ...bot.start, vx: Math.cos(bot.heading) * JUMP_SPEED, vy: JUMP_UP, vz: Math.sin(bot.heading) * JUMP_SPEED };
     bot.rope = null;
+    bot.from = null;
     bot.wait = bot.trial.firstFall;
     bot.landings = 0;
     bot.first = true;
@@ -390,6 +408,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     if (!hit) { bot.wait = RETRY; return; }
     const p = tune.flow === false ? pivot(hit) : align(s, pivot(hit), dir); // dieselbe Regel wie beim Spieler (Task 68)
     bot.rope = { ...p, hit, length: Math.hypot(p.x - s.x, p.y - s.y, p.z - s.z) };
+    bot.from = { x: s.x, z: s.z };
     bot.held = 0;
     bot.swings++;
     if (bot.first && Math.cos(bot.trial.firstYaw) < 0) bot.backShots++;

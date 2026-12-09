@@ -30,3 +30,7 @@ Freie Ziele 600 s, Strecke 1 höchstens 1800 s. Angegeben: wie viele der 24 es s
 | A/D ohne W, ab 2 m / 6 m | 4 / 6 | 14 / 9 | 3 / 2 | nicht geprüft |
 
 Welche Prüfung rot wird, wechselt von Fassung zu Fassung: Jede hängt an einem einzelnen Startwert.
+
+## Ergebnis (Lauf 2026-12-09, Florian in #17: A)
+
+`tests/bot.test.js` fliegt mit `flow: false, seil: 'b'`. Die Prüfungen „zweite Sitzung“, „Abschnitte nachfliegen“ und „zweites Ziel auf Strecke 1“ laufen über die Startwerte 5, 11, 23, 37, 41, 59 statt über einen einzelnen (gleiche Frage, Schwellen: mindestens 2 bis 3 Startwerte kommen an, die zweite Sitzung braucht nie mehr Versuche als die erste, mindestens 2 brauchen weniger). Gemessen: freies Ziel erste Sitzung 1, 1, 1, –, 5, 4 Versuche, zweite Sitzung jedes Mal 1; Strecke 1 in 1800 s: Startwert 5 (349 s) und 59 (211 s) ganz, 11, 23, 37 das erste Ziel; Nachflug 2 Versuche, gleiche Zeit. Alle 12 Prüfungen grün.
