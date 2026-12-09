@@ -234,20 +234,46 @@ export function createLiberty(parts) {
   const y0 = core.base;
   add(new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.5, 28, 12), copper), y0 + 14); // Gewand
   add(new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 12), copper), y0 + 30.5); // Kopf
-  for (let i = 0; i < 7; i++) { // Krone: sieben Strahlen
-    const a = -Math.PI / 2 + ((i - 3) * Math.PI) / 9;
-    const ray = add(new THREE.Mesh(new THREE.ConeGeometry(0.35, 3.2, 6), copper), y0 + 32.5);
-    ray.position.x += Math.cos(a) * 2.2;
-    ray.position.z += Math.sin(a) * 2.2;
-    ray.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9);
+  // Task 180: Kronenreif mit sieben kraeftigen Strahlen, die nach aussen und oben zeigen (Fan ueber der Stirn, nach vorn offen)
+  add(new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.35, 6, 16), copper), y0 + 32.2).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 7; i++) {
+    const a = -Math.PI / 2 + ((i - 3) * Math.PI) / 7;
+    const ray = add(new THREE.Mesh(new THREE.ConeGeometry(0.55, 5.5, 6), copper), y0 + 34.8);
+    ray.position.x += Math.cos(a) * 3.6;
+    ray.position.z += Math.sin(a) * 3.6;
+    ray.rotation.set(Math.sin(a) * 1.0, 0, -Math.cos(a) * 1.0);
   }
-  const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 14, 8), copper), y0 + 33); // erhobener rechter Arm
+  // Gewand: Falten als schmale senkrechte Rippen rund um den Koerper, dazu ein Guertelwulst
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI * 2) / 10;
+    const fold = add(new THREE.Mesh(new THREE.ConeGeometry(0.9, 26, 5), copper), y0 + 13);
+    const r = 4.2 - 0.4 * Math.sin(i * 1.7);
+    fold.position.x += Math.cos(a) * r;
+    fold.position.z += Math.sin(a) * r;
+    fold.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12);
+    fold.rotation.order = 'XYZ';
+    fold.scale.y = -1; // Spitze nach unten: Falte laeuft nach unten aus
+  }
+  add(new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.5, 6, 16), copper), y0 + 22).rotation.x = Math.PI / 2; // Guertel
+  // erhobener rechter Arm mit Aermel, Hand und Fackel mit Umgang
+  const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.4, 14, 8), copper), y0 + 33);
   arm.position.x += 3.2;
   arm.rotation.z = -0.15;
+  add(new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 6), copper), TORCH_TOP - 6).position.x += 4.3; // Hand
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.5, 4, 8), copper), TORCH_TOP - 6.5).position.x += 4.3; // Griff
   add(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 0.8, 2.2, 8), copper), TORCH_TOP - 3.5).position.x += 4.3; // Fackel
-  add(new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 8), flame), TORCH_TOP - 1.5).position.x += 4.3; // Flamme
-  const tablet = add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 7, 4.5), copper), y0 + 20); // Tafel im linken Arm
-  tablet.position.x -= 4.2;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.4, 12), copper), TORCH_TOP - 2.3).position.x += 4.3; // Umgang
+  add(new THREE.Mesh(new THREE.ConeGeometry(1.3, 3.6, 8), flame), TORCH_TOP - 0.3).position.x += 4.3; // Flamme
+  // linker Arm haelt die Tafel angewinkelt vor die Brust, Tafel mit Rahmen
+  const lower = add(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.0, 8, 8), copper), y0 + 22);
+  lower.position.x -= 4.0;
+  lower.rotation.z = 0.2;
+  const tablet = add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 8, 5), copper), y0 + 24);
+  tablet.position.x -= 4.4;
+  tablet.rotation.z = 0.25;
+  const face = add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 6.4, 3.8), stone), y0 + 24); // helle Schriftflaeche
+  face.position.x -= 5.1;
+  face.rotation.z = 0.25;
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }

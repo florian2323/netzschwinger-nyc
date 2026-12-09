@@ -74,6 +74,23 @@ describe('Freiheitsstatue', () => {
   });
 });
 
+describe('Freiheitsstatue Details (Task 180)', () => {
+  it('Krone mit sieben Strahlen, Gewandfalten, Fackel mit Umgang und Tafel; nichts ragt ueber 100 m', async () => {
+    const { createLiberty } = await import('../src/world/landmarks.js');
+    const parts = buildings.filter((b) => b.id.startsWith('liberty-'));
+    const g = createLiberty(parts);
+    const count = (type, pred = () => true) => g.children.filter((m) => m.geometry.type === type && pred(m)).length;
+    expect(count('ConeGeometry', (m) => m.geometry.parameters.height === 5.5)).toBe(7); // Kronenstrahlen
+    expect(count('ConeGeometry', (m) => m.geometry.parameters.height === 26)).toBeGreaterThanOrEqual(8); // Falten
+    expect(count('CylinderGeometry', (m) => m.geometry.parameters.radiusTop === 2.2)).toBe(1); // Umgang der Fackel
+    expect(count('BoxGeometry')).toBeGreaterThanOrEqual(2); // Tafel mit Schriftflaeche
+    for (const m of g.children) {
+      m.geometry.computeBoundingBox();
+      expect(m.geometry.boundingBox.clone().translate(m.position).max.y).toBeLessThan(100);
+    }
+  });
+});
+
 describe('Flatiron Building', () => {
   it('Physik bleibt bei den treppenfoermigen NYC-Quadern, schmal im Norden, breit im Sueden', async () => {
     const { FLATIRON } = await import('../src/world/landmarks.js');
