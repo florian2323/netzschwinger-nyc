@@ -81,3 +81,12 @@ Hier trägt ein Lauf ein, was er nicht lösen darf oder kann. Format und Ablauf:
 - **Gefunden:** `docs/ansicht/182-gegenlenken.md`. W plus gelerntes A/D ist über 24 Startwerte besser als heute (19/14/6 gegen 14/10/3), 2 von 12 Prüfungen bleiben rot; beide hängen an einem festen Startwert. Nur W (ohne A/D) ist 12/12 grün, lenkt aber nicht gegen. Weitere Schwellen durchzuprobieren, bis die Startwerte passen, wäre Würfeln.
 - **Varianten:** (A) W + gelerntes A/D (Zweig `task-182`) und die Startwert-Prüfungen auf mehrere Startwerte umstellen, mit gleicher Aussage (Vorschlag; die Prüfungen ändern sich, darum nicht ohne Zustimmung). (B) Nur W: Prüfungen bleiben, aber es ist kein Gegenlenken, und auf Strecke 1 nicht besser als heute (9 gegen 10). (C) Bot grundlegend neu (#10).
 - **Entscheidung:** A (Florian, #17)
+
+## 2026-12-09 – Task 151, Zurückgehen bei Stillstand: Wirkung unter heutiger Steuerung nicht belegt
+
+- **Art:** Regel
+- **Status:** offen
+- **Was nicht passt:** Task 151 baut Variante A ein, weil sie in Task 128 an der Südspitze 12 statt 7 von 12 Startwerten ans Ziel brachte. Diese Messung stammt von vor Task 93/182 (andere Steuerung).
+- **Gefunden:** `docs/ansicht/151-zurueckgehen.md`: Südspitze mit heutiger Steuerung ohne A 1 von 3 (Startwerte 5, 11, 1000), mit A 0 von 3; kurz und downtown identisch; midtown mit `bot-routes.mjs` in über 50 CPU-Minuten nicht fertig (mit und ohne A).
+- **Varianten:** (A) Alle zwölf Startwerte der Südspitze ohne und mit A messen (rund 2 h), danach entscheiden. (B) A trotzdem einbauen, weil 128 sie belegt. − widerspricht Grundsatz 9, die Zahlen gelten für eine alte Steuerung.
+- **Entscheidung:** Lauf: A, als eigener Mess-Task (technisch, kein Geschmack); Code nicht übernommen.

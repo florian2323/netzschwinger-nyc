@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T16:29:11.060Z",
+ "generated": "2026-12-09T16:37:41.627Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10451,6 +10451,44 @@
     "green": 6
    },
    "costUsd": 0.6304794
+  },
+  {
+   "id": "b0ed4c48-952e-407e-b58b-ad42b555ea90",
+   "start": "2026-12-09T16:29:16.719Z",
+   "end": "2026-12-09T16:37:29.243Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 13,
+   "toolCalls": 13,
+   "tools": {
+    "Bash": 12,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 26,
+    "cacheWrite": 63660,
+    "cacheRead": 691841,
+    "output": 6640
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 13,
+     "input": 26,
+     "cacheWrite": 63660,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 63660,
+     "cacheRead": 691841,
+     "output": 6640
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.39027609999999996
   }
  ],
  "history": [
@@ -13917,6 +13955,14 @@
    "directives": 6,
    "learnings": 60,
    "scripts": 29
+  },
+  {
+   "hash": "a08ad62",
+   "date": "2026-12-09T17:37:25+01:00",
+   "tests": 334,
+   "directives": 6,
+   "learnings": 60,
+   "scripts": 29
   }
  ],
  "commits": [
@@ -16516,6 +16562,12 @@
    "hash": "7df5b29",
    "date": "2026-12-09T17:28:57+01:00",
    "subject": "Task 182: Bots lenken ohne Ausrichten mit gelerntem A/D gegen (Zweig task-182 übernommen, wirkt nur mit flow:false); Bot-Tests fliegen ohne Ausrichten, drei Startwert-Prüfungen über sechs Startwerte mit derselben Frage, Schwellen nicht gesenkt; bot.test.js 12/12 und check (482) grün; check:bots nicht gefahren, Standard unverändert; 93 entsperrt",
+   "fix": false
+  },
+  {
+   "hash": "a08ad62",
+   "date": "2026-12-09T17:37:25+01:00",
+   "subject": "Task 93: Gewählte Steuerung ist Standard (kein Ausrichten und Abbiegen, Seil um Hauskanten), alte Fassungen per ?kreuzung=b, ?kurve=b, ?seil=a; tuneFrom in movement.js, Test tune.test.js; check (484) grün; check:bots nicht gefahren, Kontroll-Lauf prüft vor dem Push",
    "fix": false
   }
  ],
