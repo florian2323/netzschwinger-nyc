@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T20:11:14.685Z",
+ "generated": "2026-12-09T20:44:43.618Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10564,6 +10564,47 @@
     "green": 0
    },
    "costUsd": 0.6734156
+  },
+  {
+   "id": "7d8d5487-757c-40a1-a605-f9b6610d3f2d",
+   "start": "2026-12-09T20:11:19.018Z",
+   "end": "2026-12-09T20:44:34.449Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 32,
+   "toolCalls": 32,
+   "tools": {
+    "Bash": 27,
+    "Monitor": 2,
+    "ToolSearch": 1,
+    "Read": 1,
+    "TaskStop": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 64,
+    "cacheWrite": 80307,
+    "cacheRead": 2208970,
+    "output": 9423
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 32,
+     "input": 64,
+     "cacheWrite": 80307,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 80307,
+     "cacheRead": 2208970,
+     "output": 9423
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 1.272966
   }
  ],
  "history": [
@@ -14054,6 +14095,14 @@
    "directives": 6,
    "learnings": 61,
    "scripts": 29
+  },
+  {
+   "hash": "8124196",
+   "date": "2026-12-09T21:44:26+01:00",
+   "tests": 334,
+   "directives": 6,
+   "learnings": 61,
+   "scripts": 29
   }
  ],
  "commits": [
@@ -16671,6 +16720,12 @@
    "hash": "34d91ba",
    "date": "2026-12-09T21:10:49+01:00",
    "subject": "Vorlage 2026-12-09: Geschmacksentscheidungen seit 2026-12-08 gemeldet (170–195, 93 Standard); keine neuen Antworten in #23 und #2, keine neuen Rückmeldungen",
+   "fix": false
+  },
+  {
+   "hash": "8124196",
+   "date": "2026-12-09T21:44:26+01:00",
+   "subject": "Kontrolle bis 34d91ba: Tasks 182, 93, 151 geprüft; Strecken-Bots in check:bots fliegen noch die alte Steuerung, Task 197 erweitert; check (484) nach Zeitgrenzen bei Last im zweiten Lauf grün, check:bots (17) grün; keine neuen Antworten",
    "fix": false
   }
  ],
