@@ -3,9 +3,10 @@ import { buildings as withHolds, holdBoxes, towerPoles as allTowerPoles, startPo
 import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
 import { createGoals } from '../src/game/goals.js';
-import { placeHolds, pathSamples, HOLD_PATHS, holdReach, HOLD_MIN_Y, HOLD_TIERS } from '../src/world/holds.js';
+import { placeHolds, pathSamples, HOLD_PATHS, holdReach, HOLD_MIN_Y, HOLD_TIERS, HOLD_BALLOON_ONLY } from '../src/world/holds.js';
 import { autoPole } from '../src/player/web.js';
 import { top } from '../src/player/movement.js';
+import { PARK } from '../src/world/park.js';
 
 // Stadt ohne die Halte-Dinge: so, wie ?halt=a sie liefert
 const buildings = withHolds.filter((b) => !b.hold);
@@ -26,7 +27,10 @@ describe('Dinge zum Festhalten (Standard, ?halt=a aus)', () => {
 
   it('auf den Strecken liegt hoechstens alle 150 m ein Halt, von Downtown bis zur Suedspitze alle 100 m', () => {
     for (const [id, path] of Object.entries(HOLD_PATHS)) {
-      const bare = pathSamples(path, 10).filter((s) => !all.some((p) => Math.hypot(p.x - s.x, p.z - s.z) <= holdReach(id) + 13));
+      const r = holdReach(id) + 13; // nur Anker nahe dem Weg pruefen (schneller unter Last)
+      const xs = path.map((q) => q[0]), zs = path.map((q) => q[1]);
+      const cand = all.filter((p) => p.x >= Math.min(...xs) - r && p.x <= Math.max(...xs) + r && p.z >= Math.min(...zs) - r && p.z <= Math.max(...zs) + r);
+      const bare = pathSamples(path, 10).filter((s) => !cand.some((p) => Math.hypot(p.x - s.x, p.z - s.z) <= r));
       expect(bare, id).toEqual([]);
     }
   }, 30000);
@@ -66,6 +70,35 @@ describe('Dinge zum Festhalten (Standard, ?halt=a aus)', () => {
       }));
       expect(seen, id).toBe(true);
     }
+  }, 30000);
+
+  it('Central Park (Task 195): auf beiden Park-Wegen alle 150 m ein Ballon, nicht tiefer als 40 m, keiner in einem Haus', () => {
+    const inPark = (p) => p.x >= PARK.minX && p.x <= PARK.maxX && p.z >= PARK.minZ && p.z <= PARK.maxZ;
+    const parkPoints = points.filter(inPark);
+    expect(parkPoints.length).toBeGreaterThan(0);
+    const parkBoxes = boxes.filter(inPark);
+    expect(parkBoxes.every((b) => b.kind === 'balloon')).toBe(true);
+    const parkNear = all.filter((p) => p.x >= PARK.minX - 100 && p.x <= PARK.maxX + 100 && p.z >= PARK.minZ - 100 && p.z <= PARK.maxZ + 100); // nur nahe dem Park pruefen (schneller unter Last)
+    for (const id of HOLD_BALLOON_ONLY) {
+      const bare = pathSamples(HOLD_PATHS[id], 10).filter((s) => !parkNear.some((p) => p.y >= HOLD_MIN_Y && Math.hypot(p.x - s.x, p.z - s.z) <= holdReach(id) + 13));
+      expect(bare, id).toEqual([]);
+    }
+    for (const b of parkBoxes) expect(b.base, b.id).toBeGreaterThanOrEqual(HOLD_MIN_Y - 2);
+  }, 30000);
+
+  it('Central Park: ohne die Park-Wege bricht der feste Testflug laengs des Parks frueh ab, mit ihnen reicht er bis zum Nordrand (Task 195)', () => {
+    const reachNorth = (list) => {
+      const line = pathSamples(HOLD_PATHS.park, 10);
+      for (const s of line) if (!list.some((p) => p.y >= HOLD_MIN_Y && Math.hypot(p.x - s.x, p.z - s.z) <= 75 + 13)) return Math.abs(s.z - PARK.maxZ);
+      return Math.abs(PARK.minZ - PARK.maxZ);
+    };
+    const inPark = (p) => p.x >= PARK.minX && p.x <= PARK.maxX && p.z >= PARK.minZ && p.z <= PARK.maxZ;
+    const near100 = all.filter((p) => p.x >= PARK.minX - 100 && p.x <= PARK.maxX + 100 && p.z >= PARK.minZ - 100 && p.z <= PARK.maxZ + 100);
+    const before = reachNorth(near100.filter((p) => !(points.includes(p) && inPark(p)))); // ohne die Park-Ballons
+    const after = reachNorth(near100);
+    console.log(`Central Park laengs: vorher ${Math.round(before)} m, nachher ${Math.round(after)} m von ${PARK.maxZ - PARK.minZ} m`);
+    expect(after).toBeGreaterThan(before);
+    expect(after).toBe(PARK.maxZ - PARK.minZ);
   }, 30000);
 
   it('die Ziele bleiben dieselben', () => {

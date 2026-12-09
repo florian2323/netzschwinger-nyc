@@ -10,7 +10,11 @@ export const HOLD_PATHS = {
   // Task 187: von Downtown bis zur Suedspitze (Gebaeude dort hoechstens 27 m, Masten ab z 5500 duenn bis keine; gemessen)
   sued: [[-117, 4569], [200, 5500], [400, 5780]],
   bruecken: [[0, 0], [540, -731], [2590, 2874], [1663, 4057], [1330, 4536]], // Task 191: Ringe der Strecke „Brücken“
+  // Task 195: Central Park (PARK in park.js, x -783..40, z -6240..-2065): der Laenge nach 59th bis 110th Street, quer auf Hoehe des Reservoirs
+  park: [[-371, -2065], [-371, -6240]],
+  parkquer: [[-783, -4538], [40, -4538]],
 };
+export const HOLD_BALLOON_ONLY = ['park', 'parkquer']; // im Park stehen keine Haeuser: nur Ballons
 export const HOLD_REACH = 75; // m waagerecht um den Weg: damit liegt hoechstens alle 150 m ein Halt
 export const HOLD_REACH_SUED = 50; // m: im Suedzipfel dichter, hoechstens alle 100 m ein Halt
 export const holdReach = (id) => (id === 'sued' ? HOLD_REACH_SUED : HOLD_REACH);
@@ -73,20 +77,20 @@ function balloon(s, near, h = 55) {
 }
 
 // poles: vorhandene Masten, near: Gebaeude-Raster (grid.js). Ergebnis: { boxes (fuer die Physik), points (Anker) }
-export function placeHolds(near, poles) {
+export function placeHolds(near, poles, paths = HOLD_PATHS) {
   const high = poles.filter((p) => p.y >= HOLD_MIN_Y);
   const boxes = [], points = [];
   const covered = (s, reach) => [high, points].some((list) => list.some((p) => Math.hypot(p.x - s.x, p.z - s.z) <= reach));
   const kinds = [waterTower, crane, waterTower, crane, balloon];
   let count = 0;
   // Reihum die Arten und Hoehenstufen; passt eine nicht (kein Dach, kein Platz), die naechste, zuletzt immer ein Ballon
-  for (const [pathId, path] of Object.entries(HOLD_PATHS)) {
+  for (const [pathId, path] of Object.entries(paths)) {
     const reach = holdReach(pathId);
     for (const s of pathSamples(path)) {
       if (covered(s, reach)) continue;
       const tier = HOLD_TIERS[count % HOLD_TIERS.length];
       let made = null;
-      for (const make of [kinds[count % kinds.length], waterTower, crane, balloon]) {
+      for (const make of HOLD_BALLOON_ONLY.includes(pathId) ? [balloon] : [kinds[count % kinds.length], waterTower, crane, balloon]) {
         made = make(s, near, tier);
         // der neue Halt muss die Stelle auch wirklich abdecken
         if (made && made.points.some((p) => p.y >= HOLD_MIN_Y && Math.hypot(p.x - s.x, p.z - s.z) <= reach)) break;
