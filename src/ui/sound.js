@@ -8,7 +8,9 @@ export const WIND_MAX = 0.12; // lauteste Verstaerkung des Winds (1 = voll)
 export const WIND = { filter: 'bandpass', low: 400, high: 1600, q: 6 }; // schmales Pfeifen
 const SMOOTH = 0.1; // s, Zeitkonstante der Uebergaenge
 export const HISS_PEAK = 0.05;
-export const HISS_LENGTH = 0.06; // s
+export const HISS_LENGTH = 0.07; // s
+export const HISS_ATTACK = 0.02; // s, weicher Einsatz (ein harter Knall klang nach Snare, Florian #2)
+export const HISS_Q = 4; // schmales Band statt vollem Rauschen
 const NOTE_STEP = 0.09; // s zwischen den Toenen einer Tonfolge
 export const CHIME = { peak: 0.1, goal: [880, 1320], finish: [523, 659, 784, 1047] }; // weiche Glocke
 
@@ -43,10 +45,10 @@ export function createSound({
   };
   const chain = (...nodes) => nodes.reduce((a, b) => { a.connect(b); return b; });
   // Huellkurve eines kurzen Klangs: von 0 weich hoch auf peak, dann ausklingen
-  function envelope(at, peak, length) {
+  function envelope(at, peak, length, attack = 0.01) {
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, at);
-    g.gain.linearRampToValueAtTime(peak, at + 0.01);
+    g.gain.linearRampToValueAtTime(peak, at + attack);
     g.gain.exponentialRampToValueAtTime(0.001, at + length);
     g.gain.linearRampToValueAtTime(0, at + length + 0.01);
     return g;
@@ -85,15 +87,15 @@ export function createSound({
     windFilter.frequency.setTargetAtTime(frequency, ctx.currentTime, SMOOTH);
   }
 
-  // „Zisch“: kurzes Rauschen, dessen Tonlage nach oben schiesst
+  // „Zisch“: kurzes, luftiges Rauschen in schmalem Band, das nach oben gleitet
   function hiss(at) {
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.Q.value = 1.5;
-    filter.frequency.setValueAtTime(1500, at);
-    filter.frequency.exponentialRampToValueAtTime(6000, at + HISS_LENGTH);
+    filter.Q.value = HISS_Q;
+    filter.frequency.setValueAtTime(3000, at);
+    filter.frequency.exponentialRampToValueAtTime(7000, at + HISS_LENGTH);
     const s = source();
-    chain(s, filter, envelope(at, HISS_PEAK, HISS_LENGTH), master);
+    chain(s, filter, envelope(at, HISS_PEAK, HISS_LENGTH, HISS_ATTACK), master);
     s.start(at);
     s.stop(at + HISS_LENGTH + 0.01);
   }

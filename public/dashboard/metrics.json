@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T14:00:35.373Z",
+ "generated": "2026-12-09T14:19:41.434Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10185,6 +10185,83 @@
     "green": 5
    },
    "costUsd": 1.7189198
+  },
+  {
+   "id": "2bdb7f7a-5d35-4f7d-8f3f-b2e2bdae4805",
+   "start": "2026-12-09T14:01:07.603Z",
+   "end": "2026-12-09T14:08:09.581Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 12,
+   "tools": {
+    "Bash": 10,
+    "ToolSearch": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 59750,
+    "cacheRead": 641413,
+    "output": 4791
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 59750,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 59750,
+     "cacheRead": 641413,
+     "output": 4791
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.7021986
+  },
+  {
+   "id": "476d12ea-932d-4af7-8eed-8edc63fa68e6",
+   "start": "2026-12-09T14:08:23.657Z",
+   "end": "2026-12-09T14:19:31.762Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 26,
+   "toolCalls": 26,
+   "tools": {
+    "Bash": 24,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 52,
+    "cacheWrite": 71345,
+    "cacheRead": 1538890,
+    "output": 13993
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 26,
+     "input": 52,
+     "cacheWrite": 71345,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 71345,
+     "cacheRead": 1538890,
+     "output": 13993
+    }
+   },
+   "checks": {
+    "runs": 10,
+    "green": 9
+   },
+   "costUsd": 0.579303
   }
  ],
  "history": [
@@ -13595,6 +13672,22 @@
    "directives": 6,
    "learnings": 58,
    "scripts": 29
+  },
+  {
+   "hash": "b230f9e",
+   "date": "2026-12-09T15:08:00+01:00",
+   "tests": 321,
+   "directives": 6,
+   "learnings": 59,
+   "scripts": 29
+  },
+  {
+   "hash": "8e3691d",
+   "date": "2026-12-09T15:19:25+01:00",
+   "tests": 324,
+   "directives": 6,
+   "learnings": 59,
+   "scripts": 29
   }
  ],
  "commits": [
@@ -16152,6 +16245,18 @@
    "hash": "bbba883",
    "date": "2026-12-09T15:00:13+01:00",
    "subject": "Kontrolle: Issue #23 (?luft=b ausprobieren) eingetragen",
+   "fix": false
+  },
+  {
+   "hash": "b230f9e",
+   "date": "2026-12-09T15:08:00+01:00",
+   "subject": "Kontrolle bis bbba883: nur bereits geprüfte Commits (Merge Kissen c), check grün (470), check:bots nicht wiederholt, weil Code seit f0c50ef unverändert; Learning: Letzte Kontrolle nach Merge auf den letzten Commit setzen",
+   "fix": false
+  },
+  {
+   "hash": "8e3691d",
+   "date": "2026-12-09T15:19:25+01:00",
+   "subject": "Task 192: Sightseeing-Tour ohne Uhr (eigene Liste TOURS, 9 Halte in allen vier Himmelsrichtungen, keine Bestzeit, keine Bots); check grün (473 Tests)",
    "fix": false
   }
  ],

@@ -1,6 +1,6 @@
 // Ton (Task 60, 181): Abbildung Tempo -> Wind und Stummschalten. Web Audio ist durch eine Attrappe ersetzt, gehoert wird nichts.
 import { describe, it, expect } from 'vitest';
-import { createSound, windSound, loadMuted, WIND_FULL, WIND_MAX, WIND, CHIME, HISS_PEAK, HISS_LENGTH } from '../src/ui/sound.js';
+import { createSound, windSound, loadMuted, WIND_FULL, WIND_MAX, WIND, CHIME, HISS_PEAK, HISS_LENGTH, HISS_ATTACK, HISS_Q } from '../src/ui/sound.js';
 
 function memory() {
   const data = new Map();
@@ -88,6 +88,18 @@ describe('Ton', () => {
     expect(HISS_LENGTH + 0.01).toBeLessThanOrEqual(0.08); // bis stop()
     expect(HISS_PEAK).toBeLessThanOrEqual(0.06);
     expect(CHIME.peak).toBeLessThan(0.16);
+  });
+
+  it('Zisch weich und luftig: Einsatz mindestens 15 ms, schmaler Bandpass (kein Snare-Knall)', () => {
+    expect(HISS_ATTACK).toBeGreaterThanOrEqual(0.015);
+    expect(HISS_ATTACK).toBeLessThan(HISS_LENGTH);
+    expect(HISS_PEAK).toBeLessThanOrEqual(0.05);
+    const { ctx, sound } = setup();
+    sound.unlock();
+    const before = ctx.nodes.length;
+    sound.shot();
+    const filter = ctx.nodes.slice(before).find((n) => n.kind === 'filter');
+    expect(filter.Q.value).toBeGreaterThanOrEqual(3);
   });
 
   it('Aufprall und Landung haben keinen Ton', () => {
