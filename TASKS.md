@@ -240,7 +240,7 @@ Task-Läufe mit Sonnet seit 2026-12-04, Auswertung je Kontroll-Lauf (`directives
 ### Wartet auf Florian
 
 - Töne (#2): Dach-Ton wieder rein, Wand still oder leises „Plopp“? Florian hörte vermutlich noch die Fassung vor 181 (Rückfrage 2026-12-09; Schuss und Musik schon als 193, 194 übernommen)
-- Task 189 (#20): `?luft=b` (kein Kreisen um das Haus mit A/D am Seil) ausprobieren, Standard oder nicht?
+- Task 189 (#20): `?luft=b` (kein Kreisen um das Haus mit A/D am Seil) ausprobieren, Standard oder nicht? (#23)
 - nichts (2026-12-02: Florian hat 21, 22 und 26 freigegeben). Ab jetzt veröffentlicht jeder Push auf `main` das Spiel.
 - Task 102: Florian will den Bot grundsätzlich neu denken (Pult 06.12.: „Bot grundlegend umbauen“, Notiz: „ich will den bot eh nochmal neu denken. bisher sind sie ziemlich dumm, was ich so sehe.“). Das klärt Florian im Gespräch; bis dahin baut kein Lauf den Bot grundlegend um (kleine Messungen, 151 und 182 laufen weiter). (#10 gelesen und geschlossen 2026-12-08, Gespräch steht aus)
 
