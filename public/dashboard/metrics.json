@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T16:37:41.627Z",
+ "generated": "2026-12-09T20:10:05.553Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10489,6 +10489,44 @@
     "green": 1
    },
    "costUsd": 0.39027609999999996
+  },
+  {
+   "id": "533f1597-7ea3-427f-ac48-2d8655128acf",
+   "start": "2026-12-09T16:37:48.892Z",
+   "end": "2026-12-09T20:09:55.347Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 61,
+   "toolCalls": 60,
+   "tools": {
+    "Bash": 59,
+    "bash": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 122,
+    "cacheWrite": 99568,
+    "cacheRead": 4994577,
+    "output": 22385
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 61,
+     "input": 122,
+     "cacheWrite": 99568,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 99568,
+     "cacheRead": 4994577,
+     "output": 22385
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 3
+   },
+   "costUsd": 1.1218237
   }
  ],
  "history": [
@@ -13963,6 +14001,14 @@
    "directives": 6,
    "learnings": 60,
    "scripts": 29
+  },
+  {
+   "hash": "d372beb",
+   "date": "2026-12-09T21:09:45+01:00",
+   "tests": 334,
+   "directives": 6,
+   "learnings": 61,
+   "scripts": 29
   }
  ],
  "commits": [
@@ -16569,6 +16615,12 @@
    "date": "2026-12-09T17:37:25+01:00",
    "subject": "Task 93: Gewählte Steuerung ist Standard (kein Ausrichten und Abbiegen, Seil um Hauskanten), alte Fassungen per ?kreuzung=b, ?kurve=b, ?seil=a; tuneFrom in movement.js, Test tune.test.js; check (484) grün; check:bots nicht gefahren, Kontroll-Lauf prüft vor dem Push",
    "fix": false
+  },
+  {
+   "hash": "d372beb",
+   "date": "2026-12-09T21:09:45+01:00",
+   "subject": "Task 151: Zurückgehen bei Stillstand (Variante A) unter der Steuerung aus 93/182 nicht belegt, Code zurückgenommen, Task blockiert; Südspitze mit A 0/3 gegen 1/3, kurz und downtown gleich, midtown in über 50 CPU-Minuten nicht fertig (docs/ansicht/151-zurueckgehen.md, PROBLEME.md); check grün, check:bots nicht gefahren (kein Code geändert)",
+   "fix": false
   }
  ],
  "tasks": [
@@ -17079,8 +17131,8 @@
   }
  ],
  "problems": {
-  "total": 7,
-  "open": 2,
+  "total": 8,
+  "open": 3,
   "repeated": 0,
   "list": [
    {
@@ -17140,6 +17192,14 @@
      "Regel"
     ],
     "status": "erledigt"
+   },
+   {
+    "date": "2026-12-09",
+    "task": "151",
+    "kinds": [
+     "Regel"
+    ],
+    "status": "offen"
    }
   ]
  }
