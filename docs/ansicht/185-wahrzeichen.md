@@ -1,0 +1,30 @@
+# Task 185: Wahrzeichen-Abnahme nach Tasks 165–180 (2026-12-09)
+
+Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Höhe der oberen Hälfte), aber **nicht von exakt denselben Stellen**: die Kamerapunkte von 155 waren nirgends festgehalten, ich habe sie neu gewählt (Weltkoordinaten aus `data/`). Maßstab wie dort: Chrysler Building. Das Urteil ist Augenmaß am Bild. Wert: Dreiecke / Farben der eigenen Detailformen (aus den `create…`-Funktionen gezählt, Fenster der Stadtquader zählen nicht mit). Brücken: Details + Seile.
+
+**Grenzen der Aufnahme:** Das Einfrieren der Kamera griff bei Queensboro Bridge und Flatiron nicht (Standardbild statt Zielbild, zweimal wiederholt); diese Bilder sind gelöscht, die Einstufung dort stützt sich auf Zahlen und Task-Bilder (`docs/ansicht/172…180-*.png`), nicht auf ein neues Bild. Beim Spiral zeigt das Bild nur Glasraster eines Nachbarn bzw. der Turmfläche, die Terrassenbänder sind nicht zu sehen. Flatiron lässt sich in Node nicht zählen (Textur braucht den Browser, wie in 155).
+
+| Wahrzeichen | Bild | vorher (155) | nachher | Dreiecke / Farben vorher → nachher | im Bild zu sehen |
+|---|---|---|---|---|---|
+| Chrysler Building | [Bild](185-chrysler.png) | gut | gut | 12544 / 2 → 12544 / 2 | Krone nur von der Seite, Spitze (Aufnahme ungünstig) |
+| Empire State Building | [Bild](185-empire-state.png) | gut | gut | 100 / 2 → 100 / 2 | Stufen, Fenster, Mast; die Leuchthülle ist ein heller Block |
+| Brooklyn Bridge | [Bild](185-brooklyn-bridge.png) | gut | gut (Bögen im Bild nicht sichtbar, Seitenansicht) | 3692 → 3692 | Turm, Seile, Hänger, Fachwerk |
+| Queensboro Bridge | – (Aufnahme missglückt) | gut | gut (nur nach Zahlen) | 3348 → 3348 | – |
+| One World Trade Center | [Bild](185-one-wtc.png) | nackter Block | gut | 256 / 2 → 1288 / 5 | Glasraster, Verjüngung, Kanten |
+| 30 Rockefeller Plaza | [Bild](185-rockefeller.png) | nackter Block | gut | 120 / 2 → 14880 / 4 | Pfeiler, Fensterreihen, Rücksprünge |
+| Bank of America Tower | [Bild](185-bank-of-america.png) | etwas Details | etwas Details | 96 / 2 → 392 / 4 | Glasraster, schräge Flächen |
+| 30 Hudson Yards | [Bild](185-hudson-yards.png) | etwas Details | etwas Details | 156 / 2 → 1188 / 2 | Glasraster mit Rippen, weiße Kanten |
+| UNO-Sekretariat | [Bild](185-uno.png) | nackter Block | etwas Details | 72 / 2 → 336 / 3 | weiße Stirnseiten, grünes Raster, dunkle Bänder |
+| Madison Square Garden | [Bild](185-madison-square-garden.png) | nackter Block | etwas Details | 384 / 2 → 3192 / 4 | türkises Dach mit Speichen, Dachring (nur von oben beurteilt) |
+| Met Life Tower | [Bild](185-met-life.png) | etwas Details | gut | 912 / 4 → 1332 / 5 | Uhr, Fensterreihen, Laterne |
+| The Spiral | [Bild](185-spiral.png) | etwas Details | etwas Details (Bild unzureichend) | 68 / 2 → 1848 / 3 | nur Glasraster; Terrassen nicht im Bild |
+| New Yorker Hotel | [Bild](185-new-yorker.png) | etwas Details | etwas Details | 60 / 2 → 96 / 2 | Fensterraster mit Gesimsen (Leuchtschrift „NEW YORKER“ im MSG-Bild zu erkennen) |
+| New York Life Building | [Bild](185-ny-life.png) | etwas Details | gut | 84 / 2 → 288 / 2 | goldene Pyramide, Fenster, Gesims |
+| Daily News Building | [Bild](185-daily-news.png) | etwas Details | etwas Details | 348 / 2 → 264 / 1 | Pfeiler mit dunklen Fensterstreifen |
+| Williamsburg Bridge | [Bild](185-williamsburg-bridge.png) | etwas Details | gut | 3324 → 7740 | Stahlfachwerk der Türme, Seile |
+| Manhattan Bridge | [Bild](185-manhattan-bridge.png) | etwas Details | gut | 3228 → 7788 | Fachwerktürme mit Bogen, Kugeln |
+| George Washington Bridge | [Bild](185-george-washington-bridge.png) | etwas Details | gut | 3228 → 10764 | Gitterfachwerk, großer Bogen |
+| Flatiron Building | – (Aufnahme missglückt) | etwas Details | etwas Details (nur nach 179-Bildern) | nicht zählbar | – |
+| Freiheitsstatue | [Bild](185-liberty.png) | etwas Details | etwas Details | 676 / 3 → 1364 / 3 | Sternfort, Sockel, Figur, Fackel |
+
+**Ergebnis:** 0 × „nackter Block“ (vorher 4). 11 gut (vorher 4), 9 etwas Details (vorher 12). Die Auflage „kein nackter Block“ ist erfüllt, daher keine neuen 🎨-Tasks. Offene Schwächen für Florians Blick: Spiral und Flatiron brauchen bessere Bilder (Kamera-Einfrieren unzuverlässig, kein Fehler im Spiel gefunden); Brooklyn-Bögen und Chrysler-Krone aus gewählter Richtung nicht zu sehen.
