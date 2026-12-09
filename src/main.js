@@ -156,7 +156,7 @@ window.addEventListener('keydown', (e) => {
   watching = watched >= 0;
 });
 // Ton (Task 60, 61, 181): startet mit dem ersten Klick (Browser-Regel), M schaltet stumm
-const sound = createSound();
+const sound = createSound({ music: params.get('musik') !== '0' }); // ?musik=0: ohne Hintergrundmusik
 window.addEventListener('pointerdown', () => sound.unlock(), true);
 window.addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey) sound.toggleMute(); });
 document.addEventListener('visibilitychange', () => sound.hide(document.hidden));
@@ -657,6 +657,7 @@ function frame() {
   showWay(shown);
   // Wind nach dem Tempo dessen, dem die Kamera folgt; still in Pause, Menue und Editor
   const flying = watching ? ghosts[watched].bot.state : player;
+  sound.world(comic.on ? 'comic' : 'ny');
   sound.wind(paused || menu?.open || editor.open_ ? 0 : Math.hypot(flying.vx, flying.vy, flying.vz));
   updateMarker(performance.now());
   riftLook.update(camera, performance.now() / 1000);

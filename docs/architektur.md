@@ -133,12 +133,14 @@ flowchart TD
     zeichenblatt[zeichenblatt.js<br/>Zeichenblatt]
     wayfinder[wayfinder.js<br/>Pfeil zum nächsten Ziel]
     sound[sound.js<br/>Ton: Seil, Wind, Ziele]
+    music[music.js<br/>Hintergrundmusik, 2 Welten]
   end
 
   main --> city & buildings & grid & deco & figure & marks
   main --> controls & follow & movement & web
   main --> bot & goals & race & ghost & avatar
   main --> menu & editor & wayfinder & sound
+  sound --> music
   main --> rope
   main --> rift & comic & riftlook
   rift --> race & movement
@@ -333,6 +335,7 @@ Belegt durch `public/dashboard/metrics.json`: bis 2026-12-04 nur Opus, Haiku in 
 | eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
 | das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js`; zum Ausprobieren `?gefuehl=a|b|c`, alte Abprallregeln `?abprall=a` (erste) und `?abprall=b` (vor Task 80), fester kleiner Abstoß `?abprall=d`, Seil um Hauskanten `?seil=b`, am Seil im Schwung nur ein Zehntel Verschieben mit WASD `?luft=b` (Task 189), Seil ohne Ausrichten und Abbiegen `?kreuzung=a`, Abbiegen nur am Seil `?kurve=a`, Polster ohne Extraschub `?wand=b`, an knapp gestreiften Hausecken seitlich vorbei `?ecke=b`, unsichtbares Kissen: Standard ist Variante c (gespannt über Häuser bis 5 m Abstand, schräge Ecken, lenkt mit vollem Tempo um, Karte `scripts/kissen-skizze.mjs`), das alte Polster `?kissen=a`, frontal keine Hilfe und streifend kein Tempoverlust `?kissen=b` (enthält die Ecken-Regel), Seil durch ein Haus löst sich, wenn man fast steht, `?schweben=b`, ohne freie Masten an der Nordspitze `?inwood=a` (`parkPoles` in `src/world/poles.js`), Wassertürme, Kräne und Ballons (Standard seit Task 187, auf den langen Strecken (auch „Brücken“, Task 191) und von Downtown bis zur Südspitze in drei Höhenstufen; `?halt=a` schaltet sie ab; `src/world/holds.js`, von `city.js` dazugeladen, `check-buildings.mjs` überspringt sie beim Grundflächen-Vergleich, `tests/holds.test.js` prüft sie in 3D) |
 | den Ton | Konstanten (`WIND`, `HISS_*`, `CHIME`) in `src/ui/sound.js`; im Spiel Taste M |
+| die Musik | `src/ui/music.js` (Akkorde, Takt, Lautstärke `MUSIC_GAIN`); `?musik=0` aus; Welt kommt je Bild aus `comic.on` |
 | die Comic-Welt | Aussehen in `src/world/comic.js` (Stufen `?comic=1|2|3`, startet darin und öffnet den Riss), Übergang anhalten `?welt=0.5`; Lage des Risses in `src/game/rift.js`, sein Aussehen in `src/world/rift-look.js`; im Spiel Taste K, sobald der Riss offen ist |
 | Läufe starten | einmalig `scripts/dauerbetrieb-einrichten.sh` (Dienst); `scripts/dauerbetrieb.sh --probe` zeigt, was als Nächstes käme |
 | Läufe anhalten | `touch STOP` im Projektordner (hält nach dem laufenden Lauf, auch nach Neustart) |

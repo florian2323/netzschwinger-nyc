@@ -1,7 +1,8 @@
-// Ton (Task 60, 61, 181), mit Web Audio erzeugt, ohne Dateien: sehr kurzes, leises „Zisch“ beim Seil-Schuss, leises Pfeifen
+// Ton (Task 60, 61, 181, Musik 194 in music.js), mit Web Audio erzeugt, ohne Dateien: sehr kurzes, leises „Zisch“ beim Seil-Schuss, leises Pfeifen
 // des Winds nach Tempo, weiche Glocke bei Ziel und Zieleinlauf. Festmachen, Aufprall und Landung sind still (Florian, #1, #2).
 // Der Browser erlaubt Ton erst nach einer Eingabe: unlock() beim ersten Klick. Alle Lautstaerken laufen weich an und aus
 // (kein Knacken).
+import { createMusic, MUSIC_GAIN } from './music.js';
 const KEY = 'netzschwinger.mute';
 export const WIND_FULL = 45; // m/s, ab hier wird der Wind nicht mehr lauter oder heller
 export const WIND_MAX = 0.12; // lauteste Verstaerkung des Winds (1 = voll)
@@ -31,11 +32,14 @@ export function saveMuted(muted, storage = globalThis.localStorage) {
 export function createSound({
   storage = globalThis.localStorage,
   makeContext = () => (globalThis.AudioContext ? new globalThis.AudioContext() : null),
+  music: withMusic = true, // ?musik=0 schaltet die Hintergrundmusik ab (Task 194)
+  timer = (fn, ms) => globalThis.setInterval(fn, ms),
 } = {}) {
   const played = { goal: 0, finish: 0 }; // fuer die Browserpruefung
   let muted = loadMuted(storage);
   let ctx = null; // entsteht erst bei unlock()
-  let master, noise, windGain, windFilter;
+  let master, noise, windGain, windFilter, musicGain, music;
+  let world = 'ny'; // Welt der Musik; vor dem ersten Klick nur gemerkt
 
   const source = () => {
     const s = ctx.createBufferSource();
@@ -73,6 +77,14 @@ export function createSound({
       const loop = source();
       chain(loop, windFilter, windGain, master);
       loop.start();
+      if (withMusic) {
+        musicGain = ctx.createGain();
+        musicGain.gain.value = 0;
+        musicGain.connect(master);
+        music = createMusic(ctx, musicGain, source, chain, envelope, world);
+        musicGain.gain.setTargetAtTime(muted ? 0 : MUSIC_GAIN, ctx.currentTime, 0.5); // blendet weich ein
+        timer(() => music.tick(muted), 100);
+      }
     }
     if (ctx.state === 'suspended') ctx.resume();
   }
@@ -126,6 +138,7 @@ export function createSound({
     saveMuted(muted, storage);
     if (!ctx) return muted;
     master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.02);
+    musicGain?.gain.setTargetAtTime(muted ? 0 : MUSIC_GAIN, ctx.currentTime, 0.02);
     if (!muted) hiss(ctx.currentTime); // hoerbare Antwort, auch wenn man gerade steht
     return muted;
   }
@@ -136,8 +149,17 @@ export function createSound({
     if (hidden) ctx.suspend(); else ctx.resume();
   }
 
+  // Welt der Musik: 'ny' (ruhige Akkorde) oder 'comic' (Hip-Hop-Takt); je Bild aufrufbar, wirkt nur bei Wechsel
+  function setWorld(name) {
+    world = name;
+    music?.setWorld(name);
+  }
+
   return {
-    unlock, wind: setWind, shot, goal: () => melody('goal'), finish: () => melody('finish'), toggleMute, hide,
-    state: () => ({ muted, context: ctx?.state ?? null, played: { ...played } }),
+    unlock, world: setWorld, wind: setWind, shot, goal: () => melody('goal'), finish: () => melody('finish'), toggleMute, hide,
+    state: () => ({
+      muted, context: ctx?.state ?? null, played: { ...played },
+      music: { gain: musicGain ? (muted ? 0 : MUSIC_GAIN) : 0, ...(music?.state() ?? {}) },
+    }),
   };
 }

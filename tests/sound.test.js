@@ -1,6 +1,7 @@
 // Ton (Task 60, 181): Abbildung Tempo -> Wind und Stummschalten. Web Audio ist durch eine Attrappe ersetzt, gehoert wird nichts.
 import { describe, it, expect } from 'vitest';
-import { createSound, windSound, loadMuted, WIND_FULL, WIND_MAX, WIND, CHIME, HISS_PEAK, HISS_LENGTH, HISS_ATTACK, HISS_Q } from '../src/ui/sound.js';
+import { MUSIC_GAIN, MUSIC_FADE, COMIC_BPM, stepSeconds } from '../src/ui/music.js';
+import { createSound, windSound, loadMuted, saveMuted, WIND_FULL, WIND_MAX, WIND, CHIME, HISS_PEAK, HISS_LENGTH, HISS_ATTACK, HISS_Q } from '../src/ui/sound.js';
 
 function memory() {
   const data = new Map();
@@ -164,5 +165,68 @@ describe('Klang bei Zielen', () => {
     sound.goal();
     sound.finish();
     expect(ctx.started).toEqual([]);
+  });
+});
+
+describe('Musik (Task 194)', () => {
+  const setup = (storage = memory(), options = {}) => {
+    const ctx = fakeContext();
+    const sound = createSound({ storage, makeContext: () => ctx, timer: () => {}, ...options });
+    return { ctx, sound };
+  };
+
+  it('leise: erst nach unlock() hoerbar, hoechstens halb so laut wie der Wind am lautesten', () => {
+    const { sound } = setup();
+    expect(sound.state().music.gain).toBe(0);
+    sound.unlock();
+    const g = sound.state().music.gain;
+    expect(g).toBeGreaterThan(0);
+    expect(g).toBeLessThanOrEqual(0.06);
+    expect(g).toBeLessThanOrEqual(WIND_MAX / 2);
+    expect(g).toBe(MUSIC_GAIN);
+  });
+
+  it('Stumm setzt die Musik auf 0, Entstummen bringt sie zurueck', () => {
+    const { sound } = setup();
+    sound.unlock();
+    sound.toggleMute();
+    expect(sound.state().music.gain).toBe(0);
+    sound.toggleMute();
+    expect(sound.state().music.gain).toBe(MUSIC_GAIN);
+    const storage = memory();
+    saveMuted(true, storage); // beim naechsten Start gemerkt stumm
+    const { sound: later } = setup(storage);
+    later.unlock();
+    expect(later.state().music.gain).toBe(0);
+  });
+
+  it('Weltwechsel tauscht die Begleitung innerhalb von 3 s', () => {
+    const { sound } = setup();
+    sound.world('comic'); // schon vor dem Klick gemerkt
+    sound.unlock();
+    expect(sound.state().music).toMatchObject({ world: 'comic', comic: 1, ny: 0 });
+    sound.world('ny');
+    expect(sound.state().music).toMatchObject({ world: 'ny', comic: 0, ny: 1 });
+    expect(5 * MUSIC_FADE).toBeLessThanOrEqual(3); // Zeitkonstante: nach 5 mal so langer Zeit ist ueber 99 % erreicht
+  });
+
+  it('Comic-Takt zwischen 85 und 95 Schlaegen pro Minute', () => {
+    expect(COMIC_BPM).toBeGreaterThanOrEqual(85);
+    expect(COMIC_BPM).toBeLessThanOrEqual(95);
+    expect(stepSeconds() * 4 * COMIC_BPM).toBeCloseTo(60, 6); // vier Sechzehntel = ein Schlag
+  });
+
+  it('plant Toene, mit ?musik=0 keine', () => {
+    const ticking = (options) => {
+      let tick;
+      const ctx = fakeContext();
+      const sound = createSound({ storage: memory(), makeContext: () => ctx, timer: (fn) => { tick = fn; }, ...options });
+      sound.unlock();
+      const before = ctx.started.length;
+      tick?.();
+      return ctx.started.length - before;
+    };
+    expect(ticking({})).toBeGreaterThan(0);
+    expect(ticking({ music: false })).toBe(0);
   });
 });
