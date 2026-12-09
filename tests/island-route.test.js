@@ -30,7 +30,9 @@ describe('Inselenden', () => {
   it.runIf(ENDS.some((e) => e.id === process.env.SUCHE))('Suche nach einem Flug zum Inselende', { timeout: 7200000 }, () => {
     const end = ENDS.find((e) => e.id === process.env.SUCHE);
     const save = (legs) => writeFileSync(fixture(end.id), `${JSON.stringify({ end: end.id, legs }, null, 1)}\n`);
-    expect(search(stopsOf(end), save, within, process.env.WEITER ? read(end.id) : [])).not.toBeNull();
+    // Zwischenziele nur in der Hoehe annehmen (HOCH, m): sonst beginnt der naechste Abschnitt kurz ueber der Strasse (Task 156)
+    const high = (g) => (g.name === end.id ? within(g) : (p) => within(g)(p) && p.y >= Number(process.env.HOCH ?? 30));
+    expect(search(stopsOf(end), save, high, process.env.WEITER ? read(end.id) : [])).not.toBeNull();
   });
 
   // Vorerst ungeprueft, Florian #14: ohne Fangen ueber der Strasse (Task 156) nach 1501 Versuchen (52 min) nicht erreicht

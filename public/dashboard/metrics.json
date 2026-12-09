@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T20:59:36.921Z",
+ "generated": "2026-12-08T21:27:14.213Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -8769,6 +8769,45 @@
     "green": 8
    },
    "costUsd": 1.6281161000000002
+  },
+  {
+   "id": "052838d0-6f31-472e-958f-8fd88497d933",
+   "start": "2026-12-08T20:59:42.389Z",
+   "end": "2026-12-08T21:27:07.517Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 27,
+   "toolCalls": 27,
+   "tools": {
+    "Bash": 24,
+    "Read": 2,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 54,
+    "cacheWrite": 62206,
+    "cacheRead": 1561397,
+    "output": 7698
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 27,
+     "input": 54,
+     "cacheWrite": 62206,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62206,
+     "cacheRead": 1561397,
+     "output": 7698
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.9641034
   }
  ],
  "history": [
@@ -11787,6 +11826,14 @@
    "directives": 6,
    "learnings": 55,
    "scripts": 23
+  },
+  {
+   "hash": "6df290e",
+   "date": "2026-12-08T22:26:47+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
   }
  ],
  "commits": [
@@ -14050,6 +14097,12 @@
    "hash": "95b7fd1",
    "date": "2026-12-08T21:59:23+01:00",
    "subject": "Task 156: Zwischenstand vermerkt (Zweig task-156-neu, Nordflug 26 von 28)",
+   "fix": false
+  },
+  {
+   "hash": "6df290e",
+   "date": "2026-12-08T22:26:47+01:00",
+   "subject": "Kontrolle bis 95b7fd1: check (437 Tests) und check:bots (19 Tests) grün; Task 169 und Lauf zu 182/156 geprüft, keine Prüfung aufgeweicht; Frage zu 182 als Issue #17 angelegt",
    "fix": false
   }
  ],
