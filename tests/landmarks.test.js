@@ -4,7 +4,7 @@ import { buildings, startPoint } from '../src/world/city.js';
 import { createGoals } from '../src/game/goals.js';
 import * as THREE from 'three';
 import { top } from '../src/player/movement.js';
-import { HUDSON_YARDS, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, createNewYorker, createHudsonYards, createUno, createRockefeller, createDailyNews, createMetLife, createNyLife, createBankOfAmerica, SPIRAL, createSpiral } from '../src/world/landmarks.js';
+import { HUDSON_YARDS, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, createNewYorker, createHudsonYards, createUno, createRockefeller, createDailyNews, createMetLife, createNyLife, createBankOfAmerica, SPIRAL, createSpiral, MSG, createMsg } from '../src/world/landmarks.js';
 
 describe('Chrysler Building', () => {
   const parts = buildings.filter((b) => b.id.startsWith('chrysler-'));
@@ -164,5 +164,33 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
     expect(wall - Math.min(...deck.map((p) => p.z - p.depth / 2))).toBeGreaterThanOrEqual(40);
     expect(deck[0].z + deck[0].depth / 2).toBeCloseTo(wall, 5);
     for (let i = 1; i < deck.length; i++) expect(deck[i].width).toBeLessThan(deck[i - 1].width);
+  });
+});
+
+// Task 170: runde Form, deshalb eigene Pruefung per Strahl von oben statt der Quader-Huellen oben
+describe('Madison Square Garden: Trommel und Quader decken sich', () => {
+  const parts = buildings.filter((b) => b.id.startsWith(`${MSG}-`));
+  const group = createMsg(parts);
+  group.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster();
+  const drawn = (x, z) => {
+    ray.set(new THREE.Vector3(x, 500, z), new THREE.Vector3(0, -1, 0));
+    return ray.intersectObject(group, true).length > 0;
+  };
+  const solid = (x, z) => parts.some((p) => Math.abs(x - p.x) <= p.width / 2 && Math.abs(z - p.z) <= p.depth / 2);
+  const TOL = 6; // m: die Treppe aus Quadern folgt dem Rund nur grob
+  const near = (f, x, z) => [-TOL, 0, TOL].some((dx) => [-TOL, 0, TOL].some((dz) => f(x + dx, z + dz)));
+
+  it('keine unsichtbare Wand und keine Huelle weit neben den Quadern', () => {
+    for (let x = -775; x <= -570; x += 3) {
+      for (let z = 40; z <= 195; z += 3) {
+        if (solid(x, z)) expect(near(drawn, x, z), `Quader ohne Huelle bei ${x}, ${z}`).toBe(true);
+        if (drawn(x, z)) expect(near(solid, x, z), `Huelle ohne Quader bei ${x}, ${z}`).toBe(true);
+      }
+    }
+  }, 30000);
+
+  it('nichts ragt mehr als 0,5 m ueber das Dach', () => {
+    expect(new THREE.Box3().setFromObject(group).max.y).toBeLessThanOrEqual(Math.max(...parts.map(top)) + 0.5);
   });
 });

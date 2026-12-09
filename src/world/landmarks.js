@@ -304,7 +304,6 @@ export function createFlatiron(parts) {
 // mit Glasraster und weisser Dachkante (Task 168). Die Quader (HUDSON_CORE
 // in city.js, Task 115) sind genau die gezeichnete Form: kein Glas ohne Quader, keine unsichtbare Wand. Die 9 Quader aus NYC Open Data
 // deckten 115 x 165 m ab und liessen das Dach flach.
-// Madison Square Garden (nyc1082908): die Quader bilden eine Kreistreppe; gezeichnet wird eine runde Trommel mit hellem Dachring.
 export const HUDSON_YARDS = 'nyc1088961';
 export const MSG = 'nyc1082908';
 
@@ -348,20 +347,74 @@ export function createHudsonYards(parts) {
   return group;
 }
 
+// Madison Square Garden (nyc1082908): runde Arena mit senkrechten Rippen, dunklem Fensterband und Speichendach (Task 170).
+// Die Quader bilden eine Kreistreppe und nach Osten den Anbau (der breiteste Quader). Gezeichnet werden eine Trommel ueber der
+// Treppe und der Anbau im Mass seines Quaders, alles hoechstens 0,5 m ueber dem Dach (Huelle = Physik, Task 115).
+const MSG_RIBS = 48;
+const MSG_SPOKES = 24;
+const MSG_ROUND = 2.5; // 2 = Ellipse; etwas voller, so wie die Quader
+// Faktor, der den Kreispunkt in Richtung (c, s) auf das vollere Rund schiebt
+const msgBulge = (c, s) => (Math.abs(c) ** MSG_ROUND + Math.abs(s) ** MSG_ROUND) ** (-1 / MSG_ROUND);
+
 export function createMsg(parts) {
   const group = new THREE.Group();
-  const { x0, x1, z0, z1 } = bounds(parts);
+  const annex = parts.reduce((m, p) => (p.width > m.width ? p : m));
+  const { x0, x1, z0, z1 } = bounds(parts.filter((p) => p !== annex));
   const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
-  const r = Math.min(x1 - x0, z1 - z0) / 2 - 1;
-  const cx = (x0 + x1) / 2;
-  const cz = (z0 + z1) / 2;
-  const wall = new THREE.MeshStandardMaterial({ color: 0xb8aea0, roughness: 0.8 });
-  const roof = new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.7 });
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(r, r, height, 48), wall);
-  drum.position.set(cx, height / 2, cz);
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, 3, 48), roof); // Dachrand
-  ring.position.set(cx, height + 1.5, cz);
-  group.add(drum, ring);
+  const [cx, cz, rx, rz] = [(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2];
+  const paint = (color, emissive = 0x000000) => new THREE.MeshStandardMaterial({ color, emissive, roughness: 0.75 });
+  const wall = paint(0xa89a86);
+  const light = paint(0xf2ece0, 0x4a463e);
+  const glass = new THREE.MeshStandardMaterial({ color: 0x243246, roughness: 0.25, metalness: 0.4, emissive: 0x0c1420 });
+  const roof = paint(0x6d7278);
+  const add = (geo, material, x, y, z, turn = 0) => {
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = turn;
+    group.add(mesh);
+  };
+  // elliptische Scheibe von Hoehe a bis b, out Meter vor der Wand
+  const disc = (a, b, out, material) => {
+    const geo = new THREE.CylinderGeometry(1, 1, b - a, MSG_RIBS * 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const [x, z] = [pos.getX(i), pos.getZ(i)];
+      const r = Math.hypot(x, z);
+      if (r < 0.5) continue; // Deckelmitte
+      const k = msgBulge(x / r, z / r);
+      pos.setXYZ(i, x * k, pos.getY(i), z * k);
+    }
+    add(geo.scale(rx + out, 1, rz + out), material, cx, (a + b) / 2, cz);
+  };
+  // Punkt auf der Wand (out Meter davor), vom Mittelpunkt aus
+  const rim = (t, out = 0) => {
+    const [c, s] = [Math.cos(t), Math.sin(t)];
+    return [(rx + out) * c * msgBulge(c, s), (rz + out) * s * msgBulge(c, s)];
+  };
+
+  disc(0, height, 0, wall);
+  disc(0, 5, 0.2, glass); // Eingangsgeschoss
+  disc(height - 15, height - 7, 0.2, glass); // Fensterband
+  disc(height - 3, height + 0.1, 0.4, light); // Dachkante
+  disc(height, height + 0.2, -3, roof);
+  disc(height, height + 0.45, -rx * 0.8, light); // Nabe
+  for (let i = 0; i < MSG_RIBS; i++) {
+    const t = (i / MSG_RIBS) * 2 * Math.PI;
+    const [x, z] = rim(t);
+    const slope = (v, r) => (Math.sign(v) * Math.abs(v / r) ** (MSG_ROUND - 1)) / r; // Richtung nach aussen
+    add(new THREE.BoxGeometry(1.8, height - 3, 0.9), light, cx + x, (height - 3) / 2, cz + z, Math.atan2(slope(x, rx), slope(z, rz)));
+  }
+  for (let i = 0; i < MSG_SPOKES; i++) {
+    const t = (i / MSG_SPOKES) * 2 * Math.PI;
+    const [x, z] = rim(t, -2);
+    add(new THREE.BoxGeometry(Math.hypot(x, z), 0.2, 1.4), light, cx + x / 2, height + 0.3, cz + z / 2, -Math.atan2(z, x));
+  }
+  // Anbau: vom Rand der Trommel bis zur Ostkante seines Quaders, knapp unter dem Dach (kein Flackern)
+  const from = cx + rx * (1 - (annex.depth / 2 / rz) ** MSG_ROUND) ** (1 / MSG_ROUND) - 1;
+  const to = annex.x + annex.width / 2;
+  const mid = (from + to) / 2;
+  add(new THREE.BoxGeometry(to - from, height - 0.1, annex.depth), wall, mid, (height - 0.1) / 2, annex.z);
+  add(new THREE.BoxGeometry(to - from, 8, annex.depth + 0.4), glass, mid, height - 11, annex.z);
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
 }

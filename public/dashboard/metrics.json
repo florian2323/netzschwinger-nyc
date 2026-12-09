@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T21:27:14.213Z",
+ "generated": "2026-12-09T00:46:24.093Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -8808,6 +8808,44 @@
     "green": 2
    },
    "costUsd": 0.9641034
+  },
+  {
+   "id": "f44f6e19-65f9-45f3-af39-27e3fcdae236",
+   "start": "2026-12-08T21:27:18.904Z",
+   "end": "2026-12-09T00:46:16.380Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 30,
+   "toolCalls": 25,
+   "tools": {
+    "Read": 2,
+    "Bash": 23
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 60,
+    "cacheWrite": 169936,
+    "cacheRead": 1649445,
+    "output": 11188
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 30,
+     "input": 60,
+     "cacheWrite": 169936,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 169936,
+     "cacheRead": 1649445,
+     "output": 11188
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 7
+   },
+   "costUsd": 0.9566885
   }
  ],
  "history": [
@@ -11820,6 +11858,14 @@
    "scripts": 23
   },
   {
+   "hash": "05ae73b",
+   "date": "2026-12-08T21:59:22+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
+  },
+  {
    "hash": "95b7fd1",
    "date": "2026-12-08T21:59:23+01:00",
    "tests": 292,
@@ -11830,6 +11876,22 @@
   {
    "hash": "6df290e",
    "date": "2026-12-08T22:26:47+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
+  },
+  {
+   "hash": "c1428ee",
+   "date": "2026-12-08T22:27:31+01:00",
+   "tests": 292,
+   "directives": 6,
+   "learnings": 55,
+   "scripts": 23
+  },
+  {
+   "hash": "7b18336",
+   "date": "2026-12-09T01:46:10+01:00",
    "tests": 292,
    "directives": 6,
    "learnings": 55,
@@ -14094,6 +14156,12 @@
    "fix": false
   },
   {
+   "hash": "05ae73b",
+   "date": "2026-12-08T21:59:22+01:00",
+   "subject": "WIP Task 156: auf main-Stand nachgezogen, Downtown und Sued sichtbar uebersprungen (#14); Nordflug 26 von 28 Abschnitten neu gesucht, noch nicht gruen",
+   "fix": false
+  },
+  {
    "hash": "95b7fd1",
    "date": "2026-12-08T21:59:23+01:00",
    "subject": "Task 156: Zwischenstand vermerkt (Zweig task-156-neu, Nordflug 26 von 28)",
@@ -14103,6 +14171,18 @@
    "hash": "6df290e",
    "date": "2026-12-08T22:26:47+01:00",
    "subject": "Kontrolle bis 95b7fd1: check (437 Tests) und check:bots (19 Tests) grün; Task 169 und Lauf zu 182/156 geprüft, keine Prüfung aufgeweicht; Frage zu 182 als Issue #17 angelegt",
+   "fix": false
+  },
+  {
+   "hash": "c1428ee",
+   "date": "2026-12-08T22:27:31+01:00",
+   "subject": "Merge branch 'main' into task-156-neu",
+   "fix": false
+  },
+  {
+   "hash": "7b18336",
+   "date": "2026-12-09T01:46:10+01:00",
+   "subject": "Task 156: Fangen ueber der Strasse entfernt; Nordflug neu gesucht (#3, #14)",
    "fix": false
   }
  ],
@@ -14615,7 +14695,7 @@
  ],
  "problems": {
   "total": 7,
-  "open": 4,
+  "open": 3,
   "repeated": 0,
   "list": [
    {
@@ -14666,7 +14746,7 @@
     "kinds": [
      "Daten"
     ],
-    "status": "offen"
+    "status": "erledigt"
    },
    {
     "date": "2026-12-08",
