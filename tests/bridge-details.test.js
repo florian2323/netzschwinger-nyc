@@ -1,6 +1,6 @@
 // Brueckendetails: Brooklyn-Tuerme werden ersetzt (alte Quader unsichtbar), Lichter nur abends.
 import { describe, it, expect } from 'vitest';
-import { Box3 } from 'three';
+import { Box3, Vector3 } from 'three';
 import { bridges, buildings } from '../src/world/city.js';
 import { createBridgeDetails, queensboroTowers, towerBlocks } from '../src/world/bridge-details.js';
 
@@ -34,6 +34,35 @@ describe('Brueckendetails', () => {
         const fits = blocks.some((b) => box.min.x >= b.x - b.width / 2 - 2.5 && box.max.x <= b.x + b.width / 2 + 2.5
           && box.min.z >= b.z - b.depth / 2 - 2.5 && box.max.z <= b.z + b.depth / 2 + 2.5 && box.max.y <= b.height + 3);
         expect(fits).toBe(true);
+      }
+    }
+  });
+
+  it('Manhattan Bridge: Stahltuerme decken die festen Quader und stehen hoechstens 5 m davon ab, Kugeln obenauf', () => {
+    const manhattan = bridges.find((b) => b.name === 'Manhattan Bridge');
+    const { group } = createBridgeDetails([manhattan], supports, false);
+    const parts = group.children.filter((c) => [0x0e1c2c, 0x5b93c4].includes(c.material?.color.getHex()));
+    const balls = parts.filter((m) => m.geometry.type === 'SphereGeometry');
+    expect(balls.length).toBe(8);
+    for (const tower of manhattan.towers) {
+      const blocks = towerBlocks(supports, tower);
+      const slab = parts.find((m) => m.material.color.getHex() === 0x0e1c2c && Math.hypot(m.position.x - tower.x, m.position.z - tower.z) < 1);
+      slab.updateMatrixWorld();
+      const { width, depth } = slab.geometry.parameters;
+      for (const b of blocks) { // jede Ecke jedes festen Quaders liegt in der Scheibe: keine unsichtbare Wand
+        for (const [dx, dz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+          const p = slab.worldToLocal(new Vector3(b.x + (dx * b.width) / 2, slab.position.y, b.z + (dz * b.depth) / 2));
+          expect(Math.abs(p.x)).toBeLessThanOrEqual(width / 2);
+          expect(Math.abs(p.z)).toBeLessThanOrEqual(depth / 2);
+        }
+      }
+      // Gegenrichtung: von den Aussenflaechen der Scheibe ist es nie weit bis zu einem festen Quader
+      for (let u = -width / 2; u <= width / 2; u += 1) {
+        for (const t of [-depth / 2, depth / 2]) {
+          const p = slab.localToWorld(new Vector3(u, 0, t));
+          const gap = Math.min(...blocks.map((b) => Math.hypot(Math.max(0, Math.abs(p.x - b.x) - b.width / 2), Math.max(0, Math.abs(p.z - b.z) - b.depth / 2))));
+          expect(gap).toBeLessThanOrEqual(5);
+        }
       }
     }
   });

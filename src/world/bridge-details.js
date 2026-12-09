@@ -177,6 +177,60 @@ function towerShell(blocks, group, back, steel) {
   }
 }
 
+// Manhattan Bridge: blaue Stahltuerme mit vier Pfosten, Kreuzstreben, grossem Rundbogen ueber der Fahrbahn und Kugeln
+// auf den Spitzen (Task 177). Eine dunkle, schraeg stehende Scheibe umschliesst die Turmquader und liest sich als
+// Oeffnung; wie bei Williamsburg bleibt die Physik beim vollen Turm.
+const ARCH_SPRING = 76; // m: hier beginnt die Rundung des Bogens
+const BALL = 2.4; // m Radius
+function archTower(bridge, tower, blocks, group, back, steel) {
+  const axis = axisOf(bridge);
+  const { cross, along } = extent(blocks, tower, axis);
+  const { ax, az } = axis;
+  const at = (u, y, t = 0) => new THREE.Vector3(tower.x - az * u + ax * t, y, tower.z + ax * u + az * t);
+  const add = (geo, material, pos) => {
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.copy(pos);
+    group.add(mesh);
+    return mesh;
+  };
+  const turn = Math.atan2(ax, az); // lokale z-Achse entlang der Bruecke
+  const slab = (material, width, h, depth, y) => {
+    add(new THREE.BoxGeometry(width, h, depth), material, at(0, y)).rotation.y = turn;
+  };
+  const height = tower.top;
+  slab(back, cross + 0.6, height, along + 0.6, height / 2);
+  slab(steel, cross + 1.6, 3, along + 1.6, height - 1.5); // Kopfgesims
+  const edge = cross / 2 - BAR / 2;
+  const inner = cross * 0.2;
+  for (const side of [-1, 1]) {
+    const t = side * (along / 2 + 0.5);
+    const beam = (u0, y0, u1, y1, size = BAR) => {
+      const p = at(u0, y0, t);
+      const q = at(u1, y1, t);
+      add(new THREE.BoxGeometry(size, size, p.distanceTo(q)), steel, p.clone().add(q).multiplyScalar(0.5)).lookAt(q);
+    };
+    for (const u of [-edge, -inner, inner, edge]) beam(u, 0, u, height, 2.2);
+    const braces = (u0, u1, top) => {
+      const rows = Math.max(1, Math.round(top / BAY));
+      for (let k = 0; k < rows; k++) {
+        const y0 = (k * top) / rows;
+        const y1 = ((k + 1) * top) / rows;
+        beam(u0, y0, u1, y1, 1);
+        beam(u1, y0, u0, y1, 1);
+        beam(u0, y1, u1, y1);
+      }
+    };
+    braces(-edge, -inner, height - 3);
+    braces(inner, edge, height - 3);
+    braces(-inner, inner, bridge.deck[1].y - DECK); // unter der Fahrbahn
+    // Rundbogen und Riegel darueber
+    const point = (i) => [-inner * Math.cos((i / 10) * Math.PI), ARCH_SPRING + inner * Math.sin((i / 10) * Math.PI)];
+    for (let i = 0; i < 10; i++) beam(...point(i), ...point(i + 1), 2.6);
+    beam(-inner, ARCH_SPRING + inner + 2, inner, ARCH_SPRING + inner + 2, 2.6);
+  }
+  for (const u of [-edge, -inner, inner, edge]) add(new THREE.SphereGeometry(BALL, 12, 8), steel, at(u, height + BALL));
+}
+
 // Lichter entlang der Tragseile
 function cableLights(bridge, spots) {
   for (const side of [-1, 1]) {
@@ -199,6 +253,8 @@ export function createBridgeDetails(bridges, supports, evening) {
   const spots = [];
   const back = new THREE.MeshStandardMaterial({ color: 0x1c0a07, roughness: 0.9, fog: false });
   const steel = new THREE.MeshStandardMaterial({ color: 0xa63c24, roughness: 0.7, fog: false });
+  const blueBack = new THREE.MeshStandardMaterial({ color: 0x0e1c2c, roughness: 0.9 });
+  const blueSteel = new THREE.MeshStandardMaterial({ color: 0x5b93c4, roughness: 0.6 });
   for (const bridge of bridges) {
     const material = bridgeMaterial(bridge);
     rails(bridge, material, group);
@@ -207,6 +263,7 @@ export function createBridgeDetails(bridges, supports, evening) {
     if (!bridge.cantilever) truss(bridge, lines);
     if (evening) cableLights(bridge, spots);
     if (isBold(bridge)) for (const tower of bridge.towers) towerShell(towerBlocks(supports, tower), group, back, steel);
+    if (bridge.name === 'Manhattan Bridge') for (const tower of bridge.towers) archTower(bridge, tower, towerBlocks(supports, tower), group, blueBack, blueSteel);
     if (!GOTHIC.includes(bridge.name)) continue;
     for (const tower of bridge.towers) {
       const blocks = towerBlocks(supports, tower);
