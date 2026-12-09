@@ -76,9 +76,12 @@ export function blocked(buildings, x, z, feetY) {
 // cornerPass. Frei ist eine Ecke, an die auf dieser Hoehe nichts anschliesst (kein Quader, kein Lueckenfueller).
 // Luecken bis KISSEN_GAP zwischen zwei Quadern fuellt das Polster (gapFillers): dort fliegt man nicht aus Versehen hinein
 // und bleibt nicht im Spalt stecken. Breitere Luecken bleiben offen (Florian: nur dort soll man hineinfliegen koennen).
-// KISSEN_CORNER: wie tief die Schraege an freien Ecken schneidet, 0 = sie beruehrt den runden Bogen von heute,
-// 1 = die Polsterkante laeuft bis an die Hausecke (Florian: an Kreuzungen deutlich mehr abschneiden)
-export const KISSEN_CORNER = 1;
+// KISSEN_CORNER: so weit reicht das Polster schraeg vor einer freien Hausecke (Florian: an Kreuzungen deutlich mehr
+// abschneiden, aber die Ecke darf nicht herausragen; 6,3 m = der runde Bogen von heute)
+export const KISSEN_CORNER = 3; // m
+// Staerke bei ?kissen=c: ueberall voll, nur auf dem aeussersten KISSEN_EDGE ansteigend (Florian: aussen zu schwach, an
+// Ecken haengen bleiben). Wer schraeg hineinfliegt, fliegt so mit Abstand parallel zur Wand weiter.
+export const KISSEN_EDGE = 1; // m
 export const KISSEN_GAP = 10; // m; Grundstuecke in NYC sind etwa 8 m breit, schmale Strassen in Downtown ab etwa 10 m
 const atLevel = (b, y) => y < top(b) - EPSILON && y + HEAD > (b.base ?? 0) + EPSILON;
 const inBox = (b, x, z) => Math.abs(x - b.x) < b.width / 2 && Math.abs(z - b.z) < b.depth / 2;
@@ -140,7 +143,7 @@ export function octDist(b, x, z, corners, corner = KISSEN_CORNER) {
     if (c.d > best.d) best = c;
   }
   for (const k of corners) {
-    const d = (k.kx * (x - k.x0) + k.kz * (z - k.z0)) / Math.SQRT2 + corner * (CUSHION + RADIUS);
+    const d = (k.kx * (x - k.x0) + k.kz * (z - k.z0)) / Math.SQRT2 + CUSHION + RADIUS - corner;
     if (d > best.d) best = { d, nx: k.kx / Math.SQRT2, nz: k.kz / Math.SQRT2 };
   }
   return best;
@@ -224,7 +227,8 @@ export function cushion(buildings, s, dt, rope = null, plain = false, skip = nul
     // Blockecke nahe, ohne sie zu beruehren. Das Polster lenkte dort ueber die schraege Eckrichtung quer ueber die Strasse
     // (Florian, Task 43: man wechselt aus Versehen die Richtung; gemessen 8,5 m/s quer bei 3,6 m Abstand zur Wandflucht)
     if (gap > 0 && !wall.boxes.some((b) => pathHits(s.x, s.z, vx, vz, b))) continue;
-    const k = Math.min(1, STEER * (1 - Math.max(gap, 0) / CUSHION) * dt);
+    const strength = fill >= 0 ? Math.min(1, (CUSHION - gap) / KISSEN_EDGE) : 1 - Math.max(gap, 0) / CUSHION;
+    const k = Math.min(1, STEER * strength * dt);
     const speed = Math.hypot(vx, vz);
     const tx = vx - vn * nx;
     const tz = vz - vn * nz;

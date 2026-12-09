@@ -33,7 +33,7 @@
       <option value="c" selected>?kissen=c: Achteck, Lücken gefüllt (B)</option>
     </select></label>
   <label id="cutl">Lücken füllen bis: <b id="cv"></b> m<input id="cut" type="range" min="0" max="20" step="1" value="10"></label>
-  <label id="schl">Schräge an freien Ecken: <b id="sv"></b><input id="sch" type="range" min="0" max="100" step="10" value="100"></label>
+  <label id="schl">Kissen vor freien Hausecken: <b id="sv"></b> m<input id="sch" type="range" min="1" max="6.3" step="0.5" value="3"></label>
   <label>Flughöhe (Füße): <b id="hv"></b> m<input id="h" type="range" min="1" max="120" value="15"></label>
   <label>Tempo: <b id="vv"></b> m/s<input id="v" type="range" min="5" max="40" value="20"></label>
   <label>Flüge je Ziehen
@@ -50,14 +50,12 @@
   <div class="legend">
     <div><span class="sw" style="background:#5a6270"></span>Haus reicht bis auf Flughöhe</div>
     <div><span class="sw" style="background:#e4e2dc"></span>Haus endet darunter (kein Kissen)</div>
-    <div><span class="sw" style="background:#cfe2f6"></span>Kissen, 4–6 m vor der Wand (schwach)</div>
-    <div><span class="sw" style="background:#a9cbef"></span>Kissen, 2–4 m</div>
-    <div><span class="sw" style="background:#7fb0e6"></span>Kissen, 0–2 m (stark)</div>
+    <div id="lg"></div>
     <div><span class="sw" style="background:#e0453a"></span>Körper berührt die Wand (0,3 m)</div>
     <div><span class="sw" style="background:linear-gradient(90deg,#d7301f,#f2c400,#1a9850)"></span>Flugbahn: Tempo 0 → voll</div>
     <div><span style="color:#b00;font-weight:bold;margin-right:6px">✕</span>hier bleibt man stehen</div>
   </div>
-  <div class="hint" style="margin-top:8px">Das Kissen ist eine Zone. Je näher man der Wand kommt, desto stärker lenkt es um. Es wirkt nur, wenn man sich auf das Haus zubewegt und die Flugbahn es treffen würde.</div>
+  <div class="hint" style="margin-top:8px">Das Kissen ist eine Zone. Standard und ?kissen=b: je näher an der Wand, desto stärker. ?kissen=c: gleich hinter dem äußersten Meter voll stark. Es wirkt nur, wenn man sich auf das Haus zubewegt und die Flugbahn es treffen würde.</div>
   <h2>Unter der Maus</h2>
   <div id="info">–</div>
 </div>
@@ -85,15 +83,17 @@ const sx = (x) => (x - ox) * scale, sz = (z) => (z - oz) * scale;
 const wx = (px) => px / scale + ox, wz = (pz) => pz / scale + oz;
 const feet = () => +$('h').value;
 const mode = () => $('mode').value;
+const LEG_C = '<div><span class="sw" style="background:#cfe2f6"></span>Kissen, äußerster Meter (wird stärker)</div><div><span class="sw" style="background:#7fb0e6"></span>Kissen, voll stark</div>';
+const LEG_ALT = '<div><span class="sw" style="background:#cfe2f6"></span>Kissen, 4–6 m vor der Wand (schwach)</div><div><span class="sw" style="background:#a9cbef"></span>Kissen, 2–4 m</div><div><span class="sw" style="background:#7fb0e6"></span>Kissen, 0–2 m (stark)</div>';
 const gapMax = () => +$('cut').value;
-const corner = () => +$('sch').value / 100;
+const corner = () => +$('sch').value;
 const active = (b, y = feet()) => !(y >= roof(b) - 0.01 || y + HEAD <= (b.base ?? 0));
 
 // Kissenstueck um g vergroessert als Vieleck (Uhrzeigersinn auf dem Bild): freie Ecken schraeg, wie octDist im Spiel
 function octagon({ b, corners }, g) {
   const hw = b.width / 2 + g, hd = b.depth / 2 + g;
   let pts = [[b.x - hw, b.z - hd], [b.x + hw, b.z - hd], [b.x + hw, b.z + hd], [b.x - hw, b.z + hd]];
-  const lim = Math.SQRT2 * (g - corner() * (CUSHION + RADIUS)); // kx*(x-x0)+kz*(z-z0) <= lim, wie octDist im Spiel
+  const lim = Math.SQRT2 * (g - CUSHION - RADIUS + corner()); // kx*(x-x0)+kz*(z-z0) <= lim, wie octDist im Spiel
   for (const k of corners) {
     const f = ([x, z]) => k.kx * (x - k.x0) + k.kz * (z - k.z0) - lim; // <= 0: bleibt
     const out = [];
@@ -132,7 +132,7 @@ function draw() {
   const parts = oct ? cushionParts(BOXES, feet(), gapMax()) : [];
   ctx.fillStyle = '#e4e2dc'; ctx.strokeStyle = '#c9c6bd'; ctx.lineWidth = 1;
   for (const b of BOXES) if (!active(b) && feet() >= roof(b) - 0.01) { roundRect(b, 0); ctx.fill(); ctx.stroke(); }
-  for (const [g, col] of [[CUSHION, '#cfe2f6'], [4, '#a9cbef'], [2, '#7fb0e6']]) {
+  for (const [g, col] of (oct ? [[CUSHION, '#cfe2f6'], [CUSHION - 1, '#7fb0e6']] : [[CUSHION, '#cfe2f6'], [4, '#a9cbef'], [2, '#7fb0e6']])) {
     ctx.fillStyle = col;
     if (oct) for (const p of parts) { poly(octagon(p, g + RADIUS)); ctx.fill(); }
     else for (const b of on) { roundRect(b, g + RADIUS); ctx.fill(); }
@@ -254,7 +254,9 @@ cv.addEventListener('wheel', (e) => {
 const sync = () => {
   $('hv').textContent = $('h').value; $('vv').textContent = $('v').value;
   $('cv').textContent = $('cut').value;
-  $('sv').textContent = $('sch').value === '100' ? 'bis an die Hausecke' : $('sch').value === '0' ? 'nur am Bogen' : $('sch').value + ' %';
+  $('sv').textContent = String($('sch').value).replace('.', ',');
+  const full = mode() === 'c';
+  $('lg').innerHTML = full ? LEG_C : LEG_ALT;
   $('schl').style.display = mode() === 'c' ? '' : 'none';
   $('cutl').style.display = mode() === 'c' ? '' : 'none';
   draw();
