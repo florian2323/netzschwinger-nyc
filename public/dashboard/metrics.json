@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T13:21:39.098Z",
+ "generated": "2026-12-09T14:00:35.373Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10145,6 +10145,46 @@
     "green": 7
    },
    "costUsd": 1.0964387
+  },
+  {
+   "id": "befbf852-251a-4caa-87d4-4d3e1f067793",
+   "start": "2026-12-09T13:21:42.974Z",
+   "end": "2026-12-09T14:00:25.577Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 43,
+   "toolCalls": 42,
+   "tools": {
+    "Bash": 39,
+    "ToolSearch": 1,
+    "Monitor": 1,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 86,
+    "cacheWrite": 93193,
+    "cacheRead": 3319659,
+    "output": 15455
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 43,
+     "input": 86,
+     "cacheWrite": 93193,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 93193,
+     "cacheRead": 3319659,
+     "output": 15455
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 5
+   },
+   "costUsd": 1.7189198
   }
  ],
  "history": [
@@ -13421,6 +13461,78 @@
    "scripts": 25
   },
   {
+   "hash": "4f1adc3",
+   "date": "2026-12-09T10:34:57+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 26
+  },
+  {
+   "hash": "23941c1",
+   "date": "2026-12-09T10:34:57+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 26
+  },
+  {
+   "hash": "47ce97e",
+   "date": "2026-12-09T10:34:57+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 26
+  },
+  {
+   "hash": "17fcf8c",
+   "date": "2026-12-09T10:34:57+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 26
+  },
+  {
+   "hash": "7a9f85f",
+   "date": "2026-12-09T10:34:57+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 26
+  },
+  {
+   "hash": "c4d7046",
+   "date": "2026-12-09T10:34:58+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 26
+  },
+  {
+   "hash": "21b585b",
+   "date": "2026-12-09T10:38:02+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 26
+  },
+  {
+   "hash": "b62376c",
+   "date": "2026-12-09T10:43:46+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 27
+  },
+  {
+   "hash": "d2c9890",
+   "date": "2026-12-09T10:51:40+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 27
+  },
+  {
    "hash": "12eb758",
    "date": "2026-12-09T13:01:52+01:00",
    "tests": 314,
@@ -13451,6 +13563,38 @@
    "directives": 6,
    "learnings": 58,
    "scripts": 27
+  },
+  {
+   "hash": "fa3bb46",
+   "date": "2026-12-09T14:40:26+01:00",
+   "tests": 321,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 27
+  },
+  {
+   "hash": "b54b04d",
+   "date": "2026-12-09T14:40:58+01:00",
+   "tests": 321,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 29
+  },
+  {
+   "hash": "f0c50ef",
+   "date": "2026-12-09T14:59:25+01:00",
+   "tests": 321,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 29
+  },
+  {
+   "hash": "bbba883",
+   "date": "2026-12-09T15:00:13+01:00",
+   "tests": 321,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 29
   }
  ],
  "commits": [
@@ -15909,6 +16053,60 @@
    "fix": false
   },
   {
+   "hash": "4f1adc3",
+   "date": "2026-12-09T10:34:57+01:00",
+   "subject": "Kissen-Karte: Grundriss eines echten Blocks mit Kissen und Flugbahnen aus dem Spielcode; ?kissen=c mit schraegen Aussenecken (Variante B)",
+   "fix": false
+  },
+  {
+   "hash": "23941c1",
+   "date": "2026-12-09T10:34:57+01:00",
+   "subject": "?kissen=c: Haeuser bleiben Quader, nur das Polster ist ein Achteck (Schraege bis an die Hausecke) und fuellt Luecken bis 10 m; Karte mit drei Schichten",
+   "fix": false
+  },
+  {
+   "hash": "47ce97e",
+   "date": "2026-12-09T10:34:57+01:00",
+   "subject": "?kissen=c: Kissen reicht 3 m vor freie Hausecken (Ecke ragte heraus) und ist ueberall voll stark, nur der aeusserste Meter steigt an",
+   "fix": false
+  },
+  {
+   "hash": "17fcf8c",
+   "date": "2026-12-09T10:34:57+01:00",
+   "subject": "?kissen=c: Kissen ueber je zwei Quader bis 5 m Abstand gespannt (keine Zacken, Stufen werden Rampen), lenkt mit vollem Tempo um",
+   "fix": false
+  },
+  {
+   "hash": "7a9f85f",
+   "date": "2026-12-09T10:34:57+01:00",
+   "subject": "?kissen=c: Eckschraege gilt fuer jedes Teil, das ganz hinter der Ecke liegt (keine Treppen an gestaffelten Haeusern)",
+   "fix": false
+  },
+  {
+   "hash": "c4d7046",
+   "date": "2026-12-09T10:34:58+01:00",
+   "subject": "?kissen=c: Anflugwinkel je Schritt statt beim Eintritt festgehalten, damit die Eckschraege frontale Eckentreffer umlenkt",
+   "fix": false
+  },
+  {
+   "hash": "21b585b",
+   "date": "2026-12-09T10:38:02+01:00",
+   "subject": "Kissen-Karte: Flughoehe und Dateiname als Aufrufwerte; zweite Karte Midtown (300, -300) in 30 m",
+   "fix": false
+  },
+  {
+   "hash": "b62376c",
+   "date": "2026-12-09T10:43:46+01:00",
+   "subject": "Flugtest ?kissen=c auf zwei Bloecken: Stopps an Ecken 105 -> 9 und 115 -> 11 gegenueber Standard; Ergebnis in docs/ansicht/kissen-c-fluege.md",
+   "fix": false
+  },
+  {
+   "hash": "d2c9890",
+   "date": "2026-12-09T10:51:40+01:00",
+   "subject": "Kissen Variante c ist Standard (Florian), altes Polster mit ?kissen=a",
+   "fix": false
+  },
+  {
    "hash": "12eb758",
    "date": "2026-12-09T13:01:52+01:00",
    "subject": "Task 189: Kreisen am ESB gemessen, Schalter ?luft=b (Standard unverändert)",
@@ -15930,6 +16128,30 @@
    "hash": "2e42276",
    "date": "2026-12-09T14:21:23+01:00",
    "subject": "Task 191: Strecke „Brücken“ (vier freie Ringe an Chrysler, Williamsburg, Manhattan und Brooklyn Bridge), Bots schaffen 1 von 4 Zielen, ungeprüft, Task 196",
+   "fix": false
+  },
+  {
+   "hash": "fa3bb46",
+   "date": "2026-12-09T14:40:26+01:00",
+   "subject": "Kontrolle bis 2e42276: check (468 Tests) und check:bots (17 Tests) grün; Ausprobieren-Issue zu ?luft=b nachgereicht, #12 von Florian geschlossen (188 überholt)",
+   "fix": false
+  },
+  {
+   "hash": "b54b04d",
+   "date": "2026-12-09T14:40:58+01:00",
+   "subject": "Merge remote-tracking branch 'origin/main'",
+   "fix": false
+  },
+  {
+   "hash": "f0c50ef",
+   "date": "2026-12-09T14:59:25+01:00",
+   "subject": "Kontrolle: Merge mit Florians Kissen-c-Sitzung geprüft (check 470, check:bots 17 grün); Task 197 (Bot-Tests mit dem Kissen des Spiels)",
+   "fix": false
+  },
+  {
+   "hash": "bbba883",
+   "date": "2026-12-09T15:00:13+01:00",
+   "subject": "Kontrolle: Issue #23 (?luft=b ausprobieren) eingetragen",
    "fix": false
   }
  ],
