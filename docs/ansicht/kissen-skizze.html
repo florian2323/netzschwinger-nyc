@@ -519,7 +519,10 @@ function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shap
     entryKeep = Math.min(entryKeep, angleKeep);
     acted = true;
     hit = Math.max(hit, -vn);
-    const latched = s.cushionKeep ?? angleKeep;
+    // ?kissen=c: Winkel je Schritt, nicht beim Eintritt festgehalten (Florian: frontal auf die Wandmitte ist Pech, frontal auf
+    // eine Ecke lenkt die Schraege um). Man tritt an einer Ecke meist ueber die gerade Seite ein, das hielt sonst "frontal" fest.
+    // Das Hochkriechen aus Task 54 kann nicht entstehen: frontal wirkt hier gar nichts, sonst volles Tempo.
+    const latched = fill >= 0 ? angleKeep : s.cushionKeep ?? angleKeep;
     if (shaped && latched < 0) continue; // frontal: keine Hilfe
     const keep = plain || through ? 0 : latched;
     const full = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 1;
