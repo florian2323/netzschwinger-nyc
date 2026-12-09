@@ -350,8 +350,8 @@ function hull(pts) { // konvexe Huelle (monotone Kette)
   };
   return [...half(p), ...half([...p].reverse())];
 }
-// Halbebenen eines konvexen Vielecks: Abstand = groesstes (n.p - c). Dazu Eckschraegen an freien Ecken.
-function planesOf(pts, level, corner) {
+// Kanten eines konvexen Vielecks (Halbebenen: Abstand = n.p - c) und seine Ecken mit Winkelhalbierender nach aussen
+function shapeOf(pts, level) {
   const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
   const cz = pts.reduce((s, p) => s + p[1], 0) / pts.length;
   const edges = pts.map((p, i) => {
@@ -362,9 +362,9 @@ function planesOf(pts, level, corner) {
     if (nx * (cx - p[0]) + nz * (cz - p[1]) > 0) { nx = -nx; nz = -nz; }
     return { nx, nz, c: nx * p[0] + nz * p[1] };
   });
-  const planes = [...edges];
   const free = (x, z) => !level.some((o) => inBox(o, x, z));
   const e = 0.2;
+  const corners = [];
   pts.forEach((v, i) => {
     const n1 = edges[(i + pts.length - 1) % pts.length];
     const n2 = edges[i];
@@ -375,33 +375,45 @@ function planesOf(pts, level, corner) {
     const bz = (n1.nz + n2.nz) / bl;
     const open = free(v[0] + bx * e, v[1] + bz * e) && free(v[0] + (n1.nx - n2.nx) * e, v[1] + (n1.nz - n2.nz) * e)
       && free(v[0] + (n2.nx - n1.nx) * e, v[1] + (n2.nz - n1.nz) * e);
-    if (!open) return;
-    const reach = corner + (CUSHION + RADIUS - corner) * Math.max(0, dot); // rechtwinklig: corner, flach: volles Polster
-    planes.push({ nx: bx, nz: bz, c: bx * v[0] + bz * v[1] - CUSHION - RADIUS + reach });
+    corners.push({ x: v[0], z: v[1], bx, bz, dot, open });
   });
-  return planes;
+  return { edges, corners };
 }
+const CORNER_NEAR = 20; // m: weiter entfernte Ecken spielen fuer ein Teil keine Rolle
 // Polsterstuecke auf Hoehe y: jeder Quader und je zwei Quader mit hoechstens gap Abstand (Huelle). b = umgebendes Rechteck.
+// Schraegen: Die Schraege einer freien Ecke gilt fuer jedes Teil, das ganz hinter dieser Ecke liegt (in Richtung der
+// Winkelhalbierenden). Sonst schraegte jedes Teil eines gestaffelten Hauses an anderer Stelle ab, und Teile ragten ueber
+// die Schraege des Nachbarn (Zacken). Ein Teil, das weiter hinausreicht, behaelt seine eigene Ecke samt 3 m Polster.
 function cushionParts(buildings, y, gap = KISSEN_GAP, corner = KISSEN_CORNER) {
   const level = buildings.filter((b) => atLevel(b, y));
-  const parts = level.map((b) => ({ b, planes: planesOf(corners4(b), level, corner) }));
+  const raw = level.map((b) => ({ b, pts: corners4(b) }));
   for (let i = 0; i < level.length; i++) {
     for (let j = i + 1; j < level.length; j++) {
       const a = level[i];
       const c = level[j];
       if (rectGap(a, c) > gap) continue;
+      const base = Math.max(a.base ?? 0, c.base ?? 0);
+      const height = Math.min(top(a), top(c)) - base;
+      if (height <= 0) continue;
       const pts = hull([...corners4(a), ...corners4(c)]);
       const xs = pts.map((p) => p[0]);
       const zs = pts.map((p) => p[1]);
       const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-      const base = Math.max(a.base ?? 0, c.base ?? 0);
-      const height = Math.min(top(a), top(c)) - base;
-      if (height <= 0) continue;
-      const b = { id: `huelle:${a.id}|${c.id}`, x: (x0 + x1) / 2, z: (z0 + z1) / 2, width: x1 - x0, depth: z1 - z0, height, base, fill: true };
-      parts.push({ b, planes: planesOf(pts, level, corner), pts });
+      raw.push({ b: { id: `huelle:${a.id}|${c.id}`, x: (x0 + x1) / 2, z: (z0 + z1) / 2, width: x1 - x0, depth: z1 - z0, height, base, fill: true }, pts });
     }
   }
-  return parts;
+  const shapes = raw.map((r) => ({ ...r, ...shapeOf(r.pts, level) }));
+  const open = shapes.flatMap((s) => s.corners.filter((k) => k.open));
+  return shapes.map(({ b, pts, edges }) => {
+    const planes = [...edges];
+    for (const w of open) {
+      if (Math.abs(w.x - b.x) > b.width / 2 + CORNER_NEAR || Math.abs(w.z - b.z) > b.depth / 2 + CORNER_NEAR) continue;
+      if (pts.some(([x, z]) => w.bx * (x - w.x) + w.bz * (z - w.z) > 1e-6)) continue; // Teil reicht ueber die Ecke hinaus
+      const reach = corner + (CUSHION + RADIUS - corner) * Math.max(0, w.dot); // rechtwinklig: corner, flach: volles Polster
+      planes.push({ nx: w.bx, nz: w.bz, c: w.bx * w.x + w.bz * w.z - CUSHION - RADIUS + reach });
+    }
+    return { b, planes, pts };
+  });
 }
 // Abstand zum Polsterstueck (negativ: innen) und Richtung nach aussen
 function octDist(planes, x, z) {
