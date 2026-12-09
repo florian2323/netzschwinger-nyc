@@ -72,6 +72,21 @@ function crown(list, id, steps, dx = 0) {
   });
 }
 // Ein Quader ohne Nummer (id ohne "-") bekommt "-0", damit Wahrzeichen ihre Teile am Praefix "<id>-" finden
+// Daily News Building (Task 175): in den NYC-Daten vier gleich hohe Scheiben. Wie am echten Haus gestuft: der Turm in der Mitte
+// bleibt 145 m, die Fluegel nach Westen und Osten und die schmalen Scheiben im Norden sind niedriger.
+export const NEWS_STEPS = { id: 'nyc1037546', segments: [[-Infinity, 825, 105], [825, 877, Infinity], [877, Infinity, 120]], north: { 1: 80, 2: 120 } };
+function newsStepped(list, { id, segments, north }) {
+  let n = 0;
+  return list.flatMap((b) => {
+    if (!b.id.startsWith(`${id}-`)) return [b];
+    const cap = north[b.id.slice(id.length + 1)] ?? Infinity;
+    return segments.flatMap(([from, to, top]) => {
+      const x0 = Math.max(from, b.x - b.width / 2);
+      const x1 = Math.min(to, b.x + b.width / 2);
+      return x1 > x0 ? [{ ...b, id: `${id}-${++n}`, x: (x0 + x1) / 2, width: x1 - x0, height: Math.min(b.height, top, cap) }] : [];
+    });
+  });
+}
 const numbered = (list) => list.map((b) => (b.id === MET_LIFE_ID || b.id === NY_LIFE_ID || b.id === NEW_YORKER_ID ? { ...b, id: `${b.id}-0` } : b));
 // 12 flache Stufen, damit es als Pyramide liest (26 x 22 m unten, 8 x 6 m oben, 18 m hoch)
 const MET_ROOF = Array.from({ length: 12 }, (_, i) => [25 - i * 1.5, 21 - i * 1.35, 1.5]);
@@ -101,7 +116,7 @@ for (const bridge of bridgeData.bridges.filter((b) => GOTHIC.includes(b.name))) 
   });
 }
 const supports = bridgeData.supports.filter((b) => !towerSupports.includes(b));
-export const buildings = [...esb, ...numbered(nyc.filter((b) => !replaced(b))), ...crowns(numbered(nyc)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...hudsonEdge(HUDSON_CORE, HUDSON_EDGE), ...liberty, ...supports, ...gothicTowers];
+export const buildings = [...esb, ...newsStepped(numbered(nyc.filter((b) => !replaced(b))), NEWS_STEPS), ...crowns(numbered(nyc)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...hudsonEdge(HUDSON_CORE, HUDSON_EDGE), ...liberty, ...supports, ...gothicTowers];
 // ?halt=b (Task 157): Wassertuerme, Kraene und Ballons als Halt auf den langen Strecken; die Quader kommen zur Stadt dazu
 export const holdBoxes = [];
 if (new URLSearchParams(globalThis.location?.search ?? '').get('halt') === 'b') {
