@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T20:10:05.553Z",
+ "generated": "2026-12-09T20:11:14.685Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10527,6 +10527,43 @@
     "green": 3
    },
    "costUsd": 1.1218237
+  },
+  {
+   "id": "176d85bc-4de4-4f65-95fc-05b8f1b57c76",
+   "start": "2026-12-09T20:10:10.744Z",
+   "end": "2026-12-09T20:11:06.774Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 59943,
+    "cacheRead": 489558,
+    "output": 4794
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 59943,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 59943,
+     "cacheRead": 489558,
+     "output": 4794
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.6734156
   }
  ],
  "history": [
@@ -14009,6 +14046,14 @@
    "directives": 6,
    "learnings": 61,
    "scripts": 29
+  },
+  {
+   "hash": "34d91ba",
+   "date": "2026-12-09T21:10:49+01:00",
+   "tests": 334,
+   "directives": 6,
+   "learnings": 61,
+   "scripts": 29
   }
  ],
  "commits": [
@@ -16620,6 +16665,12 @@
    "hash": "d372beb",
    "date": "2026-12-09T21:09:45+01:00",
    "subject": "Task 151: Zurückgehen bei Stillstand (Variante A) unter der Steuerung aus 93/182 nicht belegt, Code zurückgenommen, Task blockiert; Südspitze mit A 0/3 gegen 1/3, kurz und downtown gleich, midtown in über 50 CPU-Minuten nicht fertig (docs/ansicht/151-zurueckgehen.md, PROBLEME.md); check grün, check:bots nicht gefahren (kein Code geändert)",
+   "fix": false
+  },
+  {
+   "hash": "34d91ba",
+   "date": "2026-12-09T21:10:49+01:00",
+   "subject": "Vorlage 2026-12-09: Geschmacksentscheidungen seit 2026-12-08 gemeldet (170–195, 93 Standard); keine neuen Antworten in #23 und #2, keine neuen Rückmeldungen",
    "fix": false
   }
  ],

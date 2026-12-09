@@ -9,7 +9,7 @@ import { createRace, ROUTES } from '../src/game/race.js';
 import { PHYSICS_DT as DT } from '../src/player/movement.js';
 import { SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
 
-// Die Bots fliegen ohne Ausrichten auf die Flugbahn (?kreuzung=a) mit Seil um Kanten (?seil=b), die Steuerung nach Task 93
+// Die Bots fliegen ohne Ausrichten auf die Flugbahn mit Seil um Kanten, der Standard seit Task 93 (alte Fassung ?kreuzung=b, ?seil=a)
 const OHNE_AUSRICHTEN = { flow: false, seil: 'b' };
 const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const memoryStorage = () => {
