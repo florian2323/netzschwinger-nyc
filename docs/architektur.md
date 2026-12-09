@@ -284,7 +284,7 @@ flowchart LR
   F -->|Kästchen, Kommentar| FL -->|Kontroll-Lauf holt ab| T
 ```
 
-Fremde Issues zählen nicht: Das Projekt ist öffentlich, bearbeitet wird nur, was von `florian2323` kommt; Gäste melden über Florian, er siebt beim Eintippen aus. Weil die Läufe mit Florians Konto schreiben, beginnt jeder Lauf-Kommentar mit 🤖; nur so erkennt das Skript, ob die letzte Antwort von Florian ist. Bot-Rückmeldungen (Bots melden auffällige Stellen) sind noch nicht gebaut und kämen später als dritte Quelle in dieselbe Liste.
+Fremde Issues zählen nicht: Das Projekt ist öffentlich, bearbeitet wird nur, was von `florian2323` kommt; Gäste melden über Florian, er siebt beim Eintippen aus. Weil die Läufe mit Florians Konto schreiben, beginnt jeder Lauf-Kommentar mit 🤖. Florians Antwort ist ein Kommentar von `florian2323` ohne 🤖; Kommentare anderer in Florians Issues lässt das Skript vor dem Zählen weg (kommentieren kann jeder). Bot-Rückmeldungen (Bots melden auffällige Stellen) sind noch nicht gebaut und kämen später als dritte Quelle in dieselbe Liste.
 
 ---
 

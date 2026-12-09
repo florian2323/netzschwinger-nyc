@@ -24,8 +24,9 @@ offene_tasks() { # offen, nicht blockiert (⛔), oberhalb von „Später“
 # offene feedback-Issues von florian2323 ohne Kommentar, mit einem letzten Kommentar ohne 🤖 (Läufe kommentieren mit 🤖)
 # oder mit einem angehakten Kästchen (Florians Antwort auf eine Rückfrage, #7 und #9), nach dem noch kein „🤖 Übernommen“ kam
 feedback_offen() {
+  # Nur Kommentare von florian2323 zählen: das Projekt ist öffentlich, kommentieren kann jeder
   gh issue list --label feedback --state open --author florian2323 --json comments \
-    --jq '[.[] | select((.comments | length) == 0 or (.comments[-1].body | startswith("🤖") | not) or (([.comments | to_entries[] | select(.value.body | test("- \\[x\\]")) | .key] | max // -1) > ([.comments | to_entries[] | select(.value.body | startswith("🤖 Übernommen")) | .key] | max // -1)))] | length' 2>/dev/null || echo 0
+    --jq '[.[] | .comments |= map(select(.author.login == "florian2323")) | select((.comments | length) == 0 or (.comments[-1].body | startswith("🤖") | not) or (([.comments | to_entries[] | select(.value.body | test("- \\[x\\]")) | .key] | max // -1) > ([.comments | to_entries[] | select(.value.body | startswith("🤖 Übernommen")) | .key] | max // -1)))] | length' 2>/dev/null || echo 0
 }
 art_bestimmen() {
   local vorlage kontrolle seit letzte
