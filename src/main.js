@@ -58,7 +58,7 @@ const FEEL = FEELS[params.get('gefuehl')] ?? FEELS.a;
 const SWING = params.get('schwung') === 'aus' ? 0 : FEEL.swing; // Schwung-Zug am Seil in m/s^2
 const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Loslassen in m/s
 // ?kissen=b: frontal keine Hilfe, streifend kein Tempoverlust, kein Abstoss (Task 153)
-// ?kissen=c: wie b, aber das Polster ist ein Achteck und fuellt Luecken bis 10 m, statt der Achteck-Regel (Variante B)
+// ?kissen=c: wie b, aber das Polster ist ein Achteck und fuellt Luecken bis 5 m, statt der Achteck-Regel (Variante B)
 // ?abprall=a: erste Abprallregel (Task 67), ?abprall=b: die aus Task 67, vor Task 80, ?abprall=d: fester kleiner Stoss (Task 90)
 // ?kreuzung=a: Seil wie frueher, ohne Ausrichten auf die Flugbahn und ohne Abbiegen mit A/D (Task 68)
 // ?kurve=a: Abbiegen nur am Seil, ohne Weiterdrehen in der Luft (Task 83)
