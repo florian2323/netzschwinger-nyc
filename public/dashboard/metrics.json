@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T09:12:48.716Z",
+ "generated": "2026-12-09T11:26:10.957Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -9848,6 +9848,152 @@
     "green": 0
    },
    "costUsd": 0.8590043
+  },
+  {
+   "id": "1533ad04-fc8c-4a4e-b516-e3ceb110eca5",
+   "start": "2026-12-09T09:12:55.776Z",
+   "end": "2026-12-09T09:30:14.940Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 29,
+   "toolCalls": 29,
+   "tools": {
+    "Bash": 27,
+    "Read": 1,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 58,
+    "cacheWrite": 93576,
+    "cacheRead": 2119294,
+    "output": 10772
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 29,
+     "input": 58,
+     "cacheWrite": 93576,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 93576,
+     "cacheRead": 2119294,
+     "output": 10772
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 5
+   },
+   "costUsd": 1.3881388000000001
+  },
+  {
+   "id": "26eb7c49-d4c6-4997-afa5-b6d4ff285e6e",
+   "start": "2026-12-09T09:30:28.112Z",
+   "end": "2026-12-09T09:55:25.613Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 57,
+   "toolCalls": 47,
+   "tools": {
+    "Bash": 39,
+    "Monitor": 8
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 100,
+    "cacheWrite": 110037,
+    "cacheRead": 4521905,
+    "output": 24682
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 50,
+     "input": 100,
+     "cacheWrite": 110037,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 110037,
+     "cacheRead": 4521905,
+     "output": 24682
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 1.1393585
+  },
+  {
+   "id": "d0093d21-646e-4df1-a60d-fd97b36a7c4c",
+   "start": "2026-12-09T10:25:38.102Z",
+   "end": "2026-12-09T10:25:39.795Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "0534d1c9-200e-42a4-ba30-c0f6fb3f9da6",
+   "start": "2026-12-09T10:55:48.529Z",
+   "end": "2026-12-09T10:55:50.801Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "fd9ac7f0-2570-4988-aef9-ba03a0ee48c4",
+   "start": "2026-12-09T11:26:01.485Z",
+   "end": "2026-12-09T11:26:03.487Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
   }
  ],
  "history": [
@@ -13114,6 +13260,14 @@
    "directives": 6,
    "learnings": 57,
    "scripts": 25
+  },
+  {
+   "hash": "399e511",
+   "date": "2026-12-09T10:29:59+01:00",
+   "tests": 311,
+   "directives": 6,
+   "learnings": 58,
+   "scripts": 25
   }
  ],
  "commits": [
@@ -15563,6 +15717,12 @@
    "hash": "5c0935c",
    "date": "2026-12-09T10:12:30+01:00",
    "subject": "Task 188 blockiert: Messung Kante/Lücke (86 von 113 Einflügen aus Ecken- und Stufenregel), Versuch mit dritter Regel zurückgenommen, Frage an Florian in #12",
+   "fix": false
+  },
+  {
+   "hash": "399e511",
+   "date": "2026-12-09T10:29:59+01:00",
+   "subject": "Kontrolle bis 5c0935c: check (456 Tests) und check:bots (17 Tests) grün; Architektur um luecke-messen ergänzt; Antworten #2 als Tasks 193 und 194, Rückfrage Dach/Wand",
    "fix": false
   }
  ],

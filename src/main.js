@@ -62,9 +62,10 @@ const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Losl
 // ?kreuzung=a: Seil wie frueher, ohne Ausrichten auf die Flugbahn und ohne Abbiegen mit A/D (Task 68)
 // ?kurve=a: Abbiegen nur am Seil, ohne Weiterdrehen in der Luft (Task 83)
 // ?wand=b: Polster vor Waenden ohne Extraschub, man rutscht nur mit dem Tempo entlang der Wand weiter (Task 86)
+// ?luft=b: am Seil im Schwung verschiebt WASD nur ein Zehntel, kein Kreisen um das Haus (Task 189)
 // ?seil=b: das Seil legt sich um Hauskanten, man schwingt dann um die Kante (Task 92)
 // ?ecke=b: wer eine Hausecke nur knapp streift, wird bei gleicher Flugrichtung seitlich vorbeigeschoben (Task 87)
-const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', wand: params.get('wand'), ecke: params.get('ecke'), schweben: params.get('schweben'), seil: params.get('seil'), kissen: params.get('kissen') };
+const TUNE = { swing: SWING, gravity: FEEL.gravity, bounce: params.get('abprall'), flow: params.get('kreuzung') !== 'a', carry: params.get('kurve') !== 'a', wand: params.get('wand'), ecke: params.get('ecke'), schweben: params.get('schweben'), seil: params.get('seil'), kissen: params.get('kissen'), luft: params.get('luft') };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut

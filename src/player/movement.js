@@ -15,6 +15,10 @@ import { constrain, reel, swingPush } from '../physics/rope.js';
 
 export const WALK_SPEED = 10; // m/s (Florian: 6 war zu langsam)
 export const AIR_SHIFT = 12; // m/s (Florian: 6 zu schwach): in der Luft verschiebt WASD die Figur, solange die Taste gedrueckt ist, ohne Schwung zu erzeugen
+// ?luft=b (Task 189): am Seil und schneller als ROPE_SHIFT_SPEED wirkt das Verschieben nur zu diesem Anteil (0,1). Sonst schiebt es
+// den Pendelbogen seitlich weg und aus dem Fallen am Haus wird ein Kreisen um das Haus (docs/ansicht/189-kreisen.md)
+export const ROPE_SHIFT_SHARE = 0.1;
+export const ROPE_SHIFT_SPEED = 10; // m/s waagerecht
 // (Florian: einer Kante ausweichen wie beim Schaukeln; als Schub war es erst zu traege, dann sollte es nur eine Korrektur sein)
 export const RADIUS = 0.3; // m, Abstand der Figur zu Waenden
 export const HEAD = 1.9; // m, Koerperhoehe: das Auge (1,8 m, src/main.js) liegt darunter, so bleibt die Kamera draussen
@@ -325,8 +329,10 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
     vx = ix * WALK_SPEED || 0; // auf dem Dach bestimmt die Eingabe die Geschwindigkeit (|| 0: ohne Taste +0 statt -0)
     vz = iz * WALK_SPEED || 0;
   } else {
-    shiftX = ix * AIR_SHIFT * dt; // in der Luft nur verschieben, die Geschwindigkeit bleibt
-    shiftZ = iz * AIR_SHIFT * dt;
+    // in der Luft nur verschieben, die Geschwindigkeit bleibt; ?luft=b: am Seil im Schwung nur ein Zehntel (Task 189)
+    const k = tune.luft === 'b' && rope && Math.hypot(vx, vz) > ROPE_SHIFT_SPEED ? ROPE_SHIFT_SHARE : 1;
+    shiftX = ix * AIR_SHIFT * k * dt;
+    shiftZ = iz * AIR_SHIFT * k * dt;
   }
 
   // Frei bewegen, dann den Faden wirken lassen
