@@ -9,7 +9,7 @@
 // schweben: 'b' = ein Seil durch ein Haus loest sich, wenn man an ihm fast steht (?schweben=b); dann traegt das Ergebnis
 // cut: true (der Aufrufer loest den Faden).
 // kissen: 'b' = allein die Form des Polsters entscheidet (?kissen=b, Task 153), siehe KISSEN_FRONTAL.
-// kissen: 'c' = wie b, Ecken schraeg abgeschnitten (KISSEN_CUT, tune.cut in m)
+// kissen: 'c' = wie b, Polster als Achteck, Luecken bis KISSEN_GAP gefuellt (tune.gap in m)
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, reel, swingPush } from '../physics/rope.js';
@@ -71,28 +71,68 @@ export function blocked(buildings, x, z, feetY) {
   return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY + HEAD > (b.base ?? 0) + EPSILON);
 }
 
-// ?kissen=c (Florian, Variante B): Aussenecken der Quader sind schraeg abgeschnitten, Haus und Polster folgen der Schraege,
-// ohne Rundung (Abstand je Kante gemessen, das Polster ist ein Achteck). Ersetzt die Sonderregel cornerPass. Abgeschnitten
-// wird nur eine Ecke, an die auf dieser Hoehe kein anderer Quader anschliesst; schmale Quader kuerzen die Schraege nur,
-// wenn die Nachbarecke auf derselben Kante auch abgeschnitten ist (sonst blieb am Ende einer Hausreihe die Ecke fast eckig).
-export const KISSEN_CUT = 1.5; // m an der Hausecke
+// ?kissen=c (Florian, Variante B): Die Haeuser bleiben Quader, nur das Polster ist ein Achteck: an freien Ecken schraeg
+// abgeschnitten (die Schraege beruehrt den runden Bogen von heute), sonst gerade wie die Wand. Ersetzt die Sonderregel
+// cornerPass. Frei ist eine Ecke, an die auf dieser Hoehe nichts anschliesst (kein Quader, kein Lueckenfueller).
+// Luecken bis KISSEN_GAP zwischen zwei Quadern fuellt das Polster (gapFillers): dort fliegt man nicht aus Versehen hinein
+// und bleibt nicht im Spalt stecken. Breitere Luecken bleiben offen (Florian: nur dort soll man hineinfliegen koennen).
+// KISSEN_CORNER: wie tief die Schraege an freien Ecken schneidet, 0 = sie beruehrt den runden Bogen von heute,
+// 1 = die Polsterkante laeuft bis an die Hausecke (Florian: an Kreuzungen deutlich mehr abschneiden)
+export const KISSEN_CORNER = 1;
+export const KISSEN_GAP = 10; // m; Grundstuecke in NYC sind etwa 8 m breit, schmale Strassen in Downtown ab etwa 10 m
 const atLevel = (b, y) => y < top(b) - EPSILON && y + HEAD > (b.base ?? 0) + EPSILON;
 const inBox = (b, x, z) => Math.abs(x - b.x) < b.width / 2 && Math.abs(z - b.z) < b.depth / 2;
-export function cutCorners(b, buildings, cut, y) {
-  const e = 0.2; // m neben der Ecke wird geprueft
-  const free = (x, z) => !buildings.some((o) => o !== b && atLevel(o, y) && inBox(o, x, z));
-  const hw = b.width / 2;
-  const hd = b.depth / 2;
-  const all = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([kx, kz]) => {
-    const x0 = b.x + kx * hw;
-    const z0 = b.z + kz * hd;
-    return { x0, z0, kx, kz, open: free(x0 + kx * e, z0 + kz * e) && free(x0 + kx * e, z0 - kz * e) && free(x0 - kx * e, z0 + kz * e) };
-  });
-  const open = (kx, kz) => all.find((k) => k.kx === kx && k.kz === kz).open;
-  return all.filter((k) => k.open).map((k) => ({ ...k, c: Math.min(cut, open(-k.kx, k.kz) ? hw : 2 * hw, open(k.kx, -k.kz) ? hd : 2 * hd) }));
+// Lueckenfueller zwischen zwei Quadern, die sich auf einer Achse gegenueberstehen: so breit wie ihre gemeinsame Strecke,
+// so hoch wie beide zusammen. Nur fuers Polster, nie fuer Kollision oder Daecher.
+export function gapFillers(boxes, gap) {
+  const out = [];
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i];
+      const b = boxes[j];
+      const gx = Math.abs(a.x - b.x) - (a.width + b.width) / 2;
+      const gz = Math.abs(a.z - b.z) - (a.depth + b.depth) / 2;
+      const base = Math.max(a.base ?? 0, b.base ?? 0);
+      const height = Math.min(top(a), top(b)) - base;
+      if (height <= 0) continue;
+      const id = `luecke:${a.id}|${b.id}`;
+      if (gx > 0 && gx <= gap && gz < 0) {
+        const [l, r] = a.x < b.x ? [a, b] : [b, a];
+        const x0 = l.x + l.width / 2;
+        const x1 = r.x - r.width / 2;
+        const z0 = Math.max(a.z - a.depth / 2, b.z - b.depth / 2);
+        const z1 = Math.min(a.z + a.depth / 2, b.z + b.depth / 2);
+        out.push({ id, x: (x0 + x1) / 2, z: (z0 + z1) / 2, width: x1 - x0, depth: z1 - z0, height, base, fill: true });
+      } else if (gz > 0 && gz <= gap && gx < 0) {
+        const [l, r] = a.z < b.z ? [a, b] : [b, a];
+        const z0 = l.z + l.depth / 2;
+        const z1 = r.z - r.depth / 2;
+        const x0 = Math.max(a.x - a.width / 2, b.x - b.width / 2);
+        const x1 = Math.min(a.x + a.width / 2, b.x + b.width / 2);
+        out.push({ id, x: (x0 + x1) / 2, z: (z0 + z1) / 2, width: x1 - x0, depth: z1 - z0, height, base, fill: true });
+      }
+    }
+  }
+  return out;
 }
-// Abstand zum abgeschnittenen Quader (negativ: innen) als groesster Abstand zu einer Kante, dazu deren Richtung nach aussen
-export function cutDist(b, x, z, corners) {
+// Polsterstuecke auf Hoehe y: Quader und Lueckenfueller, je mit ihren freien Ecken
+export function cushionParts(buildings, y, gap = KISSEN_GAP) {
+  const level = buildings.filter((b) => atLevel(b, y));
+  const parts = [...level, ...gapFillers(level, gap)];
+  const e = 0.2; // m neben der Ecke wird geprueft
+  const free = (b, x, z) => !parts.some((o) => o !== b && inBox(o, x, z));
+  return parts.map((b) => {
+    const corners = [];
+    for (const [kx, kz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const x0 = b.x + (kx * b.width) / 2;
+      const z0 = b.z + (kz * b.depth) / 2;
+      if (free(b, x0 + kx * e, z0 + kz * e) && free(b, x0 + kx * e, z0 - kz * e) && free(b, x0 - kx * e, z0 + kz * e)) corners.push({ x0, z0, kx, kz });
+    }
+    return { b, corners };
+  });
+}
+// Abstand zum Polsterstueck (negativ: innen) als groesster Abstand zu einer Kante oder Eckschraege, dazu die Richtung
+export function octDist(b, x, z, corners, corner = KISSEN_CORNER) {
   const hw = b.width / 2;
   const hd = b.depth / 2;
   let best = { d: x - b.x - hw, nx: 1, nz: 0 };
@@ -100,13 +140,10 @@ export function cutDist(b, x, z, corners) {
     if (c.d > best.d) best = c;
   }
   for (const k of corners) {
-    const d = (k.kx * (x - k.x0) + k.kz * (z - k.z0) + k.c) / Math.SQRT2;
+    const d = (k.kx * (x - k.x0) + k.kz * (z - k.z0)) / Math.SQRT2 + corner * (CUSHION + RADIUS);
     if (d > best.d) best = { d, nx: k.kx / Math.SQRT2, nz: k.kz / Math.SQRT2 };
   }
   return best;
-}
-export function blockedCut(buildings, x, z, feetY, cut) {
-  return buildings.some((b) => over(b, x, z) && atLevel(b, feetY) && cutDist(b, x, z, cutCorners(b, buildings, cut, feetY)).d < RADIUS);
 }
 
 // Einholen mit Kollision (Task 95): reel() setzt die Figur direkt auf die kuerzere Laenge. Fuehrt dieser Weg in ein Haus
@@ -138,20 +175,24 @@ export function reelIn(buildings, state, rope, factor, g) {
 // gebremst (Florian, Task 55; gemessen 30 Grad an einer 45-Grad-Treppe: 25 -> 17 m/s).
 // plain (?wand=b, Task 86): kein Extraschub. Nur der Anteil zur Wand hin wird weggenommen, entlang bleibt, was ohnehin
 // entlang ging; Anflugwinkel und Seil durchs Haus spielen dann keine Rolle.
-// cut > 0 (?kissen=c): Abstand und Richtung zum abgeschnittenen Quader (cutDist), siehe KISSEN_CUT.
-export function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shaped = false, cut = 0) {
+// fill >= 0 (?kissen=c): Polster als Achteck mit Lueckenfuellern bis fill m (cushionParts, octDist), siehe KISSEN_GAP.
+export function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shaped = false, fill = -1, corner = KISSEN_CORNER) {
   let { vx, vz } = s;
   let acted = false;
   let entryKeep = Infinity;
   let hit = 0; // Tempo auf die Wand zu (m/s), nur fuer den Ton
   const walls = new Map(); // Gebaeude -> { sx, sz (gewichtete Richtung), gap (kleinster Abstand), boxes }
-  for (const b of buildings) {
+  const reach = CUSHION + RADIUS + Math.max(fill, 0); // weiter weg liegt weder Polster noch Lueckenfueller in Reichweite
+  const parts = fill >= 0
+    ? cushionParts(buildings.filter((b) => Math.abs(s.x - b.x) <= b.width / 2 + reach && Math.abs(s.z - b.z) <= b.depth / 2 + reach), s.y, fill)
+    : buildings.map((b) => ({ b, corners: null }));
+  for (const { b, corners } of parts) {
     if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue; // Koerper nicht auf Hoehe dieses Quaders
     let d;
     let dx;
     let dz;
-    if (cut > 0) {
-      ({ d, nx: dx, nz: dz } = cutDist(b, s.x, s.z, cutCorners(b, buildings, cut, s.y)));
+    if (corners) {
+      ({ d, nx: dx, nz: dz } = octDist(b, s.x, s.z, corners, corner));
     } else {
       const cx = Math.max(b.x - b.width / 2, Math.min(s.x, b.x + b.width / 2)); // naechster Punkt des Quaders
       const cz = Math.max(b.z - b.depth / 2, Math.min(s.z, b.z + b.depth / 2));
@@ -189,7 +230,7 @@ export function cushion(buildings, s, dt, rope = null, plain = false, skip = nul
     const tz = vz - vn * nz;
     const t = Math.hypot(tx, tz);
     const left = vn * (1 - k); // verbleibender Anteil zur Wand hin
-    const through = rope !== null && wall.boxes.some((b) => segmentHitsBox(s, rope, b)); // Seil laeuft durch dieses Haus: nur bremsen
+    const through = rope !== null && wall.boxes.some((b) => !b.fill && segmentHitsBox(s, rope, b)); // Seil laeuft durch dieses Haus: nur bremsen
     // Tempo nur bei schraegem Anflug erhalten (Haeuserreihe); je frontaler, desto mehr wird nur gebremst. Sonst blies das
     // Polster einen winzigen Rest entlang der Wand auf volles Tempo auf, und das Seil lenkte es nach oben (Florian: fast
     // senkrecht auf eine Wand, dann nach oben geflogen; gemessen bis 22 m hoeher als ohne Wand)
@@ -359,7 +400,7 @@ export function jump(state, buildings) {
 export function update(state, input, dt, buildings, start, rope = null, tune = {}) {
   const { swing = 0, gravity, bounce } = tune;
   const shaped = tune.kissen === 'b' || tune.kissen === 'c'; // c = b mit abgeschnittenen Ecken statt cornerPass
-  const cut = tune.kissen === 'c' ? tune.cut ?? KISSEN_CUT : 0;
+  const fill = tune.kissen === 'c' ? tune.gap ?? KISSEN_GAP : -1;
   const grounded = standing(buildings, state);
   let { vx, vz } = state;
   // Eingabe als Richtung in der Ebene, schraeg nicht staerker als geradeaus
@@ -412,7 +453,7 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
       next = { ...next, x: step.x, z: step.z };
       for (const key of step.passing) passing.add(key);
     }
-    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && !shaped, passing, shaped, cut);
+    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && !shaped, passing, shaped, fill, tune.schraege ?? KISSEN_CORNER);
   }
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
@@ -437,11 +478,10 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   };
   // ?kissen=b: wer frontal aufschlaegt, verliert auch das Tempo entlang der Wand, sonst kaeme eine neue Richtung heraus
   const dead = (into, along) => shaped && !grounded && Math.abs(along) <= Math.abs(into) * KISSEN_STOP;
-  const wallAt = (x, z) => (cut > 0 && !grounded ? blockedCut(buildings, x, z, state.y, cut) : blocked(buildings, x, z, state.y));
-  if (wallAt(next.x, state.z)) {
+  if (blocked(buildings, next.x, state.z, state.y)) {
     next = dead(next.vx, next.vz) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, x: state.x, vx: away(next.vx, next.x - state.x, next.vz) };
   }
-  if (wallAt(next.x, next.z)) {
+  if (blocked(buildings, next.x, next.z, state.y)) {
     next = dead(next.vz, next.vx) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, z: state.z, vz: away(next.vz, next.z - state.z, next.vx) };
   }
   // Abbremsen durch Haeuser am Seil aufsummieren (Anteil des Tempos); ohne Seil vergessen

@@ -3,7 +3,7 @@
 // Aufruf: node scripts/kissen-skizze.mjs [x] [z] [breite] [tiefe]  ->  docs/ansicht/kissen-skizze.html (eine Datei, ohne Server)
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const [cx = -154, cz = 1633, w = 320, d = 220] = process.argv.slice(2).map(Number);
+const [cx = -190, cz = 1690, w = 320, d = 220] = process.argv.slice(2).map(Number);
 const all = JSON.parse(readFileSync('data/nyc/buildings.json', 'utf8'));
 const pad = 20; // m: Quader knapp ausserhalb zaehlen fuer die Flugbahnen mit
 const boxes = all

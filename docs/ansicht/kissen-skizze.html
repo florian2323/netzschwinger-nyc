@@ -30,10 +30,11 @@
     <select id="mode">
       <option value="">Standard: rund (heute im Spiel)</option>
       <option value="b">?kissen=b: rund + Achteck-Regel</option>
-      <option value="c" selected>?kissen=c: Ecken schräg (B)</option>
+      <option value="c" selected>?kissen=c: Achteck, Lücken gefüllt (B)</option>
     </select></label>
-  <label id="cutl">Schräge an der Hausecke: <b id="cv"></b> m<input id="cut" type="range" min="0.5" max="5" step="0.5" value="1.5"></label>
-  <label>Flughöhe (Füße): <b id="hv"></b> m<input id="h" type="range" min="1" max="120" value="25"></label>
+  <label id="cutl">Lücken füllen bis: <b id="cv"></b> m<input id="cut" type="range" min="0" max="20" step="1" value="10"></label>
+  <label id="schl">Schräge an freien Ecken: <b id="sv"></b><input id="sch" type="range" min="0" max="100" step="10" value="100"></label>
+  <label>Flughöhe (Füße): <b id="hv"></b> m<input id="h" type="range" min="1" max="120" value="15"></label>
   <label>Tempo: <b id="vv"></b> m/s<input id="v" type="range" min="5" max="40" value="20"></label>
   <label>Flüge je Ziehen
     <select id="fan">
@@ -49,7 +50,9 @@
   <div class="legend">
     <div><span class="sw" style="background:#5a6270"></span>Haus reicht bis auf Flughöhe</div>
     <div><span class="sw" style="background:#e4e2dc"></span>Haus endet darunter (kein Kissen)</div>
-    <div><span class="sw" style="background:#b7d4f3"></span>Kissen (6 m)</div>
+    <div><span class="sw" style="background:#cfe2f6"></span>Kissen, 4–6 m vor der Wand (schwach)</div>
+    <div><span class="sw" style="background:#a9cbef"></span>Kissen, 2–4 m</div>
+    <div><span class="sw" style="background:#7fb0e6"></span>Kissen, 0–2 m (stark)</div>
     <div><span class="sw" style="background:#e0453a"></span>Körper berührt die Wand (0,3 m)</div>
     <div><span class="sw" style="background:linear-gradient(90deg,#d7301f,#f2c400,#1a9850)"></span>Flugbahn: Tempo 0 → voll</div>
     <div><span style="color:#b00;font-weight:bold;margin-right:6px">✕</span>hier bleibt man stehen</div>
@@ -59,8 +62,8 @@
   <div id="info">–</div>
 </div>
 <script>
-const VIEW = {"cx":-154,"cz":1633,"w":320,"d":220};
-const BOXES = [{"id":"nyc1009562","x":-200.5,"z":1767.5,"width":21,"depth":13,"height":9.4},{"id":"nyc1009563-1","x":-202.5,"z":1722,"width":17,"depth":18,"height":19.9},{"id":"nyc1009563-2","x":-203.5,"z":1736,"width":15,"depth":10,"height":19.9},{"id":"nyc1009564-1","x":-188.5,"z":1710.5,"width":5,"depth":1,"height":20.3},{"id":"nyc1009564-2","x":-184.5,"z":1715.5,"width":13,"depth":9,"height":20.3},{"id":"nyc1009564-3","x":-184.5,"z":1725,"width":5,"depth":10,"height":20.3},{"id":"nyc1009564-4","x":-184,"z":1734,"width":12,"depth":8,"height":20.3},{"id":"nyc1009565","x":-175,"z":1717,"width":6,"depth":12,"height":11.9},{"id":"nyc1009566","x":-168,"z":1722.5,"width":4,"depth":23,"height":12.1},{"id":"nyc1009567-1","x":-157,"z":1748,"width":2,"depth":18,"height":19.2},{"id":"nyc1009567-2","x":-161,"z":1765.5,"width":30,"depth":17,"height":19.2},{"id":"nyc1009568","x":-79,"z":1721.5,"width":6,"depth":19,"height":16},{"id":"nyc1009569","x":-72.5,"z":1722.5,"width":7,"depth":21,"height":16.5},{"id":"nyc1009570","x":-67,"z":1727.5,"width":4,"depth":31,"height":16.5},{"id":"nyc1009571","x":-60,"z":1721.5,"width":6,"depth":19,"height":16.6},{"id":"nyc1009572","x":-53.5,"z":1723,"width":7,"depth":22,"height":16.6},{"id":"nyc1009573","x":-47,"z":1722,"width":6,"depth":20,"height":16.5},{"id":"nyc1009574","x":-41,"z":1720.5,"width":6,"depth":17,"height":16.5},{"id":"nyc1009575","x":-33.5,"z":1727.5,"width":7,"depth":31,"height":17.1},{"id":"nyc1009576","x":-27,"z":1725,"width":6,"depth":26,"height":17.7},{"id":"nyc1009577-1","x":-19.5,"z":1721,"width":9,"depth":18,"height":16.6},{"id":"nyc1009577-2","x":-22,"z":1734,"width":4,"depth":8,"height":16.6},{"id":"nyc1009577-3","x":-25,"z":1740.5,"width":10,"depth":5,"height":16.6},{"id":"nyc1009578","x":-9.5,"z":1725,"width":5,"depth":26,"height":16.3},{"id":"nyc1009579","x":-3,"z":1724.5,"width":8,"depth":25,"height":16.2},{"id":"nyc1009580","x":4.5,"z":1719.5,"width":7,"depth":15,"height":16.3},{"id":"nyc1009581","x":10.5,"z":1722.5,"width":5,"depth":21,"height":16.7},{"id":"nyc1009582-1","x":40.5,"z":1740,"width":49,"depth":16,"height":18.3},{"id":"nyc1009583-2","x":27,"z":1768.5,"width":8,"depth":11,"height":16.5},{"id":"nyc1009584-1","x":7.5,"z":1752,"width":17,"depth":8,"height":30.6},{"id":"nyc1009584-2","x":11.5,"z":1760.5,"width":13,"depth":9,"height":30.6},{"id":"nyc1009585","x":-5,"z":1765,"width":4,"depth":18,"height":12.3},{"id":"nyc1009586","x":-11,"z":1767.5,"width":4,"depth":13,"height":14.4},{"id":"nyc1009587-1","x":-18,"z":1761,"width":2,"depth":2,"height":13.7},{"id":"nyc1009587-2","x":-16,"z":1768,"width":6,"depth":12,"height":13.7},{"id":"nyc1009588","x":-25.5,"z":1760,"width":9,"depth":28,"height":20.3},{"id":"nyc1009590","x":-50.5,"z":1765,"width":7,"depth":18,"height":13},{"id":"nyc1009591","x":-57.5,"z":1766.5,"width":7,"depth":15,"height":13.3},{"id":"nyc1009592","x":-64,"z":1767.5,"width":6,"depth":19,"height":15},{"id":"nyc1009593","x":-71,"z":1764.5,"width":6,"depth":17,"height":13.1},{"id":"nyc1009594","x":-77.5,"z":1764,"width":7,"depth":18,"height":13.2},{"id":"nyc1009595-1","x":-88,"z":1752.5,"width":14,"depth":9,"height":26.9},{"id":"nyc1009595-2","x":-88,"z":1761,"width":4,"depth":8,"height":26.9},{"id":"nyc1009596","x":-99,"z":1764.5,"width":8,"depth":17,"height":16.3},{"id":"nyc1009597","x":-106.5,"z":1764.5,"width":7,"depth":17,"height":16.3},{"id":"nyc1009599-1","x":-139,"z":1751.5,"width":10,"depth":9,"height":30.8},{"id":"nyc1009599-2","x":-124,"z":1751.5,"width":10,"depth":9,"height":30.8},{"id":"nyc1009599-3","x":-131.5,"z":1760,"width":25,"depth":8,"height":30.8},{"id":"nyc1009600","x":-179.5,"z":1764.5,"width":7,"depth":17,"height":14.9},{"id":"nyc1009601","x":-187.5,"z":1758.5,"width":5,"depth":31,"height":16},{"id":"nyc1009602","x":-121,"z":1719.5,"width":6,"depth":17,"height":11.2},{"id":"nyc1009603","x":-115.5,"z":1719,"width":5,"depth":16,"height":11.3},{"id":"nyc1009604","x":-110,"z":1717,"width":6,"depth":12,"height":11.2},{"id":"nyc1009605","x":-104,"z":1717,"width":6,"depth":12,"height":10.8},{"id":"nyc1009606","x":-98,"z":1717,"width":6,"depth":12,"height":10.8},{"id":"nyc1009607","x":-91.5,"z":1721.5,"width":7,"depth":19,"height":16.1},{"id":"nyc1009609-1","x":-202,"z":1671,"width":18,"depth":18,"height":44.1},{"id":"nyc1009609-2","x":-199.5,"z":1680.5,"width":23,"depth":1,"height":44.1},{"id":"nyc1009609-3","x":-197,"z":1687,"width":28,"depth":12,"height":44.1},{"id":"nyc1009610-1","x":-205,"z":1656.5,"width":12,"depth":1,"height":12.7},{"id":"nyc1009610-2","x":-199.5,"z":1659.5,"width":23,"depth":5,"height":12.7},{"id":"nyc1009611","x":-196,"z":1640.5,"width":30,"depth":7,"height":3.4},{"id":"nyc1009612","x":-138,"z":1645.5,"width":6,"depth":31,"height":10.8},{"id":"nyc1009613-1","x":-122,"z":1639,"width":26,"depth":18,"height":19.9},{"id":"nyc1009613-2","x":-131.5,"z":1654,"width":7,"depth":12,"height":19.9},{"id":"nyc1009613-3","x":-116,"z":1648.5,"width":14,"depth":1,"height":19.9},{"id":"nyc1009615","x":-99,"z":1646,"width":16,"depth":32,"height":25.9},{"id":"nyc1009616-1","x":2.5,"z":1641.5,"width":11,"depth":23,"height":41.5},{"id":"nyc1009616-2","x":0,"z":1654,"width":6,"depth":2,"height":41.5},{"id":"nyc1009616-3","x":-2.5,"z":1656,"width":1,"depth":2,"height":41.5},{"id":"nyc1009617-1","x":39.5,"z":1634,"width":59,"depth":8,"height":46},{"id":"nyc1009617-2","x":20.5,"z":1644.5,"width":21,"depth":13,"height":46},{"id":"nyc1009617-3","x":23,"z":1655,"width":14,"depth":8,"height":46},{"id":"nyc1009621","x":27,"z":1683,"width":8,"depth":20,"height":16.1},{"id":"nyc1009622-1","x":13,"z":1663.5,"width":6,"depth":1,"height":36.3},{"id":"nyc1009622-2","x":11,"z":1664.5,"width":10,"depth":1,"height":36.3},{"id":"nyc1009622-3","x":8.5,"z":1667.5,"width":15,"depth":5,"height":36.3},{"id":"nyc1009622-4","x":10.5,"z":1680,"width":19,"depth":20,"height":36.3},{"id":"nyc1009623","x":-3,"z":1684.5,"width":8,"depth":15,"height":16.8},{"id":"nyc1009624","x":-11,"z":1682,"width":8,"depth":20,"height":17},{"id":"nyc1009625-1","x":-22.5,"z":1673.5,"width":1,"depth":1,"height":15.8},{"id":"nyc1009625-2","x":-19,"z":1683,"width":8,"depth":18,"height":15.8},{"id":"nyc1009626","x":-26.5,"z":1680.5,"width":5,"depth":23,"height":17.7},{"id":"nyc1009627-1","x":-33,"z":1673.5,"width":4,"depth":13,"height":40.2},{"id":"nyc1009627-2","x":-39,"z":1672,"width":2,"depth":2,"height":40.2},{"id":"nyc1009627-3","x":-42,"z":1676.5,"width":8,"depth":7,"height":40.2},{"id":"nyc1009627-4","x":-38.5,"z":1686,"width":15,"depth":12,"height":40.2},{"id":"nyc1009628","x":-50.5,"z":1685.5,"width":5,"depth":13,"height":11.6},{"id":"nyc1009629","x":-70.5,"z":1685.5,"width":5,"depth":13,"height":12.8},{"id":"nyc1009630","x":-79.5,"z":1687.5,"width":5,"depth":9,"height":10.8},{"id":"nyc1009631","x":-85.5,"z":1684.5,"width":7,"depth":15,"height":15.2},{"id":"nyc1009632-1","x":-104.5,"z":1673.5,"width":23,"depth":7,"height":27},{"id":"nyc1009632-2","x":-102.5,"z":1678,"width":27,"depth":2,"height":27},{"id":"nyc1009632-3","x":-104.5,"z":1685,"width":31,"depth":12,"height":27},{"id":"nyc1009632-4","x":-104,"z":1691.5,"width":16,"depth":1,"height":27},{"id":"nyc1009634-1","x":-166.5,"z":1671,"width":27,"depth":8,"height":19.2},{"id":"nyc1009634-2","x":-167.5,"z":1678.5,"width":9,"depth":7,"height":19.2},{"id":"nyc1009634-3","x":-156,"z":1675.5,"width":6,"depth":1,"height":19.2},{"id":"nyc1009634-4","x":-168.5,"z":1682.5,"width":15,"depth":1,"height":19.2},{"id":"nyc1009634-5","x":-169.5,"z":1683.5,"width":21,"depth":1,"height":19.2},{"id":"nyc1009634-6","x":-166.5,"z":1688.5,"width":27,"depth":9,"height":19.2},{"id":"nyc1009635","x":-74.5,"z":1685.5,"width":3,"depth":13,"height":13.1},{"id":"nyc1009636","x":-167.5,"z":1643.5,"width":27,"depth":21,"height":36.6},{"id":"nyc1009706-1","x":-195,"z":1563.5,"width":28,"depth":29,"height":54.9},{"id":"nyc1009706-2","x":-192,"z":1594.5,"width":38,"depth":33,"height":54.9},{"id":"nyc1009707","x":-173,"z":1563.5,"width":16,"depth":29,"height":36.7},{"id":"nyc1009708","x":-161.5,"z":1563.5,"width":7,"depth":29,"height":42.7},{"id":"nyc1009709","x":-154,"z":1564.5,"width":8,"depth":31,"height":16},{"id":"nyc1009710","x":-146.5,"z":1564.5,"width":7,"depth":31,"height":24.6},{"id":"nyc1009711","x":-125.5,"z":1564.5,"width":7,"depth":31,"height":23.3},{"id":"nyc1009712","x":-118,"z":1564.5,"width":8,"depth":31,"height":21.5},{"id":"nyc1009713","x":-94.5,"z":1580,"width":37,"depth":64,"height":25.5},{"id":"nyc1009714-1","x":-22.5,"z":1564.5,"width":15,"depth":31,"height":19.4},{"id":"nyc1009714-2","x":-30.5,"z":1585,"width":31,"depth":10,"height":19.4},{"id":"nyc1009714-3","x":-26.5,"z":1599.5,"width":39,"depth":19,"height":19.4},{"id":"nyc1009714-4","x":-26.5,"z":1609.5,"width":31,"depth":1,"height":19.4},{"id":"nyc1009721","x":-120,"z":1596,"width":14,"depth":32,"height":40.4},{"id":"nyc1009722-1","x":-165.5,"z":1579,"width":15,"depth":2,"height":42.7},{"id":"nyc1009722-2","x":-158,"z":1595.5,"width":30,"depth":31,"height":42.7},{"id":"nyc1009722-3","x":-154.5,"z":1611.5,"width":23,"depth":1,"height":42.7},{"id":"nyc1010575","x":-302.5,"z":1722,"width":7,"depth":18,"height":14.9},{"id":"nyc1010576","x":-295,"z":1722,"width":6,"depth":18,"height":13.8},{"id":"nyc1010577-1","x":-284.5,"z":1716,"width":15,"depth":10,"height":19.4},{"id":"nyc1010577-2","x":-256,"z":1716,"width":30,"depth":10,"height":19.4},{"id":"nyc1010577-3","x":-266.5,"z":1731.5,"width":51,"depth":21,"height":19.4},{"id":"nyc1010577-4","x":-272,"z":1742.5,"width":22,"depth":1,"height":19.4},{"id":"nyc1010577-5","x":-262.5,"z":1744,"width":3,"depth":2,"height":19.4},{"id":"nyc1010578","x":-250.5,"z":1745.5,"width":19,"depth":7,"height":10.9},{"id":"nyc1010579","x":-250.5,"z":1752,"width":19,"depth":6,"height":11.2},{"id":"nyc1010580","x":-249,"z":1758,"width":16,"depth":6,"height":11.6},{"id":"nyc1010581-1","x":-258,"z":1760.5,"width":2,"depth":1,"height":13.2},{"id":"nyc1010581-2","x":-250,"z":1763.5,"width":18,"depth":5,"height":13.2},{"id":"nyc1010583","x":-262.5,"z":1763,"width":7,"depth":16,"height":13.9},{"id":"nyc1010584","x":-271,"z":1758,"width":4,"depth":26,"height":17.1},{"id":"nyc1010585","x":-276,"z":1762.5,"width":6,"depth":17,"height":13.5},{"id":"nyc1010586","x":-283,"z":1757.5,"width":8,"depth":27,"height":18.9},{"id":"nyc1010587","x":-291.5,"z":1762.5,"width":7,"depth":17,"height":13},{"id":"nyc1010588","x":-298,"z":1760.5,"width":6,"depth":21,"height":16.5},{"id":"nyc1010589","x":-302.5,"z":1760.5,"width":3,"depth":21,"height":13.7},{"id":"nyc1010590","x":-311.5,"z":1761.5,"width":7,"depth":19,"height":13.5},{"id":"nyc1010591","x":-318,"z":1762.5,"width":6,"depth":17,"height":13.5},{"id":"nyc1010592","x":-324.5,"z":1764.5,"width":7,"depth":13,"height":15.6},{"id":"nyc1010593","x":-331.5,"z":1759,"width":7,"depth":24,"height":20.4},{"id":"nyc1010612","x":-331,"z":1641,"width":6,"depth":18,"height":13.4},{"id":"nyc1010613-1","x":-318.5,"z":1644,"width":19,"depth":24,"height":33},{"id":"nyc1010613-2","x":-325,"z":1658.5,"width":6,"depth":5,"height":33},{"id":"nyc1010614","x":-306,"z":1641,"width":6,"depth":18,"height":14.1},{"id":"nyc1010615","x":-300.5,"z":1639.5,"width":3,"depth":15,"height":16.1},{"id":"nyc1010616","x":-293,"z":1640.5,"width":6,"depth":17,"height":12.4},{"id":"nyc1010617","x":-284.5,"z":1644.5,"width":7,"depth":25,"height":20.5},{"id":"nyc1010618","x":-275,"z":1646.5,"width":6,"depth":29,"height":13},{"id":"nyc1010619-1","x":-254.5,"z":1651,"width":25,"depth":42,"height":57.4},{"id":"nyc1010619-2","x":-266,"z":1681,"width":50,"depth":18,"height":57.4},{"id":"nyc1010619-3","x":-256.5,"z":1691,"width":31,"depth":2,"height":57.4},{"id":"nyc1010619-4","x":-250.5,"z":1692.5,"width":19,"depth":1,"height":57.4},{"id":"nyc1010619-5","x":-257,"z":1694.5,"width":6,"depth":3,"height":57.4},{"id":"nyc1010620","x":-294.5,"z":1681,"width":7,"depth":18,"height":13.8},{"id":"nyc1010621-1","x":-309.5,"z":1669.5,"width":23,"depth":9,"height":20.4},{"id":"nyc1010621-2","x":-309,"z":1674.5,"width":14,"depth":1,"height":20.4},{"id":"nyc1010621-3","x":-311.5,"z":1677.5,"width":9,"depth":5,"height":20.4},{"id":"nyc1010621-4","x":-309,"z":1681,"width":14,"depth":2,"height":20.4},{"id":"nyc1010621-5","x":-309.5,"z":1686,"width":23,"depth":8,"height":20.4},{"id":"nyc1010622","x":-323,"z":1681,"width":4,"depth":18,"height":15.9},{"id":"nyc1010623","x":-331.5,"z":1682,"width":5,"depth":18,"height":16.7},{"id":"nyc1010639-1","x":-332.5,"z":1548.5,"width":13,"depth":1,"height":63.5},{"id":"nyc1010639-2","x":-348.5,"z":1564.5,"width":45,"depth":31,"height":63.5},{"id":"nyc1010639-3","x":-339.5,"z":1595,"width":29,"depth":30,"height":63.5},{"id":"nyc1010639-5","x":-326.5,"z":1610.5,"width":7,"depth":1,"height":63.5},{"id":"nyc1010640-1","x":-318,"z":1563,"width":16,"depth":30,"height":44.8},{"id":"nyc1010640-2","x":-313,"z":1578.5,"width":4,"depth":1,"height":44.8},{"id":"nyc1010641","x":-302.5,"z":1563.5,"width":15,"depth":31,"height":18},{"id":"nyc1010642-1","x":-291,"z":1563.5,"width":8,"depth":31,"height":36.1},{"id":"nyc1010642-2","x":-283.5,"z":1580,"width":7,"depth":2,"height":36.1},{"id":"nyc1010643","x":-283.5,"z":1562.5,"width":7,"depth":29,"height":12.1},{"id":"nyc1010650","x":-251.5,"z":1582,"width":19,"depth":6,"height":9.7},{"id":"nyc1010651","x":-251,"z":1587.5,"width":18,"depth":5,"height":9.6},{"id":"nyc1010652","x":-251,"z":1593,"width":18,"depth":6,"height":10.2},{"id":"nyc1010653-1","x":-267.5,"z":1588.5,"width":13,"depth":15,"height":46.1},{"id":"nyc1010653-2","x":-258,"z":1602.5,"width":32,"depth":13,"height":46.1},{"id":"nyc1010653-3","x":-251.5,"z":1610,"width":19,"depth":2,"height":46.1},{"id":"nyc1010654","x":-280,"z":1596,"width":12,"depth":26,"height":31.6},{"id":"nyc1010655","x":-289,"z":1600.5,"width":6,"depth":17,"height":12.4},{"id":"nyc1010656","x":-295,"z":1595,"width":6,"depth":28,"height":12.4},{"id":"nyc1010657-1","x":-317,"z":1584.5,"width":12,"depth":1,"height":20},{"id":"nyc1010657-2","x":-310.5,"z":1588.5,"width":25,"depth":7,"height":20},{"id":"nyc1010657-3","x":-310.5,"z":1596,"width":11,"depth":8,"height":20},{"id":"nyc1010657-4","x":-310.5,"z":1604.5,"width":25,"depth":9,"height":20},{"id":"nyc1014525-6","x":-281,"z":1505,"width":18,"depth":6,"height":17.5},{"id":"nyc1014525-7","x":-283.5,"z":1508.5,"width":23,"depth":1,"height":17.5},{"id":"nyc1014525-8","x":-280.5,"z":1513.5,"width":29,"depth":9,"height":17.5},{"id":"nyc1014526","x":-254.5,"z":1502,"width":23,"depth":32,"height":44.2},{"id":"nyc1015284","x":-149,"z":1503.5,"width":6,"depth":29,"height":15.8},{"id":"nyc1015285","x":-137,"z":1505,"width":14,"depth":28,"height":21.4},{"id":"nyc1015286","x":-126,"z":1503,"width":8,"depth":28,"height":21.6},{"id":"nyc1015289","x":-70.5,"z":1503.5,"width":5,"depth":31,"height":5.6},{"id":"nyc1015290-6","x":-41.5,"z":1502.5,"width":53,"depth":31,"height":11.3},{"id":"nyc1066990","x":-127.5,"z":1718.5,"width":7,"depth":15,"height":11},{"id":"nyc1066991","x":-196,"z":1647,"width":30,"depth":6,"height":12.5},{"id":"nyc1066992-1","x":-135.5,"z":1675,"width":23,"depth":14,"height":60.7},{"id":"nyc1066992-2","x":-133.5,"z":1682.5,"width":27,"depth":1,"height":60.7},{"id":"nyc1066992-3","x":-138,"z":1688,"width":30,"depth":10,"height":60.7},{"id":"nyc1076074","x":-113.5,"z":1759.5,"width":5,"depth":29,"height":16.5},{"id":"nyc1077928","x":-75.5,"z":1653,"width":13,"depth":46,"height":22.4},{"id":"nyc1077930-1","x":-55,"z":1662,"width":4,"depth":16,"height":20.2},{"id":"nyc1077930-2","x":-58.5,"z":1670.5,"width":11,"depth":1,"height":20.2},{"id":"nyc1077930-3","x":-60.5,"z":1681.5,"width":15,"depth":21,"height":20.2},{"id":"nyc1077931","x":-85.5,"z":1649.5,"width":5,"depth":39,"height":26.9},{"id":"nyc1077932-1","x":-51,"z":1633,"width":14,"depth":2,"height":44.9},{"id":"nyc1077932-2","x":-17,"z":1633,"width":10,"depth":2,"height":44.9},{"id":"nyc1077932-3","x":-35.5,"z":1642.5,"width":65,"depth":17,"height":44.9},{"id":"nyc1077932-4","x":-54,"z":1651.5,"width":14,"depth":1,"height":44.9},{"id":"nyc1077932-5","x":-20,"z":1653,"width":6,"depth":4,"height":44.9},{"id":"nyc1077932-6","x":-52,"z":1653,"width":10,"depth":2,"height":44.9},{"id":"nyc1077932-7","x":-50,"z":1654.5,"width":6,"depth":1,"height":44.9},{"id":"nyc1078118","x":-337,"z":1645.5,"width":6,"depth":27,"height":14},{"id":"nyc1078658-2","x":12,"z":1509,"width":54,"depth":20,"height":56.9},{"id":"nyc1078691","x":-170,"z":1508,"width":36,"depth":20,"height":53.1},{"id":"nyc1080140","x":-200.5,"z":1758,"width":21,"depth":6,"height":9.8},{"id":"nyc1080141","x":-200.5,"z":1752.5,"width":21,"depth":5,"height":9.9},{"id":"nyc1080142","x":-200.5,"z":1747,"width":21,"depth":6,"height":10.2},{"id":"nyc1080143","x":-196,"z":1653,"width":30,"depth":6,"height":12.5},{"id":"nyc1080145","x":-202,"z":1633.5,"width":18,"depth":7,"height":3.8},{"id":"nyc1080146","x":-187,"z":1633.5,"width":12,"depth":7,"height":10},{"id":"nyc1080148-1","x":-147.5,"z":1641,"width":13,"depth":22,"height":52.4},{"id":"nyc1080148-2","x":-144,"z":1652.5,"width":6,"depth":1,"height":52.4},{"id":"nyc1080153","x":-131.5,"z":1596,"width":7,"depth":32,"height":35.4},{"id":"nyc1080154-1","x":-136,"z":1564.5,"width":14,"depth":31,"height":26.1},{"id":"nyc1080154-2","x":-139,"z":1596,"width":8,"depth":32,"height":26.1},{"id":"nyc1080157","x":29.5,"z":1565,"width":13,"depth":32,"height":17.5},{"id":"nyc1080618-2","x":-106.5,"z":1505,"width":31,"depth":26,"height":21.6},{"id":"nyc1080618-3","x":-99,"z":1518.5,"width":16,"depth":1,"height":21.6},{"id":"nyc1083084","x":-85,"z":1721.5,"width":6,"depth":19,"height":15.8},{"id":"nyc1083136","x":-142.5,"z":1727,"width":23,"depth":30,"height":32},{"id":"nyc1083137","x":-160,"z":1727.5,"width":12,"depth":23,"height":32.9},{"id":"nyc1083138","x":26,"z":1722,"width":20,"depth":20,"height":21.7},{"id":"nyc1083516-1","x":-53,"z":1565.5,"width":46,"depth":29,"height":20.4},{"id":"nyc1083516-2","x":-64,"z":1585,"width":24,"depth":10,"height":20.4},{"id":"nyc1083516-3","x":-61,"z":1600,"width":30,"depth":20,"height":20.4},{"id":"nyc1086581-2","x":-329,"z":1508,"width":68,"depth":18,"height":42.7},{"id":"nyc1086581-3","x":-305,"z":1517.5,"width":20,"depth":1,"height":42.7},{"id":"nyc1087711","x":27,"z":1596,"width":8,"depth":30,"height":32.3},{"id":"nyc1087759-1","x":-44,"z":1747.5,"width":6,"depth":1,"height":27.1},{"id":"nyc1087759-2","x":-39,"z":1752,"width":16,"depth":8,"height":27.1},{"id":"nyc1087759-3","x":-39.5,"z":1761,"width":7,"depth":10,"height":27.1},{"id":"nyc1088513","x":-7.5,"z":1564.5,"width":15,"depth":31,"height":5.2},{"id":"nyc1088864-1","x":-336.5,"z":1712,"width":7,"depth":2,"height":42.7},{"id":"nyc1088864-2","x":-323,"z":1718,"width":34,"depth":10,"height":42.7},{"id":"nyc1088864-3","x":-323,"z":1729.5,"width":24,"depth":13,"height":42.7},{"id":"nyc1091089","x":-260.5,"z":1563,"width":39,"depth":32,"height":41.1}];
+const VIEW = {"cx":-190,"cz":1690,"w":320,"d":220};
+const BOXES = [{"id":"nyc1009509-1","x":-193,"z":1811.5,"width":36,"depth":17,"height":26.7},{"id":"nyc1009509-2","x":-204,"z":1821,"width":14,"depth":2,"height":26.7},{"id":"nyc1009509-3","x":-183,"z":1821,"width":16,"depth":2,"height":26.7},{"id":"nyc1009510-1","x":-202,"z":1794.5,"width":18,"depth":3,"height":22.6},{"id":"nyc1009510-2","x":-200,"z":1797.5,"width":22,"depth":3,"height":22.6},{"id":"nyc1009510-3","x":-206.5,"z":1801,"width":9,"depth":4,"height":22.6},{"id":"nyc1009510-4","x":-190,"z":1800.5,"width":10,"depth":3,"height":22.6},{"id":"nyc1009510-5","x":-187.5,"z":1802.5,"width":15,"depth":1,"height":22.6},{"id":"nyc1009512-1","x":-166.5,"z":1797.5,"width":7,"depth":5,"height":19.2},{"id":"nyc1009512-2","x":-168,"z":1810.5,"width":10,"depth":21,"height":19.2},{"id":"nyc1009513","x":-159.5,"z":1801,"width":7,"depth":16,"height":14.4},{"id":"nyc1009514","x":-139.5,"z":1807,"width":7,"depth":30,"height":14.4},{"id":"nyc1009515","x":-132.5,"z":1800.5,"width":7,"depth":17,"height":15.1},{"id":"nyc1009516","x":-122.5,"z":1804.5,"width":9,"depth":25,"height":27.9},{"id":"nyc1009517","x":-114,"z":1799.5,"width":4,"depth":15,"height":12},{"id":"nyc1009518","x":-106,"z":1800.5,"width":6,"depth":17,"height":11.9},{"id":"nyc1009519","x":-99.5,"z":1799.5,"width":7,"depth":15,"height":12.3},{"id":"nyc1009520-1","x":-92.5,"z":1798.5,"width":7,"depth":13,"height":12.4},{"id":"nyc1009520-2","x":-90.5,"z":1807,"width":3,"depth":4,"height":12.4},{"id":"nyc1009521","x":-84.5,"z":1802.5,"width":3,"depth":21,"height":12.4},{"id":"nyc1009522","x":-79.5,"z":1799,"width":7,"depth":14,"height":12},{"id":"nyc1009523","x":-73,"z":1801.5,"width":6,"depth":19,"height":12},{"id":"nyc1009524","x":-66.5,"z":1801,"width":5,"depth":18,"height":11.7},{"id":"nyc1009525-1","x":-60,"z":1798.5,"width":8,"depth":13,"height":12.4},{"id":"nyc1009525-2","x":-57,"z":1813,"width":2,"depth":16,"height":12.4},{"id":"nyc1009526","x":-52,"z":1805,"width":4,"depth":26,"height":12.3},{"id":"nyc1009527","x":-46.5,"z":1801,"width":7,"depth":18,"height":12.2},{"id":"nyc1009528","x":-39.5,"z":1800,"width":7,"depth":16,"height":11.8},{"id":"nyc1009529","x":-34,"z":1803.5,"width":2,"depth":23,"height":12.4},{"id":"nyc1009530","x":-26.5,"z":1803,"width":5,"depth":20,"height":15.8},{"id":"nyc1009531","x":-19,"z":1804,"width":6,"depth":18,"height":12.3},{"id":"nyc1009532","x":-12,"z":1804,"width":6,"depth":18,"height":12.7},{"id":"nyc1009562","x":-200.5,"z":1767.5,"width":21,"depth":13,"height":9.4},{"id":"nyc1009563-1","x":-202.5,"z":1722,"width":17,"depth":18,"height":19.9},{"id":"nyc1009563-2","x":-203.5,"z":1736,"width":15,"depth":10,"height":19.9},{"id":"nyc1009564-1","x":-188.5,"z":1710.5,"width":5,"depth":1,"height":20.3},{"id":"nyc1009564-2","x":-184.5,"z":1715.5,"width":13,"depth":9,"height":20.3},{"id":"nyc1009564-3","x":-184.5,"z":1725,"width":5,"depth":10,"height":20.3},{"id":"nyc1009564-4","x":-184,"z":1734,"width":12,"depth":8,"height":20.3},{"id":"nyc1009565","x":-175,"z":1717,"width":6,"depth":12,"height":11.9},{"id":"nyc1009566","x":-168,"z":1722.5,"width":4,"depth":23,"height":12.1},{"id":"nyc1009567-1","x":-157,"z":1748,"width":2,"depth":18,"height":19.2},{"id":"nyc1009567-2","x":-161,"z":1765.5,"width":30,"depth":17,"height":19.2},{"id":"nyc1009568","x":-79,"z":1721.5,"width":6,"depth":19,"height":16},{"id":"nyc1009569","x":-72.5,"z":1722.5,"width":7,"depth":21,"height":16.5},{"id":"nyc1009570","x":-67,"z":1727.5,"width":4,"depth":31,"height":16.5},{"id":"nyc1009571","x":-60,"z":1721.5,"width":6,"depth":19,"height":16.6},{"id":"nyc1009572","x":-53.5,"z":1723,"width":7,"depth":22,"height":16.6},{"id":"nyc1009573","x":-47,"z":1722,"width":6,"depth":20,"height":16.5},{"id":"nyc1009574","x":-41,"z":1720.5,"width":6,"depth":17,"height":16.5},{"id":"nyc1009575","x":-33.5,"z":1727.5,"width":7,"depth":31,"height":17.1},{"id":"nyc1009576","x":-27,"z":1725,"width":6,"depth":26,"height":17.7},{"id":"nyc1009577-1","x":-19.5,"z":1721,"width":9,"depth":18,"height":16.6},{"id":"nyc1009577-2","x":-22,"z":1734,"width":4,"depth":8,"height":16.6},{"id":"nyc1009577-3","x":-25,"z":1740.5,"width":10,"depth":5,"height":16.6},{"id":"nyc1009578","x":-9.5,"z":1725,"width":5,"depth":26,"height":16.3},{"id":"nyc1009586","x":-11,"z":1767.5,"width":4,"depth":13,"height":14.4},{"id":"nyc1009587-1","x":-18,"z":1761,"width":2,"depth":2,"height":13.7},{"id":"nyc1009587-2","x":-16,"z":1768,"width":6,"depth":12,"height":13.7},{"id":"nyc1009588","x":-25.5,"z":1760,"width":9,"depth":28,"height":20.3},{"id":"nyc1009590","x":-50.5,"z":1765,"width":7,"depth":18,"height":13},{"id":"nyc1009591","x":-57.5,"z":1766.5,"width":7,"depth":15,"height":13.3},{"id":"nyc1009592","x":-64,"z":1767.5,"width":6,"depth":19,"height":15},{"id":"nyc1009593","x":-71,"z":1764.5,"width":6,"depth":17,"height":13.1},{"id":"nyc1009594","x":-77.5,"z":1764,"width":7,"depth":18,"height":13.2},{"id":"nyc1009595-1","x":-88,"z":1752.5,"width":14,"depth":9,"height":26.9},{"id":"nyc1009595-2","x":-88,"z":1761,"width":4,"depth":8,"height":26.9},{"id":"nyc1009595-3","x":-88,"z":1770,"width":14,"depth":10,"height":26.9},{"id":"nyc1009596","x":-99,"z":1764.5,"width":8,"depth":17,"height":16.3},{"id":"nyc1009597","x":-106.5,"z":1764.5,"width":7,"depth":17,"height":16.3},{"id":"nyc1009599-1","x":-139,"z":1751.5,"width":10,"depth":9,"height":30.8},{"id":"nyc1009599-2","x":-124,"z":1751.5,"width":10,"depth":9,"height":30.8},{"id":"nyc1009599-3","x":-131.5,"z":1760,"width":25,"depth":8,"height":30.8},{"id":"nyc1009599-4","x":-140,"z":1769,"width":12,"depth":10,"height":30.8},{"id":"nyc1009599-5","x":-123,"z":1769,"width":12,"depth":10,"height":30.8},{"id":"nyc1009600","x":-179.5,"z":1764.5,"width":7,"depth":17,"height":14.9},{"id":"nyc1009601","x":-187.5,"z":1758.5,"width":5,"depth":31,"height":16},{"id":"nyc1009602","x":-121,"z":1719.5,"width":6,"depth":17,"height":11.2},{"id":"nyc1009603","x":-115.5,"z":1719,"width":5,"depth":16,"height":11.3},{"id":"nyc1009604","x":-110,"z":1717,"width":6,"depth":12,"height":11.2},{"id":"nyc1009605","x":-104,"z":1717,"width":6,"depth":12,"height":10.8},{"id":"nyc1009606","x":-98,"z":1717,"width":6,"depth":12,"height":10.8},{"id":"nyc1009607","x":-91.5,"z":1721.5,"width":7,"depth":19,"height":16.1},{"id":"nyc1009609-1","x":-202,"z":1671,"width":18,"depth":18,"height":44.1},{"id":"nyc1009609-2","x":-199.5,"z":1680.5,"width":23,"depth":1,"height":44.1},{"id":"nyc1009609-3","x":-197,"z":1687,"width":28,"depth":12,"height":44.1},{"id":"nyc1009610-1","x":-205,"z":1656.5,"width":12,"depth":1,"height":12.7},{"id":"nyc1009610-2","x":-199.5,"z":1659.5,"width":23,"depth":5,"height":12.7},{"id":"nyc1009611","x":-196,"z":1640.5,"width":30,"depth":7,"height":3.4},{"id":"nyc1009612","x":-138,"z":1645.5,"width":6,"depth":31,"height":10.8},{"id":"nyc1009613-1","x":-122,"z":1639,"width":26,"depth":18,"height":19.9},{"id":"nyc1009613-2","x":-131.5,"z":1654,"width":7,"depth":12,"height":19.9},{"id":"nyc1009613-3","x":-116,"z":1648.5,"width":14,"depth":1,"height":19.9},{"id":"nyc1009615","x":-99,"z":1646,"width":16,"depth":32,"height":25.9},{"id":"nyc1009624","x":-11,"z":1682,"width":8,"depth":20,"height":17},{"id":"nyc1009625-1","x":-22.5,"z":1673.5,"width":1,"depth":1,"height":15.8},{"id":"nyc1009625-2","x":-19,"z":1683,"width":8,"depth":18,"height":15.8},{"id":"nyc1009626","x":-26.5,"z":1680.5,"width":5,"depth":23,"height":17.7},{"id":"nyc1009627-1","x":-33,"z":1673.5,"width":4,"depth":13,"height":40.2},{"id":"nyc1009627-2","x":-39,"z":1672,"width":2,"depth":2,"height":40.2},{"id":"nyc1009627-3","x":-42,"z":1676.5,"width":8,"depth":7,"height":40.2},{"id":"nyc1009627-4","x":-38.5,"z":1686,"width":15,"depth":12,"height":40.2},{"id":"nyc1009628","x":-50.5,"z":1685.5,"width":5,"depth":13,"height":11.6},{"id":"nyc1009629","x":-70.5,"z":1685.5,"width":5,"depth":13,"height":12.8},{"id":"nyc1009630","x":-79.5,"z":1687.5,"width":5,"depth":9,"height":10.8},{"id":"nyc1009631","x":-85.5,"z":1684.5,"width":7,"depth":15,"height":15.2},{"id":"nyc1009632-1","x":-104.5,"z":1673.5,"width":23,"depth":7,"height":27},{"id":"nyc1009632-2","x":-102.5,"z":1678,"width":27,"depth":2,"height":27},{"id":"nyc1009632-3","x":-104.5,"z":1685,"width":31,"depth":12,"height":27},{"id":"nyc1009632-4","x":-104,"z":1691.5,"width":16,"depth":1,"height":27},{"id":"nyc1009634-1","x":-166.5,"z":1671,"width":27,"depth":8,"height":19.2},{"id":"nyc1009634-2","x":-167.5,"z":1678.5,"width":9,"depth":7,"height":19.2},{"id":"nyc1009634-3","x":-156,"z":1675.5,"width":6,"depth":1,"height":19.2},{"id":"nyc1009634-4","x":-168.5,"z":1682.5,"width":15,"depth":1,"height":19.2},{"id":"nyc1009634-5","x":-169.5,"z":1683.5,"width":21,"depth":1,"height":19.2},{"id":"nyc1009634-6","x":-166.5,"z":1688.5,"width":27,"depth":9,"height":19.2},{"id":"nyc1009635","x":-74.5,"z":1685.5,"width":3,"depth":13,"height":13.1},{"id":"nyc1009636","x":-167.5,"z":1643.5,"width":27,"depth":21,"height":36.6},{"id":"nyc1009706-1","x":-195,"z":1563.5,"width":28,"depth":29,"height":54.9},{"id":"nyc1009706-2","x":-192,"z":1594.5,"width":38,"depth":33,"height":54.9},{"id":"nyc1009707","x":-173,"z":1563.5,"width":16,"depth":29,"height":36.7},{"id":"nyc1009708","x":-161.5,"z":1563.5,"width":7,"depth":29,"height":42.7},{"id":"nyc1009709","x":-154,"z":1564.5,"width":8,"depth":31,"height":16},{"id":"nyc1009710","x":-146.5,"z":1564.5,"width":7,"depth":31,"height":24.6},{"id":"nyc1009711","x":-125.5,"z":1564.5,"width":7,"depth":31,"height":23.3},{"id":"nyc1009712","x":-118,"z":1564.5,"width":8,"depth":31,"height":21.5},{"id":"nyc1009713","x":-94.5,"z":1580,"width":37,"depth":64,"height":25.5},{"id":"nyc1009714-1","x":-22.5,"z":1564.5,"width":15,"depth":31,"height":19.4},{"id":"nyc1009714-2","x":-30.5,"z":1585,"width":31,"depth":10,"height":19.4},{"id":"nyc1009714-3","x":-26.5,"z":1599.5,"width":39,"depth":19,"height":19.4},{"id":"nyc1009714-4","x":-26.5,"z":1609.5,"width":31,"depth":1,"height":19.4},{"id":"nyc1009721","x":-120,"z":1596,"width":14,"depth":32,"height":40.4},{"id":"nyc1009722-1","x":-165.5,"z":1579,"width":15,"depth":2,"height":42.7},{"id":"nyc1009722-2","x":-158,"z":1595.5,"width":30,"depth":31,"height":42.7},{"id":"nyc1009722-3","x":-154.5,"z":1611.5,"width":23,"depth":1,"height":42.7},{"id":"nyc1010538","x":-370,"z":1803.5,"width":6,"depth":19,"height":15.6},{"id":"nyc1010539","x":-363.5,"z":1805,"width":7,"depth":22,"height":16},{"id":"nyc1010540","x":-356.5,"z":1804,"width":7,"depth":20,"height":17.3},{"id":"nyc1010541","x":-349.5,"z":1804.5,"width":7,"depth":21,"height":14},{"id":"nyc1010542","x":-339.5,"z":1810,"width":9,"depth":36,"height":22.3},{"id":"nyc1010543-1","x":-316.5,"z":1794,"width":33,"depth":4,"height":14.8},{"id":"nyc1010543-2","x":-293,"z":1803,"width":80,"depth":14,"height":14.8},{"id":"nyc1010543-3","x":-295,"z":1813,"width":76,"depth":6,"height":14.8},{"id":"nyc1010543-4","x":-312.5,"z":1822,"width":39,"depth":12,"height":14.8},{"id":"nyc1010544-1","x":-241.5,"z":1798,"width":1,"depth":6,"height":9.7},{"id":"nyc1010544-2","x":-243.5,"z":1802.5,"width":5,"depth":3,"height":9.7},{"id":"nyc1010545","x":-245,"z":1807,"width":8,"depth":6,"height":9.7},{"id":"nyc1010546-1","x":-247,"z":1813,"width":12,"depth":6,"height":9.9},{"id":"nyc1010546-2","x":-249,"z":1816.5,"width":16,"depth":1,"height":9.9},{"id":"nyc1010547","x":-250,"z":1820,"width":18,"depth":6,"height":11.9},{"id":"nyc1010575","x":-302.5,"z":1722,"width":7,"depth":18,"height":14.9},{"id":"nyc1010576","x":-295,"z":1722,"width":6,"depth":18,"height":13.8},{"id":"nyc1010577-1","x":-284.5,"z":1716,"width":15,"depth":10,"height":19.4},{"id":"nyc1010577-2","x":-256,"z":1716,"width":30,"depth":10,"height":19.4},{"id":"nyc1010577-3","x":-266.5,"z":1731.5,"width":51,"depth":21,"height":19.4},{"id":"nyc1010577-4","x":-272,"z":1742.5,"width":22,"depth":1,"height":19.4},{"id":"nyc1010577-5","x":-262.5,"z":1744,"width":3,"depth":2,"height":19.4},{"id":"nyc1010578","x":-250.5,"z":1745.5,"width":19,"depth":7,"height":10.9},{"id":"nyc1010579","x":-250.5,"z":1752,"width":19,"depth":6,"height":11.2},{"id":"nyc1010580","x":-249,"z":1758,"width":16,"depth":6,"height":11.6},{"id":"nyc1010581-1","x":-258,"z":1760.5,"width":2,"depth":1,"height":13.2},{"id":"nyc1010581-2","x":-250,"z":1763.5,"width":18,"depth":5,"height":13.2},{"id":"nyc1010582","x":-250,"z":1770,"width":18,"depth":8,"height":12.7},{"id":"nyc1010583","x":-262.5,"z":1763,"width":7,"depth":16,"height":13.9},{"id":"nyc1010584","x":-271,"z":1758,"width":4,"depth":26,"height":17.1},{"id":"nyc1010585","x":-276,"z":1762.5,"width":6,"depth":17,"height":13.5},{"id":"nyc1010586","x":-283,"z":1757.5,"width":8,"depth":27,"height":18.9},{"id":"nyc1010587","x":-291.5,"z":1762.5,"width":7,"depth":17,"height":13},{"id":"nyc1010588","x":-298,"z":1760.5,"width":6,"depth":21,"height":16.5},{"id":"nyc1010589","x":-302.5,"z":1760.5,"width":3,"depth":21,"height":13.7},{"id":"nyc1010590","x":-311.5,"z":1761.5,"width":7,"depth":19,"height":13.5},{"id":"nyc1010591","x":-318,"z":1762.5,"width":6,"depth":17,"height":13.5},{"id":"nyc1010592","x":-324.5,"z":1764.5,"width":7,"depth":13,"height":15.6},{"id":"nyc1010593","x":-331.5,"z":1759,"width":7,"depth":24,"height":20.4},{"id":"nyc1010594","x":-338.5,"z":1762.5,"width":7,"depth":17,"height":16.2},{"id":"nyc1010595","x":-345.5,"z":1763,"width":7,"depth":16,"height":16.8},{"id":"nyc1010609","x":-370.5,"z":1639.5,"width":7,"depth":15,"height":14.9},{"id":"nyc1010610","x":-362.5,"z":1642,"width":3,"depth":20,"height":14},{"id":"nyc1010611-1","x":-354,"z":1633,"width":8,"depth":8,"height":21},{"id":"nyc1010611-2","x":-354.5,"z":1647,"width":7,"depth":20,"height":21},{"id":"nyc1010612","x":-331,"z":1641,"width":6,"depth":18,"height":13.4},{"id":"nyc1010613-1","x":-318.5,"z":1644,"width":19,"depth":24,"height":33},{"id":"nyc1010613-2","x":-325,"z":1658.5,"width":6,"depth":5,"height":33},{"id":"nyc1010614","x":-306,"z":1641,"width":6,"depth":18,"height":14.1},{"id":"nyc1010615","x":-300.5,"z":1639.5,"width":3,"depth":15,"height":16.1},{"id":"nyc1010616","x":-293,"z":1640.5,"width":6,"depth":17,"height":12.4},{"id":"nyc1010617","x":-284.5,"z":1644.5,"width":7,"depth":25,"height":20.5},{"id":"nyc1010618","x":-275,"z":1646.5,"width":6,"depth":29,"height":13},{"id":"nyc1010619-1","x":-254.5,"z":1651,"width":25,"depth":42,"height":57.4},{"id":"nyc1010619-2","x":-266,"z":1681,"width":50,"depth":18,"height":57.4},{"id":"nyc1010619-3","x":-256.5,"z":1691,"width":31,"depth":2,"height":57.4},{"id":"nyc1010619-4","x":-250.5,"z":1692.5,"width":19,"depth":1,"height":57.4},{"id":"nyc1010619-5","x":-257,"z":1694.5,"width":6,"depth":3,"height":57.4},{"id":"nyc1010620","x":-294.5,"z":1681,"width":7,"depth":18,"height":13.8},{"id":"nyc1010621-1","x":-309.5,"z":1669.5,"width":23,"depth":9,"height":20.4},{"id":"nyc1010621-2","x":-309,"z":1674.5,"width":14,"depth":1,"height":20.4},{"id":"nyc1010621-3","x":-311.5,"z":1677.5,"width":9,"depth":5,"height":20.4},{"id":"nyc1010621-4","x":-309,"z":1681,"width":14,"depth":2,"height":20.4},{"id":"nyc1010621-5","x":-309.5,"z":1686,"width":23,"depth":8,"height":20.4},{"id":"nyc1010622","x":-323,"z":1681,"width":4,"depth":18,"height":15.9},{"id":"nyc1010623","x":-331.5,"z":1682,"width":5,"depth":18,"height":16.7},{"id":"nyc1010624","x":-338,"z":1682,"width":6,"depth":18,"height":15.7},{"id":"nyc1010625","x":-344.5,"z":1682,"width":7,"depth":18,"height":16.7},{"id":"nyc1010639-2","x":-348.5,"z":1564.5,"width":45,"depth":31,"height":63.5},{"id":"nyc1010639-3","x":-339.5,"z":1595,"width":29,"depth":30,"height":63.5},{"id":"nyc1010639-4","x":-350,"z":1610.5,"width":8,"depth":1,"height":63.5},{"id":"nyc1010639-5","x":-326.5,"z":1610.5,"width":7,"depth":1,"height":63.5},{"id":"nyc1010640-1","x":-318,"z":1563,"width":16,"depth":30,"height":44.8},{"id":"nyc1010640-2","x":-313,"z":1578.5,"width":4,"depth":1,"height":44.8},{"id":"nyc1010641","x":-302.5,"z":1563.5,"width":15,"depth":31,"height":18},{"id":"nyc1010642-1","x":-291,"z":1563.5,"width":8,"depth":31,"height":36.1},{"id":"nyc1010642-2","x":-283.5,"z":1580,"width":7,"depth":2,"height":36.1},{"id":"nyc1010643","x":-283.5,"z":1562.5,"width":7,"depth":29,"height":12.1},{"id":"nyc1010650","x":-251.5,"z":1582,"width":19,"depth":6,"height":9.7},{"id":"nyc1010651","x":-251,"z":1587.5,"width":18,"depth":5,"height":9.6},{"id":"nyc1010652","x":-251,"z":1593,"width":18,"depth":6,"height":10.2},{"id":"nyc1010653-1","x":-267.5,"z":1588.5,"width":13,"depth":15,"height":46.1},{"id":"nyc1010653-2","x":-258,"z":1602.5,"width":32,"depth":13,"height":46.1},{"id":"nyc1010653-3","x":-251.5,"z":1610,"width":19,"depth":2,"height":46.1},{"id":"nyc1010654","x":-280,"z":1596,"width":12,"depth":26,"height":31.6},{"id":"nyc1010655","x":-289,"z":1600.5,"width":6,"depth":17,"height":12.4},{"id":"nyc1010656","x":-295,"z":1595,"width":6,"depth":28,"height":12.4},{"id":"nyc1010657-1","x":-317,"z":1584.5,"width":12,"depth":1,"height":20},{"id":"nyc1010657-2","x":-310.5,"z":1588.5,"width":25,"depth":7,"height":20},{"id":"nyc1010657-3","x":-310.5,"z":1596,"width":11,"depth":8,"height":20},{"id":"nyc1010657-4","x":-310.5,"z":1604.5,"width":25,"depth":9,"height":20},{"id":"nyc1066990","x":-127.5,"z":1718.5,"width":7,"depth":15,"height":11},{"id":"nyc1066991","x":-196,"z":1647,"width":30,"depth":6,"height":12.5},{"id":"nyc1066992-1","x":-135.5,"z":1675,"width":23,"depth":14,"height":60.7},{"id":"nyc1066992-2","x":-133.5,"z":1682.5,"width":27,"depth":1,"height":60.7},{"id":"nyc1066992-3","x":-138,"z":1688,"width":30,"depth":10,"height":60.7},{"id":"nyc1067309","x":-352,"z":1757,"width":6,"depth":28,"height":15.2},{"id":"nyc1067540","x":-369,"z":1600,"width":6,"depth":18,"height":12.4},{"id":"nyc1076074","x":-113.5,"z":1759.5,"width":5,"depth":29,"height":16.5},{"id":"nyc1077928","x":-75.5,"z":1653,"width":13,"depth":46,"height":22.4},{"id":"nyc1077930-1","x":-55,"z":1662,"width":4,"depth":16,"height":20.2},{"id":"nyc1077930-2","x":-58.5,"z":1670.5,"width":11,"depth":1,"height":20.2},{"id":"nyc1077930-3","x":-60.5,"z":1681.5,"width":15,"depth":21,"height":20.2},{"id":"nyc1077931","x":-85.5,"z":1649.5,"width":5,"depth":39,"height":26.9},{"id":"nyc1077932-1","x":-51,"z":1633,"width":14,"depth":2,"height":44.9},{"id":"nyc1077932-2","x":-17,"z":1633,"width":10,"depth":2,"height":44.9},{"id":"nyc1077932-3","x":-35.5,"z":1642.5,"width":65,"depth":17,"height":44.9},{"id":"nyc1077932-4","x":-54,"z":1651.5,"width":14,"depth":1,"height":44.9},{"id":"nyc1077932-5","x":-20,"z":1653,"width":6,"depth":4,"height":44.9},{"id":"nyc1077932-6","x":-52,"z":1653,"width":10,"depth":2,"height":44.9},{"id":"nyc1077932-7","x":-50,"z":1654.5,"width":6,"depth":1,"height":44.9},{"id":"nyc1078118","x":-337,"z":1645.5,"width":6,"depth":27,"height":14},{"id":"nyc1078119","x":-344,"z":1645.5,"width":6,"depth":27,"height":13.8},{"id":"nyc1078120","x":-354.5,"z":1679,"width":9,"depth":28,"height":20.4},{"id":"nyc1078121","x":-367,"z":1679,"width":8,"depth":28,"height":20.4},{"id":"nyc1080140","x":-200.5,"z":1758,"width":21,"depth":6,"height":9.8},{"id":"nyc1080141","x":-200.5,"z":1752.5,"width":21,"depth":5,"height":9.9},{"id":"nyc1080142","x":-200.5,"z":1747,"width":21,"depth":6,"height":10.2},{"id":"nyc1080143","x":-196,"z":1653,"width":30,"depth":6,"height":12.5},{"id":"nyc1080145","x":-202,"z":1633.5,"width":18,"depth":7,"height":3.8},{"id":"nyc1080146","x":-187,"z":1633.5,"width":12,"depth":7,"height":10},{"id":"nyc1080148-1","x":-147.5,"z":1641,"width":13,"depth":22,"height":52.4},{"id":"nyc1080148-2","x":-144,"z":1652.5,"width":6,"depth":1,"height":52.4},{"id":"nyc1080153","x":-131.5,"z":1596,"width":7,"depth":32,"height":35.4},{"id":"nyc1080154-1","x":-136,"z":1564.5,"width":14,"depth":31,"height":26.1},{"id":"nyc1080154-2","x":-139,"z":1596,"width":8,"depth":32,"height":26.1},{"id":"nyc1080195","x":-357,"z":1600,"width":6,"depth":18,"height":12.4},{"id":"nyc1080196","x":-363,"z":1600,"width":6,"depth":18,"height":12.3},{"id":"nyc1083084","x":-85,"z":1721.5,"width":6,"depth":19,"height":15.8},{"id":"nyc1083136","x":-142.5,"z":1727,"width":23,"depth":30,"height":32},{"id":"nyc1083137","x":-160,"z":1727.5,"width":12,"depth":23,"height":32.9},{"id":"nyc1083516-1","x":-53,"z":1565.5,"width":46,"depth":29,"height":20.4},{"id":"nyc1083516-2","x":-64,"z":1585,"width":24,"depth":10,"height":20.4},{"id":"nyc1083516-3","x":-61,"z":1600,"width":30,"depth":20,"height":20.4},{"id":"nyc1085657","x":-146.5,"z":1807,"width":7,"depth":30,"height":14.4},{"id":"nyc1085658","x":-151.5,"z":1807,"width":3,"depth":30,"height":14.1},{"id":"nyc1087759-1","x":-44,"z":1747.5,"width":6,"depth":1,"height":27.1},{"id":"nyc1087759-2","x":-39,"z":1752,"width":16,"depth":8,"height":27.1},{"id":"nyc1087759-3","x":-39.5,"z":1761,"width":7,"depth":10,"height":27.1},{"id":"nyc1087759-4","x":-39.5,"z":1770,"width":15,"depth":8,"height":27.1},{"id":"nyc1088513","x":-7.5,"z":1564.5,"width":15,"depth":31,"height":5.2},{"id":"nyc1088864-1","x":-336.5,"z":1712,"width":7,"depth":2,"height":42.7},{"id":"nyc1088864-2","x":-323,"z":1718,"width":34,"depth":10,"height":42.7},{"id":"nyc1088864-3","x":-323,"z":1729.5,"width":24,"depth":13,"height":42.7},{"id":"nyc1089806-1","x":-412,"z":1722,"width":144,"depth":22,"height":62.5},{"id":"nyc1089806-4","x":-419.5,"z":1760.5,"width":129,"depth":15,"height":62.5},{"id":"nyc1089806-6","x":-402.5,"z":1769.5,"width":95,"depth":3,"height":62.5},{"id":"nyc1091089","x":-260.5,"z":1563,"width":39,"depth":32,"height":41.1}];
 
 const GRAV = (() => {
 // Schwerkraft als reine Funktion: bekommt Zustand und Zeitschritt, gibt den neuen Zustand zurueck.
@@ -256,7 +259,7 @@ const MOVE = (() => {
 // schweben: 'b' = ein Seil durch ein Haus loest sich, wenn man an ihm fast steht (?schweben=b); dann traegt das Ergebnis
 // cut: true (der Aufrufer loest den Faden).
 // kissen: 'b' = allein die Form des Polsters entscheidet (?kissen=b, Task 153), siehe KISSEN_FRONTAL.
-// kissen: 'c' = wie b, Ecken schraeg abgeschnitten (KISSEN_CUT, tune.cut in m)
+// kissen: 'c' = wie b, Polster als Achteck, Luecken bis KISSEN_GAP gefuellt (tune.gap in m)
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 
 
@@ -318,28 +321,68 @@ function blocked(buildings, x, z, feetY) {
   return buildings.some((b) => over(b, x, z) && feetY < top(b) - EPSILON && feetY + HEAD > (b.base ?? 0) + EPSILON);
 }
 
-// ?kissen=c (Florian, Variante B): Aussenecken der Quader sind schraeg abgeschnitten, Haus und Polster folgen der Schraege,
-// ohne Rundung (Abstand je Kante gemessen, das Polster ist ein Achteck). Ersetzt die Sonderregel cornerPass. Abgeschnitten
-// wird nur eine Ecke, an die auf dieser Hoehe kein anderer Quader anschliesst; schmale Quader kuerzen die Schraege nur,
-// wenn die Nachbarecke auf derselben Kante auch abgeschnitten ist (sonst blieb am Ende einer Hausreihe die Ecke fast eckig).
-const KISSEN_CUT = 1.5; // m an der Hausecke
+// ?kissen=c (Florian, Variante B): Die Haeuser bleiben Quader, nur das Polster ist ein Achteck: an freien Ecken schraeg
+// abgeschnitten (die Schraege beruehrt den runden Bogen von heute), sonst gerade wie die Wand. Ersetzt die Sonderregel
+// cornerPass. Frei ist eine Ecke, an die auf dieser Hoehe nichts anschliesst (kein Quader, kein Lueckenfueller).
+// Luecken bis KISSEN_GAP zwischen zwei Quadern fuellt das Polster (gapFillers): dort fliegt man nicht aus Versehen hinein
+// und bleibt nicht im Spalt stecken. Breitere Luecken bleiben offen (Florian: nur dort soll man hineinfliegen koennen).
+// KISSEN_CORNER: wie tief die Schraege an freien Ecken schneidet, 0 = sie beruehrt den runden Bogen von heute,
+// 1 = die Polsterkante laeuft bis an die Hausecke (Florian: an Kreuzungen deutlich mehr abschneiden)
+const KISSEN_CORNER = 1;
+const KISSEN_GAP = 10; // m; Grundstuecke in NYC sind etwa 8 m breit, schmale Strassen in Downtown ab etwa 10 m
 const atLevel = (b, y) => y < top(b) - EPSILON && y + HEAD > (b.base ?? 0) + EPSILON;
 const inBox = (b, x, z) => Math.abs(x - b.x) < b.width / 2 && Math.abs(z - b.z) < b.depth / 2;
-function cutCorners(b, buildings, cut, y) {
-  const e = 0.2; // m neben der Ecke wird geprueft
-  const free = (x, z) => !buildings.some((o) => o !== b && atLevel(o, y) && inBox(o, x, z));
-  const hw = b.width / 2;
-  const hd = b.depth / 2;
-  const all = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([kx, kz]) => {
-    const x0 = b.x + kx * hw;
-    const z0 = b.z + kz * hd;
-    return { x0, z0, kx, kz, open: free(x0 + kx * e, z0 + kz * e) && free(x0 + kx * e, z0 - kz * e) && free(x0 - kx * e, z0 + kz * e) };
-  });
-  const open = (kx, kz) => all.find((k) => k.kx === kx && k.kz === kz).open;
-  return all.filter((k) => k.open).map((k) => ({ ...k, c: Math.min(cut, open(-k.kx, k.kz) ? hw : 2 * hw, open(k.kx, -k.kz) ? hd : 2 * hd) }));
+// Lueckenfueller zwischen zwei Quadern, die sich auf einer Achse gegenueberstehen: so breit wie ihre gemeinsame Strecke,
+// so hoch wie beide zusammen. Nur fuers Polster, nie fuer Kollision oder Daecher.
+function gapFillers(boxes, gap) {
+  const out = [];
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i];
+      const b = boxes[j];
+      const gx = Math.abs(a.x - b.x) - (a.width + b.width) / 2;
+      const gz = Math.abs(a.z - b.z) - (a.depth + b.depth) / 2;
+      const base = Math.max(a.base ?? 0, b.base ?? 0);
+      const height = Math.min(top(a), top(b)) - base;
+      if (height <= 0) continue;
+      const id = `luecke:${a.id}|${b.id}`;
+      if (gx > 0 && gx <= gap && gz < 0) {
+        const [l, r] = a.x < b.x ? [a, b] : [b, a];
+        const x0 = l.x + l.width / 2;
+        const x1 = r.x - r.width / 2;
+        const z0 = Math.max(a.z - a.depth / 2, b.z - b.depth / 2);
+        const z1 = Math.min(a.z + a.depth / 2, b.z + b.depth / 2);
+        out.push({ id, x: (x0 + x1) / 2, z: (z0 + z1) / 2, width: x1 - x0, depth: z1 - z0, height, base, fill: true });
+      } else if (gz > 0 && gz <= gap && gx < 0) {
+        const [l, r] = a.z < b.z ? [a, b] : [b, a];
+        const z0 = l.z + l.depth / 2;
+        const z1 = r.z - r.depth / 2;
+        const x0 = Math.max(a.x - a.width / 2, b.x - b.width / 2);
+        const x1 = Math.min(a.x + a.width / 2, b.x + b.width / 2);
+        out.push({ id, x: (x0 + x1) / 2, z: (z0 + z1) / 2, width: x1 - x0, depth: z1 - z0, height, base, fill: true });
+      }
+    }
+  }
+  return out;
 }
-// Abstand zum abgeschnittenen Quader (negativ: innen) als groesster Abstand zu einer Kante, dazu deren Richtung nach aussen
-function cutDist(b, x, z, corners) {
+// Polsterstuecke auf Hoehe y: Quader und Lueckenfueller, je mit ihren freien Ecken
+function cushionParts(buildings, y, gap = KISSEN_GAP) {
+  const level = buildings.filter((b) => atLevel(b, y));
+  const parts = [...level, ...gapFillers(level, gap)];
+  const e = 0.2; // m neben der Ecke wird geprueft
+  const free = (b, x, z) => !parts.some((o) => o !== b && inBox(o, x, z));
+  return parts.map((b) => {
+    const corners = [];
+    for (const [kx, kz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const x0 = b.x + (kx * b.width) / 2;
+      const z0 = b.z + (kz * b.depth) / 2;
+      if (free(b, x0 + kx * e, z0 + kz * e) && free(b, x0 + kx * e, z0 - kz * e) && free(b, x0 - kx * e, z0 + kz * e)) corners.push({ x0, z0, kx, kz });
+    }
+    return { b, corners };
+  });
+}
+// Abstand zum Polsterstueck (negativ: innen) als groesster Abstand zu einer Kante oder Eckschraege, dazu die Richtung
+function octDist(b, x, z, corners, corner = KISSEN_CORNER) {
   const hw = b.width / 2;
   const hd = b.depth / 2;
   let best = { d: x - b.x - hw, nx: 1, nz: 0 };
@@ -347,13 +390,10 @@ function cutDist(b, x, z, corners) {
     if (c.d > best.d) best = c;
   }
   for (const k of corners) {
-    const d = (k.kx * (x - k.x0) + k.kz * (z - k.z0) + k.c) / Math.SQRT2;
+    const d = (k.kx * (x - k.x0) + k.kz * (z - k.z0)) / Math.SQRT2 + corner * (CUSHION + RADIUS);
     if (d > best.d) best = { d, nx: k.kx / Math.SQRT2, nz: k.kz / Math.SQRT2 };
   }
   return best;
-}
-function blockedCut(buildings, x, z, feetY, cut) {
-  return buildings.some((b) => over(b, x, z) && atLevel(b, feetY) && cutDist(b, x, z, cutCorners(b, buildings, cut, feetY)).d < RADIUS);
 }
 
 // Einholen mit Kollision (Task 95): reel() setzt die Figur direkt auf die kuerzere Laenge. Fuehrt dieser Weg in ein Haus
@@ -385,20 +425,24 @@ function reelIn(buildings, state, rope, factor, g) {
 // gebremst (Florian, Task 55; gemessen 30 Grad an einer 45-Grad-Treppe: 25 -> 17 m/s).
 // plain (?wand=b, Task 86): kein Extraschub. Nur der Anteil zur Wand hin wird weggenommen, entlang bleibt, was ohnehin
 // entlang ging; Anflugwinkel und Seil durchs Haus spielen dann keine Rolle.
-// cut > 0 (?kissen=c): Abstand und Richtung zum abgeschnittenen Quader (cutDist), siehe KISSEN_CUT.
-function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shaped = false, cut = 0) {
+// fill >= 0 (?kissen=c): Polster als Achteck mit Lueckenfuellern bis fill m (cushionParts, octDist), siehe KISSEN_GAP.
+function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shaped = false, fill = -1, corner = KISSEN_CORNER) {
   let { vx, vz } = s;
   let acted = false;
   let entryKeep = Infinity;
   let hit = 0; // Tempo auf die Wand zu (m/s), nur fuer den Ton
   const walls = new Map(); // Gebaeude -> { sx, sz (gewichtete Richtung), gap (kleinster Abstand), boxes }
-  for (const b of buildings) {
+  const reach = CUSHION + RADIUS + Math.max(fill, 0); // weiter weg liegt weder Polster noch Lueckenfueller in Reichweite
+  const parts = fill >= 0
+    ? cushionParts(buildings.filter((b) => Math.abs(s.x - b.x) <= b.width / 2 + reach && Math.abs(s.z - b.z) <= b.depth / 2 + reach), s.y, fill)
+    : buildings.map((b) => ({ b, corners: null }));
+  for (const { b, corners } of parts) {
     if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue; // Koerper nicht auf Hoehe dieses Quaders
     let d;
     let dx;
     let dz;
-    if (cut > 0) {
-      ({ d, nx: dx, nz: dz } = cutDist(b, s.x, s.z, cutCorners(b, buildings, cut, s.y)));
+    if (corners) {
+      ({ d, nx: dx, nz: dz } = octDist(b, s.x, s.z, corners, corner));
     } else {
       const cx = Math.max(b.x - b.width / 2, Math.min(s.x, b.x + b.width / 2)); // naechster Punkt des Quaders
       const cz = Math.max(b.z - b.depth / 2, Math.min(s.z, b.z + b.depth / 2));
@@ -436,7 +480,7 @@ function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shap
     const tz = vz - vn * nz;
     const t = Math.hypot(tx, tz);
     const left = vn * (1 - k); // verbleibender Anteil zur Wand hin
-    const through = rope !== null && wall.boxes.some((b) => segmentHitsBox(s, rope, b)); // Seil laeuft durch dieses Haus: nur bremsen
+    const through = rope !== null && wall.boxes.some((b) => !b.fill && segmentHitsBox(s, rope, b)); // Seil laeuft durch dieses Haus: nur bremsen
     // Tempo nur bei schraegem Anflug erhalten (Haeuserreihe); je frontaler, desto mehr wird nur gebremst. Sonst blies das
     // Polster einen winzigen Rest entlang der Wand auf volles Tempo auf, und das Seil lenkte es nach oben (Florian: fast
     // senkrecht auf eine Wand, dann nach oben geflogen; gemessen bis 22 m hoeher als ohne Wand)
@@ -606,7 +650,7 @@ function jump(state, buildings) {
 function update(state, input, dt, buildings, start, rope = null, tune = {}) {
   const { swing = 0, gravity, bounce } = tune;
   const shaped = tune.kissen === 'b' || tune.kissen === 'c'; // c = b mit abgeschnittenen Ecken statt cornerPass
-  const cut = tune.kissen === 'c' ? tune.cut ?? KISSEN_CUT : 0;
+  const fill = tune.kissen === 'c' ? tune.gap ?? KISSEN_GAP : -1;
   const grounded = standing(buildings, state);
   let { vx, vz } = state;
   // Eingabe als Richtung in der Ebene, schraeg nicht staerker als geradeaus
@@ -659,7 +703,7 @@ function update(state, input, dt, buildings, start, rope = null, tune = {}) {
       next = { ...next, x: step.x, z: step.z };
       for (const key of step.passing) passing.add(key);
     }
-    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && !shaped, passing, shaped, cut);
+    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && !shaped, passing, shaped, fill, tune.schraege ?? KISSEN_CORNER);
   }
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
@@ -684,11 +728,10 @@ function update(state, input, dt, buildings, start, rope = null, tune = {}) {
   };
   // ?kissen=b: wer frontal aufschlaegt, verliert auch das Tempo entlang der Wand, sonst kaeme eine neue Richtung heraus
   const dead = (into, along) => shaped && !grounded && Math.abs(along) <= Math.abs(into) * KISSEN_STOP;
-  const wallAt = (x, z) => (cut > 0 && !grounded ? blockedCut(buildings, x, z, state.y, cut) : blocked(buildings, x, z, state.y));
-  if (wallAt(next.x, state.z)) {
+  if (blocked(buildings, next.x, state.z, state.y)) {
     next = dead(next.vx, next.vz) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, x: state.x, vx: away(next.vx, next.x - state.x, next.vz) };
   }
-  if (wallAt(next.x, next.z)) {
+  if (blocked(buildings, next.x, next.z, state.y)) {
     next = dead(next.vz, next.vx) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, z: state.z, vz: away(next.vz, next.z - state.z, next.vx) };
   }
   // Abbremsen durch Haeuser am Seil aufsummieren (Anteil des Tempos); ohne Seil vergessen
@@ -710,9 +753,9 @@ function update(state, input, dt, buildings, start, rope = null, tune = {}) {
   return next;
 }
 
-return { WALK_SPEED, AIR_SHIFT, RADIUS, HEAD, EDGE_JUMP_UP, EDGE_JUMP_SPEED, PUSH_OFF, PUSH_STAND, CUSHION, STALL_SPEED, STALL_TIME, PHYSICS_DT, top, supportHeight, blocked, KISSEN_CUT, cutCorners, cutDist, blockedCut, reelIn, cushion, CORNER_CUT, cornerPass, STEP_MAX, stepPass, standing, JUMP_UP, jump, update };
+return { WALK_SPEED, AIR_SHIFT, RADIUS, HEAD, EDGE_JUMP_UP, EDGE_JUMP_SPEED, PUSH_OFF, PUSH_STAND, CUSHION, STALL_SPEED, STALL_TIME, PHYSICS_DT, top, supportHeight, blocked, KISSEN_CORNER, KISSEN_GAP, gapFillers, cushionParts, octDist, reelIn, cushion, CORNER_CUT, cornerPass, STEP_MAX, stepPass, standing, JUMP_UP, jump, update };
 })();
-const { update, blocked, blockedCut, cutCorners, cutDist, RADIUS, CUSHION, HEAD, PHYSICS_DT, top: roof } = MOVE;
+const { update, blocked, cushionParts, octDist, RADIUS, CUSHION, HEAD, PHYSICS_DT, top: roof } = MOVE;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 const $ = (id) => document.getElementById(id);
@@ -733,40 +776,31 @@ const sx = (x) => (x - ox) * scale, sz = (z) => (z - oz) * scale;
 const wx = (px) => px / scale + ox, wz = (pz) => pz / scale + oz;
 const feet = () => +$('h').value;
 const mode = () => $('mode').value;
-const cut = () => (mode() === 'c' ? +$('cut').value : 0);
+const gapMax = () => +$('cut').value;
+const corner = () => +$('sch').value / 100;
 const active = (b, y = feet()) => !(y >= roof(b) - 0.01 || y + HEAD <= (b.base ?? 0));
 
-// Grundriss als Vieleck (Uhrzeigersinn auf dem Bild), Ecken wie im Spiel (cutCorners)
-function outline(b, c) {
-  const hw = b.width / 2, hd = b.depth / 2;
-  const cuts = c > 0 ? cutCorners(b, BOXES, c, feet()) : [];
-  const pts = [];
-  for (const [kx, kz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    const x0 = b.x + kx * hw, z0 = b.z + kz * hd;
-    const k = cuts.find((q) => q.kx === kx && q.kz === kz);
-    if (!k) { pts.push([x0, z0]); continue; }
-    const a = [x0, z0 - kz * k.c], e = [x0 - kx * k.c, z0];
-    pts.push(...(kx * kz > 0 ? [a, e] : [e, a]));
+// Kissenstueck um g vergroessert als Vieleck (Uhrzeigersinn auf dem Bild): freie Ecken schraeg, wie octDist im Spiel
+function octagon({ b, corners }, g) {
+  const hw = b.width / 2 + g, hd = b.depth / 2 + g;
+  let pts = [[b.x - hw, b.z - hd], [b.x + hw, b.z - hd], [b.x + hw, b.z + hd], [b.x - hw, b.z + hd]];
+  const lim = Math.SQRT2 * (g - corner() * (CUSHION + RADIUS)); // kx*(x-x0)+kz*(z-z0) <= lim, wie octDist im Spiel
+  for (const k of corners) {
+    const f = ([x, z]) => k.kx * (x - k.x0) + k.kz * (z - k.z0) - lim; // <= 0: bleibt
+    const out = [];
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length], fp = f(p), fq = f(q);
+      if (fp <= 0) out.push(p);
+      if ((fp <= 0) !== (fq <= 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    });
+    pts = out;
+    if (pts.length < 3) return [];
   }
-  return pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
-}
-// Vieleck um d nach aussen, mit spitzen Ecken (so misst das Spiel bei ?kissen=c: Abstand je Kante)
-function grow(pts, d) {
-  const n = pts.length, lines = [];
-  for (let i = 0; i < n; i++) {
-    const [x1, z1] = pts[i], [x2, z2] = pts[(i + 1) % n];
-    const len = Math.hypot(x2 - x1, z2 - z1);
-    lines.push({ x: x1 + ((z2 - z1) / len) * d, z: z1 - ((x2 - x1) / len) * d, dx: x2 - x1, dz: z2 - z1 });
-  }
-  return lines.map((q, i) => {
-    const p = lines[(i + n - 1) % n], den = p.dx * q.dz - p.dz * q.dx;
-    if (Math.abs(den) < 1e-9) return [q.x, q.z];
-    const t = ((q.x - p.x) * q.dz - (q.z - p.z) * q.dx) / den;
-    return [p.x + p.dx * t, p.z + p.dz * t];
-  });
+  return pts;
 }
 function poly(pts) {
   ctx.beginPath();
+  if (!pts.length) return;
   pts.forEach(([x, z], i) => (i ? ctx.lineTo(sx(x), sz(z)) : ctx.moveTo(sx(x), sz(z))));
   ctx.closePath();
 }
@@ -784,17 +818,20 @@ function speedColor(f) {
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#f4f3ef'; ctx.fillRect(0, 0, cv.width, cv.height);
-  const c = cut();
+  const oct = mode() === 'c';
   const on = BOXES.filter((b) => active(b));
-  const outl = on.map((b) => outline(b, c));
+  const parts = oct ? cushionParts(BOXES, feet(), gapMax()) : [];
   ctx.fillStyle = '#e4e2dc'; ctx.strokeStyle = '#c9c6bd'; ctx.lineWidth = 1;
   for (const b of BOXES) if (!active(b) && feet() >= roof(b) - 0.01) { roundRect(b, 0); ctx.fill(); ctx.stroke(); }
-  for (const [g, col] of [[CUSHION, '#b7d4f3'], [0, '#e0453a']]) {
+  for (const [g, col] of [[CUSHION, '#cfe2f6'], [4, '#a9cbef'], [2, '#7fb0e6']]) {
     ctx.fillStyle = col;
-    on.forEach((b, i) => { if (c > 0) poly(grow(outl[i], g + RADIUS)); else roundRect(b, g + RADIUS); ctx.fill(); });
+    if (oct) for (const p of parts) { poly(octagon(p, g + RADIUS)); ctx.fill(); }
+    else for (const b of on) { roundRect(b, g + RADIUS); ctx.fill(); }
   }
+  ctx.fillStyle = '#e0453a'; // Kollision: Quader plus Koerperradius, eckig (wie blocked im Spiel)
+  for (const b of on) { ctx.fillRect(sx(b.x - b.width / 2 - RADIUS), sz(b.z - b.depth / 2 - RADIUS), (b.width + 2 * RADIUS) * scale, (b.depth + 2 * RADIUS) * scale); }
   ctx.fillStyle = '#5a6270'; ctx.strokeStyle = '#3d434d';
-  outl.forEach((p) => { poly(p); ctx.fill(); ctx.stroke(); });
+  for (const b of on) { roundRect(b, 0); ctx.fill(); ctx.stroke(); }
   const y0 = cv.height - 20 * dpr;
   ctx.fillStyle = '#222'; ctx.fillRect(16, y0, 20 * scale, 3);
   ctx.font = `${12 * dpr}px system-ui`; ctx.fillText('20 m', 16, y0 - 6);
@@ -828,8 +865,8 @@ function drawFlight(f) {
 
 function fly(x, z, ang, v0, m, ghost) {
   const y = feet();
-  const tune = { gravity: 0, kissen: m || undefined, cut: +$('cut').value };
-  if (m === 'c' ? blockedCut(BOXES, x, z, y, tune.cut) : blocked(BOXES, x, z, y)) return null;
+  const tune = { gravity: 0, kissen: m || undefined, gap: gapMax(), schraege: corner() };
+  if (blocked(BOXES, x, z, y)) return null;
   const start = { x, y, z, vx: Math.cos(ang) * v0, vy: 0, vz: Math.sin(ang) * v0 };
   let s = start, stopAt = null, minV = v0;
   const pts = [{ x, z, v: v0 }];
@@ -864,20 +901,19 @@ function launch(x, z, ang) {
 }
 
 function info(x, z) {
-  const c = cut();
   let best = Infinity, id = '';
-  for (const b of BOXES) {
-    if (!active(b)) continue;
+  const list = mode() === 'c' ? cushionParts(BOXES, feet(), gapMax()) : BOXES.filter((b) => active(b)).map((b) => ({ b }));
+  for (const { b, corners } of list) {
     let d;
-    if (c > 0) d = cutDist(b, x, z, cutCorners(b, BOXES, c, feet())).d;
+    if (corners) d = octDist(b, x, z, corners, corner()).d;
     else {
       const qx = Math.max(Math.abs(x - b.x) - b.width / 2, 0), qz = Math.max(Math.abs(z - b.z) - b.depth / 2, 0);
       d = qx || qz ? Math.hypot(qx, qz) : -1;
     }
-    if (d < best) { best = d; id = b.id; }
+    if (d < best) { best = d; id = b.fill ? 'Lückenfüller' : b.id; }
   }
   const gap = best - RADIUS;
-  const where = best < 0 ? 'im Haus' : gap < 0 ? 'berührt die Wand' : gap < CUSHION ? `im Kissen, ${gap.toFixed(1)} m vor der Wand` : `frei, ${gap.toFixed(1)} m bis zur Wand`;
+  const where = best < 0 && id === 'Lückenfüller' ? 'im Kissen (Lücke gefüllt)' : best < 0 ? 'im Haus' : gap < 0 ? 'berührt die Wand' : gap < CUSHION ? `im Kissen, ${gap.toFixed(1)} m vor der Wand` : `frei, ${gap.toFixed(1)} m bis zur Wand`;
   return `x ${x.toFixed(1)}, z ${z.toFixed(1)}\n${where}${id ? `\nnächstes Haus: ${id}` : ''}`;
 }
 
@@ -908,12 +944,14 @@ cv.addEventListener('wheel', (e) => {
 }, { passive: false });
 const sync = () => {
   $('hv').textContent = $('h').value; $('vv').textContent = $('v').value;
-  $('cv').textContent = String($('cut').value).replace('.', ',');
+  $('cv').textContent = $('cut').value;
+  $('sv').textContent = $('sch').value === '100' ? 'bis an die Hausecke' : $('sch').value === '0' ? 'nur am Bogen' : $('sch').value + ' %';
+  $('schl').style.display = mode() === 'c' ? '' : 'none';
   $('cutl').style.display = mode() === 'c' ? '' : 'none';
   draw();
 };
-for (const id of ['h', 'v', 'cut', 'mode']) $(id).addEventListener('input', sync);
-for (const id of ['h', 'cut', 'mode']) $(id).addEventListener('change', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
+for (const id of ['h', 'v', 'cut', 'sch', 'mode']) $(id).addEventListener('input', sync);
+for (const id of ['h', 'cut', 'sch', 'mode']) $(id).addEventListener('change', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
 $('clear').addEventListener('click', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
 addEventListener('resize', fit);
 fit(); sync();

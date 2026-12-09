@@ -30,10 +30,11 @@
     <select id="mode">
       <option value="">Standard: rund (heute im Spiel)</option>
       <option value="b">?kissen=b: rund + Achteck-Regel</option>
-      <option value="c" selected>?kissen=c: Ecken schräg (B)</option>
+      <option value="c" selected>?kissen=c: Achteck, Lücken gefüllt (B)</option>
     </select></label>
-  <label id="cutl">Schräge an der Hausecke: <b id="cv"></b> m<input id="cut" type="range" min="0.5" max="5" step="0.5" value="1.5"></label>
-  <label>Flughöhe (Füße): <b id="hv"></b> m<input id="h" type="range" min="1" max="120" value="25"></label>
+  <label id="cutl">Lücken füllen bis: <b id="cv"></b> m<input id="cut" type="range" min="0" max="20" step="1" value="10"></label>
+  <label id="schl">Schräge an freien Ecken: <b id="sv"></b><input id="sch" type="range" min="0" max="100" step="10" value="100"></label>
+  <label>Flughöhe (Füße): <b id="hv"></b> m<input id="h" type="range" min="1" max="120" value="15"></label>
   <label>Tempo: <b id="vv"></b> m/s<input id="v" type="range" min="5" max="40" value="20"></label>
   <label>Flüge je Ziehen
     <select id="fan">
@@ -49,7 +50,9 @@
   <div class="legend">
     <div><span class="sw" style="background:#5a6270"></span>Haus reicht bis auf Flughöhe</div>
     <div><span class="sw" style="background:#e4e2dc"></span>Haus endet darunter (kein Kissen)</div>
-    <div><span class="sw" style="background:#b7d4f3"></span>Kissen (6 m)</div>
+    <div><span class="sw" style="background:#cfe2f6"></span>Kissen, 4–6 m vor der Wand (schwach)</div>
+    <div><span class="sw" style="background:#a9cbef"></span>Kissen, 2–4 m</div>
+    <div><span class="sw" style="background:#7fb0e6"></span>Kissen, 0–2 m (stark)</div>
     <div><span class="sw" style="background:#e0453a"></span>Körper berührt die Wand (0,3 m)</div>
     <div><span class="sw" style="background:linear-gradient(90deg,#d7301f,#f2c400,#1a9850)"></span>Flugbahn: Tempo 0 → voll</div>
     <div><span style="color:#b00;font-weight:bold;margin-right:6px">✕</span>hier bleibt man stehen</div>
@@ -61,7 +64,7 @@
 <script>
 /*DATA*/
 /*ENGINE*/
-const { update, blocked, blockedCut, cutCorners, cutDist, RADIUS, CUSHION, HEAD, PHYSICS_DT, top: roof } = MOVE;
+const { update, blocked, cushionParts, octDist, RADIUS, CUSHION, HEAD, PHYSICS_DT, top: roof } = MOVE;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 const $ = (id) => document.getElementById(id);
@@ -82,40 +85,31 @@ const sx = (x) => (x - ox) * scale, sz = (z) => (z - oz) * scale;
 const wx = (px) => px / scale + ox, wz = (pz) => pz / scale + oz;
 const feet = () => +$('h').value;
 const mode = () => $('mode').value;
-const cut = () => (mode() === 'c' ? +$('cut').value : 0);
+const gapMax = () => +$('cut').value;
+const corner = () => +$('sch').value / 100;
 const active = (b, y = feet()) => !(y >= roof(b) - 0.01 || y + HEAD <= (b.base ?? 0));
 
-// Grundriss als Vieleck (Uhrzeigersinn auf dem Bild), Ecken wie im Spiel (cutCorners)
-function outline(b, c) {
-  const hw = b.width / 2, hd = b.depth / 2;
-  const cuts = c > 0 ? cutCorners(b, BOXES, c, feet()) : [];
-  const pts = [];
-  for (const [kx, kz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    const x0 = b.x + kx * hw, z0 = b.z + kz * hd;
-    const k = cuts.find((q) => q.kx === kx && q.kz === kz);
-    if (!k) { pts.push([x0, z0]); continue; }
-    const a = [x0, z0 - kz * k.c], e = [x0 - kx * k.c, z0];
-    pts.push(...(kx * kz > 0 ? [a, e] : [e, a]));
+// Kissenstueck um g vergroessert als Vieleck (Uhrzeigersinn auf dem Bild): freie Ecken schraeg, wie octDist im Spiel
+function octagon({ b, corners }, g) {
+  const hw = b.width / 2 + g, hd = b.depth / 2 + g;
+  let pts = [[b.x - hw, b.z - hd], [b.x + hw, b.z - hd], [b.x + hw, b.z + hd], [b.x - hw, b.z + hd]];
+  const lim = Math.SQRT2 * (g - corner() * (CUSHION + RADIUS)); // kx*(x-x0)+kz*(z-z0) <= lim, wie octDist im Spiel
+  for (const k of corners) {
+    const f = ([x, z]) => k.kx * (x - k.x0) + k.kz * (z - k.z0) - lim; // <= 0: bleibt
+    const out = [];
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length], fp = f(p), fq = f(q);
+      if (fp <= 0) out.push(p);
+      if ((fp <= 0) !== (fq <= 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    });
+    pts = out;
+    if (pts.length < 3) return [];
   }
-  return pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
-}
-// Vieleck um d nach aussen, mit spitzen Ecken (so misst das Spiel bei ?kissen=c: Abstand je Kante)
-function grow(pts, d) {
-  const n = pts.length, lines = [];
-  for (let i = 0; i < n; i++) {
-    const [x1, z1] = pts[i], [x2, z2] = pts[(i + 1) % n];
-    const len = Math.hypot(x2 - x1, z2 - z1);
-    lines.push({ x: x1 + ((z2 - z1) / len) * d, z: z1 - ((x2 - x1) / len) * d, dx: x2 - x1, dz: z2 - z1 });
-  }
-  return lines.map((q, i) => {
-    const p = lines[(i + n - 1) % n], den = p.dx * q.dz - p.dz * q.dx;
-    if (Math.abs(den) < 1e-9) return [q.x, q.z];
-    const t = ((q.x - p.x) * q.dz - (q.z - p.z) * q.dx) / den;
-    return [p.x + p.dx * t, p.z + p.dz * t];
-  });
+  return pts;
 }
 function poly(pts) {
   ctx.beginPath();
+  if (!pts.length) return;
   pts.forEach(([x, z], i) => (i ? ctx.lineTo(sx(x), sz(z)) : ctx.moveTo(sx(x), sz(z))));
   ctx.closePath();
 }
@@ -133,17 +127,20 @@ function speedColor(f) {
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#f4f3ef'; ctx.fillRect(0, 0, cv.width, cv.height);
-  const c = cut();
+  const oct = mode() === 'c';
   const on = BOXES.filter((b) => active(b));
-  const outl = on.map((b) => outline(b, c));
+  const parts = oct ? cushionParts(BOXES, feet(), gapMax()) : [];
   ctx.fillStyle = '#e4e2dc'; ctx.strokeStyle = '#c9c6bd'; ctx.lineWidth = 1;
   for (const b of BOXES) if (!active(b) && feet() >= roof(b) - 0.01) { roundRect(b, 0); ctx.fill(); ctx.stroke(); }
-  for (const [g, col] of [[CUSHION, '#b7d4f3'], [0, '#e0453a']]) {
+  for (const [g, col] of [[CUSHION, '#cfe2f6'], [4, '#a9cbef'], [2, '#7fb0e6']]) {
     ctx.fillStyle = col;
-    on.forEach((b, i) => { if (c > 0) poly(grow(outl[i], g + RADIUS)); else roundRect(b, g + RADIUS); ctx.fill(); });
+    if (oct) for (const p of parts) { poly(octagon(p, g + RADIUS)); ctx.fill(); }
+    else for (const b of on) { roundRect(b, g + RADIUS); ctx.fill(); }
   }
+  ctx.fillStyle = '#e0453a'; // Kollision: Quader plus Koerperradius, eckig (wie blocked im Spiel)
+  for (const b of on) { ctx.fillRect(sx(b.x - b.width / 2 - RADIUS), sz(b.z - b.depth / 2 - RADIUS), (b.width + 2 * RADIUS) * scale, (b.depth + 2 * RADIUS) * scale); }
   ctx.fillStyle = '#5a6270'; ctx.strokeStyle = '#3d434d';
-  outl.forEach((p) => { poly(p); ctx.fill(); ctx.stroke(); });
+  for (const b of on) { roundRect(b, 0); ctx.fill(); ctx.stroke(); }
   const y0 = cv.height - 20 * dpr;
   ctx.fillStyle = '#222'; ctx.fillRect(16, y0, 20 * scale, 3);
   ctx.font = `${12 * dpr}px system-ui`; ctx.fillText('20 m', 16, y0 - 6);
@@ -177,8 +174,8 @@ function drawFlight(f) {
 
 function fly(x, z, ang, v0, m, ghost) {
   const y = feet();
-  const tune = { gravity: 0, kissen: m || undefined, cut: +$('cut').value };
-  if (m === 'c' ? blockedCut(BOXES, x, z, y, tune.cut) : blocked(BOXES, x, z, y)) return null;
+  const tune = { gravity: 0, kissen: m || undefined, gap: gapMax(), schraege: corner() };
+  if (blocked(BOXES, x, z, y)) return null;
   const start = { x, y, z, vx: Math.cos(ang) * v0, vy: 0, vz: Math.sin(ang) * v0 };
   let s = start, stopAt = null, minV = v0;
   const pts = [{ x, z, v: v0 }];
@@ -213,20 +210,19 @@ function launch(x, z, ang) {
 }
 
 function info(x, z) {
-  const c = cut();
   let best = Infinity, id = '';
-  for (const b of BOXES) {
-    if (!active(b)) continue;
+  const list = mode() === 'c' ? cushionParts(BOXES, feet(), gapMax()) : BOXES.filter((b) => active(b)).map((b) => ({ b }));
+  for (const { b, corners } of list) {
     let d;
-    if (c > 0) d = cutDist(b, x, z, cutCorners(b, BOXES, c, feet())).d;
+    if (corners) d = octDist(b, x, z, corners, corner()).d;
     else {
       const qx = Math.max(Math.abs(x - b.x) - b.width / 2, 0), qz = Math.max(Math.abs(z - b.z) - b.depth / 2, 0);
       d = qx || qz ? Math.hypot(qx, qz) : -1;
     }
-    if (d < best) { best = d; id = b.id; }
+    if (d < best) { best = d; id = b.fill ? 'Lückenfüller' : b.id; }
   }
   const gap = best - RADIUS;
-  const where = best < 0 ? 'im Haus' : gap < 0 ? 'berührt die Wand' : gap < CUSHION ? `im Kissen, ${gap.toFixed(1)} m vor der Wand` : `frei, ${gap.toFixed(1)} m bis zur Wand`;
+  const where = best < 0 && id === 'Lückenfüller' ? 'im Kissen (Lücke gefüllt)' : best < 0 ? 'im Haus' : gap < 0 ? 'berührt die Wand' : gap < CUSHION ? `im Kissen, ${gap.toFixed(1)} m vor der Wand` : `frei, ${gap.toFixed(1)} m bis zur Wand`;
   return `x ${x.toFixed(1)}, z ${z.toFixed(1)}\n${where}${id ? `\nnächstes Haus: ${id}` : ''}`;
 }
 
@@ -257,12 +253,14 @@ cv.addEventListener('wheel', (e) => {
 }, { passive: false });
 const sync = () => {
   $('hv').textContent = $('h').value; $('vv').textContent = $('v').value;
-  $('cv').textContent = String($('cut').value).replace('.', ',');
+  $('cv').textContent = $('cut').value;
+  $('sv').textContent = $('sch').value === '100' ? 'bis an die Hausecke' : $('sch').value === '0' ? 'nur am Bogen' : $('sch').value + ' %';
+  $('schl').style.display = mode() === 'c' ? '' : 'none';
   $('cutl').style.display = mode() === 'c' ? '' : 'none';
   draw();
 };
-for (const id of ['h', 'v', 'cut', 'mode']) $(id).addEventListener('input', sync);
-for (const id of ['h', 'cut', 'mode']) $(id).addEventListener('change', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
+for (const id of ['h', 'v', 'cut', 'sch', 'mode']) $(id).addEventListener('input', sync);
+for (const id of ['h', 'cut', 'sch', 'mode']) $(id).addEventListener('change', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
 $('clear').addEventListener('click', () => { flights = []; $('result').textContent = 'Noch kein Flug.'; draw(); });
 addEventListener('resize', fit);
 fit(); sync();
