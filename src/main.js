@@ -266,7 +266,7 @@ const city = createBuildings(buildings, materialsAt);
 applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | c
 for (const m of city.children) m.castShadow = true; // empfangen: buildings.js
 scene.add(city);
-if (holdBoxes.length) { // ?halt=b: eigene Farben statt Hausfassade
+if (holdBoxes.length) { // Halte-Dinge (Standard, ?halt=a aus): eigene Farben statt Hausfassade
   hideBlocks(city, buildings, holdBoxes.map((b) => b.id));
   scene.add(createHolds(holdBoxes));
 }

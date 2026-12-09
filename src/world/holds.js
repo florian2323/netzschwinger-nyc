@@ -1,4 +1,4 @@
-// Dinge zum Festhalten (Task 157, ?halt=b): Wo auf "Midtown kurz" und "Downtown lang" hohe Masten fehlen, stehen Wassertuerme
+// Dinge zum Festhalten (Task 157, seit Task 187 Standard, ?halt=a schaltet sie ab): Wo auf "Midtown kurz" und "Downtown lang" hohe Masten fehlen, stehen Wassertuerme
 // auf Daechern, Baukraene und einzelne Heissluftballons (schwebend an fester Stelle). Alle sind Quader: Physik = Zeichnung.
 import * as THREE from 'three';
 import { top } from '../player/movement.js';
@@ -7,8 +7,13 @@ import { top } from '../player/movement.js';
 export const HOLD_PATHS = {
   kurz: [[0, 0], [-314, -733], [-136, -1286]],
   downtown: [[0, 0], [102, 868], [-117, 4569]],
+  // Task 187: von Downtown bis zur Suedspitze (Gebaeude dort hoechstens 27 m, Masten ab z 5500 duenn bis keine; gemessen)
+  sued: [[-117, 4569], [200, 5500], [400, 5780]],
 };
 export const HOLD_REACH = 75; // m waagerecht um den Weg: damit liegt hoechstens alle 150 m ein Halt
+export const HOLD_REACH_SUED = 50; // m: im Suedzipfel dichter, hoechstens alle 100 m ein Halt
+export const holdReach = (id) => (id === 'sued' ? HOLD_REACH_SUED : HOLD_REACH);
+export const HOLD_TIERS = [60, 90, 130]; // m, Hoehenstufen fuer Kraene und Ballons (Task 187)
 export const HOLD_MIN_Y = 40; // m, tiefere Anker reichen nicht zum Schwingen
 const STEP = 25; // m, Abstand der Pruefstellen entlang des Wegs
 const HOOK = 0.2; // m, der Anker haengt knapp ausserhalb des Quaders, damit er ihn nicht selbst verdeckt
@@ -44,22 +49,22 @@ function waterTower(s, near) {
 }
 
 // Baukran: Turm vom Boden, Ausleger zur Wegstelle; Anker unter der Spitze und unter der Mitte des Auslegers
-function crane(s, near) {
+function crane(s, near, h = 60) {
   const arm = 24;
   for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const x = s.x - dx * (arm - 4), z = s.z - dz * (arm - 4); // Fuss, die Spitze liegt kurz hinter der Wegstelle
     const mid = (d) => [x + dx * d, z + dz * d];
-    const boxes = [box('crane', 0xf2b701, x, z, 2.5, 2.5, 0, 60),
-      box('crane', 0xf2b701, ...mid(1.25 + arm / 2), dx ? arm : 1.5, dz ? arm : 1.5, 58, 1.5),
-      box('crane', 0x555a60, ...mid(-4), 4, 4, 57, 4)]; // Gegengewicht
-    if (free(boxes, near)) return { boxes, points: [arm, arm / 2].map((d) => point(...[mid(d)[0], 58 - HOOK, mid(d)[1]])) };
+    const boxes = [box('crane', 0xf2b701, x, z, 2.5, 2.5, 0, h),
+      box('crane', 0xf2b701, ...mid(1.25 + arm / 2), dx ? arm : 1.5, dz ? arm : 1.5, h - 2, 1.5),
+      box('crane', 0x555a60, ...mid(-4), 4, 4, h - 3, 4)]; // Gegengewicht
+    if (free(boxes, near)) return { boxes, points: [arm, arm / 2].map((d) => point(...[mid(d)[0], h - 2 - HOOK, mid(d)[1]])) };
   }
   return null;
 }
 
 // Heissluftballon: Korb und Huelle, Anker unter dem Korb. Steigt, bis er in kein Haus ragt
-function balloon(s, near) {
-  for (let y = 55; ; y += 10) {
+function balloon(s, near, h = 55) {
+  for (let y = h; ; y += 10) {
     const boxes = [box('balloon', 0x7a4a22, s.x, s.z, 3, 3, y, 2), box('balloon', 0xe63946, s.x, s.z, 8, 8, y + 4, 3),
       box('balloon', 0xf4f1de, s.x, s.z, 13, 13, y + 7, 5), box('balloon', 0xe63946, s.x, s.z, 9, 9, y + 12, 3)];
     if (free(boxes, near)) return { boxes, points: [point(s.x, y - HOOK, s.z)] };
@@ -70,21 +75,25 @@ function balloon(s, near) {
 export function placeHolds(near, poles) {
   const high = poles.filter((p) => p.y >= HOLD_MIN_Y);
   const boxes = [], points = [];
-  const covered = (s) => [high, points].some((list) => list.some((p) => Math.hypot(p.x - s.x, p.z - s.z) <= HOLD_REACH));
+  const covered = (s, reach) => [high, points].some((list) => list.some((p) => Math.hypot(p.x - s.x, p.z - s.z) <= reach));
   const kinds = [waterTower, crane, waterTower, crane, balloon];
   let count = 0;
-  // Reihum die Arten; passt eine nicht (kein Dach, kein Platz), die naechste, zuletzt immer ein Ballon
-  for (const s of Object.values(HOLD_PATHS).flatMap((p) => pathSamples(p))) {
-    if (covered(s)) continue;
-    let made = null;
-    for (const make of [kinds[count % kinds.length], waterTower, crane, balloon]) {
-      made = make(s, near);
-      // der neue Halt muss die Stelle auch wirklich abdecken
-      if (made && made.points.some((p) => p.y >= HOLD_MIN_Y && Math.hypot(p.x - s.x, p.z - s.z) <= HOLD_REACH)) break;
+  // Reihum die Arten und Hoehenstufen; passt eine nicht (kein Dach, kein Platz), die naechste, zuletzt immer ein Ballon
+  for (const [pathId, path] of Object.entries(HOLD_PATHS)) {
+    const reach = holdReach(pathId);
+    for (const s of pathSamples(path)) {
+      if (covered(s, reach)) continue;
+      const tier = HOLD_TIERS[count % HOLD_TIERS.length];
+      let made = null;
+      for (const make of [kinds[count % kinds.length], waterTower, crane, balloon]) {
+        made = make(s, near, tier);
+        // der neue Halt muss die Stelle auch wirklich abdecken
+        if (made && made.points.some((p) => p.y >= HOLD_MIN_Y && Math.hypot(p.x - s.x, p.z - s.z) <= reach)) break;
+      }
+      const id = `halt${count++}`;
+      boxes.push(...made.boxes.map((b, i) => ({ ...b, id: `${id}-${i}`, hold: true, source: 'estimate' })));
+      points.push(...made.points);
     }
-    const id = `halt${count++}`;
-    boxes.push(...made.boxes.map((b, i) => ({ ...b, id: `${id}-${i}`, hold: true, source: 'estimate' })));
-    points.push(...made.points);
   }
   return { boxes, points };
 }

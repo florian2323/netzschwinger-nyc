@@ -1,29 +1,43 @@
 import { describe, it, expect } from 'vitest';
-import { buildings, towerPoles, startPoint } from '../src/world/city.js';
+import { buildings as withHolds, holdBoxes, towerPoles as allTowerPoles, startPoint } from '../src/world/city.js';
 import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
 import { createGoals } from '../src/game/goals.js';
-import { placeHolds, pathSamples, HOLD_PATHS, HOLD_REACH, HOLD_MIN_Y } from '../src/world/holds.js';
+import { placeHolds, pathSamples, HOLD_PATHS, holdReach, HOLD_MIN_Y, HOLD_TIERS } from '../src/world/holds.js';
 import { autoPole } from '../src/player/web.js';
 import { top } from '../src/player/movement.js';
 
-describe('Dinge zum Festhalten (?halt=b)', () => {
+// Stadt ohne die Halte-Dinge: so, wie ?halt=a sie liefert
+const buildings = withHolds.filter((b) => !b.hold);
+const towerPoles = allTowerPoles.filter((p) => !p.hold);
+
+describe('Dinge zum Festhalten (Standard, ?halt=a aus)', () => {
   const near = createGrid(buildings);
   const poles = [...polePositions(buildings, near), ...towerPoles];
   const { boxes, points } = placeHolds(near, poles);
   const all = [...poles, ...points].filter((p) => p.y >= HOLD_MIN_Y);
   const world = createGrid([...buildings, ...boxes]);
 
-  it('ohne Schalter bleibt die Stadt unveraendert', () => {
-    expect(buildings.some((b) => b.hold)).toBe(false);
+  it('ohne Schalter stehen die Halte-Dinge in der Stadt, genau die von placeHolds', () => {
+    expect(holdBoxes.length).toBe(boxes.length);
+    expect(withHolds.filter((b) => b.hold).map((b) => b.id)).toEqual(boxes.map((b) => b.id));
+    expect(allTowerPoles.filter((p) => p.hold).length).toBe(points.length);
   });
 
-  it('auf beiden Strecken liegt hoechstens alle 150 m ein Halt', () => {
+  it('auf den Strecken liegt hoechstens alle 150 m ein Halt, von Downtown bis zur Suedspitze alle 100 m', () => {
     for (const [id, path] of Object.entries(HOLD_PATHS)) {
-      const bare = pathSamples(path, 10).filter((s) => !all.some((p) => Math.hypot(p.x - s.x, p.z - s.z) <= HOLD_REACH + 13));
+      const bare = pathSamples(path, 10).filter((s) => !all.some((p) => Math.hypot(p.x - s.x, p.z - s.z) <= holdReach(id) + 13));
       expect(bare, id).toEqual([]);
     }
   }, 30000);
+
+  it('im Suedzipfel stehen Halte in drei Hoehenstufen, je mindestens 20 m auseinander', () => {
+    const sued = points.filter((p) => p.z > HOLD_PATHS.sued[0][1]);
+    expect(sued.length).toBeGreaterThanOrEqual(6);
+    const tiers = HOLD_TIERS.map((h) => sued.filter((p) => Math.abs(p.y - (h - 2)) <= 3 || (Math.abs(p.y - h) <= 3)));
+    for (const [i, t] of tiers.entries()) expect(t.length, `Stufe ${HOLD_TIERS[i]}`).toBeGreaterThan(0);
+    for (let i = 1; i < HOLD_TIERS.length; i++) expect(HOLD_TIERS[i] - HOLD_TIERS[i - 1]).toBeGreaterThanOrEqual(20);
+  });
 
   it('mischt Wassertuerme, Kraene und Ballons, ohne in Haeusern zu stecken', () => {
     expect(new Set(boxes.map((b) => b.kind))).toEqual(new Set(['water', 'crane', 'balloon']));

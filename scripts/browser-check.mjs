@@ -68,6 +68,12 @@ try {
   await send('Page.enable');
   await send('Page.navigate', { url: QUERY ? `${url}?${QUERY}` : url });
   await new Promise((r) => setTimeout(r, WAIT_MS));
+  // unter Last (Rechnerlast ueber 5) braucht die Seite laenger als WAIT_MS: bis zu 60 s auf das Ende des Ladens warten
+  for (let i = 0; i < 300; i++) {
+    const res = await send('Runtime.evaluate', { expression: '!!window.netzschwinger?.readyMs', returnByValue: true });
+    if (res?.result?.value) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
   const run = async (label, expression) => {
     const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
     if (res.exceptionDetails) errors.push(`${label}: ${res.exceptionDetails.exception?.description ?? res.exceptionDetails.text}`);

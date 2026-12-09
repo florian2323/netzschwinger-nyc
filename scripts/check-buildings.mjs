@@ -49,6 +49,7 @@ function overlapErrors(list) {
     for (const j of others) {
       const b = list[j];
       if (groupOf(a.id) === groupOf(b.id)) continue;
+      if (a.hold || b.hold) continue; // Wassertuerme, Kraene, Ballons stehen auf Daechern oder schweben; tests/holds.test.js prueft sie in 3D
       const overlapX = (a.width + b.width) / 2 - Math.abs(a.x - b.x) > OVERLAP_TOLERANCE;
       const overlapZ = (a.depth + b.depth) / 2 - Math.abs(a.z - b.z) > OVERLAP_TOLERANCE;
       if (overlapX && overlapZ) errors.push(`${a.id} und ${b.id} ueberschneiden sich am Boden`);
