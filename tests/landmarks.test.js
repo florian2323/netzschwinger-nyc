@@ -121,7 +121,7 @@ describe('Flatiron Building', () => {
     expect(parts[0].width).toBeLessThan(parts.at(-1).width);
   });
 
-  it('Sockel, Gesimse und runde Spitze (Task 179): Zylinder an der Nordspitze, Ringe bleiben hoechstens 3 m ausserhalb der Quader', async () => {
+  it('Sockel, Erker, Gesims und runde Spitze (Task 179, 214): hoechstens 0,5 m ueber die Quader hinaus, nur das Hauptgesims weiter', async () => {
     const { FLATIRON, createFlatiron } = await import('../src/world/landmarks.js');
     const parts = buildings.filter((b) => b.id.startsWith(`${FLATIRON}-`));
     vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ fillRect() {}, fillStyle: '' }) }) }); // Fenstertextur braucht ein Canvas
@@ -132,14 +132,18 @@ describe('Flatiron Building', () => {
     const x1 = Math.max(...parts.map((p) => p.x + p.width / 2));
     const z0 = Math.min(...parts.map((p) => p.z - p.depth / 2));
     const z1 = Math.max(...parts.map((p) => p.z + p.depth / 2));
+    const height = Math.max(...parts.map((p) => p.height));
+    let widest = 0;
     for (const m of g.children) {
       m.geometry.computeBoundingBox();
       const b = m.geometry.boundingBox.clone().translate(m.position);
-      expect(b.min.x, 'West').toBeGreaterThan(x0 - 3);
-      expect(b.max.x, 'Ost').toBeLessThan(x1 + 3);
-      expect(b.min.z, 'Nord').toBeGreaterThan(z0 - 3);
-      expect(b.max.z, 'Sued').toBeLessThan(z1 + 3);
+      const out = Math.max(x0 - b.min.x, b.max.x - x1, z0 - b.min.z, b.max.z - z1);
+      // Das Hauptgesims (oberste 6 m) darf bis 2,5 m auskragen: am Original ist genau diese Platte weit vorstehend,
+      // sie liegt ganz oben, wo der Keil nur Dachkante ist.
+      expect(out, `ab ${b.min.y} m`).toBeLessThanOrEqual(b.min.y > height - 6 ? 2.5 : 0.5);
+      widest = Math.max(widest, out);
     }
+    expect(widest).toBeGreaterThanOrEqual(2);
   });
 });
 

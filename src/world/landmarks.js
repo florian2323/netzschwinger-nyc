@@ -342,34 +342,35 @@ export function createLiberty(parts) {
 }
 
 // Flatiron Building: glatter Keil ueber den treppenfoermigen Quadern aus NYC Open Data (nyc1016278-*), Spitze nach Norden,
-// Westseite gerade (Fifth Avenue), Ostseite schraeg (Broadway). Kalkstein mit Fensterraster, oben ein Gesims.
+// Westseite gerade (Fifth Avenue), Ostseite schraeg (Broadway). Warmer Stein in drei Teilen (rauer Sockel, Schaft mit flachen
+// Erkern, reiche oberste Geschosse), darueber ein weit auskragendes Hauptgesims mit dunkler Schattenkante (Task 214).
 export const FLATIRON = 'nyc1016278';
 const FLOOR = 4.36; // m je Stockwerk (91,5 m, 21 Stockwerke)
 const WINDOW = 3; // m je Fensterachse
+const STOREYS = 4 * FLOOR; // Sockel und Krone je vier Geschosse
 
-function windowTexture() {
+// Eine Fensterachse x ein Stockwerk; rects: [Farbe, x, y, Breite, Hoehe] auf 32 x 32
+function windowMaterial(wall, rects) {
   const c = document.createElement('canvas');
   c.width = c.height = 32;
   const g = c.getContext('2d');
-  g.fillStyle = '#e3d6bc';
-  g.fillRect(0, 0, 32, 32);
-  g.fillStyle = '#3b4250';
-  g.fillRect(9, 8, 14, 17);
+  for (const [color, x, y, w, h] of [[wall, 0, 0, 32, 32], ...rects]) {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1 / WINDOW, 1 / FLOOR); // Seiten-UVs der Extrusion sind Meter
-  return t;
+  // Seiten-UVs der Extrusion sind Meter, v = 1 - Hoehe: umdrehen, damit oben im Bild oben bleibt
+  t.repeat.set(1 / WINDOW, -1 / FLOOR);
+  t.offset.y = 1 / FLOOR;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, emissive: 0x4a3820 }); // auch im Schatten warm und hell
 }
 
 export function createFlatiron(parts) {
   const group = new THREE.Group();
-  let x0 = Infinity; let x1 = -Infinity; let z0 = Infinity; let z1 = -Infinity;
-  for (const p of parts) {
-    x0 = Math.min(x0, p.x - p.width / 2); x1 = Math.max(x1, p.x + p.width / 2);
-    z0 = Math.min(z0, p.z - p.depth / 2); z1 = Math.max(z1, p.z + p.depth / 2);
-  }
-  const west = parts.reduce((a, p) => Math.min(a, p.x - p.width / 2), Infinity) + 1; // gerade Westseite
+  const { z0, x1, z1 } = bounds(parts);
+  const west = bounds(parts).x0 + 1; // gerade Westseite
   const height = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
   // Grundriss in (x, -z), damit die Extrusion nach dem Kippen nach oben zeigt
   const plan = (inset) => {
@@ -378,33 +379,74 @@ export function createFlatiron(parts) {
       .lineTo(x1 + inset, -(z1 + inset)).lineTo(west - inset, -(z1 + inset)).closePath();
     return s;
   };
-  const stone = new THREE.MeshStandardMaterial({ map: windowTexture(), roughness: 0.85 });
-  const plain = new THREE.MeshStandardMaterial({ color: 0xd9ccb2, roughness: 0.85 });
-  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(plan(0.3), { depth: height, bevelEnabled: false }).rotateX(-Math.PI / 2), [plain, stone]);
-  group.add(body);
-  // Sockel (dunkler, kraeftiger Stein) und Bandgesimse; oben ein tiefes Hauptgesims mit Deckplatte (Task 179)
-  const base = new THREE.MeshStandardMaterial({ color: 0xa8967a, roughness: 0.9 });
-  const ring = (inset, y, h, mat) => {
-    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(plan(inset), { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), mat);
+  const paint = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, emissive: 0x4a3820 });
+  const shaft = windowMaterial('#ecce98', [['#fbe6bc', 0, 29, 32, 3], ['#453a38', 9, 8, 14, 17]]);
+  const rustic = windowMaterial('#a97f52', [['#6e5034', 0, 0, 32, 2], ['#6e5034', 0, 10, 32, 2], ['#6e5034', 0, 21, 32, 2], ['#33291f', 8, 6, 16, 22]]);
+  const rich = windowMaterial('#f8e0ae', [['#9a6a40', 0, 0, 32, 3], ['#9a6a40', 2, 3, 3, 29], ['#9a6a40', 27, 3, 3, 29], ['#453a38', 12, 6, 8, 3], ['#453a38', 9, 9, 14, 18]]);
+  const oriel = windowMaterial('#fbe6bc', [['#fff3d6', 0, 29, 32, 3], ['#453a38', 8, 8, 16, 17]]);
+  const trim = paint(0xfbe4b6);
+  const shadow = paint(0x4f3622);
+  const extrude = (shape, y, h, mat) => {
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), mat);
     m.position.y = y;
     group.add(m);
+    return m;
   };
-  ring(0.9, 0, 9, base);
-  ring(1.2, 9, 1, plain);
-  ring(0.8, height - 14, 1, plain);
-  ring(1.2, height - 5, 1.5, plain);
-  ring(1.5, height - 3.5, 2.5, plain);
-  ring(0.9, height - 1, 1, base);
-  // runde Spitze: ein Zylinder rundet die Nordkante, auch an Sockel und Gesims
+  const ring = (inset, y, h, mat) => extrude(plan(inset), y, h, mat);
+  // runde Spitze: ein Zylinder rundet die Nordkante, auch an Sockel und Gesimsen
   const tipX = west + 0.75; const tipZ = z0 + 0.4;
-  for (const [r, y, h, mat] of [[1.9, 0, 9, base], [2.1, 9, 1, plain], [1.9, height - 5, 1.5, plain], [2.3, height - 3.5, 2.5, plain], [1.6, height - 1, 1, base]]) {
+  const tip = (r, y, h, mat) => {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), mat);
     c.position.set(tipX, y + h / 2, tipZ);
     group.add(c);
+  };
+  ring(0.3, 0, height, shaft);
+  tip(0.8, 0, height, trim);
+  // Sockel und Krone: eigene Fassade, knapp vor dem Schaft
+  const crown = height - STOREYS - 3;
+  ring(0.45, 0, STOREYS, rustic);
+  tip(0.85, 0, STOREYS, paint(0xa97f52));
+  ring(0.4, crown, STOREYS, rich);
+  for (const [y, h] of [[STOREYS, 1], [crown - 1, 1], [crown + 2 * FLOOR, 0.5]]) {
+    ring(0.5, y, h, trim);
+    tip(0.9, y, h, trim);
   }
-  const roundTip = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, height, 16), plain);
-  roundTip.position.set(tipX, height / 2, tipZ);
-  group.add(roundTip);
+  ring(0.5, crown - 1.6, 0.6, shadow);
+  // flache Erker auf beiden Laengsseiten: senkrechte Wellen vom Sockel bis unter die Krone
+  const bay = new THREE.Shape();
+  bay.moveTo(-4, -0.2).lineTo(-2.4, 0.45).lineTo(2.4, 0.45).lineTo(4, -0.2).closePath(); // (entlang, nach aussen)
+  for (const [ax, az, bx, bz] of [[west - 0.3, z1, west - 0.3, z0], [west + 1.5, z0 - 0.3, x1 + 0.3, z1 + 0.3]]) {
+    const length = Math.hypot(bx - ax, bz - az);
+    const turn = Math.atan2(-(bz - az) / length, (bx - ax) / length); // aussen = (dz, -dx)
+    for (const t of [0.2, 0.4, 0.6, 0.8]) {
+      const m = extrude(bay, STOREYS + 1, crown - STOREYS - 2.6, oriel);
+      m.geometry.rotateY(turn);
+      m.position.x = ax + (bx - ax) * t;
+      m.position.z = az + (bz - az) * t;
+      // dunkle Kehle beidseits, damit die Welle auch von weitem zu lesen ist
+      for (const side of [-4.3, 4.3]) {
+        const line = new THREE.Mesh(new THREE.BoxGeometry(0.5, crown - STOREYS - 2.6, 0.12).rotateY(turn), shadow);
+        line.position.set(m.position.x + ((bx - ax) / length) * side, STOREYS + 1 + (crown - STOREYS - 2.6) / 2, m.position.z + ((bz - az) / length) * side);
+        group.add(line);
+      }
+    }
+    // Konsolen unter dem Hauptgesims
+    for (let d = 2; d < length - 1; d += WINDOW) {
+      const nx = (bz - az) / length; const nz = -(bx - ax) / length;
+      const c = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 1.1).rotateY(turn), trim);
+      c.position.set(ax + (bx - ax) * (d / length) + nx * 0.7, height - 3.7, az + (bz - az) * (d / length) + nz * 0.7);
+      group.add(c);
+    }
+  }
+  // Hauptgesims: dunkle Untersicht, weit auskragende Platte, dunkle Dachflaeche
+  ring(0.6, height - 5.6, 2.6, shadow);
+  tip(1, height - 5.6, 2.6, shadow);
+  ring(2, height - 3, 0.7, shadow);
+  tip(2.4, height - 3, 0.7, shadow);
+  ring(2, height - 2.3, 1.5, trim);
+  tip(2.4, height - 2.3, 1.5, trim);
+  ring(1.2, height - 0.8, 1, shadow);
+  tip(1.6, height - 0.8, 1, shadow);
   // empfaengt keine Schatten: die schraege Ostseite steht fast parallel zur Sonne, die Schattenkarte zeichnete dort Treppen
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
