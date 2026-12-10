@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T12:20:01.708Z",
+ "generated": "2026-12-10T12:20:59.069Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -11185,6 +11185,43 @@
     "green": 9
    },
    "costUsd": 1.3427132
+  },
+  {
+   "id": "34b573b4-c8f8-417b-b331-11cff2f7cea7",
+   "start": "2026-12-10T12:20:06.649Z",
+   "end": "2026-12-10T12:20:51.691Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 11
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 63047,
+    "cacheRead": 654890,
+    "output": 3571
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 63047,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 63047,
+     "cacheRead": 654890,
+     "output": 3571
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.70687
   }
  ],
  "history": [
@@ -14851,6 +14888,14 @@
    "directives": 6,
    "learnings": 67,
    "scripts": 31
+  },
+  {
+   "hash": "9d909d8",
+   "date": "2026-12-10T13:20:48+01:00",
+   "tests": 347,
+   "directives": 6,
+   "learnings": 67,
+   "scripts": 31
   }
  ],
  "commits": [
@@ -17600,6 +17645,12 @@
    "hash": "eaa5382",
    "date": "2026-12-10T13:19:19+01:00",
    "subject": "Kontrolle: Tasks 203-205 geprueft, Letzte Kontrolle auf 8c5659a",
+   "fix": false
+  },
+  {
+   "hash": "9d909d8",
+   "date": "2026-12-10T13:20:48+01:00",
+   "subject": "Taskliste 2026-12-10 (3): keine unbearbeitete Rückmeldung (#25 wartet auf Florians Wahl); 4 machbare Tasks, dazu 208 (Daily News Building, nach dem New Yorker schwächstes Wahrzeichen aus 185); Bot-Tasks bleiben bis zum Gespräch zu 102 zurückgestellt; 5 machbare Tasks",
    "fix": false
   }
  ],

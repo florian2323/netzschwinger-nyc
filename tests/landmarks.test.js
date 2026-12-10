@@ -184,6 +184,19 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
     });
   }
 
+  it('New Yorker Hotel: mindestens drei Ruecksprung-Stufen unter dem Schriftband, Kanten und Pfeiler in eigenen Farben (Task 206)', () => {
+    const parts = buildings.filter((b) => b.id.startsWith(`${NEW_YORKER}-`));
+    const shaft = parts.filter((p) => top(p) <= 134.51).sort((a, b) => top(a) - top(b));
+    expect(shaft.length).toBeGreaterThanOrEqual(3);
+    for (let i = 1; i < shaft.length; i++) {
+      expect(shaft[i - 1].width - shaft[i].width).toBeGreaterThanOrEqual(6); // je Seite mindestens 3 m, sonst sieht man es nicht
+      expect(shaft[i].base).toBeCloseTo(top(shaft[i - 1]), 5);
+    }
+    const colors = new Set();
+    createNewYorker(parts).traverse((m) => { if (m.isMesh) for (const mat of [m.material].flat()) colors.add(mat.color.getHex()); });
+    expect(colors.size).toBeGreaterThanOrEqual(4);
+  });
+
   it('Hudson Yards: schlank (Grundflaeche hoechstens 60 x 80 m) und das Dach faellt nach Westen ab', () => {
     const parts = buildings.filter((b) => b.id.startsWith(`${HUDSON_YARDS}-`));
     const xs = parts.map((p) => p.x).sort((a, b) => a - b);

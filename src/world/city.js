@@ -88,6 +88,17 @@ function newsStepped(list, { id, segments, north }) {
   });
 }
 const numbered = (list) => list.map((b) => (b.id === MET_LIFE_ID || b.id === NY_LIFE_ID || b.id === NEW_YORKER_ID ? { ...b, id: `${b.id}-0` } : b));
+// New Yorker (Task 206): der glatte Schaft wird in drei Stufen geteilt, jede schmaler (Ruecksprung); die Dachhoehe 134,5 m bleibt
+export const NEW_YORKER_TIERS = [[52, 60, 80], [44, 51, 28], [36, 42, 26.5]]; // [Breite, Tiefe, Hoehe] von unten
+const newYorkerStepped = (list) => list.flatMap((b) => {
+  if (b.id !== `${NEW_YORKER_ID}-0`) return [b];
+  let base = 0;
+  return NEW_YORKER_TIERS.map(([width, depth, height], i) => {
+    const part = { ...b, id: `${NEW_YORKER_ID}-${i}`, width, depth, base, height };
+    base += height;
+    return part;
+  });
+});
 // 12 flache Stufen, damit es als Pyramide liest (26 x 22 m unten, 8 x 6 m oben, 18 m hoch)
 const MET_ROOF = Array.from({ length: 12 }, (_, i) => [25 - i * 1.5, 21 - i * 1.35, 1.5]);
 // New York Life: zwei steinerne Ruecksprung-Stufen (-100, -101), darauf die spitze goldene Pyramide aus 16 flachen Stufen und die Spitze
@@ -95,7 +106,7 @@ const NY_ROOF = Array.from({ length: 16 }, (_, i) => [34 - i * 2, 34 - i * 2, 1.
 const crowns = (list) => [
   ...crown(list, MET_LIFE_ID, [...MET_ROOF, [7, 6, 6], [3, 3, 2]]), // Pyramidendach, darauf die Laterne (Task 171)
   ...crown(list, NY_LIFE_ID, [[88, 50, 6], [54, 42, 6], ...NY_ROOF, [1.5, 1.5, 5]]), // Task 174
-  ...crown(list, NEW_YORKER_ID, [[42, 46, 8], [30, 34, 16], [18, 20, 8], [3, 3, 26]]), // zweite Stufe (-101) ist das Schriftband
+  ...crown(list, NEW_YORKER_ID, [[30, 36, 8], [28, 32, 16], [18, 20, 8], [3, 3, 26]]), // zweite Stufe (-101) ist das Schriftband
   ...crown(list, BOA_ID, [[36, 24, 10], [18, 12, 14], [8, 6, 20], [3, 3, 50]], 45), // Kristallkrone, dann die schlanke Spitze; 45 m ostlich der Mitte, damit das Ziel (goals.js, -314/-733) auf dem freien Dach bleibt
 ];
 const replaced = (b) => REPLACED.some((id) => b.id === id || b.id.startsWith(`${id}-`));
@@ -116,7 +127,7 @@ for (const bridge of bridgeData.bridges.filter((b) => GOTHIC.includes(b.name))) 
   });
 }
 const supports = bridgeData.supports.filter((b) => !towerSupports.includes(b));
-export const buildings = [...esb, ...newsStepped(numbered(nyc.filter((b) => !replaced(b))), NEWS_STEPS), ...crowns(numbered(nyc)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...hudsonEdge(HUDSON_CORE, HUDSON_EDGE), ...liberty, ...supports, ...gothicTowers];
+export const buildings = [...esb, ...newYorkerStepped(newsStepped(numbered(nyc.filter((b) => !replaced(b))), NEWS_STEPS)), ...crowns(numbered(nyc)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...hudsonEdge(HUDSON_CORE, HUDSON_EDGE), ...liberty, ...supports, ...gothicTowers];
 // Task 157, seit Task 187 Standard (?halt=a schaltet ab): Wassertuerme, Kraene und Ballons als Halt auf den langen Strecken; die Quader kommen zur Stadt dazu
 export const holdBoxes = [];
 if (new URLSearchParams(globalThis.location?.search ?? '').get('halt') !== 'a') {

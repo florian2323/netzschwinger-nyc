@@ -762,14 +762,17 @@ export function createBankOfAmerica(parts) {
   return group;
 }
 
-// New Yorker Hotel (nyc1013561, 1930, 8th Avenue/34th Street; Task 125, 173): heller Art-deco-Turm mit Fensterreihen, Gesimsen und der roten Leuchtschrift
-// ueber dem Dach. Stufen sind eigene Quader (-100 bis -103, siehe city.js); die zweite (-101) traegt den Schriftzug "NEW YORKER".
+// New Yorker Hotel (nyc1013561, 1930, 8th Avenue/34th Street; Task 125, 173, 206): heller Art-deco-Turm in Stufen mit Pfeilerstreifen,
+// rotbraunen Kanten und der roten Leuchtschrift ueber dem Dach. Schaftstufen (-0 bis -2) und Dachstufen (-100 bis -103) sind eigene
+// Quader (siehe city.js); die zweite Dachstufe (-101) traegt den Schriftzug "NEW YORKER".
 export const NEW_YORKER = 'nyc1013561';
 
 export function createNewYorker(parts) {
   const group = new THREE.Group();
   const stone = new THREE.MeshStandardMaterial({ color: 0xcfc3a8, roughness: 0.8 });
   const windows = stoneMaterial('#cfc3a8', '#3d3a40');
+  const pier = new THREE.MeshStandardMaterial({ color: 0xf4ecd8, roughness: 0.7 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0xa6472c, roughness: 0.6 });
   const sign = signMaterial();
   for (const p of parts) {
     if (p.id.endsWith('-101')) {
@@ -779,12 +782,32 @@ export function createNewYorker(parts) {
     } else if (p.width <= 3) addBoxes(group, [p], stone); // Nadel
     else {
       group.add(glassBox(p, windows));
-      // Gesims an jeder Dachkante, damit sich die Stufen abheben
-      addBoxes(group, [{ ...p, width: p.width + 0.8, depth: p.depth + 0.8, base: (p.base ?? 0) + p.height - 1.2, height: 1.3 }], stone);
+      const base = p.base ?? 0;
+      addBoxes(group, piers(p), pier);
+      // rotbraunes Band an jeder Dachkante, damit sich die Stufen abheben
+      addBoxes(group, [{ ...p, width: p.width + 0.9, depth: p.depth + 0.9, base: base + p.height - 2.5, height: 2.6 }], trim);
     }
   }
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
+}
+
+// Pfeilerstreifen vor allen vier Waenden, 0,4 m vor: an jeder zweiten Fensterachse (Raster 3,25 m in Weltkoordinaten, siehe
+// stoneMaterial und glassBox), dazu breitere Eckpfeiler.
+function piers(p) {
+  const { x, z, width, depth, height, base = 0 } = p;
+  const strips = [];
+  const along = (center, length) => {
+    const [from, to] = [center - length / 2, center + length / 2];
+    const list = [[from + 1, 2], [to - 1, 2]];
+    for (let u = Math.ceil((from + 3) / 6.5) * 6.5; u <= to - 3; u += 6.5) list.push([u, 0.9]);
+    return list;
+  };
+  for (const side of [-1, 1]) {
+    for (const [u, w] of along(x, width)) strips.push({ x: u, z: z + side * (depth / 2 + 0.2), width: w, depth: 0.4, base, height });
+    for (const [u, w] of along(z, depth)) strips.push({ x: x + side * (width / 2 + 0.2), z: u, width: 0.4, depth: w, base, height });
+  }
+  return strips;
 }
 
 // Rote Leuchtschrift in zwei Zeilen, damit die Buchstaben gross bleiben; ohne Licht und Dunst, damit sie vom ESB leuchtet
