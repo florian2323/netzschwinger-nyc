@@ -10,7 +10,7 @@ const memory = () => {
   const map = new Map();
   return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
 };
-const at = (g, dx = 0) => ({ x: g.x + dx, y: g.y, z: g.z });
+const at = (g, d = 0) => ({ x: g.x, y: g.y, z: g.z, [g.axis ?? 'x']: g[g.axis ?? 'x'] + d }); // d: in Richtung der Ring-Oeffnung
 
 const byId = (id) => ROUTES.find((r) => r.id === id);
 

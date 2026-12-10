@@ -11,10 +11,11 @@ export function createGoalMarks(goals) {
   const group = new THREE.Group();
   const ring = new THREE.TorusGeometry(GOAL_RADIUS, 0.5, 8, 32).rotateX(Math.PI / 2); // liegt auf dem Dach
   const upright = new THREE.TorusGeometry(THROUGH_RADIUS, 0.6, 8, 32).rotateY(Math.PI / 2); // steht quer zur x-Achse
+  const turned = new THREE.TorusGeometry(THROUGH_RADIUS, 0.6, 8, 32); // quer zur z-Achse (axis 'z')
   const beam = new THREE.CylinderGeometry(1, 1, BEAM_HEIGHT, 8, 1, true).translate(0, BEAM_HEIGHT / 2, 0);
   for (const g of goals) {
     const mark = new THREE.Group();
-    mark.add(new THREE.Mesh(g.through ? upright : ring, new THREE.MeshBasicMaterial({ color: RED })));
+    mark.add(new THREE.Mesh(g.through ? (g.axis === 'z' ? turned : upright) : ring, new THREE.MeshBasicMaterial({ color: RED })));
     // Durchflug-Ring (ESB) ohne Lichtstrahl: der stand direkt neben dem Start als roter Schleier im Bild (Task 42)
     if (!g.through) mark.add(new THREE.Mesh(beam, new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.25, depthWrite: false })));
     mark.position.set(g.x, g.through ? g.y : g.y + 0.5, g.z);
