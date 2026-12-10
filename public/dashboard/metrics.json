@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T14:00:45.589Z",
+ "generated": "2026-12-10T14:19:40.124Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -11378,6 +11378,82 @@
     "green": 3
    },
    "costUsd": 1.4195376000000002
+  },
+  {
+   "id": "d577d58f-632f-4498-8c96-e4c291475766",
+   "start": "2026-12-10T14:00:50.886Z",
+   "end": "2026-12-10T14:18:20.761Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 12,
+   "tools": {
+    "Read": 2,
+    "Bash": 9,
+    "Write": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 82084,
+    "cacheRead": 699094,
+    "output": 10612
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 82084,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 82084,
+     "cacheRead": 699094,
+     "output": 10612
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 1
+   },
+   "costUsd": 0.5044094
+  },
+  {
+   "id": "5f84de1a-6f09-432e-992d-6acde544b370",
+   "start": "2026-12-10T14:18:36.158Z",
+   "end": "2026-12-10T14:19:32.476Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 10,
+   "tools": {
+    "Bash": 10
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 60614,
+    "cacheRead": 557167,
+    "output": 4290
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 60614,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 60614,
+     "cacheRead": 557167,
+     "output": 4290
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6822334
   }
  ],
  "history": [
@@ -15084,6 +15160,22 @@
    "directives": 6,
    "learnings": 69,
    "scripts": 31
+  },
+  {
+   "hash": "69f0655",
+   "date": "2026-12-10T15:18:13+01:00",
+   "tests": 349,
+   "directives": 6,
+   "learnings": 69,
+   "scripts": 32
+  },
+  {
+   "hash": "1d9d0dd",
+   "date": "2026-12-10T15:19:27+01:00",
+   "tests": 349,
+   "directives": 6,
+   "learnings": 69,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -17863,6 +17955,18 @@
    "hash": "229f454",
    "date": "2026-12-10T15:00:08+01:00",
    "subject": "Kontrolle: Tasks 206-207 geprueft, Letzte Kontrolle auf 3ebfb1c; #25 als Task 210 nachgeholt",
+   "fix": false
+  },
+  {
+   "hash": "69f0655",
+   "date": "2026-12-10T15:18:13+01:00",
+   "subject": "Task 210: drei Hoerproben fuer den Schuss-Ton (#25), Spiel unveraendert",
+   "fix": false
+  },
+  {
+   "hash": "1d9d0dd",
+   "date": "2026-12-10T15:19:27+01:00",
+   "subject": "Taskliste 2026-12-10 (5): #27 (MacBook ohne Rechtsklick) als Task 211 übernommen: E und Ctrl+Klick lösen zusätzlich; additiv, Rechtsklick bleibt, darum ohne Schalter. #25 wartet auf Florians Wahl der Hörproben. 5 machbare Tasks",
    "fix": false
   }
  ],

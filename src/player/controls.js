@@ -1,5 +1,5 @@
 // Ego-Perspektive: Klick ins Bild sperrt die Maus (Pointer Lock), die Maus dreht den Blick, Esc gibt sie frei.
-// WASD liefert die Laufrichtung, solange die Maus gesperrt ist. Linksklick ruft onShoot, Rechtsklick onRelease, Leertaste onReel.
+// WASD liefert die Laufrichtung, solange die Maus gesperrt ist. Linksklick ruft onShoot, Rechtsklick, Ctrl+Klick oder E onRelease, Leertaste onReel.
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
@@ -7,7 +7,7 @@ export function createControls(camera, canvas, { onShoot, onRelease, onReel }) {
   const controls = new PointerLockControls(camera, canvas);
 
   const hint = document.createElement('div');
-  hint.textContent = 'Klicken zum Umsehen – WASD laufen – Leertaste springen – Linksklick Faden, Leertaste einholen, Rechtsklick lösen – A/D am Seil abbiegen – V eigene Figur sehen – B Bot zuschauen – T Zeitrennen – M Ton aus/an – F9 letzte 20 s Flug speichern – Esc Pause'; // Platzhalter-Text, Gestaltung entscheidet Florian später
+  hint.textContent = 'Klicken zum Umsehen – WASD laufen – Leertaste springen – Linksklick Faden, Leertaste einholen, E oder Rechtsklick lösen – A/D am Seil abbiegen – V eigene Figur sehen – B Bot zuschauen – T Zeitrennen – M Ton aus/an – F9 letzte 20 s Flug speichern – Esc Pause'; // Platzhalter-Text, Gestaltung entscheidet Florian später
   hint.style.cssText = 'position:fixed;inset:auto 0 2rem 0;text-align:center;pointer-events:none;'
     + 'font:16px sans-serif;color:#fff;text-shadow:0 0 4px #000;';
   document.body.appendChild(hint);
@@ -21,8 +21,9 @@ export function createControls(camera, canvas, { onShoot, onRelease, onReel }) {
   // Der Klick, der die Maus sperrt, schiesst noch nicht: beim mousedown ist sie dann noch frei
   canvas.addEventListener('mousedown', (e) => {
     if (!controls.isLocked) return;
-    if (e.button === 0) onShoot();
-    if (e.button === 2) onRelease();
+    // Ctrl+Klick ist der Rechtsklick am MacBook; der Browser meldet ihn als linke Taste
+    if (e.button === 2 || (e.button === 0 && e.ctrlKey)) onRelease();
+    else if (e.button === 0) onShoot();
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   controls.addEventListener('lock', () => { hint.hidden = true; });
@@ -32,6 +33,7 @@ export function createControls(camera, canvas, { onShoot, onRelease, onReel }) {
   const pressed = new Set();
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && controls.isLocked && !e.repeat) { e.preventDefault(); onReel?.(); }
+    if (e.code === 'KeyE' && controls.isLocked && !e.repeat) onRelease();
     pressed.add(e.code);
   });
   window.addEventListener('keyup', (e) => pressed.delete(e.code));
