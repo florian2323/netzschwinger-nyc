@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-10, Skriptliste gekürzt, mit Flugschreiber (`recorder.js`, F9), mit Dingen zum Festhalten (`holds.js`), mit Rückmeldungen als GitHub-Issues (Abschnitt 7) und Comic-Welt (Abschnitt 3).
+Stand: 2026-12-10, Skriptliste gekürzt, Hörproben-Skript, mit Flugschreiber (`recorder.js`, F9), mit Dingen zum Festhalten (`holds.js`), mit Rückmeldungen als GitHub-Issues (Abschnitt 7) und Comic-Welt (Abschnitt 3).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `public/dashboard/metrics.json`, `docs/laeufe.tsv`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt: Mess-Skripte einzelner Tasks nur mit Namen in die Sammelzeile (Abschnitt 2), Schalter und Aufruf stehen oben in der Datei. Neue Stellschrauben in Abschnitt 9.
@@ -77,7 +77,7 @@ Regel: Umgerechnete Dateien nie von Hand ändern, nur die Regel im Skript (`dire
 
 Werkzeuge: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf einem festen Testflug), `bot-routes.mjs` und `bot-seeds.mjs` (Bots fliegen die Strecken mit der Standard-Steuerung aus `tests/fixtures/tune.js`, `TUNE=alt` die frühere; Schalter oben in der Datei), `kissen-skizze.mjs` (Grundriss-Karte zum Zeichnen von Formen wie dem Kissen, Vorlage `kissen-skizze.html`), `ring-suchen.mjs` (Stellen für freie Zielringe), `metrics.mjs` (Tokens und Kosten, siehe 8).
 
-Mess-Skripte einzelner Tasks (Zweck und Aufruf oben in der Datei, Ergebnis in `docs/ansicht/`): `island-ends.mjs`, `mast-gap.mjs`, `downtown-suche.mjs`, `bot-relearn.mjs`, `bot-island-seeds.mjs`, `bot-island-session.mjs`, `zeichnung-messen.mjs`, `uno-messen.mjs`, `bild-vergleich.mjs`, `kissen-fluege.mjs`, `esb-kreisen.mjs`, `luecke-messen.mjs`, `ausweichen-skizze.mjs` (Vorlage `ausweichen-skizze.html`).
+Mess-Skripte einzelner Tasks (Zweck und Aufruf oben in der Datei, Ergebnis in `docs/ansicht/`): `island-ends.mjs`, `mast-gap.mjs`, `downtown-suche.mjs`, `bot-relearn.mjs`, `bot-island-seeds.mjs`, `bot-island-session.mjs`, `zeichnung-messen.mjs`, `uno-messen.mjs`, `bild-vergleich.mjs`, `kissen-fluege.mjs`, `esb-kreisen.mjs`, `luecke-messen.mjs`, `ausweichen-skizze.mjs` (Vorlage `ausweichen-skizze.html`), `schuss-proben.mjs`.
 
 Zwei Prüfbefehle: `npm run check` (alle Tests außer den drei Dateien mit langen Flügen, Gebäude, Browser) und `npm run check:bots` (`tests/bot.test.js`, `race-route.test.js`, `island-route.test.js`; rund 25 Minuten). Den zweiten fährt der Kontroll-Lauf vor jedem Push, ein Task-Lauf nur bei Änderungen an Bot oder Physik.
 

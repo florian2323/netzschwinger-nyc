@@ -1,6 +1,7 @@
 // Ton (Task 60, 181): Abbildung Tempo -> Wind und Stummschalten. Web Audio ist durch eine Attrappe ersetzt, gehoert wird nichts.
 import { describe, it, expect } from 'vitest';
 import { MUSIC_GAIN, MUSIC_FADE, COMIC_BPM, BASS_ROOTS, stepSeconds } from '../src/ui/music.js';
+import { pfeif, twang } from '../scripts/schuss-proben.mjs';
 import { createSound, windSound, loadMuted, saveMuted, WIND_FULL, WIND_MAX, WIND, CHIME, HISS_PEAK, HISS_LENGTH, HISS_ATTACK, HISS_Q } from '../src/ui/sound.js';
 
 function memory() {
@@ -14,7 +15,7 @@ function fakeContext() {
   const nodes = [];
   const param = () => ({
     value: 0, target: null,
-    setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {},
+    setValueAtTime() {}, setValueCurveAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {},
     setTargetAtTime(v) { this.target = v; },
   });
   const node = (kind) => {
@@ -234,5 +235,15 @@ describe('Musik (Task 194)', () => {
     };
     expect(ticking({})).toBeGreaterThan(0);
     expect(ticking({ music: false })).toBe(0);
+  });
+});
+
+describe('Hoerproben fuer den Schuss (Task 210)', () => {
+  it('B und C kommen ohne Rauschquelle aus', () => {
+    for (const synth of [pfeif, twang]) {
+      const ctx = fakeContext();
+      synth(ctx, 0, ctx.destination);
+      expect(ctx.started).toEqual(['tone']);
+    }
   });
 });

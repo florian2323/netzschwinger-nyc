@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T13:33:08.693Z",
+ "generated": "2026-12-10T14:00:45.589Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -11338,6 +11338,46 @@
     "green": 7
    },
    "costUsd": 0.6341764
+  },
+  {
+   "id": "0420966c-8a5a-472d-97e9-751de72e7365",
+   "start": "2026-12-10T13:33:12.638Z",
+   "end": "2026-12-10T14:00:37.442Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 28,
+   "toolCalls": 30,
+   "tools": {
+    "Bash": 25,
+    "Read": 3,
+    "Edit": 1,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 56,
+    "cacheWrite": 95614,
+    "cacheRead": 2270808,
+    "output": 10012
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 28,
+     "input": 56,
+     "cacheWrite": 95614,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 95614,
+     "cacheRead": 2270808,
+     "output": 10012
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 1.4195376000000002
   }
  ],
  "history": [
@@ -15036,6 +15076,14 @@
    "directives": 6,
    "learnings": 68,
    "scripts": 31
+  },
+  {
+   "hash": "229f454",
+   "date": "2026-12-10T15:00:08+01:00",
+   "tests": 348,
+   "directives": 6,
+   "learnings": 69,
+   "scripts": 31
   }
  ],
  "commits": [
@@ -17809,6 +17857,12 @@
    "hash": "3ebfb1c",
    "date": "2026-12-10T14:32:56+01:00",
    "subject": "Task 207: Bilder von Flatiron und Queensboro Bridge nachgeholt; freeze war in Ordnung",
+   "fix": false
+  },
+  {
+   "hash": "229f454",
+   "date": "2026-12-10T15:00:08+01:00",
+   "subject": "Kontrolle: Tasks 206-207 geprueft, Letzte Kontrolle auf 3ebfb1c; #25 als Task 210 nachgeholt",
    "fix": false
   }
  ],
