@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T20:44:12.362Z",
+ "generated": "2026-12-10T21:11:59.602Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -12045,6 +12045,46 @@
     "green": 0
    },
    "costUsd": 0.7572418000000001
+  },
+  {
+   "id": "748c90a2-b35c-42dd-96ac-f91f65103ba5",
+   "start": "2026-12-10T20:44:16.663Z",
+   "end": "2026-12-10T21:11:51.069Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 25,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 19,
+    "Read": 3,
+    "ToolSearch": 1,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 50,
+    "cacheWrite": 68391,
+    "cacheRead": 1567087,
+    "output": 7409
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 25,
+     "input": 50,
+     "cacheWrite": 68391,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 68391,
+     "cacheRead": 1567087,
+     "output": 7409
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 1.0089254
   }
  ],
  "history": [
@@ -15863,6 +15903,14 @@
    "directives": 6,
    "learnings": 70,
    "scripts": 32
+  },
+  {
+   "hash": "1439145",
+   "date": "2026-12-10T22:11:26+01:00",
+   "tests": 356,
+   "directives": 6,
+   "learnings": 70,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -18726,6 +18774,12 @@
    "hash": "5ef947c",
    "date": "2026-12-10T21:43:56+01:00",
    "subject": "Taskliste 2026-12-10 (8): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben). Neu: 217 Bilder Madison Square Garden und UNO (185 vom eigenen Dach bzw. nur aus der Naehe), 218 Wahrzeichen-Tabelle nach 206-216 nachziehen (vier Zeilen veraltet). Bots bleiben nach Florians Entscheidung zu 102 zurueckgestellt, Schwingen und Avatar ohne offene Ziele. 6 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "1439145",
+   "date": "2026-12-10T22:11:26+01:00",
+   "subject": "Kontrolle: Tasks 212-214 geprueft, check und check:bots gruen, Letzte Kontrolle auf 5ef947c; check:bots fuer 213/214 nachgeholt, Learning geschaerft",
    "fix": false
   }
  ],
