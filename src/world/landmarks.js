@@ -84,7 +84,7 @@ export function createEsbTop(parts) {
   // Huelle um einige Zentimeter versetzt und mit Tiefenversatz nach vorn: deckungsgleich mit den Dachflaechen der Quader
   // und untereinander flackerten sie (Florian, Task 51)
   const glow = new THREE.MeshStandardMaterial({
-    color: 0xfff1c8, emissive: 0xffd27a, emissiveIntensity: 0.9, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+    color: 0xffe7b0, emissive: 0xffc860, emissiveIntensity: 0.6, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
   });
   const lit = parts.filter((q) => (q.base ?? 0) < ANTENNA_FROM && (q.base ?? 0) + q.height > GLOW_FROM);
   lit.forEach((p, i) => {
@@ -93,6 +93,29 @@ export function createEsbTop(parts) {
     const shell = new THREE.Mesh(new THREE.BoxGeometry(p.width + 0.4, to - from, p.depth + 0.4), glow);
     shell.position.set(p.x, (from + to) / 2, p.z);
     group.add(shell);
+  });
+  // Art deco (Task 209): je sichtbarer Stufe senkrechte Steinpfeiler vor dem Licht, dazwischen dunkle Absaetze, damit man
+  // die Stufen einzeln sieht; am 86. Stock (vorletzte Stufe) die Bruestung der Aussichtsplattform als helle Kante.
+  // Alles hoechstens 0,5 m ueber die Quader hinaus
+  const stone = new THREE.MeshStandardMaterial({ color: 0x9a8a6c, roughness: 0.8, emissive: 0x2a2014 });
+  const shadow = dark();
+  const box = (material, x, y0, y1, z, width, depth) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, y1 - y0, depth), material);
+    mesh.position.set(x, (y0 + y1) / 2, z);
+    group.add(mesh);
+  };
+  const stages = [...lit].sort((a, b) => (a.base ?? 0) + a.height - ((b.base ?? 0) + b.height));
+  let from = GLOW_FROM;
+  stages.forEach((p, i) => {
+    const to = (p.base ?? 0) + p.height;
+    const deck = i === stages.length - 2;
+    const foot = i === stages.length - 1 ? from + 1.8 : from + 0.5; // ueber der Bruestung ein dunkler Streifen
+    if (i === stages.length - 1) box(shadow, p.x, from + 0.5, foot, p.z, p.width + 0.9, p.depth + 0.9);
+    for (const s of piers({ ...p, base: foot, height: to - 1.4 - foot }, 4.5, 1.4)) {
+      box(stone, s.x, s.base, s.base + s.height, s.z, s.width, s.depth);
+    }
+    box(deck ? metal : shadow, p.x, to - 1.4, to + 0.45, p.z, p.width + 1, p.depth + 1);
+    from = to;
   });
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
@@ -830,13 +853,13 @@ export function createNewYorker(parts) {
 
 // Pfeilerstreifen vor allen vier Waenden, 0,4 m vor: an jeder zweiten Fensterachse (Raster 3,25 m in Weltkoordinaten, siehe
 // stoneMaterial und glassBox), dazu breitere Eckpfeiler.
-function piers(p) {
+function piers(p, step = 6.5, thick = 0.9) {
   const { x, z, width, depth, height, base = 0 } = p;
   const strips = [];
   const along = (center, length) => {
     const [from, to] = [center - length / 2, center + length / 2];
     const list = [[from + 1, 2], [to - 1, 2]];
-    for (let u = Math.ceil((from + 3) / 6.5) * 6.5; u <= to - 3; u += 6.5) list.push([u, 0.9]);
+    for (let u = Math.ceil((from + 3) / step) * step; u <= to - 3; u += step) list.push([u, thick]);
     return list;
   };
   for (const side of [-1, 1]) {

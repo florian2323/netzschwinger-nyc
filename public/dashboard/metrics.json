@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T14:59:53.853Z",
+ "generated": "2026-12-10T18:48:04.447Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -11569,6 +11569,251 @@
     "green": 2
    },
    "costUsd": 0.716352
+  },
+  {
+   "id": "aedee950-f469-4aed-a88c-0ed44e14d753",
+   "start": "2026-12-10T14:59:58.658Z",
+   "end": "2026-12-10T15:34:35.854Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 24,
+   "tools": {
+    "Read": 8,
+    "Bash": 16
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 79909,
+    "cacheRead": 1429139,
+    "output": 14381
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 79909,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 79909,
+     "cacheRead": 1429139,
+     "output": 14381
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 6
+   },
+   "costUsd": 0.6064399
+  },
+  {
+   "id": "2814d270-07fe-4ae4-b496-0432dcfa24cc",
+   "start": "2026-12-10T15:34:50.280Z",
+   "end": "2026-12-10T16:13:30.194Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 24,
+   "tools": {
+    "Read": 8,
+    "Bash": 16
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 78926,
+    "cacheRead": 1198306,
+    "output": 12217
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 78926,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 78926,
+     "cacheRead": 1198306,
+     "output": 12217
+    }
+   },
+   "checks": {
+    "runs": 10,
+    "green": 10
+   },
+   "costUsd": 0.5577806
+  },
+  {
+   "id": "647a47d9-9a0e-48cc-9a5b-444ca16f6324",
+   "start": "2026-12-10T16:43:44.877Z",
+   "end": "2026-12-10T16:43:46.702Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "87300055-510f-47c4-a755-1c27a7586e8e",
+   "start": "2026-12-10T17:13:56.793Z",
+   "end": "2026-12-10T17:13:59.788Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "aa546000-5bf0-4a2b-9974-542273b77b8a",
+   "start": "2026-12-10T17:44:14.741Z",
+   "end": "2026-12-10T17:44:16.669Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "090c208c-d859-4baf-ba5e-46993d4fe267",
+   "start": "2026-12-10T18:14:26.807Z",
+   "end": "2026-12-10T18:14:29.705Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "8f0e717c-1c52-4761-bde1-3237b5efaee1",
+   "start": "2026-12-10T18:44:40.466Z",
+   "end": "2026-12-10T18:46:11.465Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 15,
+   "toolCalls": 17,
+   "tools": {
+    "Bash": 12,
+    "Read": 2,
+    "Edit": 3
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 30,
+    "cacheWrite": 67596,
+    "cacheRead": 827715,
+    "output": 7867
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 15,
+     "input": 30,
+     "cacheWrite": 67596,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 67596,
+     "cacheRead": 827715,
+     "output": 7867
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.863771
+  },
+  {
+   "id": "9223faeb-8fe3-4d7f-b74f-c2ceb5c67271",
+   "start": "2026-12-10T18:46:24.092Z",
+   "end": "2026-12-10T18:47:56.307Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 17,
+   "tools": {
+    "Bash": 14,
+    "Read": 3
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 71054,
+    "cacheRead": 1044834,
+    "output": 8121
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 71054,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 71054,
+     "cacheRead": 1044834,
+     "output": 8121
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.9399548000000001
   }
  ],
  "history": [
@@ -15315,6 +15560,30 @@
    "directives": 6,
    "learnings": 70,
    "scripts": 32
+  },
+  {
+   "hash": "15b442e",
+   "date": "2026-12-10T16:34:32+01:00",
+   "tests": 354,
+   "directives": 6,
+   "learnings": 70,
+   "scripts": 32
+  },
+  {
+   "hash": "f464adf",
+   "date": "2026-12-10T19:45:57+01:00",
+   "tests": 354,
+   "directives": 6,
+   "learnings": 70,
+   "scripts": 32
+  },
+  {
+   "hash": "b70358f",
+   "date": "2026-12-10T19:47:48+01:00",
+   "tests": 354,
+   "directives": 6,
+   "learnings": 70,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -18124,6 +18393,24 @@
    "hash": "6032f77",
    "date": "2026-12-10T15:59:35+01:00",
    "subject": "Kontrolle: Tasks 210-211 geprueft, Letzte Kontrolle auf f1f8e40; check:bots fuer 211 nachgeholt (gruen)",
+   "fix": false
+  },
+  {
+   "hash": "15b442e",
+   "date": "2026-12-10T16:34:32+01:00",
+   "subject": "Task 208: Daily News Building mit Stufen, plastischen Pfeilern und Relief-Feld",
+   "fix": false
+  },
+  {
+   "hash": "f464adf",
+   "date": "2026-12-10T19:45:57+01:00",
+   "subject": "Vorlage 2026-12-10: Geschmacksentscheidungen 203-206, 208 gemeldet; #26 Passt so (gedrehter Ring bleibt), geschlossen. Task 209 liegt unbestaetigt im Arbeitsverzeichnis (Lauf brach am Abo-Limit ab), bewusst nicht mitcommittet",
+   "fix": false
+  },
+  {
+   "hash": "b70358f",
+   "date": "2026-12-10T19:47:48+01:00",
+   "subject": "Taskliste 2026-12-10 (7): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben). Neu: 214 Flatiron Steinfarbe und Gesims (Bild 185: grauer Keil), 215 Bild 30 Hudson Yards (185 zeigt nur Glasraster). Task 209 bleibt unbestaetigt im Arbeitsverzeichnis, nicht mitcommittet. 6 machbare Tasks",
    "fix": false
   }
  ],

@@ -1,5 +1,7 @@
 # Task 185: Wahrzeichen-Abnahme nach Tasks 165–180 (2026-12-09)
 
+Kamerapunkte Task 209: weit `freeze(230, 440, 380, 0, 300, 0)`, mittel `freeze(70, 345, 160, 0, 308, 0)`, nah `freeze(38, 326, 62, 0, 312, 0)`.
+
 Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Höhe der oberen Hälfte), aber **nicht von exakt denselben Stellen**: die Kamerapunkte von 155 waren nirgends festgehalten, ich habe sie neu gewählt (Weltkoordinaten aus `data/`). Maßstab wie dort: Chrysler Building. Das Urteil ist Augenmaß am Bild. Wert: Dreiecke / Farben der eigenen Detailformen (aus den `create…`-Funktionen gezählt, Fenster der Stadtquader zählen nicht mit). Brücken: Details + Seile.
 
 **Grenzen der Aufnahme:** Queensboro Bridge und Flatiron sind nachgeholt (Task 207, 2026-12-10, `--query menu=aus`): Flatiron `freeze(40, 130, 760, 103, 50, 875)`, Queensboro `freeze(1810, 110, -1920, 1810, 55, -2090)`. Das frühere „Standardbild“ beim Flatiron war kein Fehler von `freeze`: Mit Kamera (-3, 70, 770) steht man 4 m über dem Dach von `nyc1015583-3` (65,7 m), das Bild zeigt vor allem dieses Dach und sieht wie der Blick einer stehenden Figur aus. Beim Spiral zeigt das Bild nur Glasraster eines Nachbarn bzw. der Turmfläche, die Terrassenbänder sind nicht zu sehen. Flatiron lässt sich in Node nicht zählen (Textur braucht den Browser, wie in 155).
@@ -7,7 +9,7 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | Wahrzeichen | Bild | vorher (155) | nachher | Dreiecke / Farben vorher → nachher | im Bild zu sehen |
 |---|---|---|---|---|---|
 | Chrysler Building | [Bild](185-chrysler.png) | gut | gut | 12544 / 2 → 12544 / 2 | Krone nur von der Seite, Spitze (Aufnahme ungünstig) |
-| Empire State Building | [Bild](185-empire-state.png) | gut | gut | 100 / 2 → 100 / 2 | Stufen, Fenster, Mast; die Leuchthülle ist ein heller Block |
+| Empire State Building | [Bild](209-empire-state-mittel.png) | gut | gut (Task 209, 2026-12-10) | 100 / 2 → 1372 / 4 | Pfeilerstreifen auf drei leuchtenden Stufen, dunkle Absätze, silberne Brüstung, Mast |
 | Brooklyn Bridge | [Bild](185-brooklyn-bridge.png) | gut | gut (Bögen im Bild nicht sichtbar, Seitenansicht) | 3692 → 3692 | Turm, Seile, Hänger, Fachwerk |
 | Queensboro Bridge | [Bild](185-queensboro-bridge.png) | gut | gut | 3348 → 3348 | Stahlfachwerk in hohen Bögen, Turmpfosten |
 | One World Trade Center | [Bild](185-one-wtc.png) | nackter Block | gut | 256 / 2 → 1288 / 5 | Glasraster, Verjüngung, Kanten |

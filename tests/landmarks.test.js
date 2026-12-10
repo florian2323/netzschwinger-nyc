@@ -140,6 +140,21 @@ describe('ESB-Leuchtband ohne Flackern (Task 51)', () => {
   });
 });
 
+describe('ESB-Krone (Task 209)', () => {
+  it('Pfeiler, Absaetze und Bruestung stehen hoechstens 0,5 m ueber die Quader hinaus', async () => {
+    const { createEsbTop } = await import('../src/world/landmarks.js');
+    const parts = buildings.filter((b) => b.id.startsWith('osm34633854-'));
+    const meshes = createEsbTop(parts).children.filter((m) => m.geometry.type === 'BoxGeometry');
+    expect(meshes.length).toBeGreaterThan(40);
+    for (const m of meshes) {
+      const b = new THREE.Box3().setFromObject(m);
+      const covered = parts.some((p) => b.min.x >= p.x - p.width / 2 - 0.55 && b.max.x <= p.x + p.width / 2 + 0.55
+        && b.min.z >= p.z - p.depth / 2 - 0.55 && b.max.z <= p.z + p.depth / 2 + 0.55 && b.max.y <= top(p) + 0.55);
+      expect(covered, `Teil bei ${m.position.toArray()}`).toBe(true);
+    }
+  });
+});
+
 // Task 115: gezeichnete Huelle und Quader (Physik) decken sich: keine unsichtbare Wand, kein Glas ohne Quader
 describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () => {
   const TOL = 0.5; // m: Gesimsbaender stehen 0,3 m vor
