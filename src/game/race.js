@@ -7,7 +7,9 @@ export const ROUTES = [
   { id: 'midtown', name: 'Midtown', stops: ['Empire State Building', 'Chrysler Building', 'One Vanderbilt', 'Rockefeller Center'] },
   { id: 'downtown', name: 'Downtown lang', stops: ['Dach nahe am Start', 'Flatiron Building', 'One World Trade Center'] },
   // Task 191: freie Ringe (goals.js FREE_RINGS), ueber die Ostseite nach Sueden an den drei Bruecken vorbei
-  { id: 'bruecken', name: 'Brücken', stops: ['Vor dem Chrysler Building', 'Unter der Williamsburg Bridge', 'Unter der Manhattan Bridge', 'Unter der Brooklyn Bridge'] },
+  // lookAround (Task 196): ohne das stuerzen die Bots 500 m nach dem ersten Ring, weil vor ihnen kein Mast haengt. Nur hier,
+  // damit die geprueften Strecken bleiben, wie sie sind
+  { id: 'bruecken', name: 'Brücken', lookAround: true, stops: ['Vor dem Chrysler Building', 'Unter der Williamsburg Bridge', 'Unter der Manhattan Bridge', 'Unter der Brooklyn Bridge'] },
 ];
 // Task 192: Sightseeing-Tour ohne Uhr. Eigene Liste (nicht in ROUTES): Bots, Bestzeiten, Geist und Bot-Tests kennen nur Zeitrennen.
 // Ein Halt ist ein Name oder { name, nth, label }: nth waehlt unter gleichnamigen Zielen das n-te (die vier „Dach nahe am Start“

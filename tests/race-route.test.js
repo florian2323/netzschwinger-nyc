@@ -24,7 +24,7 @@ describe('Strecken', () => {
   // Task 197: „midtown“ mit der Standard-Steuerung (Kissen c): 4 von 4 Zielen bei Versuch 229, aber erst nach 949 s Rechenzeit
   // allein (1054 s neben den anderen Bot-Dateien), Grenze 900 s, Task 200
   const UNGEPRUEFT = ['downtown', 'bruecken', 'midtown'];
-  it.skip.each(ROUTES.filter((r) => UNGEPRUEFT.includes(r.id)))('$id: vorerst ungeprueft (downtown: Florian #14; bruecken: 1 von 4 Zielen, Task 196; midtown: zu langsam, Task 200)', () => {});
+  it.skip.each(ROUTES.filter((r) => UNGEPRUEFT.includes(r.id)))('$id: vorerst ungeprueft (downtown: Florian #14; bruecken: 1 von 4 Zielen, Task 202; midtown: zu langsam, Task 200)', () => {});
 
   it.each(ROUTES.filter((r) => !UNGEPRUEFT.includes(r.id)))('$id: Bots erreichen alle Ziele', { timeout: 900000 }, (route) => {
     const run = flyBots(route, goals);

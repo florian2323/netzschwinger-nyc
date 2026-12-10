@@ -23,8 +23,11 @@ const IMPROVE = process.env.IMPROVE === undefined ? undefined : Number(process.e
 if (![undefined, 'alt'].includes(process.env.TUNE)) throw new Error(`TUNE=${process.env.TUNE} gibt es nicht: ohne TUNE der Standard des Spiels, TUNE=alt die fruehere Steuerung`);
 const TUNE = process.env.TUNE === 'alt' ? { swing: SWING_PUSH } : (await load('/tests/fixtures/tune.js')).TUNE;
 console.log(`Steuerung: ${process.env.TUNE === 'alt' ? 'alt (TUNE=alt)' : 'Standard des Spiels'}`);
-// Task 164: UMSEHEN=1 = findet er im Fallen laenger keinen Mast, zielt er auch zur Seite und nach hinten
+// Task 164: UMSEHEN=1 = findet er im Fallen laenger keinen Mast, zielt er auch zur Seite und nach hinten (UMSEHEN=0: aus,
+// ohne UMSEHEN gilt die Strecke, Task 196)
 // Task 138: STELLEN=1 zaehlt, wo Versuche nach dem 2. Ziel enden (Zelle 100 m, grobe Todesart)
+// Task 196: AB=<n> zaehlt schon ab dem n-ten Ziel (Standard 2); dazu die festgehaltenen Zwischenstaende (Abstand zum Ziel)
+const AB = Number(process.env.AB ?? 2);
 const ends = new Map();
 // Task 139: TRACE=1 zeichnet je Bot die letzten 10 s auf und gibt bei Versuchsenden nach Ziel 2 in Dachhoehe (y >= 35) eine Zeile aus
 // Task 142: TRACE=2 gibt alle Versuchsenden nach Ziel 2 aus (jede Hoehe), dazu wie oft die Dach-Regel griff (10 s / ganzer Versuch)
@@ -44,16 +47,17 @@ function session(route, storage, offset, untilDone) {
   const pool = loadPool(storage, route.id);
   pool.changed = () => savePool(pool, storage);
   const bots = Array.from({ length: BOTS }, (_, i) =>
-    createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(botSeed(i, offset, VERSATZ)), improve: IMPROVE, roofRelease: process.env.DACH !== '0', lookAround: process.env.UMSEHEN === '1' }));
+    createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(botSeed(i, offset, VERSATZ)), improve: IMPROVE, roofRelease: process.env.DACH !== '0', lookAround: process.env.UMSEHEN === undefined ? undefined : process.env.UMSEHEN === '1' }));
   const first = []; // Versuch (ueber alle Bots), in dem das k-te Ziel zum ersten Mal erreicht wurde
   let tries = BOTS;
   let report = 100; // naechster Zwischenstand
+  const held = () => pool.legs.map((l) => (l.mark === undefined ? 'Ziel' : `Stand ${l.mark.toFixed(0)} m`)).join(', ') || '-';
   const arrived = () => bots.reduce((n, g) => n + g.bot.arrivals, 0);
   const label = `${VERSATZ ? `VERSATZ=${VERSATZ} ` : ''}${process.env.DACH === '0' ? 'DACH=0 ' : ''}${process.env.UMSEHEN === '1' ? 'UMSEHEN=1 ' : ''}${route.id}, Sitzung ${offset ? 2 : 1}`;
   while (tries <= TRIES && !(untilDone && first.length === route.stops.length)) {
     for (const g of bots) {
       const before = g.bot.tries;
-      const snap = process.env.STELLEN && g.bot.state && g.bot.goals >= 2 ? { ...g.bot.state, rope: !!g.bot.rope } : null;
+      const snap = process.env.STELLEN && g.bot.state && g.bot.goals >= AB ? { ...g.bot.state, rope: !!g.bot.rope } : null;
       const pre = g.bot.state, preRope = g.bot.rope, preGoals = g.bot.goals, preStill = g.bot.still, preLand = g.bot.landings;
       g.step(PHYSICS_DT);
       if (process.env.TRACE && pre) {
@@ -82,10 +86,11 @@ function session(route, storage, offset, untilDone) {
       while (first.length < g.bot.reachedAt.length) first.push(tries);
       tries += g.bot.tries - before;
     }
-    for (; tries >= report && report <= TRIES; report += 100) console.log(`Zwischenstand ${label}: Versuch ${report}, ${first.length}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'}, angekommen ${arrived()}`);
+    for (; tries >= report && report <= TRIES; report += 100) console.log(`Zwischenstand ${label}: Versuch ${report}, ${first.length}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'}, angekommen ${arrived()}${process.env.STELLEN ? `, festgehalten ${held()}` : ''}`);
   }
   const passed = first.length;
-  if (process.env.STELLEN && ends.size) console.log('Enden nach Ziel 2:', [...ends].sort((a, b) => b[1][0] - a[1][0]).slice(0, 8).map(([k, v]) => `${k} x${v[0]} (z. B. ${v[1]})`).join('; '));
+  if (process.env.STELLEN) console.log(`Festgehalten ${label}: ${held()}`);
+  if (process.env.STELLEN && ends.size) console.log(`Enden nach Ziel ${AB}:`, [...ends].sort((a, b) => b[1][0] - a[1][0]).slice(0, 8).map(([k, v]) => `${k} x${v[0]} (z. B. ${v[1]})`).join('; '));
   if (process.env.TRACE) for (const r of traceRows.splice(0)) console.log(`ENDE ${r.at} | ${r.seconds.toFixed(1)} s | v ${r.speed.toFixed(1)} m/s | Seil ${(r.rope * 100).toFixed(0)} % der Zeit, Laenge ${r.len === null ? '-' : r.len.toFixed(0)} | Wand ${(r.wall * 100).toFixed(0)} % | y ${r.ymin.toFixed(0)}..${r.ymax.toFixed(0)} | am Seil am Ende ${r.held} | vy ${r.vy.toFixed(1)} | still ${r.still?.toFixed(1)} s | Landungen ${r.land} | v letzte 1 s ${r.last.toFixed(1)}${process.env.TRACE === '2' ? ` | Regel ${r.rules}/${r.allRules}` : ''}`);
   const times = bots.map((g) => g.bot.routeTime).filter((t) => t !== null);
   console.log(`${label} (${pool.legs.length} Abschnitte): ${passed}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'} von ${TRIES}, angekommen ${arrived()} von ${bots.reduce((n, g) => n + g.bot.tries, 0)} Versuchen, beste Zeit ${times.length ? `${Math.min(...times).toFixed(1)} s` : '-'}`);

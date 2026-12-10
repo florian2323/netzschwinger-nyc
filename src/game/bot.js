@@ -40,7 +40,7 @@ const MARK_HEIGHT = 60; // m: darunter nicht, von dort geht es selten weiter
 const DEAD_END = 100; // Versuche ohne neuen Stand: den letzten Zwischenstand verwerfen
 const COUNTER_MAX = 12; // m, groesste gelernte Duldung neben der Linie beim Gegenlenken
 const SEARCH = 160; // m, Gebaeude in diesem Umkreis zaehlen fuer die Sicht auf Masten
-// Umsehen (Task 164, Messoption lookAround): so lange im Fallen ohne Mast, dann auch zur Seite und nach hinten
+// Umsehen (Task 164, lookAround): so lange im Fallen ohne Mast, dann auch zur Seite und nach hinten
 const LOOK_AFTER = 1; // s
 const LOOK = [Math.PI / 2, -Math.PI / 2, (3 * Math.PI) / 4, (-3 * Math.PI) / 4, Math.PI]; // rad gegen die Zielrichtung
 
@@ -140,9 +140,9 @@ export function savePool(pool, storage = globalThis.localStorage) {
 // ans letzte Ziel, ersetzt er den festgehaltenen Weg ab diesem Abschnitt. Nur bis ans Ende zaehlt: ein schnellerer Abschnitt
 // in der Mitte endet woanders, und die folgenden passten nicht mehr
 // roofRelease: Seil auf dem Dach loesen (Task 140, Standard seit Task 198); abschaltbar zum Gegenmessen, siehe step()
-// lookAround: Messoption (Task 164, Standard aus), siehe shoot()
+// lookAround: Umsehen, siehe shoot(); Standard aus, an auf Strecken, die es verlangen (race.js, Task 196)
 // mit pool.memory beginnt der erste Versuch mit gespeicherten Einstellungen, pool.changed() meldet jede Verbesserung
-export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null, improve: improveShare = IMPROVE, roofRelease = true, lookAround = false }) {
+export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null, improve: improveShare = IMPROVE, roofRelease = true, lookAround = route?.lookAround ?? false }) {
   const tracker = createTracker(goals);
   const race = route && createRace(route, goals, { ...start }, null); // ohne Speicher: Bots setzen keine Bestzeit des Spielers
   const bot = {
