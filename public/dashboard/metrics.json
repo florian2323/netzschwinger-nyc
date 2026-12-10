@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T10:09:08.005Z",
+ "generated": "2026-12-10T10:41:49.887Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10991,6 +10991,45 @@
     "green": 3
    },
    "costUsd": 1.3921093999999998
+  },
+  {
+   "id": "8c927707-25d6-4e64-9b8c-099252b322cb",
+   "start": "2026-12-10T10:09:25.531Z",
+   "end": "2026-12-10T10:41:40.386Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 22,
+   "tools": {
+    "Bash": 17,
+    "Read": 4,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 83315,
+    "cacheRead": 1423703,
+    "output": 11828
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 83315,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 83315,
+     "cacheRead": 1423703,
+     "output": 11828
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 6
+   },
+   "costUsd": 0.5939903000000001
   }
  ],
  "history": [
@@ -14617,6 +14656,14 @@
    "directives": 6,
    "learnings": 66,
    "scripts": 31
+  },
+  {
+   "hash": "45d290d",
+   "date": "2026-12-10T11:41:34+01:00",
+   "tests": 344,
+   "directives": 6,
+   "learnings": 66,
+   "scripts": 31
   }
  ],
  "commits": [
@@ -17336,6 +17383,12 @@
    "hash": "54683e8",
    "date": "2026-12-10T11:08:42+01:00",
    "subject": "Kontrolle: Letzte Kontrolle auf 31e531a",
+   "fix": false
+  },
+  {
+   "hash": "45d290d",
+   "date": "2026-12-10T11:41:34+01:00",
+   "subject": "Task 203: Kraene zwischen Chrysler-Ring und Williamsburg Bridge (#24)",
    "fix": false
   }
  ],
