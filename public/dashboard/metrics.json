@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T04:58:23.366Z",
+ "generated": "2026-12-10T09:30:52.017Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10839,6 +10839,83 @@
     "green": 6
    },
    "costUsd": 0.6797393
+  },
+  {
+   "id": "8a732233-5f9d-4ee8-b2a6-cfd72f0eabe1",
+   "start": "2026-12-10T04:58:29.755Z",
+   "end": "2026-12-10T05:10:54.994Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 8,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 62772,
+    "cacheRead": 536436,
+    "output": 7641
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 62772,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62772,
+     "cacheRead": 536436,
+     "output": 7641
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.38118159999999995
+  },
+  {
+   "id": "2d2d8284-8aca-441a-867a-f3cf74d09cad",
+   "start": "2026-12-10T05:11:11.189Z",
+   "end": "2026-12-10T09:30:34.978Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 28,
+   "toolCalls": 28,
+   "tools": {
+    "Read": 4,
+    "Bash": 23,
+    "Write": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 56,
+    "cacheWrite": 268390,
+    "cacheRead": 2174416,
+    "output": 19457
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 28,
+     "input": 56,
+     "cacheWrite": 268390,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 268390,
+     "cacheRead": 2174416,
+     "output": 19457
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 1.4856836
   }
  ],
  "history": [
@@ -14385,6 +14462,22 @@
    "directives": 6,
    "learnings": 65,
    "scripts": 30
+  },
+  {
+   "hash": "8687f1a",
+   "date": "2026-12-10T06:10:51+01:00",
+   "tests": 339,
+   "directives": 6,
+   "learnings": 65,
+   "scripts": 30
+  },
+  {
+   "hash": "d5be720",
+   "date": "2026-12-10T10:30:30+01:00",
+   "tests": 340,
+   "directives": 6,
+   "learnings": 65,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -17044,6 +17137,18 @@
    "hash": "34e932d",
    "date": "2026-12-10T05:58:08+01:00",
    "subject": "Task 197: Bot-Tests fliegen mit der Standard-Steuerung aus tuneFrom; midtown ungeprueft (4/4 Ziele, 949 s > 900 s, Task 200); ESB-Bottest 20 statt 10 min Spielzeit, Grenzen unveraendert (Versuche leben laenger); Nordflug noch alt (Task 201); check (489) gruen, Bot-Dateien einzeln gruen",
+   "fix": false
+  },
+  {
+   "hash": "8687f1a",
+   "date": "2026-12-10T06:10:51+01:00",
+   "subject": "Task 199: bot-routes.mjs fliegt die Standard-Steuerung und meldet alle 100 Versuche einen Zwischenstand; TUNE=alt gleich wie vorher, TUNE=93/OHNE entfernt (entsprachen nicht mehr dem Spiel, ein alter Wert bricht ab); check gruen (490)",
+   "fix": false
+  },
+  {
+   "hash": "d5be720",
+   "date": "2026-12-10T10:30:30+01:00",
+   "subject": "Task 196: Bots sehen sich auf 'Bruecken' um (vor ihnen hing 500 m nach Ring 1 kein Mast; bester Zwischenstand 3698 -> 2341 m, weiter 1 von 4 Zielen, Rest Task 202); nur diese Strecke, damit die geprueften bleiben; check (491) und check:bots (16) gruen",
    "fix": false
   }
  ],
