@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T09:33:43.912Z",
+ "generated": "2026-12-10T10:09:08.005Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10953,6 +10953,44 @@
     "green": 1
    },
    "costUsd": 1.0227591999999999
+  },
+  {
+   "id": "cdf5aa3a-d14d-4a23-9f74-67fee1a50c19",
+   "start": "2026-12-10T09:33:48.247Z",
+   "end": "2026-12-10T10:08:57.680Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 24,
+   "toolCalls": 24,
+   "tools": {
+    "Bash": 23,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 48,
+    "cacheWrite": 97137,
+    "cacheRead": 1881207,
+    "output": 11929
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 24,
+     "input": 48,
+     "cacheWrite": 97137,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 97137,
+     "cacheRead": 1881207,
+     "output": 11929
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 1.3921093999999998
   }
  ],
  "history": [
@@ -14509,6 +14547,38 @@
    "scripts": 30
   },
   {
+   "hash": "8877ff9",
+   "date": "2026-12-10T08:57:26+01:00",
+   "tests": 336,
+   "directives": 6,
+   "learnings": 65,
+   "scripts": 30
+  },
+  {
+   "hash": "46c7433",
+   "date": "2026-12-10T09:26:05+01:00",
+   "tests": 339,
+   "directives": 6,
+   "learnings": 65,
+   "scripts": 30
+  },
+  {
+   "hash": "5cfd0e6",
+   "date": "2026-12-10T09:44:04+01:00",
+   "tests": 339,
+   "directives": 6,
+   "learnings": 65,
+   "scripts": 30
+  },
+  {
+   "hash": "c441e1e",
+   "date": "2026-12-10T09:46:59+01:00",
+   "tests": 339,
+   "directives": 6,
+   "learnings": 65,
+   "scripts": 31
+  },
+  {
    "hash": "d5be720",
    "date": "2026-12-10T10:30:30+01:00",
    "tests": 340,
@@ -14523,6 +14593,30 @@
    "directives": 6,
    "learnings": 65,
    "scripts": 30
+  },
+  {
+   "hash": "60a7b48",
+   "date": "2026-12-10T10:59:56+01:00",
+   "tests": 340,
+   "directives": 6,
+   "learnings": 65,
+   "scripts": 30
+  },
+  {
+   "hash": "31e531a",
+   "date": "2026-12-10T11:08:42+01:00",
+   "tests": 343,
+   "directives": 6,
+   "learnings": 66,
+   "scripts": 31
+  },
+  {
+   "hash": "54683e8",
+   "date": "2026-12-10T11:08:42+01:00",
+   "tests": 343,
+   "directives": 6,
+   "learnings": 66,
+   "scripts": 31
   }
  ],
  "commits": [
@@ -17191,6 +17285,30 @@
    "fix": false
   },
   {
+   "hash": "8877ff9",
+   "date": "2026-12-10T08:57:26+01:00",
+   "subject": "Taskliste: Bot-Messungen zurückgestellt bis zum Gespräch zu 102 (Florian 2026-12-10)",
+   "fix": false
+  },
+  {
+   "hash": "46c7433",
+   "date": "2026-12-10T09:26:05+01:00",
+   "subject": "Flugschreiber: F9 speichert die letzten 20 s Flug als JSON",
+   "fix": false
+  },
+  {
+   "hash": "5cfd0e6",
+   "date": "2026-12-10T09:44:04+01:00",
+   "subject": "Architektur-Karte: Skriptliste auf Namen gekuerzt",
+   "fix": false
+  },
+  {
+   "hash": "c441e1e",
+   "date": "2026-12-10T09:46:59+01:00",
+   "subject": "Ausweich-Skizze nach scripts/, kein tmp/-Ordner",
+   "fix": false
+  },
+  {
    "hash": "d5be720",
    "date": "2026-12-10T10:30:30+01:00",
    "subject": "Task 196: Bots sehen sich auf 'Bruecken' um (vor ihnen hing 500 m nach Ring 1 kein Mast; bester Zwischenstand 3698 -> 2341 m, weiter 1 von 4 Zielen, Rest Task 202); nur diese Strecke, damit die geprueften bleiben; check (491) und check:bots (16) gruen",
@@ -17200,6 +17318,24 @@
    "hash": "426aa0f",
    "date": "2026-12-10T10:33:29+01:00",
    "subject": "Taskliste 2026-12-10: Rückmeldung #24 als Tasks 203 (Kräne zwischen Chrysler und Williamsburg, vor 202) und 204 (Chrysler-Ring in Schwingrichtung, ?ring=a); #2 Lautstärke als 205; #23 geschlossen ohne Umbau; #25 Schuss-Ton nach zwei Nachbesserungen als Rückfrage statt drittem Versuch; 8 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "60a7b48",
+   "date": "2026-12-10T10:59:56+01:00",
+   "subject": "Kontrolle bis 426aa0f: Tasks 197, 199, 196 und Pflege (203-205) geprüft; 197 nimmt midtown offen aus der Prüfung (Task 200) und gibt dem ESB-Bottest 20 min; check (491) und check:bots (16) grün; keine neuen Antworten",
+   "fix": false
+  },
+  {
+   "hash": "31e531a",
+   "date": "2026-12-10T11:08:42+01:00",
+   "subject": "Zusammengeführt mit Florians Sitzung (8877ff9..c441e1e): Bot-Messungen zurückgestellt bis zum Gespräch zu 102; 197/199/196 waren schon erledigt und bleiben; 200, 201, 202 zurückgestellt, 203 ohne Bot-Messung; Learning: Läufe sehen GitHub-Entscheidungen erst bei der Kontrolle; check grün (496)",
+   "fix": false
+  },
+  {
+   "hash": "54683e8",
+   "date": "2026-12-10T11:08:42+01:00",
+   "subject": "Kontrolle: Letzte Kontrolle auf 31e531a",
    "fix": false
   }
  ],

@@ -39,3 +39,31 @@ Die neue Endstelle (rund 1,75 bis 1,9 km) fällt mit dem dünnsten Stück zusamm
 ## Rechenzeit
 
 Mit Umsehen leben die Versuche länger: 500 Versuche passten nicht in 2 Stunden. Ein Streckentest für „Brücken“ ist auch bei Erfolg voraussichtlich zu langsam für die 900-s-Grenze (geschätzt).
+
+## Nach Task 203: hohe Kräne (2026-12-10, #24)
+
+13 Kräne mit 90 und 130 m (`HOLD_PATHS.brueckenhoch` in `src/world/holds.js`). Gezählt wie oben, 75 m beidseits der Luftlinie; keine Bot-Messung.
+
+| Meter ab Ring 1 | Halte vorher → nachher | davon ab 60 m | höchster |
+|---|---|---|---|
+| 0–200 | 96 → 96 | 82 → 82 | 274 → 274 m |
+| 200–400 | 93 → 93 | 51 → 51 | 170 → 170 m |
+| 400–600 | 43 → 45 | 12 → 14 | 158 → 158 m |
+| 600–800 | 34 → 34 | 5 → 5 | 91 → 91 m |
+| 800–1000 | 52 → 52 | 26 → 26 | 98 → 98 m |
+| 1000–1200 | 24 → 25 | 11 → 12 | 61 → 88 m |
+| 1200–1400 | 36 → 37 | 4 → 5 | 78 → 88 m |
+| 1400–1600 | 29 → 29 | 10 → 10 | 80 → 80 m |
+| 1600–1800 | 11 → 11 | 6 → 6 | 128 → 128 m |
+| **1800–2000** | **7 → 11** | **0 → 4** | **41 → 128 m** |
+| 2000–2200 | 45 → 49 | 0 → 4 | 58 → 128 m |
+| 2200–2400 | 59 → 61 | 1 → 3 | 90 → 128 m |
+| 2400–2600 | 49 → 53 | 0 → 4 | 58 → 128 m |
+| 2600–2800 | 16 → 16 | 5 → 5 | 68 → 68 m |
+| 2800–3000 | 10 → 12 | 4 → 6 | 128 → 128 m |
+| 3000–3200 | 11 → 13 | 1 → 3 | 128 → 128 m |
+| 3200–3400 | 39 → 39 | 4 → 4 | 128 → 128 m |
+| 3400–3600 | 85 → 85 | 2 → 2 | 88 → 88 m |
+| 3600–3800 | 14 → 16 | 1 → 3 | 130 → 130 m |
+| 3800–4000 | 11 → 11 | 4 → 4 | 128 → 128 m |
+| 4000–Ende | 15 → 17 | 7 → 9 | 92 → 128 m |

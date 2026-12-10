@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildings as withHolds, holdBoxes, towerPoles as allTowerPoles, startPoint } from '../src/world/city.js';
 import { createGrid } from '../src/world/grid.js';
 import { polePositions } from '../src/world/poles.js';
-import { createGoals } from '../src/game/goals.js';
+import { createGoals, FREE_RINGS } from '../src/game/goals.js';
 import { placeHolds, pathSamples, HOLD_PATHS, holdReach, HOLD_MIN_Y, HOLD_TIERS, HOLD_BALLOON_ONLY } from '../src/world/holds.js';
 import { autoPole } from '../src/player/web.js';
 import { top } from '../src/player/movement.js';
@@ -99,6 +99,24 @@ describe('Dinge zum Festhalten (Standard, ?halt=a aus)', () => {
     console.log(`Central Park laengs: vorher ${Math.round(before)} m, nachher ${Math.round(after)} m von ${PARK.maxZ - PARK.minZ} m`);
     expect(after).toBeGreaterThan(before);
     expect(after).toBe(PARK.maxZ - PARK.minZ);
+  }, 30000);
+
+  it('Bruecken (Task 203): von Ring 1 bis Ring 2 alle 150 m ein Halt ab 60 m, kein Halt-Ding in einem anderen oder am Ring', () => {
+    const path = HOLD_PATHS.brueckenhoch;
+    const high = all.filter((p) => p.y >= 60 && p.x >= path[0][0] - 100 && p.x <= path[1][0] + 100 && p.z >= path[0][1] - 100 && p.z <= path[1][1] + 100);
+    const bare = pathSamples(path, 10).filter((s) => !high.some((p) => Math.hypot(p.x - s.x, p.z - s.z) <= holdReach('brueckenhoch') + 13));
+    expect(bare).toEqual([]);
+    const added = boxes.slice(placeHolds(near, poles, Object.fromEntries(Object.entries(HOLD_PATHS).filter(([id]) => id !== 'brueckenhoch'))).boxes.length);
+    expect(added.length).toBeGreaterThan(0);
+    for (const a of added) {
+      const own = a.id.split('-')[0];
+      for (const b of boxes) {
+        if (b.id.startsWith(`${own}-`)) continue;
+        const hit = Math.abs(a.x - b.x) < (a.width + b.width) / 2 && Math.abs(a.z - b.z) < (a.depth + b.depth) / 2 && a.base < top(b) && top(a) > b.base;
+        expect(hit, `${a.id} in ${b.id}`).toBe(false);
+      }
+    }
+    for (const ring of FREE_RINGS) for (const a of added) expect(Math.hypot(a.x - ring.x, a.z - ring.z), `${a.id} an ${ring.name}`).toBeGreaterThan(60);
   }, 30000);
 
   it('die Ziele bleiben dieselben', () => {
