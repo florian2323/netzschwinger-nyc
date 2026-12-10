@@ -6,7 +6,7 @@
 // --reload laedt danach neu (gleiches Chrome-Profil, localStorage bleibt) und fuehrt dieses JavaScript im zweiten Aufruf aus.
 import { build, preview } from 'vite';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -28,7 +28,6 @@ if (args.length > 1 || /\s/.test(args[0] ?? '')) {
   process.exit(1);
 }
 const SHOT = resolve(args[0] ?? 'dist/screenshot.png');
-const DEBUG_PORT = 9334;
 const WAIT_MS = 2000; // so lange darf die Seite rendern, bevor geprueft wird
 
 await build({ logLevel: 'warn' });
@@ -38,9 +37,12 @@ const url = server.resolvedUrls.local[0];
 const profile = mkdtempSync(join(tmpdir(), 'netzschwinger-chrome-'));
 const chrome = spawn(CHROME, [
   '--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-  `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`,
+  '--remote-debugging-port=0', `--user-data-dir=${profile}`,
   '--no-first-run', `--window-size=${process.env.WINDOW_SIZE ?? '1000,700'}`, 'about:blank',
 ], { stdio: 'ignore' });
+// Port 0: Chrome waehlt einen freien Port und schreibt ihn ins eigene Profil. Mit festem Port (9334) fing ein verwaister
+// Chrome jede spaetere Pruefung ab (2026-12-10, zweimal). Bricht der Aufruf ab (Zeitgrenze), Chrome mitbeenden.
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => { chrome.kill(); process.exit(1); });
 
 const errors = [];
 try {
@@ -116,7 +118,8 @@ if (errors.length) {
 async function waitForPage() {
   for (let i = 0; i < 50; i++) {
     try {
-      const list = await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json`)).json();
+      const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0];
+      const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
       const page = list.find((t) => t.type === 'page');
       if (page) return page;
     } catch { /* Chrome startet noch */ }
