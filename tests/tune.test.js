@@ -34,4 +34,9 @@ describe('Bot-Tests fliegen wie das Spiel (Task 197)', () => {
       expect(read(file), file).not.toMatch(/tune: \{ swing/);
     }
   });
+  it('auch das Mess-Skript scripts/bot-routes.mjs fliegt den Standard, die alte Steuerung nur mit TUNE=alt (Task 199)', () => {
+    const script = read('../scripts/bot-routes.mjs');
+    expect(script).toContain("process.env.TUNE === 'alt' ? { swing: SWING_PUSH } : (await load('/tests/fixtures/tune.js')).TUNE");
+    expect(script).not.toMatch(/bounce|kissen|seil:/); // kein eigener Satz Schalter
+  });
 });

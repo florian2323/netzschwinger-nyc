@@ -1,6 +1,8 @@
 // Task 71: Bots fliegen die Strecken des Zeitrennens (src/game/race.js) in fester Reihenfolge, mit fester Zahl Versuche
 // und festen Zufallswerten. Danach eine zweite Sitzung mit dem gespeicherten Strecken-Wissen (Task 100), bis alle Ziele
 // erreicht sind. Aufruf: node scripts/bot-routes.mjs [Versuche je Strecke] [Strecken-Id]
+// Task 199: Gesteuert wird wie im Spiel ohne Schalter (TUNE=alt: die fruehere Fassung nur mit Schwung-Zug); alle 100
+// Versuche eine Zeile "Zwischenstand", damit eine abgebrochene Messung etwas hinterlaesst.
 import { createServer } from 'vite';
 import { seeded, botSeed } from './bot-seeds.mjs';
 
@@ -18,11 +20,9 @@ const { SWING_PUSH, RELEASE_BOOST } = await load('/src/physics/rope.js');
 
 const TRIES = Number(process.argv[2] ?? 600);
 const IMPROVE = process.env.IMPROVE === undefined ? undefined : Number(process.env.IMPROVE); // Task 106: Anteil abwandelnder Versuche
-// Task 137: TUNE=93 = alle neuen Schwung-Schalter zusammen (wie nach Task 93), ohne Ausrichten und Weiterdrehen
-const TUNE = process.env.TUNE === '93' ? { swing: SWING_PUSH, flow: false, carry: false, bounce: 'd', wand: 'b', ecke: 'b', schweben: 'b', seil: 'b' } : { swing: SWING_PUSH };
-// Task 138: OHNE=seil,wand (Komma-Liste) stellt einzelne Schalter aus TUNE=93 zurueck auf die alte Fassung (Schluessel: flow, carry, abprall, wand, ecke, schweben, seil)
-const OHNE = (process.env.OHNE ?? '').split(',').filter(Boolean);
-for (const k of OHNE) { if (k === 'abprall') delete TUNE.bounce; else if (k === 'flow' || k === 'carry') delete TUNE[k]; else delete TUNE[k]; }
+if (![undefined, 'alt'].includes(process.env.TUNE)) throw new Error(`TUNE=${process.env.TUNE} gibt es nicht: ohne TUNE der Standard des Spiels, TUNE=alt die fruehere Steuerung`);
+const TUNE = process.env.TUNE === 'alt' ? { swing: SWING_PUSH } : (await load('/tests/fixtures/tune.js')).TUNE;
+console.log(`Steuerung: ${process.env.TUNE === 'alt' ? 'alt (TUNE=alt)' : 'Standard des Spiels'}`);
 // Task 164: UMSEHEN=1 = findet er im Fallen laenger keinen Mast, zielt er auch zur Seite und nach hinten
 // Task 138: STELLEN=1 zaehlt, wo Versuche nach dem 2. Ziel enden (Zelle 100 m, grobe Todesart)
 const ends = new Map();
@@ -47,6 +47,9 @@ function session(route, storage, offset, untilDone) {
     createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(botSeed(i, offset, VERSATZ)), improve: IMPROVE, roofRelease: process.env.DACH !== '0', lookAround: process.env.UMSEHEN === '1' }));
   const first = []; // Versuch (ueber alle Bots), in dem das k-te Ziel zum ersten Mal erreicht wurde
   let tries = BOTS;
+  let report = 100; // naechster Zwischenstand
+  const arrived = () => bots.reduce((n, g) => n + g.bot.arrivals, 0);
+  const label = `${VERSATZ ? `VERSATZ=${VERSATZ} ` : ''}${process.env.DACH === '0' ? 'DACH=0 ' : ''}${process.env.UMSEHEN === '1' ? 'UMSEHEN=1 ' : ''}${route.id}, Sitzung ${offset ? 2 : 1}`;
   while (tries <= TRIES && !(untilDone && first.length === route.stops.length)) {
     for (const g of bots) {
       const before = g.bot.tries;
@@ -79,12 +82,13 @@ function session(route, storage, offset, untilDone) {
       while (first.length < g.bot.reachedAt.length) first.push(tries);
       tries += g.bot.tries - before;
     }
+    for (; tries >= report && report <= TRIES; report += 100) console.log(`Zwischenstand ${label}: Versuch ${report}, ${first.length}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'}, angekommen ${arrived()}`);
   }
   const passed = first.length;
   if (process.env.STELLEN && ends.size) console.log('Enden nach Ziel 2:', [...ends].sort((a, b) => b[1][0] - a[1][0]).slice(0, 8).map(([k, v]) => `${k} x${v[0]} (z. B. ${v[1]})`).join('; '));
   if (process.env.TRACE) for (const r of traceRows.splice(0)) console.log(`ENDE ${r.at} | ${r.seconds.toFixed(1)} s | v ${r.speed.toFixed(1)} m/s | Seil ${(r.rope * 100).toFixed(0)} % der Zeit, Laenge ${r.len === null ? '-' : r.len.toFixed(0)} | Wand ${(r.wall * 100).toFixed(0)} % | y ${r.ymin.toFixed(0)}..${r.ymax.toFixed(0)} | am Seil am Ende ${r.held} | vy ${r.vy.toFixed(1)} | still ${r.still?.toFixed(1)} s | Landungen ${r.land} | v letzte 1 s ${r.last.toFixed(1)}${process.env.TRACE === '2' ? ` | Regel ${r.rules}/${r.allRules}` : ''}`);
   const times = bots.map((g) => g.bot.routeTime).filter((t) => t !== null);
-  console.log(`${VERSATZ ? `VERSATZ=${VERSATZ} ` : ''}${process.env.DACH === '0' ? 'DACH=0 ' : ''}${process.env.UMSEHEN === '1' ? 'UMSEHEN=1 ' : ''}${process.env.TUNE === '93' ? `TUNE=93${OHNE.length ? ' OHNE=' + OHNE.join(',') : ''} ` : ''}${route.id}, Sitzung ${offset ? 2 : 1} (${pool.legs.length} Abschnitte): ${passed}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'} von ${TRIES}, angekommen ${bots.reduce((n, g) => n + g.bot.arrivals, 0)} von ${bots.reduce((n, g) => n + g.bot.tries, 0)} Versuchen, beste Zeit ${times.length ? `${Math.min(...times).toFixed(1)} s` : '-'}`);
+  console.log(`${label} (${pool.legs.length} Abschnitte): ${passed}/${route.stops.length} Ziele, zuerst in Versuch ${first.join(', ') || '-'} von ${TRIES}, angekommen ${arrived()} von ${bots.reduce((n, g) => n + g.bot.tries, 0)} Versuchen, beste Zeit ${times.length ? `${Math.min(...times).toFixed(1)} s` : '-'}`);
 }
 
 for (const route of ROUTES.filter((r) => !process.argv[3] || r.id === process.argv[3])) {

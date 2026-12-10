@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T03:45:01.389Z",
+ "generated": "2026-12-10T04:58:23.366Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10800,6 +10800,45 @@
     "green": 2
    },
    "costUsd": 0.8188542
+  },
+  {
+   "id": "eba6dbd4-141a-4ebc-a49c-fb686b9ccbb9",
+   "start": "2026-12-10T03:45:06.770Z",
+   "end": "2026-12-10T04:58:11.757Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 26,
+   "toolCalls": 26,
+   "tools": {
+    "Read": 6,
+    "Bash": 18,
+    "ScheduleWakeup": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 52,
+    "cacheWrite": 84919,
+    "cacheRead": 1900493,
+    "output": 14991
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 26,
+     "input": 52,
+     "cacheWrite": 84919,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 84919,
+     "cacheRead": 1900493,
+     "output": 14991
+    }
+   },
+   "checks": {
+    "runs": 6,
+    "green": 6
+   },
+   "costUsd": 0.6797393
   }
  ],
  "history": [
@@ -14338,6 +14377,14 @@
    "directives": 6,
    "learnings": 65,
    "scripts": 30
+  },
+  {
+   "hash": "34e932d",
+   "date": "2026-12-10T05:58:08+01:00",
+   "tests": 338,
+   "directives": 6,
+   "learnings": 65,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -16991,6 +17038,12 @@
    "hash": "ba9df7b",
    "date": "2026-12-10T04:44:40+01:00",
    "subject": "Kontrolle bis 06e3829: Tasks 152, 198, 164 und Pflege (199) geprüft; 198 belegt 'kein Satz verliert ein Ziel' nur für Downtown und kurz, ehrlich vermerkt; check (487) und check:bots (17) grün; keine neuen Antworten",
+   "fix": false
+  },
+  {
+   "hash": "34e932d",
+   "date": "2026-12-10T05:58:08+01:00",
+   "subject": "Task 197: Bot-Tests fliegen mit der Standard-Steuerung aus tuneFrom; midtown ungeprueft (4/4 Ziele, 949 s > 900 s, Task 200); ESB-Bottest 20 statt 10 min Spielzeit, Grenzen unveraendert (Versuche leben laenger); Nordflug noch alt (Task 201); check (489) gruen, Bot-Dateien einzeln gruen",
    "fix": false
   }
  ],
