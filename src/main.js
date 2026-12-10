@@ -33,6 +33,7 @@ import { createBot, loadPool, savePool } from './game/bot.js';
 import { createGoals, createTracker, FREE_RINGS, raceGoals } from './game/goals.js';
 import { createRace, loadBest, raceTime, ROUTES, TOURS, stopLabel } from './game/race.js';
 import { createGhostRun, ghostPose } from './game/ghost.js';
+import { createRecorder } from './game/recorder.js';
 import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
 import { releaseBoost, takeUp, align, turn, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
@@ -160,6 +161,19 @@ const sound = createSound({ music: params.get('musik') !== '0' }); // ?musik=0: 
 window.addEventListener('pointerdown', () => sound.unlock(), true);
 window.addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey) sound.toggleMute(); });
 document.addEventListener('visibilitychange', () => sound.hide(document.hidden));
+// Flugschreiber: die letzten 20 s der eigenen Figur, F9 speichert sie als Datei (src/game/recorder.js)
+const recorder = createRecorder(PHYSICS_DT);
+const recLook = new THREE.Vector3(); // Blickrichtung fuer den Neigungswinkel
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'F9' || e.repeat) return;
+  e.preventDefault();
+  const data = recorder.dump({ saved: new Date().toISOString(), url: location.search, tune: TUNE, start: START });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  link.download = `flug-${data.saved.slice(0, 19).replace(/[:T]/g, '-')}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
   const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles, AUTO_ANCHOR);
@@ -168,17 +182,19 @@ function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   rope = hit && { ...p, hit, pole: hit.pole, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) };
   reelLeft = 1;
   sound.shot();
+  recorder.event('shot', { eye, dir: { x: dir.x, y: dir.y, z: dir.z }, hit: hit ? { x: hit.x, y: hit.y, z: hit.z, pole: !!hit.pole } : null });
   return rope;
 }
 const release = (jump = true) => {
   if (rope && jump) player = releaseBoost(player, JUMP, rope);
+  if (rope) recorder.event('release', { jump });
   rope = null;
   reelLeft = 1;
 };
 // Einholen: je Leertaste 10 % kuerzer, hoechstens 4 m (rope.js reelPress), verteilt ueber REEL_TIME, damit es nicht ruckelt
 const REEL_TIME = 0.2; // s
 let reelLeft = 1; // noch einzuholender Faktor (1 = nichts)
-const reelOnce = () => { if (rope) reelLeft *= reelPress(rope.length * reelLeft); }; // 10 %, hoechstens 4 m je Druck (rope.js)
+const reelOnce = () => { if (rope) { reelLeft *= reelPress(rope.length * reelLeft); recorder.event('reel'); } }; // 10 %, hoechstens 4 m je Druck (rope.js)
 let jumpWanted = false; // Leertaste ohne Faden: springen (Florian), ausgefuehrt im naechsten Physikschritt
 const spaceKey = () => { if (rope) reelOnce(); else jumpWanted = true; };
 const { readInput, lock, hint } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: () => release(), onReel: spaceKey });
@@ -619,6 +635,8 @@ function frame() {
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
       if (player.restarted || player.cut) release(false); // cut: Seil durchs Haus (?schweben=b)
       if (TUNE.seil === 'b' && rope) ({ state: player, rope } = wrapStep(near, prevPlayer, player, rope));
+      if (player.restarted) recorder.event('restart');
+      recorder.step(player, input, Math.asin(camera.getWorldDirection(recLook).y), rope);
       if (racing) {
         const targetChanged = route.step(player, PHYSICS_DT);
         ghostRun.step(player);

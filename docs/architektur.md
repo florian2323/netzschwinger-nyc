@@ -1,7 +1,7 @@
 # Architektur
 
 Die Karte über dem Code: was es gibt, wie es zusammenarbeitet und wo man eingreifen kann. Für Florian: Wenn er nicht versteht, was passiert, lernt er nichts und kann nicht eingreifen.
-Stand: 2026-12-09, mit Dingen zum Festhalten (`holds.js`), mit Rückmeldungen als GitHub-Issues (Abschnitt 7) und Comic-Welt (Abschnitt 3).
+Stand: 2026-12-10, mit Flugschreiber (`recorder.js`, F9), mit Dingen zum Festhalten (`holds.js`), mit Rückmeldungen als GitHub-Issues (Abschnitt 7) und Comic-Welt (Abschnitt 3).
 
 > **Pflege (für Claude).** Nachziehen im selben Commit, wenn eine Datei in `src/`, `scripts/`, `directives/` oder `.claude/` dazukommt, wegfällt oder ihre Aufgabe ändert, oder wenn sich Imports, Datenfluss, `npm run`-Befehle, Ablauf der Läufe, Modelle, Hooks oder Rechte ändern. Dann „Stand“ setzen. `tests/architektur.test.js` prüft, dass jede Datei hier vorkommt; die Pfeile prüft der Kontroll-Lauf gegen die Imports.
 > Regeln: ein Mermaid-Bild je Frage, höchstens etwa 25 Kästen (sonst zusammenfassen), Pfeil = „benutzt / liefert an“, Kasten = Dateiname + eine Zeile Zweck, unter dem Bild höchstens drei Sätze zum Warum. Nur Belegtes (Datei, `public/dashboard/metrics.json`, `docs/laeufe.tsv`, `git log`), Unbelegtes als „nicht im Repo belegt“. Keine Details, die der Code zeigt. Neue Stellschrauben in Abschnitt 9.
@@ -111,6 +111,7 @@ flowchart TD
     goals[goals.js<br/>Ziele, freie Ringe (auch<br/>als Streckenziele: raceGoals) + Fortschritt]
     race[race.js<br/>Zeitrennen, Bestzeit]
     ghost[ghost.js<br/>Geist der Bestzeit]
+    recorder[recorder.js<br/>Flugschreiber: letzte 20 s,<br/>F9 speichert als Datei]
     avatar[avatar.js<br/>gespeichertes Aussehen]
     rift[rift.js<br/>Riss in die Comic-Welt:<br/>Ort, Durchflug, offen ab erster Strecke]
   end
@@ -138,7 +139,7 @@ flowchart TD
 
   main --> city & buildings & grid & deco & figure & marks
   main --> controls & follow & movement & web
-  main --> bot & goals & race & ghost & avatar
+  main --> bot & goals & race & ghost & avatar & recorder
   main --> menu & editor & wayfinder & sound
   sound --> music
   main --> rope
