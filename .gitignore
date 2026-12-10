@@ -6,3 +6,5 @@ dist/
 __pycache__/
 *.log
 STOP
+# erzeugt von scripts/ausweichen-skizze.mjs, 7 MB Flugdaten
+docs/ansicht/ausweichen-skizze.html

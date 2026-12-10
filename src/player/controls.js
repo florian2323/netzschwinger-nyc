@@ -7,7 +7,7 @@ export function createControls(camera, canvas, { onShoot, onRelease, onReel }) {
   const controls = new PointerLockControls(camera, canvas);
 
   const hint = document.createElement('div');
-  hint.textContent = 'Klicken zum Umsehen – WASD laufen – Leertaste springen – Linksklick Faden, Leertaste einholen, Rechtsklick lösen – A/D am Seil abbiegen – V eigene Figur sehen – B Bot zuschauen – T Zeitrennen – M Ton aus/an – Esc Pause'; // Platzhalter-Text, Gestaltung entscheidet Florian später
+  hint.textContent = 'Klicken zum Umsehen – WASD laufen – Leertaste springen – Linksklick Faden, Leertaste einholen, Rechtsklick lösen – A/D am Seil abbiegen – V eigene Figur sehen – B Bot zuschauen – T Zeitrennen – M Ton aus/an – F9 letzte 20 s Flug speichern – Esc Pause'; // Platzhalter-Text, Gestaltung entscheidet Florian später
   hint.style.cssText = 'position:fixed;inset:auto 0 2rem 0;text-align:center;pointer-events:none;'
     + 'font:16px sans-serif;color:#fff;text-shadow:0 0 4px #000;';
   document.body.appendChild(hint);
