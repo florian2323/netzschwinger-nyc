@@ -565,21 +565,23 @@ export function createRockefeller(parts) {
   return group;
 }
 
-// Daily News Building (nyc1037546, 145 m, 1928, 220 E 42nd St; Task 116, 175): weisse Backsteinpfeiler, dazwischen senkrechte Streifen
-// aus dunklen Fenstern und rotbraunen Bruestungen, oben ein weisser Abschluss je Stufe. Die gestuften Quader (city.js) sind die Huelle.
+// Daily News Building (nyc1037546, 145 m, 1928, 220 E 42nd St; Task 116, 175, 208): weisse Backsteinpfeiler, dazwischen senkrechte Streifen
+// aus dunklen Fenstern und rotbraunen Bruestungen. Kein Gesims: die Pfeiler enden etwas ueber dem Dach. An der 42nd Street (Norden) das
+// hohe Relief-Feld mit Strahlenkranz ueber dem Eingang. Die gestuften Quader (city.js) sind die Huelle, nichts steht mehr als 0,5 m vor.
 export const DAILY_NEWS = 'nyc1037546';
 
 // UVs in Metern (glassBox): Achse 6 m (halb Pfeiler, halb Fensterstreifen), Geschoss 4 m
 function newsMaterial() {
   const wall = '#f4efe2';
-  if (!globalThis.document) return new THREE.MeshStandardMaterial({ color: wall, roughness: 0.8 }); // Tests ohne Browser
+  const spandrel = '#9c4a30';
+  if (!globalThis.document) return new THREE.MeshStandardMaterial({ color: spandrel, roughness: 0.8 }); // Tests ohne Browser
   const c = document.createElement('canvas');
   c.width = 64;
   c.height = 64;
   const g = c.getContext('2d');
   g.fillStyle = wall;
   g.fillRect(0, 0, 64, 64);
-  g.fillStyle = '#8a4330'; // Bruestung
+  g.fillStyle = spandrel; // Bruestung
   g.fillRect(16, 0, 32, 64);
   g.fillStyle = '#222a36'; // Fenster
   g.fillRect(16, 8, 32, 36);
@@ -591,13 +593,47 @@ function newsMaterial() {
   return new THREE.MeshStandardMaterial({ map, roughness: 0.8 });
 }
 
+const NEWS_ENTRY = { x: 851, width: 18, height: 26 }; // Relief-Feld an der Nordwand
+
 export function createDailyNews(parts) {
   const group = new THREE.Group();
   const face = newsMaterial();
   const brick = new THREE.MeshStandardMaterial({ color: 0xf4efe2, roughness: 0.8 });
+  const north = Math.min(...parts.map((p) => p.z - p.depth / 2));
+  // liegt der Punkt vor der Wand in einem Nachbarteil, das mindestens so hoch ist, waere der Pfeiler eine Zacke mitten im Dach
+  const roof = new THREE.MeshStandardMaterial({ color: 0x8f8a82, roughness: 0.9 });
+  const covered = (p, x, z) => parts.some((q) => q !== p && q.height >= p.height && Math.abs(x - q.x) < q.width / 2 && Math.abs(z - q.z) < q.depth / 2);
   for (const p of parts) {
     group.add(glassBox(p, face));
-    addBoxes(group, [{ x: p.x, z: p.z, width: p.width + 0.5, depth: p.depth + 0.5, base: p.height - 3, height: 3.1 }], brick);
+    addBoxes(group, [{ x: p.x, z: p.z, width: p.width, depth: p.depth, base: p.height - 0.1, height: 0.2 }], roof); // glattes Dach statt gestreift
+    for (const [axis, normal, size, depth] of [['x', 'z', 'width', 'depth'], ['z', 'x', 'depth', 'width']]) {
+      for (const side of [-1, 1]) {
+        const [from, to] = [p[axis] - p[size] / 2, p[axis] + p[size] / 2];
+        const wall = p[normal] + side * p[depth] / 2;
+        // Pfeiler auf dem Raster der Textur (alle 6 m), an den Kanten des Teils abgeschnitten
+        for (let u = Math.floor(from / 6) * 6; u <= to + 1.2; u += 6) {
+          const [lo, hi] = [Math.max(from, u - 1.2), Math.min(to, u + 1.2)];
+          if (hi - lo < 0.3) continue;
+          const at = { [axis]: (lo + hi) / 2, [normal]: wall + side * 0.2 };
+          if (covered(p, at.x, at.z)) continue;
+          const entry = axis === 'x' && wall === north && Math.abs(at.x - NEWS_ENTRY.x) < NEWS_ENTRY.width / 2 + 1.2;
+          const base = entry ? NEWS_ENTRY.height : 0;
+          addBoxes(group, [{ ...at, [size]: hi - lo, [depth]: 0.4, base, height: p.height + 0.45 - base }], brick);
+        }
+      }
+    }
+  }
+  const lit = (color, emissive) => new THREE.MeshStandardMaterial({ color, emissive, roughness: 0.7 });
+  const [stone, bronze] = [lit(0xcdb27c, 0x5a4a2c), lit(0x4a3622, 0x000000)]; // der Stein leuchtet leicht: Nordwand liegt im Schatten
+  const { x, width, height } = NEWS_ENTRY;
+  addBoxes(group, [{ x, z: north - 0.1, width, depth: 0.2, height }], stone);
+  addBoxes(group, [{ x, z: north - 0.25, width: 7, depth: 0.1, height: 8 }], bronze); // Tor
+  for (let i = -3; i <= 3; i++) { // Strahlen der aufgehenden Sonne ueber dem Tor
+    const ray = new THREE.Mesh(new THREE.BoxGeometry(0.8, 11, 0.1), bronze);
+    const angle = i * 0.34;
+    ray.position.set(x - Math.sin(angle) * 8.5, 7 + Math.cos(angle) * 8.5, north - 0.25);
+    ray.rotation.z = angle;
+    group.add(ray);
   }
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;

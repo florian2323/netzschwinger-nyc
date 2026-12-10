@@ -73,8 +73,8 @@ function crown(list, id, steps, dx = 0) {
 }
 // Ein Quader ohne Nummer (id ohne "-") bekommt "-0", damit Wahrzeichen ihre Teile am Praefix "<id>-" finden
 // Daily News Building (Task 175): in den NYC-Daten vier gleich hohe Scheiben. Wie am echten Haus gestuft: der Turm in der Mitte
-// bleibt 145 m, die Fluegel nach Westen und Osten und die schmalen Scheiben im Norden sind niedriger.
-export const NEWS_STEPS = { id: 'nyc1037546', segments: [[-Infinity, 825, 105], [825, 877, Infinity], [877, Infinity, 120]], north: { 1: 80, 2: 120 } };
+// bleibt 145 m, die Fluegel nach Westen und Osten treten in je zwei Stufen zurueck (Task 208), die schmalen Scheiben im Norden sind niedriger.
+export const NEWS_STEPS = { id: 'nyc1037546', segments: [[-Infinity, 813, 85], [813, 825, 115], [825, 877, Infinity], [877, 890, 128], [890, Infinity, 100]], north: { 1: 80, 2: 120 } };
 function newsStepped(list, { id, segments, north }) {
   let n = 0;
   return list.flatMap((b) => {

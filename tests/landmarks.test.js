@@ -197,6 +197,25 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
     expect(colors.size).toBeGreaterThanOrEqual(4);
   });
 
+  it('Daily News: fuenf Dachhoehen, weisse Pfeiler vor rotbraunen Feldern, Relief an der Nordseite (Task 208)', () => {
+    const parts = buildings.filter((b) => b.id.startsWith(`${DAILY_NEWS}-`));
+    expect(new Set(parts.map(top)).size).toBeGreaterThanOrEqual(5);
+    const north = Math.min(...parts.map((p) => p.z - p.depth / 2));
+    const colors = new Set();
+    let relief = 0;
+    const group = createDailyNews(parts);
+    group.updateMatrixWorld(true);
+    group.traverse((m) => {
+      if (!m.isMesh) return;
+      colors.add(m.material.color.getHex());
+      const box = new THREE.Box3().setFromObject(m);
+      expect(box.min.z).toBeGreaterThanOrEqual(north - 0.5);
+      if (m.material.color.getHex() === 0xcdb27c && box.max.y - box.min.y > 20) relief++;
+    });
+    expect(colors.size).toBeGreaterThanOrEqual(4);
+    expect(relief).toBe(1);
+  });
+
   it('Hudson Yards: schlank (Grundflaeche hoechstens 60 x 80 m) und das Dach faellt nach Westen ab', () => {
     const parts = buildings.filter((b) => b.id.startsWith(`${HUDSON_YARDS}-`));
     const xs = parts.map((p) => p.x).sort((a, b) => a - b);

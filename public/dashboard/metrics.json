@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T14:33:13.691Z",
+ "generated": "2026-12-10T14:59:53.853Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -11530,6 +11530,45 @@
     "green": 1
    },
    "costUsd": 0.8582476
+  },
+  {
+   "id": "e16703b7-5572-4c07-9109-08f7efa64201",
+   "start": "2026-12-10T14:33:17.525Z",
+   "end": "2026-12-10T14:59:45.789Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 17,
+   "tools": {
+    "Bash": 15,
+    "Read": 1,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 54838,
+    "cacheRead": 842400,
+    "output": 5452
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 54838,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 54838,
+     "cacheRead": 842400,
+     "output": 5452
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.716352
   }
  ],
  "history": [
@@ -15268,6 +15307,14 @@
    "directives": 6,
    "learnings": 69,
    "scripts": 32
+  },
+  {
+   "hash": "6032f77",
+   "date": "2026-12-10T15:59:35+01:00",
+   "tests": 353,
+   "directives": 6,
+   "learnings": 70,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -18071,6 +18118,12 @@
    "hash": "f1f8e40",
    "date": "2026-12-10T15:32:58+01:00",
    "subject": "Taskliste 2026-12-10 (6): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben). Neu: 212 Bilder Bank of America Tower und Spiral (185 unbrauchbar), 213 Freiheitsstatue Sockel und Krone (Ziel 2, nur verbessern). 6 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "6032f77",
+   "date": "2026-12-10T15:59:35+01:00",
+   "subject": "Kontrolle: Tasks 210-211 geprueft, Letzte Kontrolle auf f1f8e40; check:bots fuer 211 nachgeholt (gruen)",
    "fix": false
   }
  ],
