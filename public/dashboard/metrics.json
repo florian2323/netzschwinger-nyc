@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T11:48:55.689Z",
+ "generated": "2026-12-10T12:20:01.708Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -11145,6 +11145,46 @@
     "green": 1
    },
    "costUsd": 0.4586247
+  },
+  {
+   "id": "b33023a6-b454-471d-89e7-71442f09a9a8",
+   "start": "2026-12-10T11:49:00.224Z",
+   "end": "2026-12-10T12:19:52.718Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 27,
+   "toolCalls": 28,
+   "tools": {
+    "Bash": 25,
+    "Read": 1,
+    "ToolSearch": 1,
+    "Monitor": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 54,
+    "cacheWrite": 91543,
+    "cacheRead": 2086366,
+    "output": 9644
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 27,
+     "input": 54,
+     "cacheWrite": 91543,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 91543,
+     "cacheRead": 2086366,
+     "output": 9644
+    }
+   },
+   "checks": {
+    "runs": 10,
+    "green": 9
+   },
+   "costUsd": 1.3427132
   }
  ],
  "history": [
@@ -14803,6 +14843,14 @@
    "directives": 6,
    "learnings": 67,
    "scripts": 31
+  },
+  {
+   "hash": "eaa5382",
+   "date": "2026-12-10T13:19:19+01:00",
+   "tests": 347,
+   "directives": 6,
+   "learnings": 67,
+   "scripts": 31
   }
  ],
  "commits": [
@@ -17546,6 +17594,12 @@
    "hash": "8c5659a",
    "date": "2026-12-10T12:48:36+01:00",
    "subject": "Task 205: Wind halb so laut, Hip-Hop besser hoerbar (#2)",
+   "fix": false
+  },
+  {
+   "hash": "eaa5382",
+   "date": "2026-12-10T13:19:19+01:00",
+   "subject": "Kontrolle: Tasks 203-205 geprueft, Letzte Kontrolle auf 8c5659a",
    "fix": false
   }
  ],
