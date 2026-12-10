@@ -1,6 +1,10 @@
 // Task 71: Bots fliegen die Strecken des Zeitrennens (src/game/race.js) in fester Reihenfolge, mit fester Zahl Versuche
 // und festen Zufallswerten. Danach eine zweite Sitzung mit dem gespeicherten Strecken-Wissen (Task 100), bis alle Ziele
 // erreicht sind. Aufruf: node scripts/bot-routes.mjs [Versuche je Strecke] [Strecken-Id]
+// Schalter (Umgebungsvariablen): TUNE=93 alle Schwung-Schalter aus Task 93 (Task 137), OHNE=seil,wand stellt einzelne zurueck;
+// STELLEN=1 zaehlt Endstellen (Task 138); TRACE=1 die letzten 10 s vor Enden in Dachhoehe, TRACE=2 alle Enden nach Ziel 2
+// mit Zahl der Dach-Regel-Griffe (Task 139, 142); DACH=0 Gegenprobe ohne Seil-Loesen auf dem Dach (roofRelease, Task 198);
+// UMSEHEN=1 Messoption lookAround (Task 164); VERSATZ=<Zahl> anderer Startwertsatz (bot-seeds.mjs, Task 141); HALT=b (Task 157).
 import { createServer } from 'vite';
 import { seeded, botSeed } from './bot-seeds.mjs';
 
