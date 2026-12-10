@@ -40,6 +40,9 @@ const MARK_HEIGHT = 60; // m: darunter nicht, von dort geht es selten weiter
 const DEAD_END = 100; // Versuche ohne neuen Stand: den letzten Zwischenstand verwerfen
 const COUNTER_MAX = 12; // m, groesste gelernte Duldung neben der Linie beim Gegenlenken
 const SEARCH = 160; // m, Gebaeude in diesem Umkreis zaehlen fuer die Sicht auf Masten
+// Umsehen (Task 164, Messoption lookAround): so lange im Fallen ohne Mast, dann auch zur Seite und nach hinten
+const LOOK_AFTER = 1; // s
+const LOOK = [Math.PI / 2, -Math.PI / 2, (3 * Math.PI) / 4, (-3 * Math.PI) / 4, Math.PI]; // rad gegen die Zielrichtung
 
 // Gespeichertes Wissen (Task 70)
 const KEY = 'netzschwinger.bots';
@@ -137,8 +140,9 @@ export function savePool(pool, storage = globalThis.localStorage) {
 // ans letzte Ziel, ersetzt er den festgehaltenen Weg ab diesem Abschnitt. Nur bis ans Ende zaehlt: ein schnellerer Abschnitt
 // in der Mitte endet woanders, und die folgenden passten nicht mehr
 // roofRelease: Seil auf dem Dach loesen (Task 140, Standard seit Task 198); abschaltbar zum Gegenmessen, siehe step()
+// lookAround: Messoption (Task 164, Standard aus), siehe shoot()
 // mit pool.memory beginnt der erste Versuch mit gespeicherten Einstellungen, pool.changed() meldet jede Verbesserung
-export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null, improve: improveShare = IMPROVE, roofRelease = true }) {
+export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [], rnd = Math.random, pool = null, route = null, improve: improveShare = IMPROVE, roofRelease = true, lookAround = false }) {
   const tracker = createTracker(goals);
   const race = route && createRace(route, goals, { ...start }, null); // ohne Speicher: Bots setzen keine Bestzeit des Spielers
   const bot = {
@@ -387,6 +391,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     bot.wait = bot.trial.firstFall;
     bot.landings = 0;
     bot.first = true;
+    bot.missed = 0; // s Fehlschuesse seit dem letzten Seil oder Dach
   }
 
   function shoot() {
@@ -404,8 +409,18 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
       h = Math.hypot(d.x, d.y, d.z);
       dir = { x: d.x / h, y: d.y / h, z: d.z / h };
     }
-    const hit = autoPole({ x: s.x, y: s.y + EYE, z: s.z }, dir, near(s.x, s.z, SEARCH), poles);
+    const eye = { x: s.x, y: s.y + EYE, z: s.z };
+    const houses = near(s.x, s.z, SEARCH);
+    let hit = autoPole(eye, dir, houses, poles);
+    if (!hit && lookAround && (bot.missed += RETRY) > LOOK_AFTER) {
+      h = Math.hypot(1, up);
+      for (const a of LOOK) {
+        dir = { x: Math.cos(yaw + a) / h, y: up / h, z: Math.sin(yaw + a) / h };
+        if ((hit = autoPole(eye, dir, houses, poles))) break;
+      }
+    }
     if (!hit) { bot.wait = RETRY; return; }
+    bot.missed = 0;
     const p = tune.flow === false ? pivot(hit) : align(s, pivot(hit), dir); // dieselbe Regel wie beim Spieler (Task 68)
     bot.rope = { ...p, hit, length: Math.hypot(p.x - s.x, p.y - s.y, p.z - s.z) };
     bot.from = { x: s.x, z: s.z };
@@ -470,6 +485,7 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     if (roofRelease && bot.state.vy === 0 && bot.rope && !walking) { bot.rope = null; bot.wait = bot.trial.fall; bot.still = 0; }
     if (bot.state.vy === 0 && !bot.rope && !walking) { // auf einem Dach gelandet: weiter in Flugrichtung abspringen
       if (++bot.landings > MAX_LANDINGS) { spawn(); return; }
+      bot.missed = 0;
       if (goals.length) bot.heading = course();
       bot.state = { ...bot.state, vx: Math.cos(bot.heading) * JUMP_SPEED, vy: JUMP_UP, vz: Math.sin(bot.heading) * JUMP_SPEED };
     }
