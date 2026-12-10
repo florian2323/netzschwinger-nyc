@@ -5,7 +5,7 @@
 import { createMusic, MUSIC_GAIN } from './music.js';
 const KEY = 'netzschwinger.mute';
 export const WIND_FULL = 45; // m/s, ab hier wird der Wind nicht mehr lauter oder heller
-export const WIND_MAX = 0.12; // lauteste Verstaerkung des Winds (1 = voll)
+export const WIND_MAX = 0.06; // lauteste Verstaerkung des Winds (1 = voll)
 export const WIND = { filter: 'bandpass', low: 400, high: 1600, q: 6 }; // schmales Pfeifen
 const SMOOTH = 0.1; // s, Zeitkonstante der Uebergaenge
 export const HISS_PEAK = 0.05;

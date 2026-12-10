@@ -1,6 +1,6 @@
 // Ton (Task 60, 181): Abbildung Tempo -> Wind und Stummschalten. Web Audio ist durch eine Attrappe ersetzt, gehoert wird nichts.
 import { describe, it, expect } from 'vitest';
-import { MUSIC_GAIN, MUSIC_FADE, COMIC_BPM, stepSeconds } from '../src/ui/music.js';
+import { MUSIC_GAIN, MUSIC_FADE, COMIC_BPM, BASS_ROOTS, stepSeconds } from '../src/ui/music.js';
 import { createSound, windSound, loadMuted, saveMuted, WIND_FULL, WIND_MAX, WIND, CHIME, HISS_PEAK, HISS_LENGTH, HISS_ATTACK, HISS_Q } from '../src/ui/sound.js';
 
 function memory() {
@@ -46,8 +46,8 @@ describe('Wind', () => {
     expect(last).toEqual({ gain: WIND_MAX, frequency: WIND.high });
   });
 
-  it('hoechstens halb so laut wie das fruehere Pfeifen (0,36)', () => {
-    expect(WIND_MAX).toBeLessThanOrEqual(0.18);
+  it('leise: am lautesten hoechstens 0,06 (Task 205)', () => {
+    expect(WIND_MAX).toBeLessThanOrEqual(0.06);
     expect(WIND.filter).toBe('bandpass');
   });
 
@@ -175,15 +175,21 @@ describe('Musik (Task 194)', () => {
     return { ctx, sound };
   };
 
-  it('leise: erst nach unlock() hoerbar, hoechstens halb so laut wie der Wind am lautesten', () => {
-    const { sound } = setup();
-    expect(sound.state().music.gain).toBe(0);
-    sound.unlock();
-    const g = sound.state().music.gain;
-    expect(g).toBeGreaterThan(0);
-    expect(g).toBeLessThanOrEqual(0.06);
-    expect(g).toBeLessThanOrEqual(WIND_MAX / 2);
-    expect(g).toBe(MUSIC_GAIN);
+  it('erst nach unlock() hoerbar; in beiden Welten zwischen Wind bei halbem Tempo und Wind am lautesten', () => {
+    for (const world of ['ny', 'comic']) {
+      const { sound } = setup();
+      sound.world(world);
+      expect(sound.state().music.gain).toBe(0);
+      sound.unlock();
+      const g = sound.state().music.gain;
+      expect(g).toBeGreaterThanOrEqual(windSound(WIND_FULL / 2).gain);
+      expect(g).toBeLessThanOrEqual(WIND_MAX);
+      expect(g).toBe(MUSIC_GAIN);
+    }
+  });
+
+  it('Hip-Hop-Bass auch auf kleinen Lautsprechern: kein Grundton unter 80 Hz', () => {
+    for (const midi of BASS_ROOTS) expect(440 * 2 ** ((midi - 69) / 12)).toBeGreaterThanOrEqual(80);
   });
 
   it('Stumm setzt die Musik auf 0, Entstummen bringt sie zurueck', () => {

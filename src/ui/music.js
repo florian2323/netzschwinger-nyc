@@ -1,7 +1,8 @@
 // Hintergrundmusik (Task 194), mit Web Audio selbst erzeugt, ohne Dateien. Zwei Begleitungen, die sich ueberblenden:
 // New York = wenige weiche Akkorde ohne Schlagzeug, Comic-Welt = lockerer Hip-Hop-Takt (Bass, gedaempfte Kick und Snare).
 // Gespielt wird im Voraus: tick() plant alle Noten der naechsten LOOKAHEAD Sekunden nach ctx.currentTime.
-export const MUSIC_GAIN = 0.04; // Gesamtlautstaerke; Wind ist am lautesten 0,12, Musik hoechstens halb so laut wie 0,12 / 2
+export const MUSIC_GAIN = 0.06; // Gesamtlautstaerke; so hoch wie der Regler des Winds am lautesten (Florian, #2)
+export const PAD_PEAK = 0.15; // je Ton der New-York-Akkorde; haelt New York so laut wie vorher (0,04 * 0,22)
 export const MUSIC_FADE = 0.5; // s, Zeitkonstante der Ueberblendung (nach 5 mal so langer Zeit ist sie fertig, also 2,5 s)
 export const COMIC_BPM = 90;
 export const NY_BAR = 6; // s je Akkord, ruhig
@@ -11,7 +12,8 @@ const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 // New York: Am9 – Fmaj7 – Cmaj7 – G6, jeweils drei bis vier lange, weiche Toene (MIDI)
 export const NY_CHORDS = [[57, 64, 67, 71], [53, 60, 64, 69], [48, 64, 67, 71], [55, 62, 66, 71]];
 // Comic-Welt: 16 Schritte je Takt (Sechzehntel). Bass folgt Am – F – C – G, Kick auf 1 und „und von 3“, Snare auf 2 und 4.
-export const BASS_ROOTS = [33, 29, 36, 31];
+// Bass bei 87 bis 131 Hz: eine Oktave tiefer geben Laptop-Lautsprecher ihn kaum wieder (Task 205)
+export const BASS_ROOTS = [45, 41, 48, 43];
 export const KICK = [0, 7, 10]; // Schritte im Takt
 export const SNARE = [4, 12];
 export const BASS_STEPS = [0, 3, 6, 10, 14];
@@ -47,7 +49,7 @@ export function createMusic(ctx, out, source, chain, envelope, startWorld = 'ny'
       const o = ctx.createOscillator();
       o.type = 'sine';
       o.frequency.setValueAtTime(hz(note), at);
-      chain(o, envelope(at, 0.22, NY_BAR + 1, 1.5), ny);
+      chain(o, envelope(at, PAD_PEAK, NY_BAR + 1, 1.5), ny);
       o.start(at);
       o.stop(at + NY_BAR + 1.1);
     }
