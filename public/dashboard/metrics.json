@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T20:42:42.574Z",
+ "generated": "2026-12-10T20:44:12.362Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -12006,6 +12006,45 @@
     "green": 5
    },
    "costUsd": 0.5903345999999999
+  },
+  {
+   "id": "37db451f-ed26-4aba-9f18-0aac5c1bbc0a",
+   "start": "2026-12-10T20:42:47.715Z",
+   "end": "2026-12-10T20:44:02.694Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 14,
+   "tools": {
+    "Bash": 11,
+    "Read": 2,
+    "Edit": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 60760,
+    "cacheRead": 729949,
+    "output": 6253
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 60760,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 60760,
+     "cacheRead": 729949,
+     "output": 6253
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.7572418000000001
   }
  ],
  "history": [
@@ -15816,6 +15855,14 @@
    "directives": 6,
    "learnings": 70,
    "scripts": 32
+  },
+  {
+   "hash": "5ef947c",
+   "date": "2026-12-10T21:43:56+01:00",
+   "tests": 356,
+   "directives": 6,
+   "learnings": 70,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -18673,6 +18720,12 @@
    "hash": "d746c67",
    "date": "2026-12-10T21:42:28+01:00",
    "subject": "Task 214: Flatiron Building in warmem Stein mit dreiteiliger Fassade, Erkern und auskragendem Hauptgesims",
+   "fix": false
+  },
+  {
+   "hash": "5ef947c",
+   "date": "2026-12-10T21:43:56+01:00",
+   "subject": "Taskliste 2026-12-10 (8): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben). Neu: 217 Bilder Madison Square Garden und UNO (185 vom eigenen Dach bzw. nur aus der Naehe), 218 Wahrzeichen-Tabelle nach 206-216 nachziehen (vier Zeilen veraltet). Bots bleiben nach Florians Entscheidung zu 102 zurueckgestellt, Schwingen und Avatar ohne offene Ziele. 6 machbare Tasks",
    "fix": false
   }
  ],
