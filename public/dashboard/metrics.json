@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T19:19:39.214Z",
+ "generated": "2026-12-10T19:46:59.023Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -11852,6 +11852,46 @@
     "green": 3
    },
    "costUsd": 0.3584745
+  },
+  {
+   "id": "65d912b6-1064-4dba-b1f5-4079350cf1b5",
+   "start": "2026-12-10T19:19:42.715Z",
+   "end": "2026-12-10T19:46:50.579Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 25,
+   "toolCalls": 24,
+   "tools": {
+    "Bash": 20,
+    "Read": 2,
+    "ToolSearch": 1,
+    "Monitor": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 50,
+    "cacheWrite": 62234,
+    "cacheRead": 1463632,
+    "output": 6921
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 25,
+     "input": 50,
+     "cacheWrite": 62234,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62234,
+     "cacheRead": 1463632,
+     "output": 6921
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.9292184
   }
  ],
  "history": [
@@ -15630,6 +15670,14 @@
    "directives": 6,
    "learnings": 70,
    "scripts": 32
+  },
+  {
+   "hash": "8d69922",
+   "date": "2026-12-10T20:46:21+01:00",
+   "tests": 355,
+   "directives": 6,
+   "learnings": 70,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -18463,6 +18511,12 @@
    "hash": "e2db82f",
    "date": "2026-12-10T20:19:27+01:00",
    "subject": "Task 209: Empire-State-Krone mit Pfeilerstreifen, dunklen Absaetzen und Bruestung",
+   "fix": false
+  },
+  {
+   "hash": "8d69922",
+   "date": "2026-12-10T20:46:21+01:00",
+   "subject": "Kontrolle: Tasks 208-209 geprueft, check und check:bots gruen, Letzte Kontrolle auf e2db82f; #2 (Florian: schliessen) aus der Warteliste gestrichen",
    "fix": false
   }
  ],
