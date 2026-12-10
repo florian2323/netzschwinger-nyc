@@ -5,8 +5,9 @@ import { createBot } from '../../src/game/bot.js';
 import { polePositions } from '../../src/world/poles.js';
 import { buildings, towerPoles } from '../../src/world/city.js';
 import { PHYSICS_DT, blocked } from '../../src/player/movement.js';
-import { SWING_PUSH, RELEASE_BOOST } from '../../src/physics/rope.js';
+import { RELEASE_BOOST } from '../../src/physics/rope.js';
 import { world, start } from './route-search.js';
+import { TUNE } from './tune.js';
 
 export const MAX_TRIES = 1500;
 const BOTS = 6;
@@ -16,7 +17,7 @@ const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 214748364
 export function flyBots(route, goals, seed = 0) {
   const poles = [...polePositions(buildings, world.near), ...towerPoles];
   const pool = { bests: [] };
-  const bots = Array.from({ length: BOTS }, (_, i) => createBot({ start, near: world.near, poles, tune: { swing: SWING_PUSH },
+  const bots = Array.from({ length: BOTS }, (_, i) => createBot({ start, near: world.near, poles, tune: TUNE,
     jump: RELEASE_BOOST, goals, route, pool, rnd: seeded(i * 18 + 5 + seed) }));
   let tries = BOTS, passed = 0, inside = 0, time = null;
   while (time === null && tries <= MAX_TRIES) {

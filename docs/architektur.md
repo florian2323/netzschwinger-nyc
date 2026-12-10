@@ -79,7 +79,7 @@ Sonstige Skripte: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.m
 
 Zwei Prüfbefehle: `npm run check` (alle Tests außer den drei Dateien mit langen Flügen, Gebäude, Browser) und `npm run check:bots` (`tests/bot.test.js`, `race-route.test.js`, `island-route.test.js`; rund 25 Minuten). Den zweiten fährt der Kontroll-Lauf vor jedem Push, ein Task-Lauf nur bei Änderungen an Bot oder Physik.
 
-Strecken-Tests (`tests/race-route.test.js`, `tests/island-route.test.js`): Bots mit festem Zufall fliegen Strecken und Inselenden (`tests/fixtures/route-bots.js`, Zielpunkte `islands.js`); nach Physikänderungen ist nichts neu zu suchen. Ausnahme mit aufgezeichneten Eingaben (Suche mit `SUCHE=<id>`): Nordspitze.
+Strecken-Tests (`tests/race-route.test.js`, `tests/island-route.test.js`): Bots mit festem Zufall fliegen Strecken und Inselenden (`tests/fixtures/route-bots.js`, Zielpunkte `islands.js`); nach Physikänderungen ist nichts neu zu suchen. Die Bots der Tests fliegen mit der Standard-Steuerung des Spiels (`tests/fixtures/tune.js` aus `tuneFrom`, Task 197). Ausnahme mit aufgezeichneten Eingaben (Suche mit `SUCHE=<id>`): Nordspitze, noch mit der alten Steuerung (Task 201).
 
 ---
 

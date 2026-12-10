@@ -8,9 +8,8 @@ import { createGoals } from '../src/game/goals.js';
 import { createRace, ROUTES } from '../src/game/race.js';
 import { PHYSICS_DT as DT } from '../src/player/movement.js';
 import { SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
+import { TUNE } from './fixtures/tune.js';
 
-// Die Bots fliegen ohne Ausrichten auf die Flugbahn mit Seil um Kanten, der Standard seit Task 93 (alte Fassung ?kreuzung=b, ?seil=a)
-const OHNE_AUSRICHTEN = { flow: false, seil: 'b' };
 const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const memoryStorage = () => {
   const data = new Map();
@@ -56,7 +55,7 @@ describe('Bot-Wissen ueber die Sitzung hinaus (Task 70)', () => {
       const session = (seed) => {
         const pool = loadPool(storage);
         pool.changed = () => savePool(pool, storage);
-        const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals, rnd: seeded(seed), pool });
+        const { bot, step } = createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, rnd: seeded(seed), pool });
         let tries = null;
         for (let i = 0; i < 600 / DT && (tries === null || bot.tries === tries); i++) { // bis der erfolgreiche Versuch zu Ende ist
           step(DT);
@@ -103,7 +102,7 @@ describe('Strecken-Wissen ueber die Sitzung hinaus (Task 100)', () => {
       const pool = loadPool(storage, ROUTES[0].id);
       pool.changed = () => savePool(pool, storage);
       const loaded = pool.legs.slice();
-      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(seed) });
+      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { ...TUNE, swing }, jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(seed) });
       for (let i = 0; i < 1800 / DT && bot.routeTime === null; i++) step(DT);
       return { bot, pool, loaded };
     };
@@ -129,7 +128,7 @@ describe('Strecken-Wissen ueber die Sitzung hinaus (Task 100)', () => {
     const pool = loadPool(copy, ROUTES[0].id);
     const loaded = pool.legs.slice();
     expect(loaded.length).toBeGreaterThan(0);
-    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: { swing: 3.8, ...OHNE_AUSRICHTEN },
+    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: { ...TUNE, swing: 3.8 },
       jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(i * 18 + 5) }));
     for (let i = 0; i < 3600 / DT && bots.every((g) => g.bot.routeTime === null); i++) bots.forEach((g) => g.step(DT));
     for (const old of loaded) expect(pool.legs).not.toContain(old); // fuehrten nicht mehr ans Ziel: verworfen
@@ -157,7 +156,7 @@ describe('Bot im Zeitrennen (Task 71)', () => {
     let both = 0;
     for (const s0 of [5, 11, 23, 37, 41, 59]) {
       const pool = loadPool(memoryStorage(), ROUTES[0].id); // wie im Spiel: der Bot merkt sich die Abschnitte
-      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(s0) });
+      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(s0) });
       for (let i = 0; i < 1800 / DT && bot.routeTime === null; i++) step(DT);
       if (bot.reachedAt.length === 2) { both++; expect(bot.routeTime).toBeGreaterThan(0); }
     }
@@ -190,14 +189,12 @@ describe('Bot', () => {
     let seed = 5;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const start = startPoint();
-    const { bot, step } = createBot({ start, near, poles: [...polePositions(buildings, near), ...towerPoles], tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals: createGoals(buildings, startPoint()), rnd });
+    const { bot, step } = createBot({ start, near, poles: [...polePositions(buildings, near), ...towerPoles], tune: TUNE, jump: RELEASE_BOOST, goals: createGoals(buildings, startPoint()), rnd });
     expect(bot.state.x).toBe(start.x);
     expect(bot.state.y).toBe(start.y);
-    let first = null;
-    for (let i = 0; i < 600 / DT; i++) {
-      step(DT);
-      if (first === null && bot.tries === 2) first = bot.bestScore; // Ergebnis des ersten Versuchs
-    }
+    // 20 Minuten Spielzeit: mit Kissen c (Task 197) leben die Versuche laenger, in 10 Minuten endeten bei Startwert 5 nur 3
+    // (201, 45, 208 s; ueber sechs Startwerte 2 bis 11)
+    for (let i = 0; i < 1200 / DT; i++) step(DT);
     expect(bot.swings).toBeGreaterThan(10);
     expect(bot.tries).toBeGreaterThan(5);
     expect(bot.bestScore).toBeGreaterThan(300);
@@ -216,7 +213,7 @@ describe('Bot', () => {
     for (const s0 of [5, 11, 23, 37, 41, 59]) {
       let seed = s0;
       const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN }, jump: RELEASE_BOOST, goals, rnd });
+      const { bot, step } = createBot({ start: startPoint(), near, poles, tune: TUNE, jump: RELEASE_BOOST, goals, rnd });
       let first = null;
       for (let i = 0; i < 600 / DT; i++) {
         step(DT);
@@ -249,7 +246,7 @@ describe('Schnellster Weg (Task 103)', () => {
       kept.push(pool.legs.at(-1).time);
       saved = pool.legs.slice();
     };
-    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: { swing: SWING_PUSH, ...OHNE_AUSRICHTEN },
+    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start: startPoint(), near, poles, tune: TUNE,
       jump: RELEASE_BOOST, goals, route: ROUTES[0], pool, rnd: seeded(i * 18 + 5) }));
     let tries = 6;
     let unchanged = 0; // beendete Versuche nach dem ersten Durchkommen, die den Weg stehen liessen

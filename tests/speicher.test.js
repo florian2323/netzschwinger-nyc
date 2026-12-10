@@ -9,8 +9,9 @@ import { DEFAULT_AVATAR, saveAvatar, loadAvatar } from '../src/game/avatar.js';
 import { polePositions } from '../src/world/poles.js';
 import { buildings, towerPoles } from '../src/world/city.js';
 import { PHYSICS_DT } from '../src/player/movement.js';
-import { SWING_PUSH, RELEASE_BOOST } from '../src/physics/rope.js';
+import { RELEASE_BOOST } from '../src/physics/rope.js';
 import { world, start, goals } from './fixtures/route-search.js';
+import { TUNE } from './fixtures/tune.js';
 
 const memory = (full) => {
   const map = new Map();
@@ -75,7 +76,7 @@ describe('Groesse', () => {
     const pool = loadPool(s, route.id);
     const poles = [...polePositions(buildings, world.near), ...towerPoles];
     const stops = route.stops.map((name) => goals.find((g) => g.name === name));
-    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start, near: world.near, poles, tune: { swing: SWING_PUSH },
+    const bots = Array.from({ length: 6 }, (_, i) => createBot({ start, near: world.near, poles, tune: TUNE,
       jump: RELEASE_BOOST, goals: stops, route, pool, rnd: rnd(i * 18 + 5) }));
     let tries = 6;
     while (tries <= Number(process.env.VERSUCHE ?? 3000)) for (const g of bots) { const b = g.bot.tries; g.step(PHYSICS_DT); tries += g.bot.tries - b; }
