@@ -2,14 +2,14 @@
 
 Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Höhe der oberen Hälfte), aber **nicht von exakt denselben Stellen**: die Kamerapunkte von 155 waren nirgends festgehalten, ich habe sie neu gewählt (Weltkoordinaten aus `data/`). Maßstab wie dort: Chrysler Building. Das Urteil ist Augenmaß am Bild. Wert: Dreiecke / Farben der eigenen Detailformen (aus den `create…`-Funktionen gezählt, Fenster der Stadtquader zählen nicht mit). Brücken: Details + Seile.
 
-**Grenzen der Aufnahme:** Das Einfrieren der Kamera griff bei Queensboro Bridge und Flatiron nicht (Standardbild statt Zielbild, zweimal wiederholt); diese Bilder sind gelöscht, die Einstufung dort stützt sich auf Zahlen und Task-Bilder (`docs/ansicht/172…180-*.png`), nicht auf ein neues Bild. Beim Spiral zeigt das Bild nur Glasraster eines Nachbarn bzw. der Turmfläche, die Terrassenbänder sind nicht zu sehen. Flatiron lässt sich in Node nicht zählen (Textur braucht den Browser, wie in 155).
+**Grenzen der Aufnahme:** Queensboro Bridge und Flatiron sind nachgeholt (Task 207, 2026-12-10, `--query menu=aus`): Flatiron `freeze(40, 130, 760, 103, 50, 875)`, Queensboro `freeze(1810, 110, -1920, 1810, 55, -2090)`. Das frühere „Standardbild“ beim Flatiron war kein Fehler von `freeze`: Mit Kamera (-3, 70, 770) steht man 4 m über dem Dach von `nyc1015583-3` (65,7 m), das Bild zeigt vor allem dieses Dach und sieht wie der Blick einer stehenden Figur aus. Beim Spiral zeigt das Bild nur Glasraster eines Nachbarn bzw. der Turmfläche, die Terrassenbänder sind nicht zu sehen. Flatiron lässt sich in Node nicht zählen (Textur braucht den Browser, wie in 155).
 
 | Wahrzeichen | Bild | vorher (155) | nachher | Dreiecke / Farben vorher → nachher | im Bild zu sehen |
 |---|---|---|---|---|---|
 | Chrysler Building | [Bild](185-chrysler.png) | gut | gut | 12544 / 2 → 12544 / 2 | Krone nur von der Seite, Spitze (Aufnahme ungünstig) |
 | Empire State Building | [Bild](185-empire-state.png) | gut | gut | 100 / 2 → 100 / 2 | Stufen, Fenster, Mast; die Leuchthülle ist ein heller Block |
 | Brooklyn Bridge | [Bild](185-brooklyn-bridge.png) | gut | gut (Bögen im Bild nicht sichtbar, Seitenansicht) | 3692 → 3692 | Turm, Seile, Hänger, Fachwerk |
-| Queensboro Bridge | – (Aufnahme missglückt) | gut | gut (nur nach Zahlen) | 3348 → 3348 | – |
+| Queensboro Bridge | [Bild](185-queensboro-bridge.png) | gut | gut | 3348 → 3348 | Stahlfachwerk in hohen Bögen, Turmpfosten |
 | One World Trade Center | [Bild](185-one-wtc.png) | nackter Block | gut | 256 / 2 → 1288 / 5 | Glasraster, Verjüngung, Kanten |
 | 30 Rockefeller Plaza | [Bild](185-rockefeller.png) | nackter Block | gut | 120 / 2 → 14880 / 4 | Pfeiler, Fensterreihen, Rücksprünge |
 | Bank of America Tower | [Bild](185-bank-of-america.png) | etwas Details | etwas Details | 96 / 2 → 392 / 4 | Glasraster, schräge Flächen |
@@ -24,7 +24,7 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | Williamsburg Bridge | [Bild](185-williamsburg-bridge.png) | etwas Details | gut | 3324 → 7740 | Stahlfachwerk der Türme, Seile |
 | Manhattan Bridge | [Bild](185-manhattan-bridge.png) | etwas Details | gut | 3228 → 7788 | Fachwerktürme mit Bogen, Kugeln |
 | George Washington Bridge | [Bild](185-george-washington-bridge.png) | etwas Details | gut | 3228 → 10764 | Gitterfachwerk, großer Bogen |
-| Flatiron Building | – (Aufnahme missglückt) | etwas Details | etwas Details (nur nach 179-Bildern) | nicht zählbar | – |
+| Flatiron Building | [Bild](185-flatiron.png) | etwas Details | etwas Details | nicht zählbar | schmaler Keil, runde Spitze, Fenster, Sockelband; Gesims nur als dünne Kante |
 | Freiheitsstatue | [Bild](185-liberty.png) | etwas Details | etwas Details | 676 / 3 → 1364 / 3 | Sternfort, Sockel, Figur, Fackel |
 
-**Ergebnis:** 0 × „nackter Block“ (vorher 4). 11 gut (vorher 4), 9 etwas Details (vorher 12). Die Auflage „kein nackter Block“ ist erfüllt, daher keine neuen 🎨-Tasks. Offene Schwächen für Florians Blick: Spiral und Flatiron brauchen bessere Bilder (Kamera-Einfrieren unzuverlässig, kein Fehler im Spiel gefunden); Brooklyn-Bögen und Chrysler-Krone aus gewählter Richtung nicht zu sehen.
+**Ergebnis:** 0 × „nackter Block“ (vorher 4). 11 gut (vorher 4), 9 etwas Details (vorher 12). Die Auflage „kein nackter Block“ ist erfüllt, daher keine neuen 🎨-Tasks. Offene Schwächen für Florians Blick: Spiral braucht ein besseres Bild; Brooklyn-Bögen und Chrysler-Krone aus gewählter Richtung nicht zu sehen.
