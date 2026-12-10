@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T14:19:40.124Z",
+ "generated": "2026-12-10T14:33:13.691Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -11454,6 +11454,82 @@
     "green": 1
    },
    "costUsd": 0.6822334
+  },
+  {
+   "id": "fc983bcb-7936-4638-b50e-c1255cac5a1c",
+   "start": "2026-12-10T14:19:43.567Z",
+   "end": "2026-12-10T14:31:38.138Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 14,
+   "toolCalls": 13,
+   "tools": {
+    "Bash": 12,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 64573,
+    "cacheRead": 842998,
+    "output": 7547
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 64573,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 64573,
+     "cacheRead": 842998,
+     "output": 7547
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 4
+   },
+   "costUsd": 0.4181178
+  },
+  {
+   "id": "3fdd5064-bc46-463a-9e25-b40e9715e9e7",
+   "start": "2026-12-10T14:31:53.167Z",
+   "end": "2026-12-10T14:33:05.395Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 16,
+   "tools": {
+    "Bash": 14,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 69049,
+    "cacheRead": 931838,
+    "output": 5968
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 69049,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 69049,
+     "cacheRead": 931838,
+     "output": 5968
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.8582476
   }
  ],
  "history": [
@@ -15176,6 +15252,22 @@
    "directives": 6,
    "learnings": 69,
    "scripts": 32
+  },
+  {
+   "hash": "bf91cc0",
+   "date": "2026-12-10T15:31:32+01:00",
+   "tests": 353,
+   "directives": 6,
+   "learnings": 69,
+   "scripts": 32
+  },
+  {
+   "hash": "f1f8e40",
+   "date": "2026-12-10T15:32:58+01:00",
+   "tests": 353,
+   "directives": 6,
+   "learnings": 69,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -17967,6 +18059,18 @@
    "hash": "1d9d0dd",
    "date": "2026-12-10T15:19:27+01:00",
    "subject": "Taskliste 2026-12-10 (5): #27 (MacBook ohne Rechtsklick) als Task 211 übernommen: E und Ctrl+Klick lösen zusätzlich; additiv, Rechtsklick bleibt, darum ohne Schalter. #25 wartet auf Florians Wahl der Hörproben. 5 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "bf91cc0",
+   "date": "2026-12-10T15:31:32+01:00",
+   "subject": "Task 211: Seil loesen auch mit E und Ctrl+Klick (MacBook, #27)",
+   "fix": false
+  },
+  {
+   "hash": "f1f8e40",
+   "date": "2026-12-10T15:32:58+01:00",
+   "subject": "Taskliste 2026-12-10 (6): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben). Neu: 212 Bilder Bank of America Tower und Spiral (185 unbrauchbar), 213 Freiheitsstatue Sockel und Krone (Ziel 2, nur verbessern). 6 machbare Tasks",
    "fix": false
   }
  ],
