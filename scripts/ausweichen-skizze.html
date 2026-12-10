@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ausweichen am Seil – Skizze</title>
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f4f3ef; color: #222; }
+  header { position: sticky; top: 0; z-index: 5; padding: 8px 16px; background: #fff; border-bottom: 1px solid #ddd; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; box-shadow: 0 2px 6px #0001; }
+  h1 { font-size: 16px; margin: 0; }
+  label { display: inline-flex; gap: 6px; align-items: center; }
+  #grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px 10px; }
+  .card h2 { font-size: 14px; margin: 0 0 2px; }
+  .card p { margin: 0 0 6px; font-size: 12.5px; color: #444; min-height: 36px; }
+  canvas { width: 100%; display: block; cursor: grab; }
+  .res { font-size: 12.5px; font-variant-numeric: tabular-nums; background: #f6f6f6; padding: 4px 6px; border-radius: 4px; margin-top: 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; font-size: 12px; }
+  .sw { width: 14px; height: 4px; display: inline-block; }
+  #keys button { font-size: 15px; padding: 5px 14px; margin-left: 4px; border: 2px solid #bbb; background: #fff; border-radius: 5px; cursor: pointer; }
+  #keys button.on { border-color: #d2551e; background: #d2551e; color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ausweichen am Seil</h1>
+  <label>Fallen <select id="fall"><option value="W" selected>mit W (weiter weg)</option><option value="frei">einfach fallen (näher)</option></select></label>
+  <label>Absprung nach <select id="dir"><option>Norden</option><option>Osten</option><option selected>Süden</option><option>Westen</option></select></label>
+  <label>Seil ans ESB nach <select id="shot"><option value="6">6 s</option><option value="7" selected>7 s</option><option value="8">8 s</option></select></label>
+  <span id="keys">Taste: <button data-k="keine">keine</button><button data-k="A">A halten</button><button data-k="D" class="on">D halten</button><input type="hidden" id="key" value="D"></span>
+  <label>Zeit <b id="tv"></b> s <input type="range" id="t" min="0" max="18" step="0.01" value="18" style="width:200px"></label>
+  <button id="play">▶ abspielen</button>
+  <div class="legend">
+    <span><i class="sw" style="background:#999"></i>Fall / ohne Taste</span>
+    <span><i class="sw" style="background:#d2551e"></i>Taste gehalten</span>
+    <span><i class="sw" style="border-top:2px dotted #333;height:0"></i>zum Vergleich: ohne Taste</span>
+    <span><i class="sw" style="background:#2a6fdb;height:2px"></i>Seil</span>
+    <span><i class="sw" style="border-top:2px dashed #d2551e;height:0"></i>hinter dem Haus</span>
+    <span><i class="sw" style="background:#0003"></i>Schatten am Boden</span>
+    <span style="color:#555">Maus ziehen = drehen, Mausrad = Zoom</span>
+  </div>
+</header>
+<div id="grid"></div>
+<div style="padding:0 16px 16px;font-size:12px;color:#666">
+  Echtes ESB aus den Stadtdaten (dunkler), Nachbarn heller. Die Flüge rechnet der Spielcode mit den heutigen Einstellungen (Seil um Hauskanten, Kissen c, Schwung-Zug):
+  vom Startpunkt oben in die gewählte Richtung abspringen, fallen (mit W gehalten oder ohne Taste, oben wählbar), nach der gewählten Zeit Seil ans ESB, gezielt 4 m vor die rechte Kante der Wand, auf die man schaut (D = nach außen an der Kante vorbei), 0,5 s danach die Taste gedrückt halten. Gepunktet: derselbe Flug ohne Taste.
+  A, B, C (Vorschläge des Agenten) und G, H, F (meine) sind für die Skizze um den Spielcode herum nachgebaut, im Spiel gibt es sie noch nicht.
+</div>
+<script>
+/*DATA*/
+const VARIANTS = [
+  { id: 'heute', name: 'Heute, Blick fest', text: 'Die Maus bleibt still (Blick wie beim Seilschuss). A/D schiebt die Figur zur Seite, der Anker bleibt. Der tiefste Punkt des Schwungs liegt unter dem Anker, also an der Wand; das Seil zieht einen ums Haus.' },
+  { id: 'heute-haus', name: 'Heute, Blick bleibt aufs Haus gerichtet', text: 'Wie Heute, aber man dreht die Maus mit und behält das Haus im Blick. D heißt dann immer „rechts vom Blick“, die Schubrichtung dreht sich mit.' },
+  { id: 'heute-flug', name: 'Heute, Blick in Flugrichtung', text: 'Wie Heute, aber man schaut immer dorthin, wohin man fliegt. D schiebt dann immer quer zur Flugrichtung, wie ein Lenkrad.' },
+  { id: 'a', name: 'A (Agent): Obergrenze fürs Seitwärts', text: 'A/D schiebt wie heute, aber nur, bis man 6 m/s zur Seite fliegt. Weiter halten bringt dann nichts mehr. Der Anker bleibt.' },
+  { id: 'b', name: 'B (Agent): Ausweich-Stoß', text: 'Ein Druck auf A/D gibt einmal je Seil einen Stoß von 10 m/s zur Seite. Halten wirkt nicht weiter, kein Verschieben.' },
+  { id: 'c', name: 'C (Agent): Schwung drehen statt schieben', text: 'A/D dreht die Flugrichtung, höchstens 30° (60° je Sekunde), das Tempo bleibt gleich. Kein Verschieben zur Seite.' },
+  { id: 'los', name: 'G: Vorbei, dann los', text: 'A/D schiebt wie heute. Sobald man seitlich über die Wand hinaus ist, an der das Seil hängt (an der Ecke vorbei), löst es sich von selbst: geradeaus weiter statt im Kreis.' },
+  { id: 'locker', name: 'H: Seil locker lassen', text: 'Solange A/D gehalten wird, gibt das Seil nach: kein Zug zum Anker, man fliegt geradeaus und wird zur Seite geschoben. Loslassen spannt das Seil wieder.' },
+  { id: 'wand', name: 'F: Wandlauf', text: 'Der Schwung bleibt wie ohne Taste. Wer mit gehaltenem A/D an die Wand kommt, läuft mit seinem Tempo an ihr entlang in diese Richtung; nach der Ecke fliegt man frei weiter.' },
+];
+const $ = (id) => document.getElementById(id);
+const cam = { yaw: 0.6, pitch: 0.3, dist: 400, target: { x: START.x, y: 215, z: START.z } };
+const grid = $('grid');
+const cards = VARIANTS.map((vr) => {
+  const el = document.createElement('div'); el.className = 'card';
+  el.innerHTML = `<h2>${vr.name}</h2><p>${vr.text}</p><canvas></canvas><div class="res"></div>`;
+  grid.appendChild(el);
+  return { vr, c: el.querySelector('canvas'), res: el.querySelector('.res') };
+});
+
+// Quader: [esb, x, z, breite, tiefe, unten, hoehe]
+const B = BOXES.map(([esb, x, z, w, d, base, h]) => ({ esb, x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0: base, y1: base + h }));
+const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const dotp = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const norm = (a) => { const l = Math.hypot(a.x, a.y, a.z); return { x: a.x / l, y: a.y / l, z: a.z / l }; };
+function camera(w, h) {
+  const t = cam.target, cp = Math.cos(cam.pitch);
+  const pos = { x: t.x + cam.dist * cp * Math.sin(cam.yaw), y: t.y + cam.dist * Math.sin(cam.pitch), z: t.z + cam.dist * cp * Math.cos(cam.yaw) };
+  const f = norm(sub(t, pos)), r = norm(cross(f, { x: 0, y: 1, z: 0 })), u = cross(r, f), F = h * 1.25;
+  const P = (p) => { const d = sub(p, pos), z = Math.max(0.1, dotp(d, f)); return [w / 2 + (dotp(d, r) * F) / z, h / 2 - (dotp(d, u) * F) / z]; };
+  return { pos, P, f };
+}
+function hitsBox(pos, p, b) {
+  const d = sub(p, pos); let t0 = 0, t1 = 0.995;
+  for (const [k, lo, hi] of [['x', b.x0, b.x1], ['y', b.y0, b.y1], ['z', b.z0, b.z1]]) {
+    if (d[k] === 0) { if (pos[k] < lo || pos[k] > hi) return false; continue; }
+    let a = (lo - pos[k]) / d[k], c = (hi - pos[k]) / d[k]; if (a > c) [a, c] = [c, a];
+    t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) return false;
+  }
+  return true;
+}
+const hidden = (pos, p) => B.some((b) => hitsBox(pos, p, b));
+function line(g, P, a, b, color, width, dash) {
+  const [x0, y0] = P(a), [x1, y1] = P(b);
+  g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]);
+}
+const pt = (f) => ({ x: f[1], y: f[2], z: f[3] });
+const anchorOf = (f) => (f.length > 5 ? { x: f[5], y: f[6], z: f[7] } : null);
+
+function draw3d(c, frames, k, ghost) {
+  const w = c.clientWidth, h = w * 0.72, dpr = devicePixelRatio || 1;
+  c.width = w * dpr; c.height = h * dpr; c.style.height = h + 'px';
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const { pos, P } = camera(w, h);
+  const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#e8eef5'); sky.addColorStop(1, '#fbfaf7');
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  for (let v = -200; v <= 200; v += 25) {
+    line(g, P, { x: START.x + v, y: 0, z: START.z - 200 }, { x: START.x + v, y: 0, z: START.z + 200 }, '#0000001a', 1);
+    line(g, P, { x: START.x - 200, y: 0, z: START.z + v }, { x: START.x + 200, y: 0, z: START.z + v }, '#0000001a', 1);
+  }
+  if (!frames) { g.fillStyle = '#a00'; g.font = '14px system-ui'; g.fillText('Seil hat das ESB nicht getroffen', 20, 30); return; }
+  const cur = frames[k];
+  for (let i = 1; i <= k; i++) line(g, P, { ...pt(frames[i - 1]), y: 0 }, { ...pt(frames[i]), y: 0 }, '#00000030', 3);
+  for (let i = 0; i <= k; i += 15) line(g, P, pt(frames[i]), { ...pt(frames[i]), y: 0 }, '#00000018', 1);
+  // Flaechen aller Quader, von hinten nach vorn
+  const faces = [];
+  for (const b of B) {
+    const X = [b.x0, b.x1], Z = [b.z0, b.z1], Y0 = b.y0, Y1 = b.y1;
+    const shade = b.esb ? ['#b3ab9c', '#a0998b', '#c8c0b1', '#958e82', '#d9d2c4'] : ['#dcdad4', '#d2d0ca', '#e6e4de', '#cdcbc5', '#eeece7'];
+    const q = [
+      [{ x: 0, y: 0, z: 1 }, [[X[0], Y0, Z[1]], [X[1], Y0, Z[1]], [X[1], Y1, Z[1]], [X[0], Y1, Z[1]]]],
+      [{ x: 0, y: 0, z: -1 }, [[X[0], Y0, Z[0]], [X[1], Y0, Z[0]], [X[1], Y1, Z[0]], [X[0], Y1, Z[0]]]],
+      [{ x: 1, y: 0, z: 0 }, [[X[1], Y0, Z[0]], [X[1], Y0, Z[1]], [X[1], Y1, Z[1]], [X[1], Y1, Z[0]]]],
+      [{ x: -1, y: 0, z: 0 }, [[X[0], Y0, Z[0]], [X[0], Y0, Z[1]], [X[0], Y1, Z[1]], [X[0], Y1, Z[0]]]],
+      [{ x: 0, y: 1, z: 0 }, [[X[0], Y1, Z[0]], [X[1], Y1, Z[0]], [X[1], Y1, Z[1]], [X[0], Y1, Z[1]]]],
+    ];
+    q.forEach(([n, quad], i) => {
+      const pts = quad.map(([x, y, z]) => ({ x, y, z }));
+      const mid = pts.reduce((m, p) => ({ x: m.x + p.x / 4, y: m.y + p.y / 4, z: m.z + p.z / 4 }), { x: 0, y: 0, z: 0 });
+      if (dotp(n, sub(pos, mid)) <= 0) return;
+      // Abstand des naechsten Punkts des Quaders zur Kamera (fuer die Reihenfolge)
+      const cx = Math.max(b.x0, Math.min(b.x1, pos.x)), cy = Math.max(b.y0, Math.min(b.y1, pos.y)), cz = Math.max(b.z0, Math.min(b.z1, pos.z));
+      faces.push({ pts, color: shade[i], depth: Math.hypot(pos.x - cx, pos.y - cy, pos.z - cz), mid: Math.hypot(pos.x - mid.x, pos.y - mid.y, pos.z - mid.z) });
+    });
+  }
+  faces.sort((a, b) => b.depth - a.depth || b.mid - a.mid);
+  for (const fc of faces) {
+    g.fillStyle = fc.color; g.strokeStyle = '#0000004d'; g.lineWidth = 0.7; g.beginPath();
+    fc.pts.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill(); g.stroke();
+  }
+  // Vergleich: derselbe Flug ohne Taste, duenn gepunktet, bis zur gleichen Zeit
+  if (ghost && ghost !== frames) {
+    const t = frames[k][0]; let gk = 0;
+    for (let i = 1; i < ghost.length && ghost[i][0] <= t; i++) { gk = i; line(g, P, pt(ghost[i - 1]), pt(ghost[i]), '#333b', 1.6, [2, 3]); }
+    const [gx, gy] = P(pt(ghost[gk])); g.fillStyle = '#333'; g.font = '11px system-ui'; g.beginPath(); g.arc(gx, gy, 3, 0, 7); g.fill(); g.fillText('ohne Taste', gx + 6, gy + 4);
+  }
+  // Bahn: verdeckte Teile gestrichelt und blass
+  for (let i = 1; i <= k; i++) {
+    const a = pt(frames[i - 1]), b = pt(frames[i]), hid = hidden(pos, b), held = frames[i][4];
+    line(g, P, a, b, held ? (hid ? '#d2551e99' : '#d2551e') : (hid ? '#8889' : '#777'), hid ? 2 : 3.5, hid ? [4, 3] : null);
+  }
+  const p = pt(cur), hid = hidden(pos, p), an = anchorOf(cur);
+  if (an) { line(g, P, an, p, hid ? '#2a6fdb88' : '#2a6fdb', 1.8, hid ? [4, 3] : null); const [ax, ay] = P(an); g.fillStyle = '#2a6fdb'; g.beginPath(); g.arc(ax, ay, 4, 0, 7); g.fill(); }
+  // Schuss markieren
+  const shotI = frames.findIndex((f) => f.length > 5);
+  if (shotI >= 0 && shotI <= k) { const [sx, sy] = P(pt(frames[shotI])); g.fillStyle = '#2a6fdb'; g.font = '12px system-ui'; g.fillText('Seilschuss', sx + 7, sy - 5); }
+  const [fx, fy] = P(p);
+  g.fillStyle = '#111'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.arc(fx, fy, 5, 0, 7); hid ? g.stroke() : g.fill();
+}
+function result(frames, k) {
+  if (!frames) return '';
+  const shotI = frames.findIndex((f) => f.length > 5);
+  let turn = 0, slow = Infinity;
+  for (let i = Math.max(1, shotI + 1); i <= k; i++) {
+    const a = Math.atan2(frames[i - 1][3] - START.z, frames[i - 1][1] - START.x), b = Math.atan2(frames[i][3] - START.z, frames[i][1] - START.x);
+    let d = b - a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; turn += d;
+    const dt = frames[i][0] - frames[i - 1][0];
+    if (dt > 0) slow = Math.min(slow, Math.hypot(frames[i][1] - frames[i - 1][1], frames[i][2] - frames[i - 1][2], frames[i][3] - frames[i - 1][3]) / dt);
+  }
+  const f = frames[k];
+  return `um das ESB herum: ${Math.abs(turn * 180 / Math.PI).toFixed(0)}° · langsamste Stelle nach dem Schuss: ${isFinite(slow) ? slow.toFixed(0) : '–'} m/s · jetzt ${f[2].toFixed(0)} m hoch`;
+}
+function current(key = $('key').value) { return VARIANTS.map((vr) => RUNS[`${$('fall').value}|${$('dir').value}|${$('shot').value}|${key}|${vr.id}`]); }
+function draw() {
+  const t = +$('t').value; $('tv').textContent = t.toFixed(1);
+  const ghosts = current('keine');
+  current().forEach((fr, i) => {
+    const k = fr ? Math.max(0, fr.findLastIndex((f) => f[0] <= t)) : 0;
+    draw3d(cards[i].c, fr, k, ghosts[i]); cards[i].res.textContent = result(fr, k);
+  });
+}
+let playing = null;
+$('play').onclick = () => {
+  if (playing) { cancelAnimationFrame(playing); playing = null; $('play').textContent = '▶ abspielen'; return; }
+  if (+$('t').value >= +$('t').max) $('t').value = 0;
+  let last = performance.now();
+  const tick = (now) => { const nt = Math.min(+$('t').max, +$('t').value + (now - last) / 1000); last = now; $('t').value = nt; draw(); if (nt < +$('t').max) playing = requestAnimationFrame(tick); else { playing = null; $('play').textContent = '▶ abspielen'; } };
+  $('play').textContent = '❚❚ anhalten'; playing = requestAnimationFrame(tick);
+};
+['fall', 'dir', 'shot'].forEach((id) => $(id).addEventListener('input', draw));
+document.querySelectorAll('#keys button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#keys button').forEach((o) => o.classList.toggle('on', o === b)); $('key').value = b.dataset.k; draw();
+}));
+$('t').addEventListener('input', draw);
+addEventListener('resize', draw);
+let dragging = null;
+grid.addEventListener('pointerdown', (e) => { if (e.target.tagName === 'CANVAS') { dragging = { x: e.clientX, y: e.clientY }; e.target.setPointerCapture(e.pointerId); } });
+addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  cam.yaw -= (e.clientX - dragging.x) * 0.008; cam.pitch = Math.max(-0.1, Math.min(1.45, cam.pitch + (e.clientY - dragging.y) * 0.006));
+  dragging = { x: e.clientX, y: e.clientY }; draw();
+});
+addEventListener('pointerup', () => { dragging = null; });
+grid.addEventListener('wheel', (e) => { if (e.target.tagName !== 'CANVAS') return; e.preventDefault(); cam.dist = Math.max(80, Math.min(1200, cam.dist * (e.deltaY > 0 ? 1.1 : 0.9))); draw(); }, { passive: false });
+if (location.hash) { const [y, p, d] = location.hash.slice(1).split(',').map(Number); Object.assign(cam, { yaw: y, pitch: p, dist: d }); }
+draw();
+</script>
+</body>
+</html>
