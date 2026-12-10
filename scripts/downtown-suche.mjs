@@ -1,6 +1,6 @@
 // Task 152: Downtown wie im Browser (3 Bots, Standard-Steuerung des Spiels aus tuneFrom), mit festen Startwertsaetzen:
 // hoechste Zielzahl und wo und wie die Versuche enden. Aendert den Bot nicht.
-// Aufruf: node scripts/downtown-suche.mjs <Startwertsatz> [Versuche]   (DACH=1: Messoption roofRelease aus Task 140)
+// Aufruf: node scripts/downtown-suche.mjs <Startwertsatz> [Versuche]   (DACH=0: ohne Dach-Regel aus Task 198)
 import { createServer } from 'vite';
 import { seeded, botSeed } from './bot-seeds.mjs';
 
@@ -19,7 +19,7 @@ const VERSATZ = Number(process.argv[2] ?? 0);
 const TRIES = Number(process.argv[3] ?? 600);
 const BOTS = 3;
 const tune = tuneFrom(() => null, { swing: SWING_PUSH, gravity: G });
-const DACH = process.env.DACH === '1';
+const DACH = process.env.DACH !== '0';
 const near = createGrid(buildings);
 const poles = [...polePositions(buildings, near), ...towerPoles];
 const route = ROUTES.find((r) => r.id === 'downtown');
@@ -37,7 +37,7 @@ function report(title) {
   const front = ends.filter((e) => e.goals === best);
   const count = (list, key) => [...list.reduce((m, e) => m.set(key(e), (m.get(key(e)) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
   const cell = (e) => `x ${Math.floor(e.x / 200) * 200}, z ${Math.floor(e.z / 200) * 200}`;
-  console.log(`${title} VERSATZ=${VERSATZ}${DACH ? ' DACH=1' : ''}: Versuche ${tries - BOTS}, ${best}/${route.stops.length} Ziele (zuerst in ${first.join(', ') || '-'}), Abschnitte ${pool.legs.length}, im Mittel ${(simulated / BOTS / Math.max(1, tries - BOTS) * BOTS).toFixed(0)} s je Versuch`);
+  console.log(`${title} VERSATZ=${VERSATZ}${DACH ? '' : ' DACH=0'}: Versuche ${tries - BOTS}, ${best}/${route.stops.length} Ziele (zuerst in ${first.join(', ') || '-'}), Abschnitte ${pool.legs.length}, im Mittel ${(simulated / BOTS / Math.max(1, tries - BOTS) * BOTS).toFixed(0)} s je Versuch`);
   console.log(`  alle Enden: ${ends.length}; Art: ${count(ends, (e) => e.kind).map(([k, n]) => `${k} ${n}`).join(', ')}`);
   console.log(`  Enden nach Ziel ${best}: ${front.length}; Art: ${count(front, (e) => e.kind).map(([k, n]) => `${k} ${n}`).join(', ')}`);
   console.log(`  Orte (200-m-Felder): ${count(front, cell).slice(0, 4).map(([k, n]) => `${k}: ${n}`).join('; ')}`);

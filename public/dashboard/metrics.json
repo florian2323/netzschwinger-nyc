@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T20:44:43.618Z",
+ "generated": "2026-12-09T22:37:08.532Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -10605,6 +10605,47 @@
     "green": 4
    },
    "costUsd": 1.272966
+  },
+  {
+   "id": "adb5605b-2135-4077-848f-880d2006b3d8",
+   "start": "2026-12-09T20:44:48.481Z",
+   "end": "2026-12-09T22:36:58.495Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 23,
+   "toolCalls": 29,
+   "tools": {
+    "Read": 2,
+    "Bash": 22,
+    "Write": 2,
+    "ToolSearch": 2,
+    "TaskStop": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 46,
+    "cacheWrite": 214033,
+    "cacheRead": 1888273,
+    "output": 20508
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 23,
+     "input": 46,
+     "cacheWrite": 214033,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 214033,
+     "cacheRead": 1888273,
+     "output": 20508
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 1.2501313
   }
  ],
  "history": [
@@ -14103,6 +14144,14 @@
    "directives": 6,
    "learnings": 61,
    "scripts": 29
+  },
+  {
+   "hash": "2530b92",
+   "date": "2026-12-09T23:36:53+01:00",
+   "tests": 334,
+   "directives": 6,
+   "learnings": 62,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -16726,6 +16775,12 @@
    "hash": "8124196",
    "date": "2026-12-09T21:44:26+01:00",
    "subject": "Kontrolle bis 34d91ba: Tasks 182, 93, 151 geprüft; Strecken-Bots in check:bots fliegen noch die alte Steuerung, Task 197 erweitert; check (484) nach Zeitgrenzen bei Last im zweiten Lauf grün, check:bots (17) grün; keine neuen Antworten",
+   "fix": false
+  },
+  {
+   "hash": "2530b92",
+   "date": "2026-12-09T23:36:53+01:00",
+   "subject": "Task 152: Downtown-Suche gemessen, kein Satz von 5 erreicht Ziel 3; ein Satz steht 594-mal mit gespanntem Seil auf demselben Dach nach Ziel 1 (STUCK 3 s vor MAX_HOLD 4 s), Task 198 vorgeschlagen",
    "fix": false
   }
  ],

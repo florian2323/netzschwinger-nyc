@@ -165,10 +165,10 @@ describe('Bot im Zeitrennen (Task 71)', () => {
   });
 });
 
-describe('Seil auf dem Dach loesen (Task 140, Messoption)', () => {
+describe('Seil auf dem Dach loesen (Task 198)', () => {
   const roof = { x: 0, z: 0, width: 100, depth: 100, height: 46 };
-  const onRoof = (roofRelease) => {
-    const { bot, step } = createBot({ start: { x: 0, y: 46, z: 0 }, near: () => [roof], poles: [], roofRelease, rnd: seeded(3) });
+  const onRoof = (options) => {
+    const { bot, step } = createBot({ start: { x: 0, y: 46, z: 0 }, near: () => [roof], poles: [], rnd: seeded(3), ...options });
     bot.state = { x: 0, y: 46, z: 0, vx: 0, vy: 0, vz: 0 };
     bot.rope = { x: 0, y: 150, z: 0, length: 300, hit: null }; // schlaff: er steht weiter auf dem Dach
     bot.wait = 99;
@@ -176,9 +176,9 @@ describe('Seil auf dem Dach loesen (Task 140, Messoption)', () => {
     return bot;
   };
 
-  it('ohne Option bleibt das Seil auf dem Dach dran, mit Option wird es geloest und er springt ab', () => {
-    expect(onRoof(false).rope).not.toBeNull();
-    const bot = onRoof(true);
+  it('mit Seil auf einem Dach laesst der Bot los und springt ab; roofRelease: false behaelt es (zum Gegenmessen)', () => {
+    expect(onRoof({ roofRelease: false }).rope).not.toBeNull();
+    const bot = onRoof({});
     expect(bot.rope).toBeNull();
     expect(bot.state.vy).toBeGreaterThan(0);
   });
