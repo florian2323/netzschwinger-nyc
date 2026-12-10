@@ -80,7 +80,7 @@ describe('Freiheitsstatue Details (Task 180)', () => {
     const parts = buildings.filter((b) => b.id.startsWith('liberty-'));
     const g = createLiberty(parts);
     const count = (type, pred = () => true) => g.children.filter((m) => m.geometry.type === type && pred(m)).length;
-    expect(count('ConeGeometry', (m) => m.geometry.parameters.height === 5.5)).toBe(7); // Kronenstrahlen
+    expect(count('ConeGeometry', (m) => m.geometry.parameters.height === 6.5)).toBe(7); // Kronenstrahlen
     expect(count('ConeGeometry', (m) => m.geometry.parameters.height === 26)).toBeGreaterThanOrEqual(8); // Falten
     expect(count('CylinderGeometry', (m) => m.geometry.parameters.radiusTop === 2.2)).toBe(1); // Umgang der Fackel
     expect(count('BoxGeometry')).toBeGreaterThanOrEqual(2); // Tafel mit Schriftflaeche
@@ -88,6 +88,28 @@ describe('Freiheitsstatue Details (Task 180)', () => {
       m.geometry.computeBoundingBox();
       expect(m.geometry.boundingBox.clone().translate(m.position).max.y).toBeLessThan(100);
     }
+  });
+});
+
+describe('Freiheitsstatue Sockel (Task 213)', () => {
+  it('zwei Steinfarben, gegliedert in mehrere Breiten, bleibt im Quader liberty-2 (Huelle = Physik)', async () => {
+    const { createLiberty } = await import('../src/world/landmarks.js');
+    const parts = buildings.filter((b) => b.id.startsWith('liberty-'));
+    const p = parts.find((b) => b.id === 'liberty-2');
+    const meshes = createLiberty(parts).children.filter((m) => m.name === 'sockel');
+    expect(new Set(meshes.map((m) => m.material.color.getHex())).size).toBe(2);
+    const widths = new Set();
+    for (const m of meshes) {
+      const pos = m.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const dx = Math.abs(pos.getX(i) - p.x);
+        expect(Math.max(dx, Math.abs(pos.getZ(i) - p.z))).toBeLessThanOrEqual(p.width / 2 + 0.01);
+        expect(pos.getY(i)).toBeGreaterThanOrEqual(p.base - 0.01);
+        expect(pos.getY(i)).toBeLessThanOrEqual(top(p) + 0.01);
+        widths.add(dx.toFixed(1));
+      }
+    }
+    expect(widths.size).toBeGreaterThanOrEqual(6);
   });
 });
 

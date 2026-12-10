@@ -1,6 +1,7 @@
 // Wahrzeichen-Details (Variante b, ?wahrzeichen=a fuer schlicht): nur Grafik ueber den Quadern aus data/landmarks/.
 // Chrysler Building: Krone aus gestaffelten silbernen Boegen (Sonnenstrahl-Muster) mit Spitze bis 319 m.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export function landmarkStyleFromUrl() {
   return new URLSearchParams(globalThis.location?.search ?? '').get('wahrzeichen') === 'a' ? 'a' : 'b';
@@ -224,7 +225,7 @@ export function createOneWtc(parts) {
   return group;
 }
 
-// Freiheitsstatue: Sternfort (elf Zacken), verjuengter Granitsockel, Figur aus Kupfer (gruen) mit Krone, erhobener Fackel
+// Freiheitsstatue: Sternfort (elf Zacken), gegliederter Granitsockel, Figur aus Kupfer (gruen) mit Krone, erhobener Fackel
 // und Tafel. Die Quader (liberty-*) bleiben fuer die Physik und werden nicht gezeichnet.
 const COPPER = 0x5fa88f;
 const TORCH_TOP = 93; // m ueber dem Boden
@@ -237,6 +238,44 @@ function star(points, outer, inner) {
     s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
   }
   return s;
+}
+
+// Task 213: gegliederter Granitsockel in zwei Steinfarben (breiter Fuss, Saeulen vor dunklen Nischen je Seite, Gesims,
+// Fenstergeschoss, Aussichtsbalkon mit Bruestung). Bleibt im Quader liberty-2; je Farbe zu einem Netz zusammengefasst.
+function libertyPedestal(p) {
+  const granite = [];
+  const shade = [];
+  const box = (list, w, h, d, x, y, z) => list.push(new THREE.BoxGeometry(w, h, d).translate(p.x + x, p.base + y + h / 2, p.z + z));
+  const half = p.width / 2;
+  const slab = (list, r, y, h) => box(list, 2 * r, h, 2 * r, 0, y, 0);
+  slab(shade, half, 0, 5); // Fuss
+  slab(granite, half - 0.4, 5, 2);
+  slab(granite, half - 1.8, 7, 23); // Schaft
+  slab(shade, half - 0.3, 30, 1); // Gesims ueber den Saeulen
+  slab(granite, half, 31, 1.5);
+  slab(granite, half - 1.5, 32.5, 4); // Fenstergeschoss
+  slab(shade, half, 36.5, 0.7); // Balkonplatte
+  slab(granite, half, 37.2, 0.5);
+  slab(granite, half * 0.55, 37.7, p.height - 37.7); // Standplatte der Figur
+  // je Seite: u laeuft an der Wand entlang, v zeigt nach aussen
+  for (const [sx, sz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+    const side = (list, u, y, v, w, h, d) => box(list, sz ? w : d, h, sz ? d : w, sz ? u : sx * v, y, sz ? sz * v : u);
+    side(shade, 0, 10, half - 1.75, 11, 18, 0.3); // Nische
+    for (const u of [-4.5, -1.5, 1.5, 4.5]) { // Saeulen mit Fuss und Kapitell
+      side(granite, u, 10, half - 1, 1.3, 18, 1.3);
+      side(granite, u, 9, half - 1, 2, 1, 1.9);
+      side(granite, u, 28, half - 1, 2, 1, 1.9);
+    }
+    for (const u of [-4.5, 0, 4.5]) side(shade, u, 33.2, half - 1.45, 2.2, 2.6, 0.3); // Fenster
+    for (let u = -half + 0.4; u <= half - 0.4; u += (p.width - 0.8) / 8) side(granite, u, 37.7, half - 0.35, 0.5, 1.7, 0.5); // Bruestung
+    side(granite, 0, 39.4, half - 0.35, p.width, 0.6, 0.7); // Handlauf
+  }
+  for (const x of [-1, 1]) for (const z of [-1, 1]) box(granite, 2.4, 23, 2.4, x * (half - 1.9), 7, z * (half - 1.9)); // Eckpfeiler
+  return [[granite, 0xc2ae8b], [shade, 0x7c6a56]].map(([list, color]) => {
+    const mesh = new THREE.Mesh(mergeGeometries(list), new THREE.MeshStandardMaterial({ color, roughness: 0.9 }));
+    mesh.name = 'sockel';
+    return mesh;
+  });
 }
 
 export function createLiberty(parts) {
@@ -252,19 +291,20 @@ export function createLiberty(parts) {
   const flame = new THREE.MeshStandardMaterial({ color: 0xffd56a, emissive: 0xffb02e, emissiveIntensity: 1.2 });
   const add = (mesh, y) => { mesh.position.set(fort.x, y, fort.z); group.add(mesh); return mesh; };
   add(new THREE.Mesh(new THREE.ExtrudeGeometry(star(11, fort.width / 2, fort.width / 2.9), { depth: fort.height, bevelEnabled: false }).rotateX(-Math.PI / 2), stone), 0);
-  const ped = add(new THREE.Mesh(new THREE.CylinderGeometry((pedestal.width / Math.SQRT2) * 0.85, pedestal.width / Math.SQRT2, pedestal.height, 4), stone), pedestal.base + pedestal.height / 2);
-  ped.rotation.y = Math.PI / 4; // vier Seiten parallel zu den Quadern
+  group.add(...libertyPedestal(pedestal));
   const y0 = core.base;
   add(new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.5, 28, 12), copper), y0 + 14); // Gewand
   add(new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 12), copper), y0 + 30.5); // Kopf
-  // Task 180: Kronenreif mit sieben kraeftigen Strahlen, die nach aussen und oben zeigen (Fan ueber der Stirn, nach vorn offen)
+  // Task 180: Kronenreif mit sieben kraeftigen Strahlen
   add(new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.35, 6, 16), copper), y0 + 32.2).rotation.x = Math.PI / 2;
+  // Task 213: Strahlen als aufrechter Faecher (von vorn, also vom ESB her, als Krone lesbar), heller als das Gewand
+  const crown = new THREE.MeshStandardMaterial({ color: 0x9fdcc2, roughness: 0.5, metalness: 0.2 });
   for (let i = 0; i < 7; i++) {
-    const a = -Math.PI / 2 + ((i - 3) * Math.PI) / 7;
-    const ray = add(new THREE.Mesh(new THREE.ConeGeometry(0.55, 5.5, 6), copper), y0 + 34.8);
-    ray.position.x += Math.cos(a) * 3.6;
-    ray.position.z += Math.sin(a) * 3.6;
-    ray.rotation.set(Math.sin(a) * 1.0, 0, -Math.cos(a) * 1.0);
+    const a = (i - 3) * 0.36; // Winkel zur Senkrechten
+    const ray = add(new THREE.Mesh(new THREE.ConeGeometry(0.7, 6.5, 6), crown), y0 + 31 + Math.cos(a) * 5.6);
+    ray.position.x += Math.sin(a) * 5.6;
+    ray.position.z -= 1; // leicht vor dem Kopf
+    ray.rotation.z = -a;
   }
   // Gewand: Falten als schmale senkrechte Rippen rund um den Koerper, dazu ein Guertelwulst
   for (let i = 0; i < 10; i++) {
