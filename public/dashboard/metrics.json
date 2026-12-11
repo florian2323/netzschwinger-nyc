@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T03:31:55.665Z",
+ "generated": "2026-12-11T03:58:24.446Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -12426,6 +12426,44 @@
     "green": 1
    },
    "costUsd": 0.7171681999999999
+  },
+  {
+   "id": "494d4fa8-ab83-4253-85ac-17a305e6a68e",
+   "start": "2026-12-11T03:31:59.143Z",
+   "end": "2026-12-11T03:58:13.066Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 16,
+   "toolCalls": 17,
+   "tools": {
+    "Bash": 15,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 32,
+    "cacheWrite": 62043,
+    "cacheRead": 907906,
+    "output": 4437
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 16,
+     "input": 32,
+     "cacheWrite": 62043,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62043,
+     "cacheRead": 907906,
+     "output": 4437
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.7667932
   }
  ],
  "history": [
@@ -16324,6 +16362,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "ce261b1",
+   "date": "2026-12-11T04:57:47+01:00",
+   "tests": 359,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -19247,6 +19293,12 @@
    "hash": "76f7c68",
    "date": "2026-12-11T04:31:43+01:00",
    "subject": "Taskliste 2026-12-11 (2): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben, letzter Kommentar 🤖). Neu: 223 Brooklyn Bridge mit Spitzboegen (aus 221: Bogenspitze flach), nach 219. Bots bleiben nach Florians Entscheidung zu 102 zurueckgestellt. 5 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "ce261b1",
+   "date": "2026-12-11T04:57:47+01:00",
+   "subject": "Kontrolle: Tasks 221-222 geprueft, check und check:bots gruen, Letzte Kontrolle auf 76f7c68",
    "fix": false
   }
  ],
