@@ -8,9 +8,9 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 
 | Wahrzeichen | Bild | vorher (155) | nachher | Dreiecke / Farben vorher → nachher | im Bild zu sehen |
 |---|---|---|---|---|---|
-| Chrysler Building | [Bild](185-chrysler.png) | gut | gut | 12544 / 2 → 12544 / 2 | Krone nur von der Seite, Spitze (Aufnahme ungünstig) |
+| Chrysler Building | [Bild](221-chrysler-krone.png) | gut | gut | 12544 / 2 → 12544 / 2 | Krone mit gestaffelten Bögen und Spitze (221); dreieckige Fenster fehlen am Modell (Task 222) |
 | Empire State Building | [Bild](209-empire-state-mittel.png) | gut | gut (Task 209, 2026-12-10) | 100 / 2 → 1372 / 4 | Pfeilerstreifen auf drei leuchtenden Stufen, dunkle Absätze, silberne Brüstung, Mast |
-| Brooklyn Bridge | [Bild](185-brooklyn-bridge.png) | gut | gut (Bögen im Bild nicht sichtbar, Seitenansicht) | 3692 → 3692 | Turm, Seile, Hänger, Fachwerk |
+| Brooklyn Bridge | [Bild](221-brooklyn-boegen.png), [nah](221-brooklyn-boegen-nah.png) | gut | gut | 3692 → 3692 | Turm mit zwei Bögen (Spitze flach, erst nah zu sehen), Seile, Hänger, Fachwerk |
 | Queensboro Bridge | [Bild](185-queensboro-bridge.png) | gut | gut | 3348 → 3348 | Stahlfachwerk in hohen Bögen, Turmpfosten |
 | One World Trade Center | [Bild](185-one-wtc.png) | nackter Block | gut | 256 / 2 → 1288 / 5 | Glasraster, Verjüngung, Kanten |
 | 30 Rockefeller Plaza | [Bild](185-rockefeller.png) | nackter Block | gut | 120 / 2 → 14880 / 4 | Pfeiler, Fensterreihen, Rücksprünge |
@@ -29,4 +29,6 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | Flatiron Building | [Bild](185-flatiron.png) | etwas Details | etwas Details | nicht zählbar | schmaler Keil, runde Spitze, Fenster, Sockelband; Gesims nur als dünne Kante |
 | Freiheitsstatue | [Bild](185-liberty.png) | etwas Details | etwas Details | 676 / 3 → 1364 / 3 | Sternfort, Sockel, Figur, Fackel |
 
-**Ergebnis:** Kein „nackter Block“ mehr (vorher 4). 14 gut (vorher 4), 6 etwas Details (vorher 12). Offene Schwächen für Florians Blick: Brooklyn-Bögen und Chrysler-Krone aus gewählter Richtung nicht zu sehen.
+**Ergebnis:** Kein „nackter Block“ mehr (vorher 4). 14 gut (vorher 4), 6 etwas Details (vorher 12). Offene Schwächen für Florians Blick: Die Spitze der Brooklyn-Bögen ist flach, die dreieckigen Fenster der Chrysler-Krone fehlen (Task 222).
+
+Kamerapunkte Task 221 (2026-12-11, `--query menu=aus`): Chrysler `freeze(638, 262, -656, 583, 268, -731)`, Brooklyn-Turm `freeze(1190, 60, 4491.5, 1286, 62, 4521.5)`, nah `freeze(1238, 58, 4506.5, 1286, 64, 4521.5)`.

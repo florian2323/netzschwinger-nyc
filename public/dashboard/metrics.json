@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T02:45:52.108Z",
+ "generated": "2026-12-11T02:47:06.195Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -12276,6 +12276,43 @@
     "green": 2
    },
    "costUsd": 0.8324468
+  },
+  {
+   "id": "100e93ff-9245-401a-89c6-e8d0daed9f4b",
+   "start": "2026-12-11T02:45:57.167Z",
+   "end": "2026-12-11T02:46:57.646Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 13,
+   "toolCalls": 12,
+   "tools": {
+    "Bash": 12
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 26,
+    "cacheWrite": 57365,
+    "cacheRead": 689785,
+    "output": 5406
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 13,
+     "input": 26,
+     "cacheWrite": 57365,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 57365,
+     "cacheRead": 689785,
+     "output": 5406
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.705101
   }
  ],
  "history": [
@@ -16142,6 +16179,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "ba3fa48",
+   "date": "2026-12-11T03:46:53+01:00",
+   "tests": 358,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -19041,6 +19086,12 @@
    "hash": "458a77d",
    "date": "2026-12-11T03:45:08+01:00",
    "subject": "Kontrolle: Tasks 215-220 geprueft, check und check:bots gruen, Letzte Kontrolle auf ff8276e",
+   "fix": false
+  },
+  {
+   "hash": "ba3fa48",
+   "date": "2026-12-11T03:46:53+01:00",
+   "subject": "Taskliste 2026-12-11 (1): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben). Neu: 221 Bilder Chrysler-Krone und Brooklyn-Boegen (185: Erkennungsmerkmal im Bild nicht zu sehen), vor 218 eingereiht, damit die Tabelle sie mitzaehlt. Weitere Wahrzeichen-Tasks erst nach der Neueinstufung in 218; Bots bleiben nach Florians Entscheidung zu 102 zurueckgestellt, Schwingen und Avatar ohne offene Ziele. 5 machbare Tasks",
    "fix": false
   }
  ],
