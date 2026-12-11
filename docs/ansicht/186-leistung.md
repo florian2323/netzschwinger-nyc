@@ -58,3 +58,42 @@ Bild an der vierten Stelle: `235-vorher.png`, `235-nachher.png` (kein sichtbarer
 
 Streifen von 2 km, wie im Task als Beispiel genannt, hätten laut Vorab-Rechnung (Sichtkegel gegen die Hüllkugeln,
 Bild 16:9) nur 106.000 bis 177.000 Dreiecke gespart, bei 15 bis 16 Zeichenaufrufen mehr.
+
+## Task 236: Details zusammenlegen (2026-12-11)
+
+### Zählung an der Brooklyn Bridge vorher (260 Aufrufe)
+Jedes Objekt der Szene einzeln ausgeblendet und die Differenz gezählt.
+
+| Teil | Aufrufe |
+|---|---:|
+| Häuser (`buildings.js`) | 131 |
+| Wahrzeichen (`landmarks.js`), davon MetLife 21, New Yorker 10, Flatiron 7 | 75 |
+| Zielringe | 19 |
+| Luftbild-Boden | 14 |
+| Brücken (`bridges.js`) | 11 |
+| Brückendetails (`bridge-details.js`) | 4 |
+| Rest (Himmel, Park, Lampen, Dächer …) | 6 |
+
+### Änderung
+`mergeByMaterial` legt jetzt auch Untergruppen (MetLife-Uhren), Meshes mit Materialliste (Leuchtschrift New Yorker) und
+gleich aussehende Materialien zusammen; Wahrzeichen laufen gemeinsam hindurch, Brücken und Brückendetails ebenso.
+Wer Schatten empfängt, bleibt getrennt, damit das Bild gleich bleibt.
+
+| Stelle | Variante | Aufrufe vorher | nachher | Dreiecke vorher | nachher |
+|---|---|---:|---:|---:|---:|
+| Start | mit Details | 186 | 157 | 1.371.206 | 1.380.522 |
+| Midtown | mit Details | 192 | 190 | 1.248.838 | 1.249.386 |
+| Brooklyn Bridge | mit Details | 260 | **229** | 1.629.524 | 1.629.572 |
+| Flug über niedrigen Häusern | mit Details | 178 | **179** | 1.257.924 | 1.267.852 |
+| Start | schlicht | 142 | 133 | 1.356.518 | 1.356.518 |
+| Midtown | schlicht | 171 | 171 | 1.216.124 | 1.216.148 |
+| Brooklyn Bridge | schlicht | 181 | 177 | 1.593.964 | 1.594.012 |
+| Flug über niedrigen Häusern | schlicht | 166 | 165 | 1.239.018 | 1.239.030 |
+
+**Nicht erfüllt:** „keine Stelle schlechter“. Der Flug hat 1 Aufruf und 0,8 % Dreiecke mehr, weil zusammengelegte Teile
+weit auseinander liegender Bauwerke auch dann gezeichnet werden, wenn nur eines (oder keines) im Blick ist. Mit der
+Chrysler-Krone für sich waren es an der Brücke 231 statt 229, und der Mehraufruf im Flug blieb (gemessen zusammen mit
+einem weiteren Versuch an den Tragseilen). Behalten, weil die anderen Stellen 2 bis 31 Aufrufe gewinnen.
+
+Bilder: `236-vorher-*.png` und `236-nachher-*.png` (`bruecke`, `metlife`, `newyorker`), kein sichtbarer Unterschied außer
+der ms-Anzeige.

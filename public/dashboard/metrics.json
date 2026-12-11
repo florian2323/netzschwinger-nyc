@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T12:39:59.259Z",
+ "generated": "2026-12-11T12:40:57.510Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13499,6 +13499,43 @@
     "green": 6
    },
    "costUsd": 0.6150298000000001
+  },
+  {
+   "id": "2a923e01-4ada-4743-babb-3db635e1140d",
+   "start": "2026-12-11T12:40:04.056Z",
+   "end": "2026-12-11T12:40:48.310Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 9,
+   "toolCalls": 8,
+   "tools": {
+    "Bash": 8
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 18,
+    "cacheWrite": 62097,
+    "cacheRead": 460095,
+    "output": 3674
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 9,
+     "input": 18,
+     "cacheWrite": 62097,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62097,
+     "cacheRead": 460095,
+     "output": 3674
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.662347
   }
  ],
  "history": [
@@ -17629,6 +17666,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "b16d38b",
+   "date": "2026-12-11T13:40:42+01:00",
+   "tests": 359,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20726,6 +20771,12 @@
    "hash": "110eb45",
    "date": "2026-12-11T13:39:44+01:00",
    "subject": "Task 235: Dachaufbauten nur zeichnen, wo man hinsehen kann",
+   "fix": false
+  },
+  {
+   "hash": "b16d38b",
+   "date": "2026-12-11T13:40:42+01:00",
+   "subject": "Taskliste: keine offene Rueckmeldung (#25 wartet weiter, Hoerproben online), keine neuen Tasks",
    "fix": false
   }
  ],

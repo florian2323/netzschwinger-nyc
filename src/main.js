@@ -299,61 +299,65 @@ function addPolesAndLamps() {
   window.netzschwinger.polesReadyMs = Math.round(performance.now());
 }
 requestAnimationFrame(() => setTimeout(addPolesAndLamps, 0)); // nach dem ersten Bild
-scene.add(createBridges(bridges)); // Fahrbahnen und Tragseile der East-River-Bruecken
+const bridgeParts = createBridges(bridges); // Fahrbahnen und Tragseile der East-River-Bruecken
 if (landmarkStyleFromUrl() === 'b') { // Wahrzeichen-Details, ?wahrzeichen=a: schlicht
-  scene.add(mergeByMaterial(createChryslerCrown(buildings.filter((b) => b.id.startsWith('chrysler-')))));
+  const landmarks = new THREE.Group(); // zusammen zusammenfassen: gleiche Materialien teilen sich einen Zeichenaufruf (Task 236)
+  landmarks.add(createChryslerCrown(buildings.filter((b) => b.id.startsWith('chrysler-'))));
   const esbParts = buildings.filter((b) => b.id.startsWith(`${ESB_ID}-`));
-  scene.add(mergeByMaterial(createEsbTop(esbParts)));
+  landmarks.add(createEsbTop(esbParts));
   hideBlocks(city, buildings, esbAntennaIds(esbParts));
   const wtcParts = buildings.filter((b) => b.id.startsWith('one-wtc-'));
-  scene.add(mergeByMaterial(createOneWtc(wtcParts)));
+  landmarks.add(createOneWtc(wtcParts));
   hideBlocks(city, buildings, oneWtcIds(wtcParts));
   const libertyParts = buildings.filter((b) => b.id.startsWith('liberty-'));
-  scene.add(mergeByMaterial(createLiberty(libertyParts)));
+  landmarks.add(createLiberty(libertyParts));
   hideBlocks(city, buildings, libertyParts.map((b) => b.id));
   const flatironParts = buildings.filter((b) => b.id.startsWith(`${FLATIRON}-`));
-  scene.add(mergeByMaterial(createFlatiron(flatironParts)));
+  landmarks.add(createFlatiron(flatironParts));
   hideBlocks(city, buildings, flatironParts.map((b) => b.id));
   const hudsonParts = buildings.filter((b) => b.id.startsWith(`${HUDSON_YARDS}-`));
-  scene.add(mergeByMaterial(createHudsonYards(hudsonParts)));
+  landmarks.add(createHudsonYards(hudsonParts));
   hideBlocks(city, buildings, hudsonParts.map((b) => b.id));
   const msgParts = buildings.filter((b) => b.id.startsWith(`${MSG}-`));
-  scene.add(mergeByMaterial(createMsg(msgParts)));
+  landmarks.add(createMsg(msgParts));
   hideBlocks(city, buildings, msgParts.map((b) => b.id));
   const unoParts = buildings.filter((b) => b.id.startsWith(`${UNO}-`));
-  scene.add(mergeByMaterial(createUno(unoParts)));
+  landmarks.add(createUno(unoParts));
   hideBlocks(city, buildings, unoParts.map((b) => b.id));
   const assemblyParts = buildings.filter((b) => b.id.startsWith(`${UN_ASSEMBLY}-`));
-  scene.add(mergeByMaterial(createUnAssembly(assemblyParts)));
+  landmarks.add(createUnAssembly(assemblyParts));
   hideBlocks(city, buildings, assemblyParts.map((b) => b.id));
   const rockParts = buildings.filter((b) => b.id.startsWith(`${ROCKEFELLER}-`));
-  scene.add(mergeByMaterial(createRockefeller(rockParts)));
+  landmarks.add(createRockefeller(rockParts));
   hideBlocks(city, buildings, rockParts.map((b) => b.id));
   const newsParts = buildings.filter((b) => b.id.startsWith(`${DAILY_NEWS}-`));
-  scene.add(mergeByMaterial(createDailyNews(newsParts)));
+  landmarks.add(createDailyNews(newsParts));
   hideBlocks(city, buildings, newsParts.map((b) => b.id));
   const metParts = buildings.filter((b) => b.id.startsWith(`${MET_LIFE}-`));
-  scene.add(mergeByMaterial(createMetLife(metParts)));
+  landmarks.add(createMetLife(metParts));
   hideBlocks(city, buildings, metParts.map((b) => b.id));
   const nyLifeParts = buildings.filter((b) => b.id.startsWith(`${NY_LIFE}-`));
-  scene.add(mergeByMaterial(createNyLife(nyLifeParts)));
+  landmarks.add(createNyLife(nyLifeParts));
   hideBlocks(city, buildings, nyLifeParts.map((b) => b.id));
   const boaParts = buildings.filter((b) => b.id.startsWith(`${BOA}-`));
-  scene.add(mergeByMaterial(createBankOfAmerica(boaParts)));
+  landmarks.add(createBankOfAmerica(boaParts));
   hideBlocks(city, buildings, boaParts.map((b) => b.id));
   const nyrParts = buildings.filter((b) => b.id.startsWith(`${NEW_YORKER}-`));
-  scene.add(mergeByMaterial(createNewYorker(nyrParts)));
+  landmarks.add(createNewYorker(nyrParts));
   hideBlocks(city, buildings, nyrParts.map((b) => b.id));
   const spiralParts = buildings.filter((b) => b.id.startsWith(`${SPIRAL}-`));
-  scene.add(mergeByMaterial(createSpiral(spiralParts)));
+  landmarks.add(createSpiral(spiralParts));
   hideBlocks(city, buildings, spiralParts.map((b) => b.id));
+  scene.add(mergeByMaterial(landmarks));
   scene.add(createPark()); // Central Park als Farbfläche, die der Dunst nicht löscht
 }
 if (bridgeStyleFromUrl() === 'b') { // Brueckendetails: Spitzboegen, Gelaender, Fachwerk, abends Lichter (?bruecke=a: schlicht)
   const details = createBridgeDetails(bridges, buildings.filter((b) => b.use === 'bridge'), lightFromUrl() === 'abend');
-  scene.add(mergeByMaterial(details.group)); // ein Zeichenaufruf je Material statt je Geländerstück (Task 47)
+  details.group.traverse((m) => { m.receiveShadow = false; }); // Details werfen Schatten, empfangen keinen (wie seit Task 47)
+  bridgeParts.add(details.group);
   hideBlocks(city, buildings, details.hidden);
 }
+scene.add(mergeByMaterial(bridgeParts)); // ein Zeichenaufruf je Material statt je Geländerstück (Task 47, 236)
 const goalMarks = createGoalMarks(lapGoals); // Ziele, dann die freien Ringe (Task 190); im Rennen zeigt es nur das naechste Ziel
 scene.add(goalMarks);
 const freeTracker = createTracker(FREE_RINGS);
