@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T11:21:16.456Z",
+ "generated": "2026-12-11T11:22:42.871Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13311,6 +13311,43 @@
     "green": 1
    },
    "costUsd": 0.7595936999999999
+  },
+  {
+   "id": "66e93ae5-d7b0-4831-aaf2-7a2316080913",
+   "start": "2026-12-11T11:21:21.528Z",
+   "end": "2026-12-11T11:22:33.641Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 11
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 52439,
+    "cacheRead": 592529,
+    "output": 6100
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 52439,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 52439,
+     "cacheRead": 592529,
+     "output": 6100
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.6601138000000001
   }
  ],
  "history": [
@@ -17393,6 +17430,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "093a2e7",
+   "date": "2026-12-11T12:22:27+01:00",
+   "tests": 356,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20454,6 +20499,12 @@
    "hash": "cd68484",
    "date": "2026-12-11T12:20:59+01:00",
    "subject": "Task 232: Uebergabe ans Bot-Projekt",
+   "fix": false
+  },
+  {
+   "hash": "093a2e7",
+   "date": "2026-12-11T12:22:27+01:00",
+   "subject": "Taskliste: keine offene Rueckmeldung (#25 wartet auf Florians Wahl der Hoerproben), Task 237 Hinweis ohne Maus, offene Schalter als Frage an Florian",
    "fix": false
   }
  ],
