@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T11:12:54.842Z",
+ "generated": "2026-12-11T11:21:16.456Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13272,6 +13272,45 @@
     "green": 4
    },
    "costUsd": 1.1417418000000001
+  },
+  {
+   "id": "5e18cb72-284b-437e-b1fb-e4e8fe4dbb58",
+   "start": "2026-12-11T11:13:00.415Z",
+   "end": "2026-12-11T11:21:04.146Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 20,
+   "tools": {
+    "Bash": 15,
+    "Read": 4,
+    "Write": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 137225,
+    "cacheRead": 971097,
+    "output": 11354
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 137225,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 137225,
+     "cacheRead": 971097,
+     "output": 11354
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.7595936999999999
   }
  ],
  "history": [
@@ -17346,6 +17385,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "cd68484",
+   "date": "2026-12-11T12:20:59+01:00",
+   "tests": 356,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20401,6 +20448,12 @@
    "hash": "c76a2c6",
    "date": "2026-12-11T12:12:38+01:00",
    "subject": "Task 231: verworfene Ausprobier-Schalter samt Code entfernt",
+   "fix": false
+  },
+  {
+   "hash": "cd68484",
+   "date": "2026-12-11T12:20:59+01:00",
+   "subject": "Task 232: Uebergabe ans Bot-Projekt",
    "fix": false
   }
  ],
