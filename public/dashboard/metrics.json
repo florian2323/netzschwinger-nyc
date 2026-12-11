@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T02:59:48.253Z",
+ "generated": "2026-12-11T03:30:50.996Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -12351,6 +12351,44 @@
     "green": 4
    },
    "costUsd": 0.39192479999999996
+  },
+  {
+   "id": "0b86a743-d47d-4ca1-bab3-872a9942ea63",
+   "start": "2026-12-11T02:59:53.997Z",
+   "end": "2026-12-11T03:30:38.743Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 15,
+   "toolCalls": 17,
+   "tools": {
+    "Bash": 11,
+    "Read": 6
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 30,
+    "cacheWrite": 75220,
+    "cacheRead": 956011,
+    "output": 7442
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 15,
+     "input": 30,
+     "cacheWrite": 75220,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 75220,
+     "cacheRead": 956011,
+     "output": 7442
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 5
+   },
+   "costUsd": 0.47096109999999997
   }
  ],
  "history": [
@@ -16233,6 +16271,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "2b77c33",
+   "date": "2026-12-11T04:30:35+01:00",
+   "tests": 359,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -19144,6 +19190,12 @@
    "hash": "d6327da",
    "date": "2026-12-11T03:59:32+01:00",
    "subject": "Task 221: Bilder Chrysler-Krone und Brooklyn-Boegen; dreieckige Fenster fehlen am Chrysler (Task 222)",
+   "fix": false
+  },
+  {
+   "hash": "2b77c33",
+   "date": "2026-12-11T04:30:35+01:00",
+   "subject": "Task 222: Chrysler-Krone mit dreieckigen Fenstern",
    "fix": false
   }
  ],
