@@ -1,7 +1,8 @@
 // Dachaufbauten (Task 184): nur Bild, fest verteilt, nie höher als 4 m, nie auf Wahrzeichen, nie auf der Dachmitte.
 import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
-import { rooftopItems, roofCandidates, tankGeometry, MAX_HEIGHT, TANK } from '../src/world/rooftops.js';
+import * as THREE from 'three';
+import { createRooftops, updateRooftops, TILE, rooftopItems, roofCandidates, tankGeometry, MAX_HEIGHT, TANK } from '../src/world/rooftops.js';
 import { top } from '../src/player/movement.js';
 import { GOAL_RADIUS } from '../src/game/goals.js';
 
@@ -67,5 +68,44 @@ describe('tankGeometry', () => {
     expect(g.boundingBox.min.y).toBeCloseTo(0);
     expect(g.boundingBox.max.y).toBeCloseTo(MAX_HEIGHT);
     expect(g.attributes.color.count).toBe(g.attributes.position.count);
+  });
+});
+
+describe('updateRooftops (Task 235)', () => {
+  const items = rooftopItems(big);
+  const total = (kind) => items.filter((i) => i.kind === kind).length;
+  const group = createRooftops(big);
+  const [boxes, tanks] = group.children;
+  const look = (from, to) => {
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 50000);
+    camera.position.set(...from);
+    camera.lookAt(...to);
+    updateRooftops(group, camera);
+  };
+  // je gezeichnete Instanz: Matrix (und Farbe), als Text vergleichbar
+  const drawn = (mesh) => Array.from({ length: mesh.count }, (_, i) => [
+    ...mesh.instanceMatrix.array.subarray(i * 16, i * 16 + 16), ...(mesh.instanceColor?.array.subarray(i * 3, i * 3 + 3) ?? []),
+  ].join()).sort();
+  const whole = () => look([9000, 20000, 200], [9000, 0, 180]);
+  const first = [drawn(boxes), drawn(tanks)];
+
+  it('Zahl der Quader und Tanks gleich: von weit oben ist alles da', () => {
+    expect(group.userData).toEqual({ boxes: total('box'), tanks: total('tank') });
+    whole();
+    expect([boxes.count, tanks.count]).toEqual([total('box'), total('tank')]);
+  });
+  it('lässt weg, was hinter der Kamera liegt, und holt es unverändert zurück', () => {
+    look([-100, 100, 180], [-1000, 100, 180]);
+    expect([boxes.count, tanks.count]).toEqual([0, 0]);
+    whole();
+    expect([drawn(boxes), drawn(tanks)]).toEqual(first);
+  });
+  it('behält jeden Aufbau, der im Blick liegt', () => {
+    const x = TILE * 12;
+    look([x, 100, 180], [x + 1000, 100, 180]); // Blick nach +x, mitten aus der Stadt
+    expect(boxes.count).toBeGreaterThan(0);
+    expect(boxes.count).toBeLessThan(total('box'));
+    const shown = new Set(Array.from({ length: boxes.count }, (_, i) => Math.round(boxes.instanceMatrix.array[i * 16 + 12])));
+    for (const i of items) if (i.kind === 'box' && i.x > x + 500) expect(shown.has(Math.round(i.x))).toBe(true);
   });
 });

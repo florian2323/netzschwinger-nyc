@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T12:03:17.801Z",
+ "generated": "2026-12-11T12:04:18.229Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13424,6 +13424,43 @@
     "green": 4
    },
    "costUsd": 0.9941684000000001
+  },
+  {
+   "id": "549a5bb3-689f-4fd0-b6a6-6486efe523fe",
+   "start": "2026-12-11T12:03:25.524Z",
+   "end": "2026-12-11T12:04:09.268Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 9,
+   "toolCalls": 8,
+   "tools": {
+    "Bash": 8
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 18,
+    "cacheWrite": 57839,
+    "cacheRead": 424917,
+    "output": 3516
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 9,
+     "input": 18,
+     "cacheWrite": 57839,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 57839,
+     "cacheRead": 424917,
+     "output": 3516
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.6180874000000001
   }
  ],
  "history": [
@@ -17538,6 +17575,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "0babdd3",
+   "date": "2026-12-11T13:04:03+01:00",
+   "tests": 356,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20623,6 +20668,12 @@
    "hash": "96f3e75",
    "date": "2026-12-11T13:02:52+01:00",
    "subject": "Letzte Kontrolle auf 178ec38",
+   "fix": false
+  },
+  {
+   "hash": "0babdd3",
+   "date": "2026-12-11T13:04:03+01:00",
+   "subject": "Taskliste: keine offene Rueckmeldung (#25 wartet weiter), keine neuen Tasks",
    "fix": false
   }
  ],

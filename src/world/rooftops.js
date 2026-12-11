@@ -95,11 +95,73 @@ export function tankGeometry() {
   return mergeGeometries(parts);
 }
 
+export const TILE = 500; // m, Kantenlaenge der Kacheln, nach denen weggelassen wird (Task 235)
+
+// Instanzen eines Mesh nach Kacheln sortiert ablegen, damit updateRooftops je Kachel am Stueck kopieren kann
+function byTile(list) {
+  const tiles = new Map();
+  for (const o of list) {
+    const key = `${Math.floor(o.x / TILE)}:${Math.floor(o.z / TILE)}`;
+    if (!tiles.has(key)) tiles.set(key, []);
+    tiles.get(key).push(o);
+  }
+  return [...tiles.values()];
+}
+
+// Volle Daten und Huelle je Kachel merken; im Mesh stehen danach nur die Kacheln im Blick (anfangs alle)
+function prepareCulling(mesh, groups) {
+  const all = { matrix: mesh.instanceMatrix.array.slice(), color: mesh.instanceColor?.array.slice() };
+  const part = new THREE.Box3(), m = new THREE.Matrix4();
+  mesh.geometry.computeBoundingBox();
+  let start = 0;
+  const tiles = groups.map((g) => {
+    const box = new THREE.Box3();
+    for (let i = start; i < start + g.length; i++) {
+      mesh.getMatrixAt(i, m);
+      box.union(part.copy(mesh.geometry.boundingBox).applyMatrix4(m));
+    }
+    const tile = { box, start, count: g.length };
+    start += g.length;
+    return tile;
+  });
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.instanceColor?.setUsage(THREE.DynamicDrawUsage);
+  mesh.userData = { all, tiles, shown: '1'.repeat(tiles.length) };
+}
+
+const frustum = new THREE.Frustum();
+const view = new THREE.Matrix4();
+
+// Vor jedem Bild: nur die Kacheln zeichnen, die im Blick liegen. Kopiert wird nur, wenn sich die Auswahl aendert.
+export function updateRooftops(group, camera) {
+  camera.updateMatrixWorld();
+  frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  for (const mesh of group.children) {
+    const { all, tiles } = mesh.userData;
+    let shown = '';
+    for (const t of tiles) shown += frustum.intersectsBox(t.box) ? '1' : '0';
+    if (shown === mesh.userData.shown) continue;
+    mesh.userData.shown = shown;
+    let count = 0;
+    tiles.forEach((t, i) => {
+      if (shown[i] === '0') return;
+      mesh.instanceMatrix.array.set(all.matrix.subarray(t.start * 16, (t.start + t.count) * 16), count * 16);
+      if (all.color) mesh.instanceColor.array.set(all.color.subarray(t.start * 3, (t.start + t.count) * 3), count * 3);
+      count += t.count;
+    });
+    mesh.count = count;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (all.color) mesh.instanceColor.needsUpdate = true;
+  }
+}
+
 // Zwei InstancedMesh (Quader, Tanks): zusammen 2 Zeichenaufrufe für die ganze Stadt
 export function createRooftops(buildings) {
   const items = rooftopItems(buildings);
-  const boxes = items.filter((i) => i.kind === 'box');
-  const tanks = items.filter((i) => i.kind === 'tank');
+  const boxTiles = byTile(items.filter((i) => i.kind === 'box'));
+  const tankTiles = byTile(items.filter((i) => i.kind === 'tank'));
+  const boxes = boxTiles.flat();
+  const tanks = tankTiles.flat();
   const group = new THREE.Group();
   const m = new THREE.Matrix4();
   const color = new THREE.Color();
@@ -118,6 +180,8 @@ export function createRooftops(buildings) {
     mesh.receiveShadow = true;
     group.add(mesh);
   }
+  prepareCulling(boxMesh, boxTiles); // nach computeBoundingSphere: die Huelle bleibt die aller Instanzen
+  prepareCulling(tankMesh, tankTiles);
   group.userData = { boxes: boxes.length, tanks: tanks.length };
   return group;
 }

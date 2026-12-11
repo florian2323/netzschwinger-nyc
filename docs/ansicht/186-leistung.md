@@ -38,3 +38,23 @@ Beide Grenzen sind überschritten (mehr als 20 % Dreiecke, mehr als 10 Zeichenau
 - **Figur (163, 183): klein.** Je Figur 11 → 15 Meshes und 1.424 → 2.180 Dreiecke (in Node gezählt). `perf.mjs` misst
   sie nicht mit: mit `bot=aus` kommen auf `e3e6686` und heute dieselben Zahlen wie mit Bots heraus. Geschätzt bei vier
   Figuren im Bild höchstens 16 Aufrufe mehr, mit Schattenwurf bis 32. Kein eigener Task.
+
+## Task 235: Dachaufbauten nur im Blick (2026-12-11)
+Die zwei `InstancedMesh` bleiben. Vor jedem Bild stehen nur die 500-m-Kacheln im Blick darin (`updateRooftops`).
+`node scripts/perf.mjs` vorher (`0babdd3`) und nachher; Zeichenaufrufe an allen Stellen unverändert.
+
+| Stelle | Variante | Zeichenaufrufe | Dreiecke vorher | nachher | gespart |
+|---|---|---:|---:|---:|---:|
+| Start | mit Details | 186 | 1.674.830 | 1.371.206 | 303.624 |
+| Midtown | mit Details | 192 | 1.459.090 | 1.248.838 | 210.252 |
+| Brooklyn Bridge | mit Details | 260 | 1.858.508 | 1.629.524 | 228.984 |
+| Flug über niedrigen Häusern | mit Details | 178 | 1.468.248 | 1.257.924 | 210.324 |
+| Start | schlicht | 142 | 1.660.142 | 1.356.518 | 303.624 |
+| Midtown | schlicht | 171 | 1.426.376 | 1.216.124 | 210.252 |
+| Brooklyn Bridge | schlicht | 181 | 1.822.948 | 1.593.964 | 228.984 |
+| Flug über niedrigen Häusern | schlicht | 166 | 1.449.342 | 1.239.018 | 210.324 |
+
+Bild an der vierten Stelle: `235-vorher.png`, `235-nachher.png` (kein sichtbarer Unterschied außer der ms-Anzeige).
+
+Streifen von 2 km, wie im Task als Beispiel genannt, hätten laut Vorab-Rechnung (Sichtkegel gegen die Hüllkugeln,
+Bild 16:9) nur 106.000 bis 177.000 Dreiecke gespart, bei 15 bis 16 Zeichenaufrufen mehr.

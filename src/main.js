@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createBuildings, updateDetail, detailDistance } from './world/buildings.js';
 import { buildings, bridges, startPoint, GROUND, ESB_ID, towerPoles, holdBoxes } from './world/city.js';
 import { createHolds } from './world/holds.js';
-import { createRooftops } from './world/rooftops.js';
+import { createRooftops, updateRooftops } from './world/rooftops.js';
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
 import { mergeByMaterial } from './world/merge.js';
@@ -252,6 +252,7 @@ window.netzschwinger = {
     camera.lookAt(lx, ly, lz);
     updateOrtho(camera.position);
     updateDetail(city, camera.position, FULL_DETAIL ? Infinity : detailDistance((2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / renderer.domElement.height));
+    updateRooftops(rooftops, camera);
     renderer.render(scene, camera); // einmal zum Aufwaermen (Shader uebersetzen)
     const t0 = performance.now();
     renderer.render(scene, camera);
@@ -284,6 +285,7 @@ if (holdBoxes.length) { // Halte-Dinge: eigene Farben statt Hausfassade
 }
 const FULL_DETAIL = new URLSearchParams(location.search).has('voll'); // ?voll: alles im vollen Material, zum Vergleichen
 let polesAdded = false;
+let rooftops = null;
 function addPolesAndLamps() {
   if (polesAdded) return;
   polesAdded = true;
@@ -291,7 +293,8 @@ function addPolesAndLamps() {
   prepareAnchors(buildings, poles); // Suchindex jetzt, nicht erst beim ersten Schuss
   scene.add(createPoles(poles.filter((p) => !p.hold))); // Masten an den Fassaden
   scene.add(createLamps(buildings, GROUND)); // Strassenlampen
-  scene.add(createRooftops(buildings)); // Dachaufbauten (Task 184), nur Bild
+  rooftops = createRooftops(buildings); // Dachaufbauten (Task 184), nur Bild
+  scene.add(rooftops);
   renderer.shadowMap.needsUpdate = true;
   window.netzschwinger.polesReadyMs = Math.round(performance.now());
 }
@@ -674,5 +677,6 @@ function frame() {
   updateMarker(performance.now());
   riftLook.update(camera, performance.now() / 1000);
   if (riftNoteUntil && performance.now() > riftNoteUntil) { riftNote.style.display = 'none'; riftNoteUntil = 0; }
+  if (rooftops) updateRooftops(rooftops, camera); // nur die Dachaufbauten im Blick
   comic.render(scene, camera);
 }
