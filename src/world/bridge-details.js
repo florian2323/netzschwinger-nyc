@@ -4,7 +4,7 @@
 // unsichtbar gezeichnet (hideBlocks), sonst stuenden sie in den Boegen.
 import * as THREE from 'three';
 import { bridgeMaterial, cablePoints, isBold } from './bridges.js';
-import { GOTHIC, axisOf, towerBlocks, extent, arches } from './tower-shape.js';
+import { GOTHIC, axisOf, towerBlocks, extent, arches, archHalfWidth } from './tower-shape.js';
 export { towerBlocks };
 
 export function bridgeStyleFromUrl() {
@@ -24,12 +24,17 @@ const DECK = 4; // m, wie bridges.js
 function gothicShape(width, height, deck) {
   const shape = new THREE.Shape();
   shape.moveTo(-width / 2, 0).lineTo(width / 2, 0).lineTo(width / 2, height).lineTo(-width / 2, height).closePath();
-  const { w, top, spring, bottom, centers } = arches(width, height, deck);
+  const a = arches(width, height, deck);
+  const { w, top, spring, bottom, centers } = a;
+  const n = 12; // Strecken je Bogenseite
+  const side = Array.from({ length: n - 1 }, (_, i) => spring + ((top - spring) * (i + 1)) / n);
   for (const c of centers) {
     const hole = new THREE.Path();
-    hole.moveTo(c - w / 2, bottom).lineTo(c + w / 2, bottom).lineTo(c + w / 2, spring)
-      .quadraticCurveTo(c + w / 2, top - w * 0.15, c, top)
-      .quadraticCurveTo(c - w / 2, top - w * 0.15, c - w / 2, spring).closePath();
+    hole.moveTo(c - w / 2, bottom).lineTo(c + w / 2, bottom).lineTo(c + w / 2, spring);
+    for (const y of side) hole.lineTo(c + archHalfWidth(a, y), y);
+    hole.lineTo(c, top);
+    for (const y of [...side].reverse()) hole.lineTo(c - archHalfWidth(a, y), y);
+    hole.lineTo(c - w / 2, spring).closePath();
     shape.holes.push(hole);
   }
   return shape;

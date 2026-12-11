@@ -31,13 +31,24 @@ export function extent(blocks, tower, { ax, az }) {
 
 // Boegen in der Turmansicht (quer u, Hoehe y): zwei Spitzboegen um u = +-c, Breite w, von bottom bis top (spring: Beginn
 // der Rundung). width: Turmbreite quer zur Achse, height: Turmhoehe, deck: Fahrbahnhoehe.
+const RISE = 1.1; // Hoehe der Rundung je Bogenbreite (ueber 0.87 = gleichseitiger Spitzbogen: schlanker, spitzer)
+const STEPS = 5; // Stufen der Physik je Rundung
 export function arches(width, height, deck) {
   const w = width * 0.27;
   const top = deck + (height - deck) * 0.72;
-  return { w, top, bottom: deck - 3, spring: top - w * 0.75, centers: [-width * 0.22, width * 0.22] };
+  return { w, top, bottom: deck - 3, spring: top - w * RISE, centers: [-width * 0.22, width * 0.22] };
 }
 
-// Physik eines Turms: Quader fuer Sockel (unter den Boegen), drei Pfeiler und Riegel (ueber den Boegen)
+// Halbe Breite der Oeffnung in Hoehe y: zwei Kreisboegen, die sich oben in einer Spitze treffen
+export function archHalfWidth({ w, top, spring }, y) {
+  if (y <= spring) return w / 2;
+  const h = top - spring;
+  const r = (h * h + (w / 2) ** 2) / w;
+  return Math.max(0, Math.sqrt(Math.max(0, r * r - (Math.min(y, top) - spring) ** 2)) - (r - w / 2));
+}
+
+// Physik eines Turms: Quader fuer Sockel (unter den Boegen), drei Pfeiler, Riegel (ueber den Boegen) und die Stufen
+// in den Zwickeln neben jeder Spitze
 export function towerBoxes(bridge, tower, blocks, idPrefix) {
   const axis = axisOf(bridge);
   const { cross, along } = extent(blocks, tower, axis);
@@ -50,8 +61,16 @@ export function towerBoxes(bridge, tower, blocks, idPrefix) {
     [-width / 2, a.centers[0] - a.w / 2, a.bottom, a.top], // aeusserer Pfeiler
     [a.centers[0] + a.w / 2, a.centers[1] - a.w / 2, a.bottom, a.top], // mittlerer Pfeiler
     [a.centers[1] + a.w / 2, width / 2, a.bottom, a.top], // aeusserer Pfeiler
-    [-width / 2, width / 2, a.spring, height], // Riegel ueber den Boegen (ab Beginn der Rundung)
+    [-width / 2, width / 2, a.top, height], // Riegel ueber den Boegen
   ];
+  const step = (a.top - a.spring) / STEPS;
+  for (let j = 0; j < STEPS; j++) {
+    const y0 = a.spring + j * step;
+    const half = archHalfWidth(a, y0 + step / 2);
+    for (const c of a.centers) {
+      strips.push([c - a.w / 2, c - half, y0, y0 + step], [c + half, c + a.w / 2, y0, y0 + step]);
+    }
+  }
   const boxes = [];
   const { ax, az } = axis;
   const cx = -az; // quer zur Achse

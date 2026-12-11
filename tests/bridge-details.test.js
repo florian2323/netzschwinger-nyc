@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 // Brueckendetails: Brooklyn-Tuerme werden ersetzt (alte Quader unsichtbar), Lichter nur abends.
 import { describe, it, expect } from 'vitest';
 import { Box3, Vector3 } from 'three';
@@ -95,7 +96,7 @@ describe('Brueckendetails', () => {
 });
 
 describe('Brooklyn-Boegen fuer die Physik', async () => {
-  const { axisOf, arches, extent } = await import('../src/world/tower-shape.js');
+  const { axisOf, arches, archHalfWidth, extent } = await import('../src/world/tower-shape.js');
   const inBox = (p) => buildings.some((b) => Math.abs(p.x - b.x) <= b.width / 2 && Math.abs(p.z - b.z) <= b.depth / 2
     && p.y >= (b.base ?? 0) && p.y <= (b.base ?? 0) + b.height);
 
@@ -112,6 +113,36 @@ describe('Brooklyn-Boegen fuer die Physik', async () => {
       expect(inBox(at(0, mid))).toBe(true); // mittlerer Pfeiler
       expect(inBox(at(0, tower.top - 2))).toBe(true); // Riegel oben
       expect(inBox(at(0, 5))).toBe(true); // Sockel
+    }
+  });
+
+  it('Bogenoeffnung laeuft oben spitz zu, Zeichnung und Quader stimmen ueberein', () => {
+    const { ax, az } = axisOf(brooklyn);
+    const group = createBridgeDetails(bridges, supports, false).group;
+    group.updateMatrixWorld(true);
+    for (const tower of brooklyn.towers) {
+      const own = supports.filter((s) => Math.hypot(s.x - tower.x, s.z - tower.z) < 30);
+      const a = arches(extent(own, tower, { ax, az }).cross - 1, tower.top, brooklyn.deck[1].y);
+      const h = a.top - a.spring;
+      const widths = [0, 0.25, 0.5, 0.75, 0.95].map((f) => archHalfWidth(a, a.spring + f * h));
+      widths.slice(1).forEach((v, i) => expect(v).toBeLessThan(widths[i]));
+      // Spitze statt Kuppe: auf dem letzten Zehntel faellt die Seite noch deutlich schraeg ab (flacher Bogen: rund 17 Grad)
+      expect(Math.atan2(0.1 * h, archHalfWidth(a, a.top - 0.1 * h))).toBeGreaterThan(Math.PI / 6);
+      const mesh = group.children.find((m) => m.geometry?.type === 'ExtrudeGeometry'
+        && Math.hypot(m.position.x - tower.x, m.position.z - tower.z) < 1);
+      const dir = new THREE.Vector3(ax, 0, az);
+      const drawn = (p) => new THREE.Raycaster(new THREE.Vector3(p.x, p.y, p.z).addScaledVector(dir, -60), dir, 0, 120)
+        .intersectObject(mesh).length > 0;
+      const at = (u, y) => ({ x: tower.x - az * u, y, z: tower.z + ax * u });
+      for (const c of a.centers) for (const side of [-1, 1]) {
+        const y = a.spring + 0.7 * h; // Mitte der vierten Stufe
+        const half = archHalfWidth(a, y);
+        // 1,5 m Spielraum: die achsparallelen Quader stehen an der schraegen Bruecke etwas ueber
+        for (const [u, solid] of [[c + side * Math.max(0, half - 1.5), false], [c + side * (half + 0.8), true]]) {
+          expect(inBox(at(u, y)), `Quader bei u ${u.toFixed(1)}`).toBe(solid);
+          expect(drawn(at(u, y)), `Zeichnung bei u ${u.toFixed(1)}`).toBe(solid);
+        }
+      }
     }
   });
 

@@ -10,7 +10,7 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 |---|---|---|---|---|---|
 | Chrysler Building | [Bild](222-b-mittel.png) | gut | gut | 12544 / 2 → 9280 / 2 | Krone mit gestaffelten Bögen, dreieckigen Fenstern und Spitze (222) |
 | Empire State Building | [Bild](209-empire-state-mittel.png) | gut | gut (Task 209, 2026-12-10) | 100 / 2 → 1372 / 4 | Pfeilerstreifen auf drei leuchtenden Stufen, dunkle Absätze, silberne Brüstung, Mast |
-| Brooklyn Bridge | [Bild](221-brooklyn-boegen.png), [nah](221-brooklyn-boegen-nah.png) | gut | gut | 3692 → 3692 | Turm mit zwei Bögen (Spitze flach, erst nah zu sehen), Seile, Hänger, Fachwerk |
+| Brooklyn Bridge | [Bild](223-brooklyn-mittel.png), [nah](223-brooklyn-nah.png) | gut | gut (Task 223) | 3692 → nicht neu gezählt | Turm mit zwei Spitzbögen, Seile, Hänger, Fachwerk |
 | Queensboro Bridge | [Bild](185-queensboro-bridge.png) | gut | gut | 3348 → 3348 | Stahlfachwerk in hohen Bögen, Turmpfosten |
 | One World Trade Center | [Bild](185-one-wtc.png) | nackter Block | gut | 256 / 2 → 1288 / 5 | Glasraster, Verjüngung, Kanten |
 | 30 Rockefeller Plaza | [Bild](185-rockefeller.png) | nackter Block | gut | 120 / 2 → 14880 / 4 | Pfeiler, Fensterreihen, Rücksprünge |
@@ -31,7 +31,9 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 
 **Ergebnis (Stand Task 219, 2026-12-11):** Kein „nackter Block“ mehr (vorher 4). 20 gut (vorher 4), keiner mehr „etwas Details“ (vorher 12). Hudson Yards neu aufgenommen mit `freeze(x, y, z, -1398, 332, 68)`: weit `-1060, 520, -223`, mittel `-1250, 430, -60`, nah `-1335, 372, 5`.
 
-Offene Schwäche an einem als „gut“ eingestuften Bau: Die Spitze der Brooklyn-Bögen ist flach (Task 223, offen).
+Die flache Spitze der Brooklyn-Bögen ist mit Task 223 behoben (2026-12-11).
+
+Kamerapunkte Task 223: weit `freeze(1060, 130, 4451, 1286, 60, 4521.5)`, mittel und nah wie Task 221.
 
 Zählung Task 218: Dreiecke und verschiedene Materialien (zweite Zahl) der Gruppe aus der jeweiligen `create…`-Funktion, Canvas für die Fenstertexturen nachgestellt, darum jetzt auch Flatiron. Nicht neu gezählt: Brücken und Empire State (seit ihrem Eintrag nicht geändert).
 
