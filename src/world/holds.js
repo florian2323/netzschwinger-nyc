@@ -1,4 +1,4 @@
-// Dinge zum Festhalten (Task 157, seit Task 187 Standard, ?halt=a schaltet sie ab): Wo auf "Midtown kurz" und "Downtown lang" hohe Masten fehlen, stehen Wassertuerme
+// Dinge zum Festhalten (Task 157, seit Task 187 immer da): Wo auf "Midtown kurz" und "Downtown lang" hohe Masten fehlen, stehen Wassertuerme
 // auf Daechern, Baukraene und einzelne Heissluftballons (schwebend an fester Stelle). Alle sind Quader: Physik = Zeichnung.
 import * as THREE from 'three';
 import { top } from '../player/movement.js';

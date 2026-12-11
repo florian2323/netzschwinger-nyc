@@ -151,9 +151,9 @@ for (const bridge of bridgeData.bridges.filter((b) => GOTHIC.includes(b.name))) 
 }
 const supports = bridgeData.supports.filter((b) => !towerSupports.includes(b));
 export const buildings = [...esb, ...newYorkerStepped(newsStepped(numbered(nyc.filter((b) => !replaced(b))), NEWS_STEPS)), ...crowns(numbered(nyc)), ...chrysler, ...oneWtc, ...hudsonCore(HUDSON_CORE), ...hudsonEdge(HUDSON_CORE, HUDSON_EDGE), ...liberty, ...supports, ...gothicTowers];
-// Task 157, seit Task 187 Standard (?halt=a schaltet ab): Wassertuerme, Kraene und Ballons als Halt auf den langen Strecken; die Quader kommen zur Stadt dazu
+// Task 157, seit Task 187: Wassertuerme, Kraene und Ballons als Halt auf den langen Strecken; die Quader kommen zur Stadt dazu
 export const holdBoxes = [];
-if (new URLSearchParams(globalThis.location?.search ?? '').get('halt') !== 'a') {
+{
   const near = createGrid(buildings);
   const { boxes, points } = placeHolds(near, [...polePositions(buildings, near), ...towerPoles]);
   holdBoxes.push(...boxes);

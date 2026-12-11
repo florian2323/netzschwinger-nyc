@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import buildings from './fixtures/simple-city.json';
-import { update, jump, JUMP_UP, supportHeight, blocked, cushion, WALK_SPEED, AIR_SHIFT, RADIUS, PUSH_OFF, PUSH_STAND, EDGE_JUMP_UP, EDGE_JUMP_SPEED } from '../src/player/movement.js';
+import { update, jump, JUMP_UP, supportHeight, blocked, cushion, WALK_SPEED, AIR_SHIFT, RADIUS, PUSH_STAND, EDGE_JUMP_UP, EDGE_JUMP_SPEED } from '../src/player/movement.js';
 
 const START = { x: 0, y: 381, z: 0, vx: 0, vy: 0, vz: 0 };
 const STILL = { forward: 0, right: 0, yaw: 0 };
@@ -112,7 +112,6 @@ describe('Abstossen', () => {
     // esb-4 reicht bis x = 10; die Figur fliegt in der Luft mit 8 m/s nach -x darauf zu
     const s = update({ x: 10 + RADIUS + 0.01, y: 350, z: 0, vx: -8, vy: 0, vz: 0 }, STILL, DT, buildings, START);
     expect(s.vx).toBe(PUSH_STAND); // frontal: sanft loesen (Task 80)
-    expect(update({ x: 10 + RADIUS + 0.01, y: 350, z: 0, vx: -8, vy: 0, vz: 0 }, STILL, DT, buildings, START, null, { bounce: 'b' }).vx).toBe(PUSH_OFF);
     expect(s.x).toBeGreaterThanOrEqual(10 + RADIUS);
   });
 });
@@ -158,18 +157,6 @@ describe('Polster vor Waenden', () => {
     expect(seen.at(-1).z).toBeLessThan(-105); // ist an der ganzen Fassade vorbeigekommen
   });
 
-  it('?wand=b: bei 5 bis 85 Grad entlang der Wand nie mehr Tempo als vorher, nur das natuerliche Rutschen', () => {
-    const flat = [{ id: 'w', x: 0, z: -50, width: 2000, depth: 100, height: 400 }]; // Wand bei z = 0
-    for (const v of [15, 25, 35]) for (let deg = 5; deg <= 85; deg += 10) {
-      const a = (deg * Math.PI) / 180;
-      let s = { x: 0, y: 300, z: 8, vx: Math.cos(a) * v, vy: 0, vz: -Math.sin(a) * v };
-      for (let t = 0; t < 8 / (Math.sin(a) * v) + 1; t += DT) {
-        s = update(s, STILL, DT, flat, START, null, { wand: 'b' });
-        expect(s.vx, `${deg} Grad, ${v} m/s`).toBeLessThanOrEqual(Math.cos(a) * v + 1e-9);
-      }
-      expect(s.vx, `${deg} Grad, ${v} m/s`).toBeCloseTo(Math.cos(a) * v, 6);
-    }
-  });
 
   it('weit weg von Waenden: keine Wirkung', () => {
     const s = { x: 0, y: 150, z: -40, vx: 3, vy: 0, vz: -4 };

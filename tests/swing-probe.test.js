@@ -45,11 +45,7 @@ function symptoms(track) {
   return { loss, turn, float };
 }
 
-let wand; // Schalter ?wand=, je Test gesetzt
-let ecke; // Schalter ?ecke=, ebenso
-let schweben; // Schalter ?schweben=, ebenso
-let bounce; // Schalter ?abprall=, ebenso
-let seil; // Schalter ?seil=, ebenso
+let seil; // 'b': Seil um Hauskanten, je Test gesetzt
 
 // Freier Flug in den Haeusern `near`, ohne Tasten
 function glide(near, start, seconds, rope = null) {
@@ -59,9 +55,8 @@ function glide(near, start, seconds, rope = null) {
   for (let t = 0; t < seconds; t += DT) {
     if (r) r = takeUp(s, r); // wie src/main.js
     const prev = s;
-    s = update(s, STILL, DT, near(s.x, s.z, 40), start, r, { swing: SWING_PUSH, wand, ecke, schweben, bounce });
+    s = update(s, STILL, DT, near(s.x, s.z, 40), start, r, { swing: SWING_PUSH });
     if (s.restarted) break;
-    if (s.cut) r = null; // wie src/main.js
     if (seil === 'b' && r) ({ state: s, rope: r } = wrapStep(near, prev, s, r));
     track.push({ ...s, r, stand: standing(near(s.x, s.z, 40), s) });
   }
@@ -95,7 +90,7 @@ function crossings() {
   const near = createGrid(buildings);
   const world = { near, poles: [...polePositions(buildings, near), ...towerPoles] };
   return [500, 300, 100, -100, -300].flatMap((z) => [60, 80].map((y) => {
-    const track = fly(world, { wand, ecke, schweben, bounce, seil, start: { x: AVENUE_X, y, z }, plan: () => ({ look: 0, side: 0 }), done: (s) => s.z < z - 420 });
+    const track = fly(world, { seil, start: { x: AVENUE_X, y, z }, plan: () => ({ look: 0, side: 0 }), done: (s) => s.z < z - 420 });
     return { z, y, ...symptoms(track.map((p) => ({ ...p, stand: standing(near(p.x, p.z, 10), p) }))) };
   }));
 }
@@ -116,13 +111,6 @@ const LIMIT = {
   Kreuzung: { flights: 10, stuck: 0, jerk: 0, hover: 0 },
   'Seil durchs Haus': { flights: 1, stuck: 0, jerk: 0, hover: 1 },
 };
-// ?wand=b (Task 86, kein Extraschub): mehr „Festhaengen“, weil das natuerliche Rutschen ab 65 Grad ueber die Haelfte nimmt;
-// den Unterschied zum Standard zeigt „Tempo danach“ (tests/movement.test.js, docs/ansicht/85-testflug.md)
-const LIMIT_B = { ...LIMIT, Wandtreffer: { flights: 27, stuck: 9, jerk: 21, hover: 0 } };
-// ?ecke=b (Task 87): Versatz 0 bis 1,5 m wird an der Ecke vorbeigeschoben
-const LIMIT_E = { ...LIMIT, Blockecke: { flights: 39, stuck: 18, jerk: 0, hover: 0 } };
-// ?schweben=b (Task 88): das Seil durchs Haus loest sich, kein Schweben mehr
-const LIMIT_S = { ...LIMIT, 'Seil durchs Haus': { flights: 1, stuck: 0, jerk: 0, hover: 0 } };
 const SCENES = { Blockecke: corners, Wandtreffer: walls, Kreuzung: crossings, 'Seil durchs Haus': through };
 
 const count = (rows) => ({
@@ -133,18 +121,11 @@ const count = (rows) => ({
 });
 const max = (rows, key) => Math.max(...rows.map((r) => r[key]));
 
-const SWITCHES = [['Standard', {}, LIMIT], ['wand=b', { wand: 'b' }, LIMIT_B], ['ecke=b', { ecke: 'b' }, LIMIT_E],
-  ['schweben=b', { schweben: 'b' }, LIMIT_S],
-  ['seil=b', { seil: 'b' }, LIMIT], // Task 92
-  ['alle b mit seil', { wand: 'b', ecke: 'b', schweben: 'b', seil: 'b' }, { ...LIMIT_B, Blockecke: LIMIT_E.Blockecke, 'Seil durchs Haus': LIMIT_S['Seil durchs Haus'] }],
-  // ?abprall=d (Task 90): allein und mit allen neuen Schaltern zusammen, gleiche Grenzen wie ohne
-  ['abprall=d', { bounce: 'd' }, LIMIT],
-  ['alle b', { wand: 'b', ecke: 'b', schweben: 'b' }, { ...LIMIT_B, Blockecke: LIMIT_E.Blockecke, 'Seil durchs Haus': LIMIT_S['Seil durchs Haus'] }],
-  ['alle b, abprall=d', { wand: 'b', ecke: 'b', schweben: 'b', bounce: 'd' }, { ...LIMIT_B, Blockecke: LIMIT_E.Blockecke, 'Seil durchs Haus': LIMIT_S['Seil durchs Haus'] }]];
+const SWITCHES = [['ohne', {}, LIMIT], ['seil=b', { seil: 'b' }, LIMIT]]; // seil=b: Standard des Spiels seit Task 93
 const CASES = SWITCHES.flatMap(([label, set, limits]) => Object.keys(SCENES).map((name) => [name, label, set, limits]));
 
 it.each(CASES)('%s (%s): nicht schlechter als gemessen', { timeout: 120000 }, (name, label, set, limits) => {
-  ({ wand, ecke, schweben, bounce, seil } = set);
+  ({ seil } = set);
   const limit = limits[name];
   const rows = SCENES[name]();
   const found = count(rows);

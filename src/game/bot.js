@@ -459,7 +459,6 @@ export function createBot({ start, near, poles, tune = {}, jump = 0, goals = [],
     const prev = bot.state;
     bot.state = update(bot.state, steer(), dt, near(bot.state.x, bot.state.z, 10), bot.start, bot.rope, tune);
     if (bot.state.restarted) { spawn(); return; }
-    if (bot.state.cut) { bot.rope = null; bot.wait = bot.trial.fall; } // Seil durchs Haus (?schweben=b)
     if (tune.seil === 'b' && bot.rope) ({ state: bot.state, rope: bot.rope } = wrapStep(near, prev, bot.state, bot.rope));
     const moving = Math.hypot(bot.state.vx, bot.state.vy, bot.state.vz) > 1;
     bot.still = moving || (bot.state.vy === 0 && !bot.rope) ? 0 : (bot.still ?? 0) + dt; // auf dem Dach regeln Landung und Laufen

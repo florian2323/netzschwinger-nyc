@@ -11,7 +11,6 @@ import { seeded, botSeed } from './bot-seeds.mjs';
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error' });
 const load = (p) => server.ssrLoadModule(p);
-if (process.env.HALT) globalThis.location = { search: `?halt=${process.env.HALT}` }; // Task 157: HALT=b
 const { buildings, startPoint, towerPoles } = await load('/src/world/city.js');
 const { createGrid } = await load('/src/world/grid.js');
 const { polePositions } = await load('/src/world/poles.js');

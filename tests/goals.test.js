@@ -4,7 +4,7 @@ import { buildings, startPoint, towerPoles } from '../src/world/city.js';
 import { createGrid } from '../src/world/grid.js';
 import { top, update, PHYSICS_DT } from '../src/player/movement.js';
 import { TUNE } from './fixtures/tune.js';
-import { createGoals, createTracker, FREE_RINGS, freeRings, GOAL_RADIUS, THROUGH_RADIUS } from '../src/game/goals.js';
+import { createGoals, createTracker, FREE_RINGS, GOAL_RADIUS, THROUGH_RADIUS } from '../src/game/goals.js';
 
 const start = startPoint();
 const goals = createGoals(buildings, start);
@@ -122,28 +122,24 @@ describe('Freie Ringe (Task 190)', () => {
     return t.check({ ...at(g), [axis]: g[axis] + 2 }).length === 1;
   };
 
-  it('Chrysler-Ring: in Richtung der Oeffnung zaehlt, quer dazu nicht; ?ring=a wie vorher', () => {
-    expect([cross(freeRings(), 'z'), cross(freeRings(), 'x')]).toEqual([true, false]);
-    expect([cross(freeRings('?ring=a'), 'z'), cross(freeRings('?ring=a'), 'x')]).toEqual([false, true]);
-    const others = (list) => list.filter((g) => g !== chrysler(list));
-    expect(others(freeRings())).toEqual(others(freeRings('?ring=a')));
+  it('Chrysler-Ring: in Richtung der Oeffnung zaehlt, quer dazu nicht', () => {
+    expect([cross(FREE_RINGS, 'z'), cross(FREE_RINGS, 'x')]).toEqual([true, false]);
   });
 
-  it('Chrysler-Ring: ein Schwung am Seil westlich am Turm vorbei zaehlt, mit ?ring=a nicht', () => {
+  it('Chrysler-Ring: ein Schwung am Seil westlich am Turm vorbei zaehlt', () => {
     // Seil an der Krone, 41 m Kreisradius, mit 21 m/s von Suedwesten nach Norden
     const anchor = { x: 583, y: 270, z: -731 };
     const r = 41 * Math.SQRT1_2, v = 21 * Math.SQRT1_2;
     let state = { x: anchor.x - r, y: 230, z: anchor.z + r, vx: -v, vy: 0, vz: -v };
     const rope = { ...anchor, length: Math.hypot(41, anchor.y - state.y) };
     const grid = createGrid(buildings);
-    const now = createTracker([chrysler(freeRings())]), before = createTracker([chrysler(freeRings('?ring=a'))]);
+    const now = createTracker([chrysler(FREE_RINGS)]);
     const input = { forward: 0, right: 0, yaw: 0 };
     for (let i = 0; i < 5 / PHYSICS_DT; i += 1) {
       state = update(state, input, PHYSICS_DT, grid(state.x, state.z, 100), start, rope, TUNE);
       now.check(state);
-      before.check(state);
     }
     expect(state.z).toBeLessThan(anchor.z - 10); // ist am Turm vorbei
-    expect([now.reached.size, before.reached.size]).toEqual([1, 0]);
+    expect(now.reached.size).toBe(1);
   });
 });

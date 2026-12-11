@@ -28,9 +28,8 @@
   <h2>Einstellung</h2>
   <label>Regel
     <select id="mode">
-      <option value="">Standard: rund (heute im Spiel)</option>
-      <option value="b">?kissen=b: rund + Achteck-Regel</option>
-      <option value="c" selected>?kissen=c: gespannt, schräge Ecken (B)</option>
+      <option value="">altes Polster: rund</option>
+      <option value="c" selected>Standard im Spiel: gespannt, schräge Ecken (c)</option>
     </select></label>
   <label id="cutl">Lücken füllen bis: <b id="cv"></b> m<input id="cut" type="range" min="0" max="20" step="1" value="5"></label>
   <label id="schl">Kissen vor freien rechtwinkligen Ecken: <b id="sv"></b> m<input id="sch" type="range" min="1" max="6.3" step="0.5" value="3"></label>
@@ -42,7 +41,7 @@
       <option value="par">9 nebeneinander, je 1 m</option>
       <option value="ang">9 Winkel, −20° bis +20°</option>
     </select></label>
-  <label><input id="cmp" type="checkbox"> Standard gestrichelt daneben</label>
+  <label><input id="cmp" type="checkbox"> altes Polster gestrichelt daneben</label>
   <button id="clear">Flüge löschen</button>
   <div id="result">Noch kein Flug.</div>
 
@@ -55,7 +54,7 @@
     <div><span class="sw" style="background:linear-gradient(90deg,#d7301f,#f2c400,#1a9850)"></span>Flugbahn: Tempo 0 → voll</div>
     <div><span style="color:#b00;font-weight:bold;margin-right:6px">✕</span>hier bleibt man stehen</div>
   </div>
-  <div class="hint" style="margin-top:8px">Das Kissen ist eine Zone. Standard und ?kissen=b: je näher an der Wand, desto stärker. ?kissen=c: gleich hinter dem äußersten Meter voll stark. Es wirkt nur, wenn man sich auf das Haus zubewegt und die Flugbahn es treffen würde.</div>
+  <div class="hint" style="margin-top:8px">Das Kissen ist eine Zone. Altes Polster: je näher an der Wand, desto stärker. Standard c: gleich hinter dem äußersten Meter voll stark. Es wirkt nur, wenn man sich auf das Haus zubewegt und die Flugbahn es treffen würde.</div>
   <h2>Unter der Maus</h2>
   <div id="info">–</div>
 </div>

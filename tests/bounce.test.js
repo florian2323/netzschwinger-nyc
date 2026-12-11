@@ -13,13 +13,13 @@ const ANGLES = [0, 10, 20, 30, 40, 50, 60, 70, 80];
 const SPEEDS = [12, 20, 28];
 const MIN_SPEED = 1; // m/s: langsamer hat die Figur keine erkennbare Richtung
 
-function approach(deg, v, forward, withRope, bounce) {
+function approach(deg, v, forward, withRope) {
   const a = (deg * Math.PI) / 180;
   const input = { forward, right: 0, yaw: Math.atan2(-Math.cos(a), Math.sin(a)) };
   const start = { x: 0, y: 200, z: deg ? 8 : 2, vx: Math.cos(a) * v, vy: 0, vz: -Math.sin(a) * v };
   const anchor = { x: deg ? Math.min(start.z / Math.tan(a), 100) : 20, y: 240, z: 0.5 }; // an der Fassade voraus
   const rope = withRope ? { ...anchor, length: Math.hypot(anchor.x - start.x, anchor.y - start.y, anchor.z - start.z) } : null;
-  const tune = { bounce, ...(withRope ? { swing: SWING_PUSH } : { gravity: 0 }) };
+  const tune = withRope ? { swing: SWING_PUSH } : { gravity: 0 };
   let s = start;
   let free = start;
   let turn = 0;
@@ -36,29 +36,25 @@ function approach(deg, v, forward, withRope, bounce) {
   return { turn, gain: top - freeTop };
 }
 
-function measure(bounce) {
+function measure() {
   const rows = [];
   for (const forward of [0, 1]) for (const withRope of [false, true]) for (const v of SPEEDS) for (const deg of ANGLES) {
-    rows.push({ forward, withRope, v, deg, ...approach(deg, v, forward, withRope, bounce) });
+    rows.push({ forward, withRope, v, deg, ...approach(deg, v, forward, withRope) });
   }
   return rows;
 }
 const surprising = (rows) => rows.filter((r) => r.turn > 30 || r.gain > 3);
 
 it('kein Anflug prallt ueberraschend ab', () => {
-  const before = measure('a');
   const after = measure();
-  const fixed = measure('d');
   if (process.env.TABELLE) {
     const cell = (r) => `${r.turn.toFixed(0)}° / ${(Math.round(r.gain * 10) / 10 || 0).toFixed(1)} m`;
-    const lines = after.map((r, i) => `| ${r.forward ? 'W' : '-'} | ${r.withRope ? 'ja' : 'nein'} | ${r.v} | ${r.deg}° | ${cell(before[i])} | ${cell(r)} |`);
-    console.log(`?abprall=d: ueberraschend ${surprising(fixed).length}, groesster Winkel ${Math.max(...fixed.map((r) => r.turn)).toFixed(0)}`);
-    console.log([`ueberraschend vorher ${surprising(before).length}, nachher ${surprising(after).length} von ${after.length}`, ...lines].join('\n'));
+    const lines = after.map((r) => `| ${r.forward ? 'W' : '-'} | ${r.withRope ? 'ja' : 'nein'} | ${r.v} | ${r.deg}° | ${cell(r)} |`);
+    console.log([`ueberraschend ${surprising(after).length} von ${after.length}`, ...lines].join('\n'));
   }
   expect(after.length).toBe(108);
   expect(surprising(after)).toEqual([]);
-  expect(surprising(fixed)).toEqual([]); // ?abprall=d (Task 90)
-  expect(surprising(before).length).toBeGreaterThan(0); // Gegenprobe: die alte Regel faellt durch
+  expect(surprising([{ turn: 31, gain: 0 }, { turn: 0, gain: 4 }])).toHaveLength(2); // Gegenprobe: der Zaehler schlaegt an
 });
 
 // Hausecke und echte Gebaeude (Task 80): gleiche Anfluege (16 m vor dem Zielpunkt p, bei 0 Grad 2 m neben der Wand) und
@@ -66,7 +62,7 @@ it('kein Anflug prallt ueberraschend ab', () => {
 const unit = (x, z) => ({ x: x / Math.hypot(x, z), z: z / Math.hypot(x, z) });
 const Y = 25;
 
-function hitWall(near, { p, d, n, half = Infinity }, deg, v, forward, withRope, bounce) {
+function hitWall(near, { p, d, n, half = Infinity }, deg, v, forward, withRope) {
   const a = (deg * Math.PI) / 180;
   const h = { x: d.x * Math.cos(a) - n.x * Math.sin(a), z: d.z * Math.cos(a) - n.z * Math.sin(a) };
   const back = deg ? 16 : 10;
@@ -76,7 +72,7 @@ function hitWall(near, { p, d, n, half = Infinity }, deg, v, forward, withRope, 
   const input = { forward, right: 0, yaw: Math.atan2(-h.x, -h.z) };
   const anchor = { x: p.x + d.x * 20 + n.x * 0.5, y: Y + 40, z: p.z + d.z * 20 + n.z * 0.5 };
   const rope = withRope ? { ...anchor, length: Math.hypot(anchor.x - start.x, anchor.y - start.y, anchor.z - start.z) } : null;
-  const tune = { bounce, ...(withRope ? { swing: SWING_PUSH } : { gravity: 0 }) };
+  const tune = withRope ? { swing: SWING_PUSH } : { gravity: 0 };
   let s = start;
   let free = start;
   let turn = 0;
@@ -101,10 +97,10 @@ function hitWall(near, { p, d, n, half = Infinity }, deg, v, forward, withRope, 
   return { turn, gain: top - freeTop, touched };
 }
 
-function series(near, wallFor, bounce) {
+function series(near, wallFor) {
   const rows = [];
   for (const forward of [0, 1]) for (const withRope of [false, true]) for (const v of SPEEDS) for (const deg of ANGLES) {
-    rows.push({ forward, withRope, v, deg, ...hitWall(near, wallFor(deg), deg, v, forward, withRope, bounce) });
+    rows.push({ forward, withRope, v, deg, ...hitWall(near, wallFor(deg), deg, v, forward, withRope) });
   }
   return rows;
 }
@@ -142,21 +138,13 @@ it('Hausecke und echte Gebaeude: kein Anflug prallt ueberraschend ab', { timeout
   ];
   const lines = [];
   const bad = [];
-  let failedBefore = 0;
   for (const [name, near, wallFor] of scenes) {
-    const first = series(near, wallFor, 'a');
-    const before = series(near, wallFor, 'b'); // Stand vor Task 80
     const after = series(near, wallFor);
-    const fixed = series(near, wallFor, 'd'); // ?abprall=d (Task 90)
     const worst = (rows, key) => (Math.max(...rows.map((r) => r[key])) || 0).toFixed(key === 'turn' ? 0 : 1);
-    lines.push(`| ${name} | ${after.filter((r) => r.touched).length} | ${surprising(first).length} | ${surprising(before).length} | ${surprising(after).length} | ${worst(before, 'turn')}° / ${worst(before, 'gain')} m | ${worst(after, 'turn')}° / ${worst(after, 'gain')} m |`);
-    failedBefore += surprising(before).length;
+    lines.push(`| ${name} | ${after.filter((r) => r.touched).length} | ${surprising(after).length} | ${worst(after, 'turn')}° / ${worst(after, 'gain')} m |`);
     bad.push(...surprising(after).map((r) => ({ name, ...r })));
-    bad.push(...surprising(fixed).map((r) => ({ name, bounce: 'd', ...r })));
-    if (process.env.TABELLE) console.log(`?abprall=d | ${name} | ${fixed.filter((r) => r.touched).length} | ${surprising(fixed).length} | ${worst(fixed, 'turn')}° / ${worst(fixed, 'gain')} m |`);
     expect(after.filter((r) => r.touched).length).toBeGreaterThan(after.length / 2); // Gegenprobe: die Wand wird wirklich getroffen
   }
   if (process.env.TABELLE) console.log(lines.join('\n'));
   expect(bad).toEqual([]);
-  expect(failedBefore).toBeGreaterThan(0); // Gegenprobe: die Regel aus Task 67 faellt hier durch
 });

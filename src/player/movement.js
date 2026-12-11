@@ -5,11 +5,7 @@
 // tune: { swing, gravity, bounce } zum Abstimmen: Schwung-Zug in m/s^2 (src/physics/rope.js, 0 = aus), Schwerkraft in m/s^2
 // bounce: 'a' = erste Abprallregel (?abprall=a), 'b' = die aus Task 67 (?abprall=b),
 // 'd' = fester kleiner Stoss ohne Winkelregeln (?abprall=d, Task 90);
-// wand: 'b' = Polster ohne Extraschub (?wand=b); ecke: 'b' = an knapp gestreiften Hausecken seitlich vorbei (?ecke=b);
-// schweben: 'b' = ein Seil durch ein Haus loest sich, wenn man an ihm fast steht (?schweben=b); dann traegt das Ergebnis
-// cut: true (der Aufrufer loest den Faden).
-// kissen: 'b' = allein die Form des Polsters entscheidet (?kissen=b, Task 153), siehe KISSEN_FRONTAL.
-// kissen: 'c' = wie b, Polster als Achteck, Luecken bis KISSEN_GAP gefuellt (tune.gap in m)
+// kissen: 'c' = Standard: Polster als Achteck, Luecken bis KISSEN_GAP gefuellt (tune.gap in m); ohne: das alte Polster
 // Beim Neustart traegt das Ergebnis restarted: true (dann muss der Faden geloest werden).
 import { step as gravityStep } from '../physics/gravity.js';
 import { constrain, reel, swingPush } from '../physics/rope.js';
@@ -31,7 +27,6 @@ export const PUSH_OFF = 2; // m/s, Notfall: beruehrt man in der Luft doch eine W
 const PUSH_ANGLE = Math.tan((15 * Math.PI) / 180); // der Abstoss dreht die Flugrichtung hoechstens so weit von der Wand weg
 // 15 statt 25 Grad: schraege Fassaden sind Treppen, abgestossen wird von der Stufe, dazu kommen bis 14 Grad Schraege (Task 80)
 export const PUSH_STAND = 0.5; // m/s: so loest man sich, wenn entlang der Wand nichts uebrig ist (frontal, Hauskante; Task 80)
-const PUSH_ANGLE_67 = Math.tan((25 * Math.PI) / 180); // ?abprall=b
 const PUSH_ALONG_MIN = 0.5; // m/s: darunter steht man entlang der Wand praktisch, dann zaehlt keine Richtung
 export const CUSHION = 6; // m, so weit vor einer Wand beginnt das Polster
 const WALL_STOP = 0.25; // Anteil des Tempos, den Haeuser an einem Seil wegbremsen duerfen, bevor der Schwung-Zug fuer dieses Seil endet
@@ -39,22 +34,10 @@ const WALL_STOP_MIN_SPEED = 5; // m/s: langsamer zaehlt das Bremsen wie bei dies
 const KEEP_FULL = 0.7; // Anteil entlang der Wand am Tempo (etwa 45 Grad), ab dem das Polster das Tempo ganz erhaelt
 const KEEP_FROM = 0.2; // darunter (fast frontal, ab etwa 78 Grad) bremst es nur
 const STEER = 25; // 1/s, wie kraeftig das Polster direkt an der Wand umlenkt (nach aussen hin weniger)
-// Nie schweben (?schweben=b, Task 88): Laeuft das Seil durch ein Haus, zieht es einen an die Wand und man haengt dort fest.
-// STALL_SPEED ist die Grenze, ab der das Testflug-Paket (Task 85) „Schweben“ zaehlt (dort laenger als 1 s; die Lage misst
-// 0,5 bis 1 m/s). STALL_TIME ist halb so lang: geloest wird vorher, aber nicht beim kurzen Stillstand im Umkehrpunkt.
-export const STALL_SPEED = 2; // m/s
-export const STALL_TIME = 0.5; // s so langsam, dann loest sich das Seil
-// ?kissen=b (Florian, Task 153): frontal gibt es keine Hilfe, streifend kostet es nichts, ohne jeden Abstoss.
-// Winkel zwischen Anflug und Wandnormale: bis KISSEN_FRONTAL wirkt kein Polster, an der Wand bleibt man stehen; ab
-// KISSEN_FULL wird mit vollem Tempo umgelenkt; dazwischen faellt nur der Anteil zur Wand hin weg, ab KISSEN_RISE
-// ansteigend bis zum vollen Tempo. Dazu das Achteck fuer knapp gestreifte Ecken (cornerPass).
+// Kissen c (Florian, Tasks 153/154 und Sitzung 2026-12-09): frontal gibt es keine Hilfe, sonst wird mit vollem Tempo
+// umgelenkt, ohne jeden Abstoss.
 const sinDeg = (deg) => Math.sin((deg * Math.PI) / 180);
-const KISSEN_FRONTAL = sinDeg(20.5); // 20 Grad zaehlt noch als frontal
-const KISSEN_RISE = sinDeg(45);
-const KISSEN_FULL = sinDeg(69.5);
-const KISSEN_STOP = Math.tan((20.5 * Math.PI) / 180);
-const KISSEN_HEAD_ON = sinDeg(5); // ?kissen=c: bis 5 Grad zur Wandnormalen gibt es keine Richtung zum Umlenken
-const kissenKeep = (sin) => (sin <= KISSEN_FRONTAL ? -1 : Math.max(0, Math.min(1, (sin - KISSEN_RISE) / (KISSEN_FULL - KISSEN_RISE))));
+const KISSEN_HEAD_ON = sinDeg(5); // Kissen c: bis 5 Grad zur Wandnormalen gibt es keine Richtung zum Umlenken
 export const PHYSICS_DT = 1 / 120; // s, feste Schrittweite: gleiches Ergebnis bei jeder Bildrate
 
 export const top = (b) => (b.base ?? 0) + b.height;
@@ -80,11 +63,11 @@ export function blocked(buildings, x, z, feetY) {
 // Zacken. Es wird ueber je zwei Quader gespannt, die hoechstens KISSEN_GAP auseinanderliegen (konvexe Huelle, wie ein
 // gespanntes Tuch): Luecken schliessen sich, Stufen werden zu flachen Rampen. Breitere Luecken bleiben offen (Florian: nur
 // dort soll man hineinfliegen koennen). An freien Ecken ist das Polster schraeg abgeschnitten, an rechtwinkligen bis
-// KISSEN_CORNER vor die Hausecke, an flachen Knicken kaum. Ersetzt cornerPass und stepPass.
+// KISSEN_CORNER vor die Hausecke, an flachen Knicken kaum.
 // KISSEN_CORNER: so weit reicht das Polster vor einer freien rechtwinkligen Hausecke (Florian: an Kreuzungen deutlich
 // mehr abschneiden, aber die Ecke darf nicht herausragen; 6,3 m = der runde Bogen von heute)
 export const KISSEN_CORNER = 3; // m
-// Staerke bei ?kissen=c: ueberall voll, nur auf dem aeussersten KISSEN_EDGE ansteigend (Florian: aussen zu schwach, an
+// Staerke bei Kissen c: ueberall voll, nur auf dem aeussersten KISSEN_EDGE ansteigend (Florian: aussen zu schwach, an
 // Ecken haengen bleiben). Wer schraeg hineinfliegt, fliegt so mit Abstand parallel zur Wand weiter.
 export const KISSEN_EDGE = 1; // m
 export const KISSEN_GAP = 5; // m (Florian)
@@ -208,10 +191,9 @@ export function reelIn(buildings, state, rope, factor, g) {
 // Ein Gebaeude aus vielen Quadern (schraege Fassaden sind Treppen) zaehlt als eine Wand: Richtung gemittelt ueber seine
 // nahen Quader, das Polster wirkt je Gebaeude einmal. An jeder Treppenstufe einzeln traf man frontal auf und wurde
 // gebremst (Florian, Task 55; gemessen 30 Grad an einer 45-Grad-Treppe: 25 -> 17 m/s).
-// plain (?wand=b, Task 86): kein Extraschub. Nur der Anteil zur Wand hin wird weggenommen, entlang bleibt, was ohnehin
-// entlang ging; Anflugwinkel und Seil durchs Haus spielen dann keine Rolle.
-// fill >= 0 (?kissen=c): Polster als Achteck mit Lueckenfuellern bis fill m (cushionParts, octDist), siehe KISSEN_GAP.
-export function cushion(buildings, s, dt, rope = null, plain = false, skip = null, shaped = false, fill = -1, corner = KISSEN_CORNER) {
+// fill >= 0 (Kissen c): Polster als Achteck mit Lueckenfuellern bis fill m (cushionParts, octDist), siehe KISSEN_GAP.
+export function cushion(buildings, s, dt, rope = null, fill = -1, corner = KISSEN_CORNER) {
+  const shaped = fill >= 0; // Kissen c, Standard des Spiels
   let { vx, vz } = s;
   let acted = false;
   let entryKeep = Infinity;
@@ -238,7 +220,6 @@ export function cushion(buildings, s, dt, rope = null, plain = false, skip = nul
     const gap = d - RADIUS;
     if (d <= 0 || gap >= CUSHION) continue;
     const key = buildingKey(b);
-    if (skip?.has(key)) continue; // an dieser Ecke wird vorbeigeschoben (cornerPass)
     const w = (1 - Math.max(gap, 0) / CUSHION) ** 2; // nahe Quader zaehlen mehr
     const wall = walls.get(key) ?? { sx: 0, sz: 0, gap: Infinity, boxes: [] };
     wall.sx += dx * w;
@@ -270,115 +251,23 @@ export function cushion(buildings, s, dt, rope = null, plain = false, skip = nul
     // Tempo nur bei schraegem Anflug erhalten (Haeuserreihe); je frontaler, desto mehr wird nur gebremst. Sonst blies das
     // Polster einen winzigen Rest entlang der Wand auf volles Tempo auf, und das Seil lenkte es nach oben (Florian: fast
     // senkrecht auf eine Wand, dann nach oben geflogen; gemessen bis 22 m hoeher als ohne Wand)
-    // ?kissen=c: umlenken statt bremsen (Florian), volles Tempo bei jedem Winkel ausser fast frontal (KISSEN_HEAD_ON)
-    const angleKeep = fill >= 0 ? (t / speed <= KISSEN_HEAD_ON ? -1 : 1) : shaped ? kissenKeep(t / speed) : Math.max(0, Math.min(1, (t / speed - KEEP_FROM) / (KEEP_FULL - KEEP_FROM)));
+    // Kissen c: umlenken statt bremsen (Florian), volles Tempo bei jedem Winkel ausser fast frontal (KISSEN_HEAD_ON)
+    const angleKeep = fill >= 0 ? (t / speed <= KISSEN_HEAD_ON ? -1 : 1) : Math.max(0, Math.min(1, (t / speed - KEEP_FROM) / (KEEP_FULL - KEEP_FROM)));
     entryKeep = Math.min(entryKeep, angleKeep);
     acted = true;
     hit = Math.max(hit, -vn);
-    // ?kissen=c: Winkel je Schritt, nicht beim Eintritt festgehalten (Florian: frontal auf die Wandmitte ist Pech, frontal auf
+    // Kissen c: Winkel je Schritt, nicht beim Eintritt festgehalten (Florian: frontal auf die Wandmitte ist Pech, frontal auf
     // eine Ecke lenkt die Schraege um). Man tritt an einer Ecke meist ueber die gerade Seite ein, das hielt sonst "frontal" fest.
     // Das Hochkriechen aus Task 54 kann nicht entstehen: frontal wirkt hier gar nichts, sonst volles Tempo.
     const latched = fill >= 0 ? angleKeep : s.cushionKeep ?? angleKeep;
     if (shaped && latched < 0) continue; // frontal: keine Hilfe
-    const keep = plain || through ? 0 : latched;
+    const keep = through ? 0 : latched;
     const full = t > 1e-6 ? Math.sqrt(Math.max(speed * speed - left * left, 0)) / t : 1;
     const f = 1 + (full - 1) * keep; // Rest geht entlang der Wand
     vx = left * nx + tx * f;
     vz = left * nz + tz * f;
   }
   return { ...s, vx, vz, cushionKeep: acted ? (s.cushionKeep ?? entryKeep) : undefined, cushionHit: acted ? hit : undefined };
-}
-
-// Eckenkorrektur (?ecke=b, Florians Idee, Task 87): Von oben ist das Polster ein Achteck. Streift die Flugbahn ein Haus nur
-// knapp (Mitte der Figur hoechstens CORNER_CUT hinter der Hausflucht), wird die Figur quer zur Flugrichtung an der Ecke
-// vorbeigeschoben; das Tempo bleibt unveraendert. Gemessen wird quer ueber alle nahen Quader des Gebaeudes, so zaehlt an
-// Treppenfassaden die Ecke des Hauses, nicht jeder Stufe. Wer tiefer drin ist, trifft die Wand.
-export const CORNER_CUT = 1.5; // m
-const CORNER_AHEAD = 8; // m vor der Ecke beginnt das Schieben (etwas vor dem Polster)
-const CORNER_DONE = 0.5; // m vor der Ecke ist man ganz daneben
-const CORNER_SPARE = 0.02; // m Luft neben der Ecke
-// Ergebnis: { x, z } verschoben und passing = Gebaeude, an denen das Polster nicht wirken soll
-export function cornerPass(buildings, s, dt) {
-  const passing = new Set();
-  let { x, z } = s;
-  const speed = Math.hypot(s.vx, s.vz);
-  if (speed === 0) return { x, z, passing };
-  const ux = s.vx / speed;
-  const uz = s.vz / speed;
-  const px = -uz; // quer zur Flugrichtung
-  const pz = ux;
-  const houses = new Map(); // Gebaeude -> { lo, hi (Ausdehnung quer zur Flugbahn), dist (bis zum ersten Treffer) }
-  for (const b of buildings) {
-    if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue;
-    const mid = (b.x - s.x) * px + (b.z - s.z) * pz;
-    const half = (b.width / 2 + RADIUS) * Math.abs(px) + (b.depth / 2 + RADIUS) * Math.abs(pz);
-    const key = buildingKey(b);
-    const house = houses.get(key) ?? { lo: Infinity, hi: -Infinity, dist: Infinity };
-    house.lo = Math.min(house.lo, mid - half);
-    house.hi = Math.max(house.hi, mid + half);
-    house.dist = Math.min(house.dist, pathEntry(s.x, s.z, ux, uz, b, LOOK_AHEAD));
-    houses.set(key, house);
-  }
-  for (const [key, { lo, hi, dist }] of houses) {
-    if (dist === Infinity) continue; // die Flugbahn trifft das Haus nicht
-    const side = hi < -lo ? hi + CORNER_SPARE : lo - CORNER_SPARE; // kuerzerer Weg vorbei
-    if (Math.abs(side) > CORNER_CUT + RADIUS + 2 * CORNER_SPARE) continue;
-    // nur wenn neben der Ecke wirklich Platz ist (kein Nachbarhaus)
-    if (blocked(buildings, s.x + ux * dist + px * side, s.z + uz * dist + pz * side, s.y)) continue;
-    passing.add(key);
-    if (dist > CORNER_AHEAD) continue;
-    const way = speed * dt;
-    const share = way / Math.max(dist - CORNER_DONE, way);
-    const nx = x + px * side * share;
-    const nz = z + pz * side * share;
-    if (!blocked(buildings, nx, nz, s.y)) { x = nx; z = nz; }
-  }
-  return { x, z, passing };
-}
-
-// Versetzte Hauskanten mitten im Block (?kissen=b, Task 154): Wer an einer Fassade entlangfliegt (hoechstens 20 Grad zur
-// Wand) und auf die Seitenflaeche eines bis STEP_MAX vorspringenden Hauses zufliegt, wird wie an einer Ecke daran vorbei
-// geschoben, bei gleichem Tempo. Mitten im Block heisst: vor der Stufe steht die zurueckgesetzte Wand. An Kreuzungen ist
-// dort Strasse, es bleibt bei CORNER_CUT. Gerechnet je Quader, die Quader liegen alle achsparallel.
-export const STEP_MAX = 3; // m Versatz
-export function stepPass(buildings, s, dt) {
-  const passing = new Set();
-  const [u, w] = Math.abs(s.vx) >= Math.abs(s.vz) ? ['x', 'z'] : ['z', 'x']; // u = Flugachse, w = quer
-  const speed = u === 'x' ? s.vx : s.vz;
-  const slope = (w === 'x' ? s.vx : s.vz) / Math.abs(speed || 1); // Querweg je Meter Flug
-  if (speed === 0 || Math.abs(slope) > KISSEN_STOP) return { x: s.x, z: s.z, passing };
-  const dir = Math.sign(speed);
-  const at = (along, across) => (u === 'x' ? [along, across] : [across, along]);
-  let shift = 0;
-  let near = Infinity;
-  for (const b of buildings) {
-    if (s.y >= top(b) - EPSILON || s.y + HEAD <= (b.base ?? 0)) continue;
-    const halfU = (u === 'x' ? b.width : b.depth) / 2;
-    const halfW = (u === 'x' ? b.depth : b.width) / 2;
-    const face = b[u] - dir * halfU; // Seitenflaeche der Stufe
-    const dist = dir * (face - s[u]) - RADIUS; // bis zur Beruehrung; -RADIUS = Mitte auf Hoehe der Kante
-    if (dist < -RADIUS || dist > LOOK_AHEAD) continue;
-    const there = s[w] + slope * Math.max(dist, 0); // Querlage beim Erreichen der Stufe
-    for (const side of [1, -1]) {
-      const edge = b[w] + side * halfW;
-      const target = edge + side * (RADIUS + CORNER_SPARE);
-      const need = side * (target - there); // so weit muss man noch zur Seite, negativ: schon daneben
-      if (need > STEP_MAX + RADIUS || need < -CUSHION) continue;
-      if (!blocked(buildings, ...at(face - dir * 0.6, edge - side * (STEP_MAX + 0.2)), s.y)) continue; // keine Wand davor
-      if (blocked(buildings, ...at(face, target), s.y)) continue; // kein Platz daneben
-      passing.add(buildingKey(b)); // das Polster der Stufe haelt still, auch wenn man knapp daneben fliegt
-      if (need > 0 && dist >= 0 && dist <= CORNER_AHEAD && dist < near) { near = dist; shift = side * need; }
-      break;
-    }
-  }
-  const out = { x: s.x, z: s.z, passing };
-  if (shift !== 0) {
-    const way = Math.abs(speed) * dt;
-    const moved = { x: s.x, z: s.z };
-    moved[w] += shift * (way / Math.max(near - CORNER_DONE, way));
-    if (!blocked(buildings, moved.x, moved.z, s.y)) { out.x = moved.x; out.z = moved.z; }
-  }
-  return out;
 }
 
 // Weg in m, bis der Strahl ab (x, z) in Richtung (ux, uz, Laenge 1) den um RADIUS vergroesserten Grundriss trifft,
@@ -438,9 +327,9 @@ export function jump(state, buildings) {
 }
 
 export function update(state, input, dt, buildings, start, rope = null, tune = {}) {
-  const { swing = 0, gravity, bounce } = tune;
-  const shaped = tune.kissen === 'b' || tune.kissen === 'c'; // c = b mit abgeschnittenen Ecken statt cornerPass
-  const fill = tune.kissen === 'c' ? tune.gap ?? KISSEN_GAP : -1;
+  const { swing = 0, gravity } = tune;
+  const shaped = tune.kissen === 'c'; // Standard des Spiels; ohne: das alte Polster (aufgezeichneter Nordflug, Task 201)
+  const fill = shaped ? tune.gap ?? KISSEN_GAP : -1;
   const grounded = standing(buildings, state);
   let { vx, vz } = state;
   // Eingabe als Richtung in der Ebene, schraeg nicht staerker als geradeaus
@@ -483,20 +372,7 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   const wallStop = sameRope && state.wallStop;
   if (rope && swing > 0 && !wallStop) next = swingPush(next, rope, dt, swing, undefined, gravity);
   const hBefore = Math.hypot(next.vx, next.vz);
-  if (!grounded) {
-    let passing = new Set();
-    if (tune.ecke === 'b' || tune.kissen === 'b') {
-      const corner = cornerPass(buildings, next, dt);
-      next = { ...next, x: corner.x, z: corner.z };
-      passing = corner.passing;
-    }
-    if (tune.kissen === 'b') {
-      const step = stepPass(buildings, next, dt);
-      next = { ...next, x: step.x, z: step.z };
-      for (const key of step.passing) passing.add(key);
-    }
-    next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, tune.wand === 'b' && !shaped, passing, shaped, fill, tune.schraege ?? KISSEN_CORNER);
-  }
+  if (!grounded) next = cushion(buildings, { ...next, cushionKeep: state.cushionKeep }, dt, rope, fill, tune.schraege ?? KISSEN_CORNER);
 
   // Decke: beim Aufsteigen stoesst der Kopf an die Unterseite eines Gebaeudeteils
   if (next.y > state.y && blocked(buildings, state.x, state.z, next.y) && !blocked(buildings, state.x, state.z, state.y)) {
@@ -509,33 +385,23 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   // die Wand) den Abstoss wieder hinein, und das Polster machte daraus Tempo (gemessen 12 -> 16 m/s). Bei wenig Tempo entlang
   // der Wand warf der feste Abstoss einen quer weg (gemessen 44 Grad), deshalb ist er an dieses Tempo gebunden (Task 67).
   // An Hauskanten und schraegen Fassaden reichte das nicht (Task 80), daher PUSH_ANGLE und PUSH_STAND
-  const away = (v, moved, along) => {
+  const away = (moved, along) => {
     if (grounded || shaped) return 0;
-    if (bounce === 'a') return -Math.sign(v) * PUSH_OFF;
-    if (bounce === 'd') return -Math.sign(moved) * PUSH_STAND; // immer gleich, egal wie schnell man entlang der Wand ist
-    const old = bounce === 'b'; // Regel aus Task 67: im Stand 2 m/s, sonst bis 25 Grad
-    const speed = Math.abs(along) < PUSH_ALONG_MIN ? (old ? PUSH_OFF : PUSH_STAND)
-      : Math.min(PUSH_OFF, Math.abs(along) * (old ? PUSH_ANGLE_67 : PUSH_ANGLE));
+    const speed = Math.abs(along) < PUSH_ALONG_MIN ? PUSH_STAND : Math.min(PUSH_OFF, Math.abs(along) * PUSH_ANGLE);
     return -Math.sign(moved) * speed;
   };
-  // ?kissen=b: wer frontal aufschlaegt, verliert auch das Tempo entlang der Wand, sonst kaeme eine neue Richtung heraus
-  const stopTan = tune.kissen === 'c' ? Math.tan(Math.asin(KISSEN_HEAD_ON)) : KISSEN_STOP;
+  // Kissen c: wer frontal aufschlaegt, verliert auch das Tempo entlang der Wand, sonst kaeme eine neue Richtung heraus
+  const stopTan = Math.tan(Math.asin(KISSEN_HEAD_ON));
   const dead = (into, along) => shaped && !grounded && Math.abs(along) <= Math.abs(into) * stopTan;
   if (blocked(buildings, next.x, state.z, state.y)) {
-    next = dead(next.vx, next.vz) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, x: state.x, vx: away(next.vx, next.x - state.x, next.vz) };
+    next = dead(next.vx, next.vz) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, x: state.x, vx: away(next.x - state.x, next.vz) };
   }
   if (blocked(buildings, next.x, next.z, state.y)) {
-    next = dead(next.vz, next.vx) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, z: state.z, vz: away(next.vz, next.z - state.z, next.vx) };
+    next = dead(next.vz, next.vx) ? { ...next, x: state.x, z: state.z, vx: 0, vz: 0 } : { ...next, z: state.z, vz: away(next.z - state.z, next.vx) };
   }
   // Abbremsen durch Haeuser am Seil aufsummieren (Anteil des Tempos); ohne Seil vergessen
   const braked = rope ? (sameRope ? state.braked ?? 0 : 0) + Math.max(0, hBefore - Math.hypot(next.vx, next.vz)) / Math.max(hBefore, WALL_STOP_MIN_SPEED) : 0;
   next = { ...next, turning: state.turning, braked, wallStop: rope ? wallStop || braked > WALL_STOP : false, ropeAt: rope ? { x: rope.x, y: rope.y, z: rope.z } : null };
-
-  if (tune.schweben === 'b' && rope && !grounded) {
-    const stalled = Math.hypot(next.vx, next.vy, next.vz) < STALL_SPEED && buildings.some((b) => segmentHitsBox(next, rope, b));
-    const stall = stalled ? (state.stall ?? 0) + dt : 0;
-    next = { ...next, stall, cut: stall >= STALL_TIME };
-  }
 
   const support = supportHeight(buildings, next.x, next.z, state.y);
   if (next.y <= support) {
@@ -546,13 +412,8 @@ export function update(state, input, dt, buildings, start, rope = null, tune = {
   return next;
 }
 
-// Einstellungen des Spiels aus den URL-Schaltern (get(name) liefert den Wert oder null). Standard seit Task 93 (Florian):
-// ohne Ausrichten und Abbiegen (?kreuzung=b schaltet es ein, ?kurve=b dazu das Weiterdrehen), Seil um Hauskanten (?seil=a aus),
-// Kissen c (?kissen=a das alte Polster).
+// Einstellungen des Spiels (get(name) liefert den URL-Schalter oder null). Standard seit Task 93 (Florian): ohne
+// Ausrichten und Abbiegen (flow, carry), Seil um Hauskanten (seil), Kissen c. Als Schalter bleibt nur ?luft=b (offen).
 export function tuneFrom(get, { swing, gravity }) {
-  return {
-    swing, gravity, bounce: get('abprall'), flow: get('kreuzung') === 'b', carry: get('kurve') === 'b',
-    wand: get('wand'), ecke: get('ecke'), schweben: get('schweben'), seil: get('seil') === 'a' ? undefined : 'b',
-    kissen: get('kissen') === 'a' ? undefined : get('kissen') ?? 'c', luft: get('luft'),
-  };
+  return { swing, gravity, flow: false, carry: false, seil: 'b', kissen: 'c', luft: get('luft') };
 }

@@ -36,7 +36,7 @@ import { createGhostRun, ghostPose } from './game/ghost.js';
 import { createRecorder } from './game/recorder.js';
 import { createGoalMarks, markReached, showMarks } from './world/goal-marks.js';
 import { createFigure, poseFigure, figureStyleFromUrl, BOT_STYLES, styleMark } from './world/figure.js';
-import { releaseBoost, takeUp, align, turn, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
+import { releaseBoost, takeUp, reelPress, REEL_STEP, SWING_PUSH, RELEASE_BOOST } from './physics/rope.js';
 import { G } from './physics/gravity.js';
 import { wrapStep, ropePath } from './physics/wrap.js';
 
@@ -58,16 +58,8 @@ const FEELS = {
 const FEEL = FEELS[params.get('gefuehl')] ?? FEELS.a;
 const SWING = params.get('schwung') === 'aus' ? 0 : FEEL.swing; // Schwung-Zug am Seil in m/s^2
 const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Loslassen in m/s
-// ?kissen=b: frontal keine Hilfe, streifend kein Tempoverlust, kein Abstoss (Task 153)
-// Kissen Standard seit 2026-12-09 (Florian): Variante c, Polster ueber Paare bis 5 m gespannt, schraege Ecken, lenkt mit
-// vollem Tempo um (src/player/movement.js, KISSEN_*). ?kissen=a: das alte Polster ohne diese Regeln
-// ?abprall=a: erste Abprallregel (Task 67), ?abprall=b: die aus Task 67, vor Task 80, ?abprall=d: fester kleiner Stoss (Task 90)
-// Standard seit Task 93 (Florian): ohne Ausrichten auf die Flugbahn, ohne Abbiegen mit A/D, Seil um Hauskanten
-// ?kreuzung=b: Ausrichten auf die Flugbahn und Abbiegen mit A/D (Task 68); ?kurve=b dazu: Weiterdrehen in der Luft (Task 83)
-// ?wand=b: Polster vor Waenden ohne Extraschub, man rutscht nur mit dem Tempo entlang der Wand weiter (Task 86)
-// ?luft=b: am Seil im Schwung verschiebt WASD nur ein Zehntel, kein Kreisen um das Haus (Task 189)
-// ?seil=a: das Seil legt sich nicht um Hauskanten (Task 92, Standard seit Task 93)
-// ?ecke=b: wer eine Hausecke nur knapp streift, wird bei gleicher Flugrichtung seitlich vorbeigeschoben (Task 87)
+// Kissen c, kein Ausrichten, Seil um Hauskanten: Standard in src/player/movement.js (tuneFrom).
+// ?luft=b: am Seil im Schwung verschiebt WASD nur ein Zehntel, kein Kreisen um das Haus (Task 189, noch offen)
 const TUNE = tuneFrom((name) => params.get(name), { swing: SWING, gravity: FEEL.gravity }); // Standard und Schalter: src/player/movement.js
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -178,7 +170,6 @@ function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
   const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles, AUTO_ANCHOR);
   let p = hit && pivot(hit); // Drehpunkt; gezeichnet wird der Faden bis zum Treffer (hit)
-  if (p && TUNE.flow) p = align(player, p, dir);
   rope = hit && { ...p, hit, pole: hit.pole, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) };
   reelLeft = 1;
   sound.shot();
@@ -287,7 +278,7 @@ const city = createBuildings(buildings, materialsAt);
 applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | c
 for (const m of city.children) m.castShadow = true; // empfangen: buildings.js
 scene.add(city);
-if (holdBoxes.length) { // Halte-Dinge (Standard, ?halt=a aus): eigene Farben statt Hausfassade
+if (holdBoxes.length) { // Halte-Dinge: eigene Farben statt Hausfassade
   hideBlocks(city, buildings, holdBoxes.map((b) => b.id));
   scene.add(createHolds(holdBoxes));
 }
@@ -444,7 +435,7 @@ const web = new THREE.Mesh(
 );
 web.frustumCulled = false; // der Faden aendert sich jedes Bild, seine Huelle wird nicht nachgefuehrt
 scene.add(web);
-// Liegt das Seil um Hauskanten (?seil=b), folgen auf das erste Stueck (Hand bis Knick) gleich dicke Stuecke bis zum Treffer
+// Liegt das Seil um Hauskanten, folgen auf das erste Stueck (Hand bis Knick) gleich dicke Stuecke bis zum Treffer
 const KNOT_PIECES = 6; // mehr Knicke werden nicht gezeichnet
 function createPieces(radius, material) {
   const geometry = new THREE.CylinderGeometry(radius, radius, 1, 6).translate(0, 0.5, 0);
@@ -635,10 +626,9 @@ function frame() {
     if (!watching) { // beim Zuschauen wartet die eigene Figur
       if (jumpWanted) { player = jump(player, near(player.x, player.z, NEAR)); jumpWanted = false; }
       if (rope) rope = takeUp(player, rope); // lockeres Seil nachgreifen
-      if (TUNE.flow && !standing(near(player.x, player.z, NEAR), player)) ({ state: player, rope } = turn(player, rope, input.right, PHYSICS_DT, TUNE.carry));
       player = update(player, input, PHYSICS_DT, near(player.x, player.z, NEAR), START, rope, TUNE);
-      if (player.restarted || player.cut) release(false); // cut: Seil durchs Haus (?schweben=b)
-      if (TUNE.seil === 'b' && rope) ({ state: player, rope } = wrapStep(near, prevPlayer, player, rope));
+      if (player.restarted) release(false);
+      if (rope) ({ state: player, rope } = wrapStep(near, prevPlayer, player, rope));
       if (player.restarted) recorder.event('restart');
       recorder.step(player, input, Math.asin(camera.getWorldDirection(recLook).y), rope);
       if (racing) {

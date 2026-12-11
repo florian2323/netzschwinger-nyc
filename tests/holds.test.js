@@ -8,18 +8,18 @@ import { autoPole } from '../src/player/web.js';
 import { top } from '../src/player/movement.js';
 import { PARK } from '../src/world/park.js';
 
-// Stadt ohne die Halte-Dinge: so, wie ?halt=a sie liefert
+// Stadt ohne die Halte-Dinge: ohne die Zugaben aus placeHolds
 const buildings = withHolds.filter((b) => !b.hold);
 const towerPoles = allTowerPoles.filter((p) => !p.hold);
 
-describe('Dinge zum Festhalten (Standard, ?halt=a aus)', () => {
+describe('Dinge zum Festhalten', () => {
   const near = createGrid(buildings);
   const poles = [...polePositions(buildings, near), ...towerPoles];
   const { boxes, points } = placeHolds(near, poles);
   const all = [...poles, ...points].filter((p) => p.y >= HOLD_MIN_Y);
   const world = createGrid([...buildings, ...boxes]);
 
-  it('ohne Schalter stehen die Halte-Dinge in der Stadt, genau die von placeHolds', () => {
+  it('die Halte-Dinge in der Stadt, genau die von placeHolds', () => {
     expect(holdBoxes.length).toBe(boxes.length);
     expect(withHolds.filter((b) => b.hold).map((b) => b.id)).toEqual(boxes.map((b) => b.id));
     expect(allTowerPoles.filter((p) => p.hold).length).toBe(points.length);

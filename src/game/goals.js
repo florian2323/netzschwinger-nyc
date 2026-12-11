@@ -29,16 +29,15 @@ const LANDMARKS = [
 // Gehoeren keiner Strecke und nicht zu `goals`; sichtbar und zaehlbar im freien Schwingen. Stellen per scripts/ring-suchen.mjs
 // gefunden (Ring samt 60 m Flugbahn frei von Gebaeuden, Gasse mit Daechern ab 35 m links und rechts).
 // axis: Richtung, in der sich der Ring oeffnet (durchflogen wird entlang dieser Achse), ohne Angabe 'x'. Der Chrysler-Ring
-// oeffnet sich nach Nord/Sued ('z'): so schwingt man westlich am Turm vorbei (Task 204, Florian #24). ?ring=a: wie vorher quer zu x.
-export const freeRings = (search = '') => [
+// oeffnet sich nach Nord/Sued ('z'): so schwingt man westlich am Turm vorbei (Task 204, Florian #24).
+export const FREE_RINGS = [
   { name: 'Gasse in Midtown', x: 130, y: 14, z: -288, through: true }, // Querstrasse, Daecher ringsum mindestens 35 m
-  { name: 'Vor dem Chrysler Building', x: 540, y: 230, z: -731, through: true, axis: new URLSearchParams(search).get('ring') === 'a' ? 'x' : 'z' }, // 43 m westlich der Turmwand, auf Hoehe der Krone
+  { name: 'Vor dem Chrysler Building', x: 540, y: 230, z: -731, through: true, axis: 'z' }, // 43 m westlich der Turmwand, auf Hoehe der Krone
   { name: 'Unter der Brooklyn Bridge', x: 1330, y: 26, z: 4536, through: true }, // 44 m vom Turm, 15 m unter der Fahrbahn
   // Task 191: dazu die beiden anderen Bruecken der Strecke „Brücken“, gleiche Lage zum Turm (Fahrbahn dort rund 38 bis 39 m)
   { name: 'Unter der Williamsburg Bridge', x: 2590, y: 26, z: 2874, through: true },
   { name: 'Unter der Manhattan Bridge', x: 1663, y: 26, z: 4057, through: true },
 ];
-export const FREE_RINGS = freeRings(globalThis.location?.search ?? '');
 // Alles, was eine Strecke als Ziel nehmen kann: die Ziele und die freien Ringe (Index wie in dieser Liste)
 export const raceGoals = (goals) => [...goals, ...FREE_RINGS];
 

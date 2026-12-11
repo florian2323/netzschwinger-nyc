@@ -12,10 +12,10 @@ describe('Standard-Steuerung (Task 93)', () => {
   it('ohne Schalter: kein Ausrichten, kein Abbiegen, Seil um Kanten, Kissen c', () => {
     expect(tune()).toMatchObject({ flow: false, carry: false, seil: 'b', kissen: 'c', swing: 5, gravity: 16 });
   });
-  it('Ausrichten und Abbiegen (Task 68), Weiterdrehen (Task 83), gerades Seil (Task 92) bleiben per Schalter', () => {
-    expect(tune({ kreuzung: 'b' }).flow).toBe(true);
-    expect(tune({ kurve: 'b' }).carry).toBe(true);
-    expect(tune({ seil: 'a' }).seil).toBeUndefined();
+  it('verworfene Schalter wirken nicht mehr (Task 231), ?luft=b bleibt', () => {
+    const old = { kreuzung: 'b', kurve: 'b', seil: 'a', kissen: 'a', abprall: 'a', wand: 'b', ecke: 'b', schweben: 'b' };
+    expect(tune(old)).toEqual(tune());
+    expect(tune({ luft: 'b' }).luft).toBe('b');
   });
 });
 

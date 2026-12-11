@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T10:14:10.124Z",
+ "generated": "2026-12-11T10:39:49.507Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13194,6 +13194,46 @@
     "green": 2
    },
    "costUsd": 0.4366784
+  },
+  {
+   "id": "577fc9c0-d036-400a-8865-d865abd1556d",
+   "start": "2026-12-11T10:14:13.661Z",
+   "end": "2026-12-11T10:39:39.173Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 22,
+   "toolCalls": 20,
+   "tools": {
+    "Bash": 16,
+    "Read": 1,
+    "ToolSearch": 1,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 44,
+    "cacheWrite": 72224,
+    "cacheRead": 1397476,
+    "output": 5978
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 22,
+     "input": 44,
+     "cacheWrite": 72224,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 72224,
+     "cacheRead": 1397476,
+     "output": 5978
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.9770232
   }
  ],
  "history": [
@@ -17252,6 +17292,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "662d89a",
+   "date": "2026-12-11T11:39:14+01:00",
+   "tests": 367,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -20295,6 +20343,12 @@
    "hash": "7cd8e37",
    "date": "2026-12-11T11:13:54+01:00",
    "subject": "Task 230: Tastentafel im Menue und Hinweis bis zum ersten Schuss",
+   "fix": false
+  },
+  {
+   "hash": "662d89a",
+   "date": "2026-12-11T11:39:14+01:00",
+   "subject": "Kontrolle: Tasks 227, 186, 230 geprueft, check und check:bots gruen, Letzte Kontrolle auf 7cd8e37",
    "fix": false
   }
  ],
