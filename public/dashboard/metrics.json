@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T12:40:57.510Z",
+ "generated": "2026-12-11T13:44:48.599Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13536,6 +13536,44 @@
     "green": 0
    },
    "costUsd": 0.662347
+  },
+  {
+   "id": "d27fffac-6902-48bd-98aa-c3e1d214f23a",
+   "start": "2026-12-11T12:41:00.921Z",
+   "end": "2026-12-11T13:44:34.863Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 28,
+   "toolCalls": 34,
+   "tools": {
+    "Read": 9,
+    "Bash": 25
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 56,
+    "cacheWrite": 120053,
+    "cacheRead": 2729467,
+    "output": 26349
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 28,
+     "input": 56,
+     "cacheWrite": 120053,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 120053,
+     "cacheRead": 2729467,
+     "output": 26349
+    }
+   },
+   "checks": {
+    "runs": 8,
+    "green": 7
+   },
+   "costUsd": 1.0167606999999999
   }
  ],
  "history": [
@@ -17674,6 +17712,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "95c97e3",
+   "date": "2026-12-11T14:44:30+01:00",
+   "tests": 362,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20777,6 +20823,12 @@
    "hash": "b16d38b",
    "date": "2026-12-11T13:40:42+01:00",
    "subject": "Taskliste: keine offene Rueckmeldung (#25 wartet weiter, Hoerproben online), keine neuen Tasks",
+   "fix": false
+  },
+  {
+   "hash": "95c97e3",
+   "date": "2026-12-11T14:44:30+01:00",
+   "subject": "Task 236: weniger Zeichenaufrufe an der Brooklyn Bridge (260 auf 229)",
    "fix": false
   }
  ],
