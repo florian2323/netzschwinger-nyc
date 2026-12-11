@@ -8,6 +8,7 @@ const SPOTS = {
   Start: [1, 443, -1, 250, 443, 250],
   Midtown: [250, 260, 250, -50, 120, -500],
   'Brooklyn Bridge': [1400, 55, 4640, 1286, 55, 4522],
+  'Flug über niedrigen Häusern': [-247, 114, 198, -247, 107, 183], // wie 184-nachher-nah.png
 };
 const VARIANTS = { 'mit Details': 'menu=aus', schlicht: 'menu=aus&wahrzeichen=a&bruecke=a&bot=aus' };
 
