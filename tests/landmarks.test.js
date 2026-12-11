@@ -220,9 +220,10 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
       const group = create(parts);
       const boxes = [];
       group.updateMatrixWorld(true);
-      group.traverse((m) => { if (m.isMesh) boxes.push(new THREE.Box3().setFromObject(m)); });
+      // die dreieckige Plattform von Hudson Yards ist kein Quader und hat unten ihre eigene, genauere Pruefung (Task 219)
+      group.traverse((m) => { if (m.isMesh && !m.userData.deck) boxes.push(new THREE.Box3().setFromObject(m)); });
       const hull = (x, y, z) => boxes.some((b) => x >= b.min.x - 1e-6 && x <= b.max.x + 1e-6 && y >= b.min.y - 1e-6 && y <= b.max.y + 1e-6 && z >= b.min.z - 1e-6 && z <= b.max.z + 1e-6);
-      for (const p of parts) { // Quader ohne Huelle = unsichtbare Wand
+      for (const p of parts.filter((q) => !(id === HUDSON_YARDS && q.id.includes('-e')))) { // Quader ohne Huelle = unsichtbare Wand
         for (const [x, y, z] of samples(p.x - p.width / 2, p.x + p.width / 2, p.base ?? 0, top(p), p.z - p.depth / 2, p.z + p.depth / 2)) {
           expect(hull(x, y, z), `${p.id} bei ${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}`).toBe(true);
         }
@@ -235,6 +236,38 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
       }
     });
   }
+
+  it('Hudson Yards: Plattform glattes Dreieck, Zeichnung und Scheiben hoechstens 0,5 m auseinander (Task 219)', () => {
+    const deck = buildings.filter((b) => b.id.startsWith(`${HUDSON_YARDS}-e`));
+    const group = createHudsonYards(buildings.filter((b) => b.id.startsWith(`${HUDSON_YARDS}-`)));
+    group.updateMatrixWorld(true);
+    const meshes = group.children.filter((m) => m.userData.deck);
+    // Huelle ohne Quader: Punkte auf jeder gezeichneten Flaeche
+    const corner = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (const m of meshes) {
+      const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i += 3) {
+        corner.forEach((v, k) => v.fromBufferAttribute(pos, i + k).applyMatrix4(m.matrixWorld));
+        const [a, b, c] = corner;
+        for (let u = 0; u <= 20; u++) for (let v = 0; u + v <= 20; v++) {
+          const p = a.clone().multiplyScalar(u / 20).addScaledVector(b, v / 20).addScaledVector(c, 1 - (u + v) / 20);
+          expect(deck.some((q) => inside(q, p.x, p.y, p.z, TOL)), `Huelle bei ${p.toArray().map((n) => n.toFixed(1))}`).toBe(true);
+        }
+      }
+    }
+    // Quader ohne Huelle: von oben und von unten trifft ein Strahl die Plattform (am Rand bis auf TOL)
+    const ray = new THREE.Raycaster();
+    for (const q of deck) for (const fx of [-1, -0.5, 0, 0.5, 1]) for (const fz of [-0.4, 0, 0.4]) {
+      const [x, z] = [q.x + fx * (q.width / 2 - TOL), q.z + fz * q.depth];
+      for (const [from, dir] of [[500, -1], [0, 1]]) {
+        ray.set(new THREE.Vector3(x, from, z), new THREE.Vector3(0, dir, 0));
+        const hit = ray.intersectObjects(meshes)[0];
+        expect(hit, `${q.id} bei ${x.toFixed(1)}, ${z.toFixed(1)}`).toBeDefined();
+        expect(Math.abs(hit.point.y - (dir < 0 ? top(q) : q.base))).toBeLessThanOrEqual(TOL);
+      }
+    }
+  });
 
   it('UNO: der Schmuck sitzt auf dem Sekretariat von 1952, Marmor an den schmalen Stirnseiten (Task 220)', () => {
     const parts = buildings.filter((b) => b.id.startsWith(`${UNO}-`));

@@ -15,7 +15,7 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | One World Trade Center | [Bild](185-one-wtc.png) | nackter Block | gut | 256 / 2 → 1288 / 5 | Glasraster, Verjüngung, Kanten |
 | 30 Rockefeller Plaza | [Bild](185-rockefeller.png) | nackter Block | gut | 120 / 2 → 14880 / 4 | Pfeiler, Fensterreihen, Rücksprünge |
 | Bank of America Tower | [Bild](216-krone-mittel.png) | etwas Details | gut (Task 216) | 96 / 2 → 2072 / 4 | Glasraster, schräge Facetten mit weißen Graten, schräge Glaskrone mit zwei Spitzen, Nadel |
-| 30 Hudson Yards | [Bild](185-hudson-yards.png), [Plattform](215-hudson-yards-plattform.png) | etwas Details | etwas Details (Task 215) | 156 / 2 → 1188 / 2 | schräg abfallendes Dach, Glasraster, weiße Kanten, weit vorstehende Plattform; diese wirkt als Treppe aus fünf weißen Klötzen statt als Dreieck (Task 219) |
+| 30 Hudson Yards | [Bild](185-hudson-yards.png), [Plattform](219-hudson-yards-mittel.png) | etwas Details | gut (Task 219) | 156 / 2 → 1572 / 5 | schräg abfallendes Dach, Glasraster, weiße Kanten, Plattform als glattes Dreieck mit dunkler Unterseite und Glasbrüstung |
 | UNO-Sekretariat | [Sekretariat](220-uno-weit.png), [nah](220-uno-nah.png) | nackter Block | gut (Task 220) | 72 / 2 → 108 / 3 | Raster, weiße Stirnseiten und dunkle Bänder sitzen auf dem Sekretariat von 1952 (`nyc1083875`) |
 | Madison Square Garden | [Bild](217-madison-square-garden.png) | nackter Block | gut (Task 217) | 384 / 2 → 3192 / 4 | runde Fassade mit senkrechten Rippen, Fensterband, Dachring, Speichendach, Anbau |
 | Met Life Tower | [Bild](185-met-life.png) | etwas Details | gut | 912 / 4 → 1332 / 5 | Uhr, Fensterreihen, Laterne |
@@ -29,10 +29,7 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | Flatiron Building | [Bild](214-flatiron-mittel.png), [nah](214-flatiron-nah.png) | etwas Details | gut (Task 214) | nicht gezählt → 1500 / 7 | schmaler Keil in warmem Stein, dreiteilige Fassade, Erker, auskragendes dunkles Hauptgesims |
 | Freiheitsstatue | [Bild](213-a-mittel.png), [nah](213-a-nah.png) | etwas Details | gut (Task 213) | 676 / 3 → 2704 / 6 | Sternfort, gegliederter Granitsockel mit Säulen und Balkon, Figur mit Strahlenkrone und Fackel; das Gewand wirkt nah wie ein Bündel Rohre |
 
-**Ergebnis (Stand Task 218, 2026-12-11):** Kein „nackter Block“ mehr (vorher 4). 19 gut (vorher 4), 1 etwas Details (vorher 12).
-
-Noch „etwas Details“:
-- 30 Hudson Yards: Der Plattform „Edge“ fehlt die spitz zulaufende Dreiecksfläche, sie ist eine Treppe aus fünf Klötzen (Task 219, offen).
+**Ergebnis (Stand Task 219, 2026-12-11):** Kein „nackter Block“ mehr (vorher 4). 20 gut (vorher 4), keiner mehr „etwas Details“ (vorher 12). Hudson Yards neu aufgenommen mit `freeze(x, y, z, -1398, 332, 68)`: weit `-1060, 520, -223`, mittel `-1250, 430, -60`, nah `-1335, 372, 5`.
 
 Offene Schwäche an einem als „gut“ eingestuften Bau: Die Spitze der Brooklyn-Bögen ist flach (Task 223, offen).
 

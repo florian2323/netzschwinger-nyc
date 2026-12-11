@@ -42,13 +42,14 @@ function hudsonCore({ x0, x1, z0, z1, steps, drop, height }) {
     height: height - (drop * (steps - 1 - i)) / (steps - 1), source: 'nyc', year: 2018, use: 'residential', floors: 68,
   }));
 }
-// Aussichtsplattform "Edge" (Task 146): Dreieck, das in 328 m nach Norden ausragt (im Sueden steht ein Nachbarhaus im Grundriss), als Scheiben nach aussen schmaler; Quader = Zeichnung.
-// 55 m weit statt echt rund 24 m, damit man es vom ESB (1,4 km) erkennt.
-export const HUDSON_EDGE = { base: 328, height: 12, reach: 55, widths: [52, 42, 32, 22, 12] };
-function hudsonEdge({ x0, x1, z0 }, { base, height, reach, widths }) {
-  const d = reach / widths.length;
-  return widths.map((width, i) => ({
-    id: `nyc1088961-e${i}`, x: (x0 + x1) / 2, z: z0 - d * (i + 0.5), width, depth: d,
+// Aussichtsplattform "Edge" (Task 146): Dreieck, das in 330 m nach Norden ausragt (im Sueden steht ein Nachbarhaus im Grundriss).
+// 55 m weit statt echt rund 24 m, damit man es vom ESB (1,4 km) erkennt. Gezeichnet wird ein glattes Dreieck (landmarks.js); die
+// Physik sind 28 schmale Scheiben, die hoechstens 0,5 m neben den schraegen Kanten liegen (Task 219, vorher 5 Klotzstufen mit 5 m).
+export const HUDSON_EDGE = { base: 330, height: 8, reach: 55, wall: 52, tip: 3, slices: 28 };
+function hudsonEdge({ x0, x1, z0 }, { base, height, reach, wall, tip, slices }) {
+  const d = reach / slices;
+  return Array.from({ length: slices }, (_, i) => ({
+    id: `nyc1088961-e${i}`, x: (x0 + x1) / 2, z: z0 - d * (i + 0.5), width: wall - ((wall - tip) * (i + 0.5)) / slices, depth: d,
     base, height, source: 'nyc', year: 2018, use: 'office', floors: 1,
   }));
 }

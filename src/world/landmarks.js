@@ -490,6 +490,53 @@ function addBoxes(group, parts, material) {
   }
 }
 
+// Plattform "Edge" (Task 219): glattes Dreieck ueber den Scheiben aus city.js. Von unten nach oben dunkle Unterseite, weisse
+// Kante, Glasbruestung mit Pfosten; obenauf der Boden und ein weisser Handlauf. Alles bleibt hoechstens 0,5 m neben den Scheiben.
+function addDeck(group, slices, white) {
+  const paint = (color, emissive) => new THREE.MeshStandardMaterial({ color, emissive, roughness: 0.4, fog: false });
+  const under = paint(0x39424e, 0x0a0d12);
+  const glass = paint(0x62b4d4, 0x1d5066);
+  const floor = paint(0x8d8478, 0x26231e);
+  const byZ = [...slices].sort((a, b) => b.z - a.z); // von der Hauswand zur Spitze
+  const [first, last] = [byZ[0], byZ.at(-1)];
+  const step = (first.width - last.width) / (byZ.length - 1); // so viel wird jede Scheibe schmaler
+  const [wall, tip] = [first.width + step / 2, last.width - step / 2];
+  const [x, z0, z1] = [first.x, first.z + first.depth / 2, last.z - last.depth / 2];
+  const { base, height } = first;
+  const top = base + height;
+  const add = (geo, material, px, py, pz, turn = 0) => {
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(px, py, pz);
+    mesh.rotation.y = turn;
+    mesh.userData.deck = true;
+    group.add(mesh);
+  };
+  const prism = (from, to, material) => {
+    // Umriss in (x, -z); nach dem Kippen zeigt die Dicke nach oben
+    const outline = [[-wall / 2, -z0], [wall / 2, -z0], [tip / 2, -z1], [-tip / 2, -z1]].map(([a, b]) => new THREE.Vector2(a, b));
+    const geo = new THREE.ExtrudeGeometry(new THREE.Shape(outline), { depth: to - from, bevelEnabled: false });
+    add(geo.rotateX(-Math.PI / 2), material, x, from, 0);
+  };
+  prism(base, base + 3, under);
+  prism(base + 3, base + 4.8, white);
+  prism(base + 4.8, top, glass);
+  prism(top, top + 0.1, floor);
+  // beide schraegen Kanten: Handlauf und Pfosten vor dem Glas
+  const length = Math.hypot((wall - tip) / 2, z0 - z1);
+  for (const side of [-1, 1]) {
+    const [dx, dz] = [(side * (tip - wall)) / 2 / length, (z1 - z0) / length];
+    const turn = Math.atan2(dx, dz);
+    const at = (t) => [x + side * (wall / 2 - 0.2) + dx * t, z0 + dz * t]; // 0,2 m nach innen
+    const [mx, mz] = at(length / 2);
+    add(new THREE.BoxGeometry(0.5, 0.45, length - 0.6), white, mx, top + 0.225, mz, turn);
+    for (let t = 2; t < length; t += 4) {
+      const [px, pz] = at(t);
+      add(new THREE.BoxGeometry(0.4, top - base - 4.8, 0.4), white, px, (base + 4.8 + top) / 2, pz, turn);
+    }
+  }
+  add(new THREE.BoxGeometry(tip, 0.45, 0.5), white, x, top + 0.225, z1 + 0.25);
+}
+
 export function createHudsonYards(parts) {
   const group = new THREE.Group();
   const glass = glassMaterial('#5f98bc', '#cfe6f2');
@@ -497,7 +544,7 @@ export function createHudsonYards(parts) {
   const isDeck = (p) => p.id.startsWith(`${HUDSON_YARDS}-e`);
   const tower = parts.filter((p) => !isDeck(p));
   for (const p of tower) group.add(glassBox(p, glass));
-  addBoxes(group, parts.filter(isDeck), deck);
+  addDeck(group, parts.filter(isDeck), deck);
   // weisse Dachkante: je Stufe ein Stueck an Nord- und Suedwand, dazu die vier Hausecken
   const edge = (x, y, z, w, h) => addBoxes(group, [{ x, z, width: w, depth: 0.6, height: h, base: y - h }], deck);
   const { x0, x1, z0, z1 } = bounds(tower);
