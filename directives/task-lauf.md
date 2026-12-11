@@ -34,14 +34,21 @@ Alle Geschmacksentscheidungen seit der letzten Vorlage (Zeile „Letzte Vorlage:
 
 ### Zielpunkt: Version 2
 Version 1 ist erreicht (2026-12-02). Ziel seit 2026-12-04 (Florian), vier Teile, Abschnitt „Version 2“ in `TASKS.md`:
-1. **Bots, die dazulernen:** Die Bots erreichen auf jeder Strecke alle Ziele. Was sie lernen, bewahren sie über die Sitzung hinaus auf; jede neue Sitzung macht dort weiter, wo die letzte aufgehört hat.
-2. **Unverkennbar New York:** Wer sich auf dem Empire State Building einmal im Kreis dreht, erkennt in jeder Himmelsrichtung (Nord, Ost, Süd, West) mehrere Wahrzeichen: Brücken, Türme, berühmte Gebäude. Erreicht (2026-12-07). Seitdem (Florian, 2026-12-07): **keine neuen Wahrzeichen mehr**, nur die bestehenden verbessern; keines darf wie ein nackter Block aussehen, Maßstab ist das Chrysler Building. Vorrang haben Florians Rückmeldungen.
+1. **Bots, die dazulernen** (seit 2026-12-11 ausgelagert in ein eigenes Projekt, Florian; hier keine Bot-Optimierungen mehr, außer beim Design des Avatars): Die Bots erreichen auf jeder Strecke alle Ziele. Was sie lernen, bewahren sie über die Sitzung hinaus auf; jede neue Sitzung macht dort weiter, wo die letzte aufgehört hat.
+2. **Unverkennbar New York:** Wer sich auf dem Empire State Building einmal im Kreis dreht, erkennt in jeder Himmelsrichtung (Nord, Ost, Süd, West) mehrere Wahrzeichen: Brücken, Türme, berühmte Gebäude. Erreicht (2026-12-07). Seit 2026-12-11 abgeschlossen (Florian): **keine neuen Wahrzeichen und keine neuen Details mehr**, „die Karte ist hübsch so wie sie ist“. (Vorher, 2026-12-07: keine neuen Wahrzeichen, bestehende verbessern; daraus machte die Pflege eine endlose Reihe von 🎨-Tasks.)
 3. **Schwingen mit Richtung:** Jedes Ende der Insel ist schwingend erreichbar, machbar, aber nicht geschenkt. Abprallen wirft niemanden mehr in eine überraschende Richtung. An Kreuzungen ist Geradeaus der natürliche Fluss: Richtung halten ist leicht, Abbiegen verlangt Absicht und Geschick.
 4. **Avatare selbst gestalten:** Gesichter und Muster lassen sich frei von Hand zeichnen, wie auf einem Zeichenblatt, und legen sich dann auf Kopf und Körper der Figur (Florians Töchter zeichnen Gesichter gern frei).
 
 Erreicht, wenn alle Tasks im Abschnitt „Version 2“ erledigt sind oder nur noch auf Florian warten (Spieltests, Freigaben), `npm run check` grün ist und alles gepusht ist. Vorher werden die offenen Tasks aus „Nach Version 1“ zu Ende gemacht. Die Taskliste-Pflege schneidet nur Tasks für diese vier Teile, unter dem passenden Unterabschnitt, mit prüfbarem „Fertig, wenn“ (z. B. Bots: nach Neustart mit gespeichertem Wissen alle Ziele im Testlauf; Inselenden: Bot oder fester Testflug kommt hin; Abprallen und Kreuzungen: vorher/nachher gemessen, Gameplay-Varianten per Schalter für Florian). Neue Ideen kommen nach „Später“.
 
-### Start
+### Abschluss (Florian, 2026-12-11; gilt vor allem anderen in diesem Abschnitt)
+Diese Woche kommt ein Punkt hinter das Projekt: bis **Sonntag 2026-12-13** ist es fertig. Bis dahin gilt:
+- **Keine Tasks an der grafischen Welt:** keine neuen Wahrzeichen, keine Details an Gebäuden, Brücken, Dächern, Karte, Luftbildern, Wasser, Himmel. Auch nicht als „Verbesserung“ oder „Nachzählen“.
+- **Keine Bot-Optimierungen** (ausgelagert, Abschnitt „Ausgelagert ins Bot-Projekt“ in `TASKS.md`); Ausnahme: das Design des Avatars. `npm run check:bots` bleibt Prüfung, damit nichts kaputtgeht.
+- **Die Pflege darf weiter Tasks schneiden**, alles außerhalb dieser beiden Punkte: Bedienung, Spielablauf, Ton, Menü, Avatar, Leistung, Aufräumen, Doku (Florian: „ich bin gespannt, was da für tasks entstehen“). Neue Tasks in den Abschnitt „Abschluss“ vor den Abschlussbericht, der immer der letzte Task bleibt. Jeder Task muss bis Sonntag fertig werden können; nichts, das eine neue Abhängigkeit braucht.
+- **Ab Samstag 2026-12-12, 18 Uhr** schneidet die Pflege keine neuen Tasks mehr, außer aus Florians Rückmeldungen. Dann laufen die offenen Tasks und der Abschlussbericht aus; danach hält das Skript von selbst an (kein offener Task).
+- Die Regel „mindestens 5 Tasks bereithalten“ gilt nicht mehr: lieber weniger als erfundene.
+
 Auf dem Mac mini läuft `scripts/dauerbetrieb.sh` als launchd-Dienst (einmalig `scripts/dauerbetrieb-einrichten.sh`; startet nach Neustart, hält den Mac wach, Ausgabe in `dauerbetrieb.log`). Das Skript prüft Regel 1 bis 3 selbst, wählt das Modell (Task-Läufe `MODELL_TASK`; Vorlage, Kontrolle und Taskliste-Pflege `MODELL_STEUER`, weil sie steuern, was gebaut wird (Florian, 2026-12-04); Standardwerte im Skript), startet `claude -p` mit `--permission-mode auto` und höchstens `BUDGET_USD` je Lauf und schreibt jeden Lauf nach `docs/laeufe.tsv`. Was als Nächstes käme: `scripts/dauerbetrieb.sh --probe`. Anhalten: Datei `STOP` anlegen, das Skript hört nach dem laufenden Lauf auf.
 
 **Modell-Probe (seit 2026-12-04, Florian: „erst messen“):** Task-Läufe mit Sonnet, Steuerung (Vorlage, Kontrolle, Taskliste pflegen) mit Opus. Jeder Kontroll-Lauf bewertet die Task-Läufe seit der letzten Kontrolle je Modell (erledigt, zurückgenommen, nachgebessert, Kosten aus `docs/laeufe.tsv`) und hängt eine Zeile unter „Modell-Probe“ in `TASKS.md` an. Nach 10 Sonnet-Task-Läufen: Vergleich mit den bisherigen Opus-Läufen unter „Zur Ansicht“, Florian entscheidet.
@@ -103,7 +110,7 @@ Der Weg in die andere Richtung: Florian meldet von sich aus, was ihm oder einem 
 4. Mehrere Rückmeldungen zum selben Thema werden ein Task. Rückmeldungen gehen vor neuen Tasks aus den Zielen; die 5-Task-Regel gilt danach wie gewohnt.
 
 ### Taskliste pflegen (bei Rückmeldungen oder wenn weniger als 5 machbare Tasks)
-Sorgt dafür, dass Florians Rückmeldungen ankommen und immer mindestens 5 Tasks bereitliegen, die ohne Florian machbar sind.
+Sorgt dafür, dass Florians Rückmeldungen ankommen und immer mindestens 5 Tasks bereitliegen, die ohne Florian machbar sind. Seit 2026-12-11 gilt zuerst der Abschnitt „Abschluss“ (keine Welt-Grafik, keine Bots, ab Samstag 18 Uhr nichts Neues).
 0. Zuerst die Rückmeldungen von Florian bearbeiten (Abschnitt oben).
 1. Erledigtes und Überholtes prüfen; nichts von Florians Ideen löschen, nur einordnen.
 2. Aus den Zielen (Abschnitte in `TASKS.md`, „Später“) neue Tasks schneiden: je einer pro Lauf machbar, mit prüfbarem „Fertig, wenn“.
