@@ -1,6 +1,7 @@
 // Streckenwahl im Menue (Task 59): freies Schwingen ist Standard, „Weiter“ ohne neue Wahl startet nichts neu.
-import { describe, it, expect } from 'vitest';
-import { createChoice, FREE } from '../src/ui/menu.js';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { createChoice, createShotHint, FREE, KEYS } from '../src/ui/menu.js';
 
 describe('Streckenwahl', () => {
   it('Standard ist freies Schwingen: Spielen ohne Wahl startet kein Rennen', () => {
@@ -25,5 +26,41 @@ describe('Streckenwahl', () => {
     expect(choice.take()).toBeNull();
     choice.pick(FREE);
     expect(choice.take()).toBe(FREE);
+  });
+});
+
+describe('Erster Hinweis (Task 230)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const page = () => vi.stubGlobal('document', { createElement: () => ({ style: {} }), body: { appendChild() {} } });
+  const memory = () => {
+    const data = new Map();
+    return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  };
+
+  it('erscheint ohne Eintrag im Spiel, nach dem ersten Schuss nie wieder', () => {
+    page();
+    const storage = memory();
+    const first = createShotHint(storage);
+    expect(first.visible).toBe(false); // noch nicht im Spiel
+    first.show(true);
+    expect(first.visible).toBe(true);
+    first.shot();
+    expect(first.visible).toBe(false);
+    first.show(true); // nach Pause weiter
+    expect(first.visible).toBe(false);
+    const later = createShotHint(storage); // neuer Seitenaufruf
+    later.show(true);
+    expect(later.visible).toBe(false);
+  });
+});
+
+describe('Tastentafel (Task 230)', () => {
+  const code = ['../src/player/controls.js', '../src/main.js']
+    .map((f) => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
+  const used = (c) => (c.startsWith('button ') ? code.includes(`e.button === ${c.slice(7)}`)
+    : c === 'ctrlKey' ? code.includes('e.button === 0 && e.ctrlKey') : code.includes(`'${c}'`));
+
+  it('jede Taste der Tafel ist im Code belegt', () => {
+    for (const row of KEYS) for (const c of row.codes) expect(used(c), `${row.keys}: ${c}`).toBe(true);
   });
 });

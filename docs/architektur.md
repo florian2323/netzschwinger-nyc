@@ -131,7 +131,7 @@ flowchart TD
   end
 
   subgraph ui["ui/"]
-    menu[menu.js<br/>Startmenü, Streckenwahl<br/>(Strecken und Tour)]
+    menu[menu.js<br/>Startmenü, Streckenwahl<br/>(Strecken und Tour), Tastentafel,<br/>erster Schuss-Hinweis]
     editor[editor.js<br/>Avatar-Editor]
     zeichenblatt[zeichenblatt.js<br/>Zeichenblatt]
     wayfinder[wayfinder.js<br/>Pfeil zum nächsten Ziel]

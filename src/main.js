@@ -20,7 +20,7 @@ import { addWindows } from './world/windows.js';
 import { createLamps } from './world/lamps.js';
 import { applyFacades, styleFromUrl } from './world/facade.js';
 import { createControls } from './player/controls.js';
-import { createMenu, menuWanted, FREE } from './ui/menu.js';
+import { createMenu, createShotHint, menuWanted, FREE } from './ui/menu.js';
 import { createWayfinder, edgePointer, pointerText } from './ui/wayfinder.js';
 import { createSound } from './ui/sound.js';
 import { createEditor } from './ui/editor.js';
@@ -197,7 +197,8 @@ let reelLeft = 1; // noch einzuholender Faktor (1 = nichts)
 const reelOnce = () => { if (rope) { reelLeft *= reelPress(rope.length * reelLeft); recorder.event('reel'); } }; // 10 %, hoechstens 4 m je Druck (rope.js)
 let jumpWanted = false; // Leertaste ohne Faden: springen (Florian), ausgefuehrt im naechsten Physikschritt
 const spaceKey = () => { if (rope) reelOnce(); else jumpWanted = true; };
-const { readInput, lock, hint } = createControls(camera, renderer.domElement, { onShoot: () => shoot(), onRelease: () => release(), onReel: spaceKey });
+const shotHint = createShotHint(); // „Klick: Faden schießen“ bis zum allerersten Schuss (Task 230)
+const { readInput, lock, hint } = createControls(camera, renderer.domElement, { onShoot: () => { shoot(); shotHint.shot(); }, onRelease: () => release(), onReel: spaceKey });
 
 // Startmenue ueber der laufenden Stadt (?menu=aus ueberspringt es); solange es offen ist, keine Hinweiszeile
 // „Avatar gestalten“ oeffnet den Editor; nach Fertig oder Abbrechen zurueck ins Menue
@@ -222,7 +223,7 @@ function resume() {
   menu?.hide();
 }
 // Esc bei gefangener Maus sieht die Seite nicht als Taste, nur dass die Maus frei wird (auch beim Fensterwechsel)
-document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) resume(); else pause(); });
+document.addEventListener('pointerlockchange', () => { shotHint.show(!!document.pointerLockElement); if (document.pointerLockElement) resume(); else pause(); });
 window.addEventListener('keydown', (e) => { if (e.code === 'Escape') pause(); }); // Maus war schon frei
 
 // Testzugang fuer scripts/browser-check.mjs: Figur setzen, Blick richten, Schuss in eine feste Richtung
