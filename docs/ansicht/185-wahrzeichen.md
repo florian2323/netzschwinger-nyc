@@ -27,7 +27,7 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | Manhattan Bridge | [Bild](185-manhattan-bridge.png) | etwas Details | gut | 3228 → 7788 | Fachwerktürme mit Bogen, Kugeln |
 | George Washington Bridge | [Bild](185-george-washington-bridge.png) | etwas Details | gut | 3228 → 10764 | Gitterfachwerk, großer Bogen |
 | Flatiron Building | [Bild](214-flatiron-mittel.png), [nah](214-flatiron-nah.png) | etwas Details | gut (Task 214) | nicht gezählt → 1500 / 7 | schmaler Keil in warmem Stein, dreiteilige Fassade, Erker, auskragendes dunkles Hauptgesims |
-| Freiheitsstatue | [Bild](213-a-mittel.png), [nah](213-a-nah.png) | etwas Details | gut (Task 213) | 676 / 3 → 2704 / 6 | Sternfort, gegliederter Granitsockel mit Säulen und Balkon, Figur mit Strahlenkrone und Fackel; das Gewand wirkt nah wie ein Bündel Rohre |
+| Freiheitsstatue | [Bild](224-liberty-mittel.png), [nah](224-liberty-nah.png) | etwas Details | gut (Task 213, 224) | 676 / 3 → 14124 / 6 | Sternfort, gegliederter Granitsockel mit Säulen und Balkon, Figur mit Strahlenkrone und Fackel, Gewand in schrägen Falten mit Umhang über der linken Schulter |
 
 **Ergebnis (Stand Task 219, 2026-12-11):** Kein „nackter Block“ mehr (vorher 4). 20 gut (vorher 4), keiner mehr „etwas Details“ (vorher 12). Hudson Yards neu aufgenommen mit `freeze(x, y, z, -1398, 332, 68)`: weit `-1060, 520, -223`, mittel `-1250, 430, -60`, nah `-1335, 372, 5`.
 
@@ -38,3 +38,5 @@ Kamerapunkte Task 223: weit `freeze(1060, 130, 4451, 1286, 60, 4521.5)`, mittel 
 Zählung Task 218: Dreiecke und verschiedene Materialien (zweite Zahl) der Gruppe aus der jeweiligen `create…`-Funktion, Canvas für die Fenstertexturen nachgestellt, darum jetzt auch Flatiron. Nicht neu gezählt: Brücken und Empire State (seit ihrem Eintrag nicht geändert).
 
 Kamerapunkte Task 221 (2026-12-11, `--query menu=aus`): Chrysler `freeze(638, 262, -656, 583, 268, -731)`, Brooklyn-Turm `freeze(1190, 60, 4491.5, 1286, 62, 4521.5)`, nah `freeze(1238, 58, 4506.5, 1286, 64, 4521.5)`.
+
+Kamerapunkte Task 224 (2026-12-11, `--query menu=aus`, wie in 213): Freiheitsstatue weit `freeze(-1100, 180, 7880, -1144, 45, 8159)`, mittel `freeze(-1110, 75, 8060, -1144, 52, 8159)`, nah `freeze(-1115, 55, 8095, -1144, 40, 8159)`.

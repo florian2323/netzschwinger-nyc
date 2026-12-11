@@ -86,19 +86,42 @@ describe('Freiheitsstatue', () => {
 });
 
 describe('Freiheitsstatue Details (Task 180)', () => {
-  it('Krone mit sieben Strahlen, Gewandfalten, Fackel mit Umgang und Tafel; nichts ragt ueber 100 m', async () => {
+  it('Krone mit sieben Strahlen, Fackel mit Umgang und Tafel; nichts ragt ueber 100 m', async () => {
     const { createLiberty } = await import('../src/world/landmarks.js');
     const parts = buildings.filter((b) => b.id.startsWith('liberty-'));
     const g = createLiberty(parts);
     const count = (type, pred = () => true) => g.children.filter((m) => m.geometry.type === type && pred(m)).length;
     expect(count('ConeGeometry', (m) => m.geometry.parameters.height === 6.5)).toBe(7); // Kronenstrahlen
-    expect(count('ConeGeometry', (m) => m.geometry.parameters.height === 26)).toBeGreaterThanOrEqual(8); // Falten
     expect(count('CylinderGeometry', (m) => m.geometry.parameters.radiusTop === 2.2)).toBe(1); // Umgang der Fackel
     expect(count('BoxGeometry')).toBeGreaterThanOrEqual(2); // Tafel mit Schriftflaeche
     for (const m of g.children) {
       m.geometry.computeBoundingBox();
       expect(m.geometry.boundingBox.clone().translate(m.position).max.y).toBeLessThan(100);
     }
+  });
+});
+
+describe('Freiheitsstatue Gewand (Task 224)', () => {
+  it('eine Flaeche mit mehreren ungleich breiten Falten, hoechstens 5,5 m weit, keine einzelnen Kegel', async () => {
+    const { createLiberty } = await import('../src/world/landmarks.js');
+    const g = createLiberty(buildings.filter((b) => b.id.startsWith('liberty-')));
+    const robes = g.children.filter((m) => m.name === 'gewand');
+    expect(robes.length).toBe(1);
+    expect(g.children.filter((m) => m.geometry.type === 'ConeGeometry' && m.geometry.parameters.height > 7).length).toBe(0);
+    const pos = robes[0].geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) expect(Math.hypot(pos.getX(i), pos.getZ(i))).toBeLessThanOrEqual(5.5);
+    // Ring auf halber Hoehe des Kleids: Rillen sind die oertlichen Minima des Radius
+    const around = 120;
+    const radius = (j) => Math.hypot(pos.getX(8 * around + (j % around)), pos.getZ(8 * around + (j % around)));
+    const creases = [...Array(around).keys()].filter((j) => radius(j) < radius(j + around - 1) && radius(j) <= radius(j + 1));
+    expect(creases.length).toBeGreaterThanOrEqual(7);
+    const widths = creases.map((j, i) => (creases[(i + 1) % creases.length] - j + around) % around);
+    expect(Math.max(...widths)).toBeGreaterThanOrEqual(1.5 * Math.min(...widths));
+    // die dunkleren Rillen muessen das Zusammenfassen ueberleben, sonst wird das Gewand im Spiel schwarz
+    const { mergeByMaterial } = await import('../src/world/merge.js');
+    const merged = mergeByMaterial(g).children.filter((m) => m.material.vertexColors);
+    expect(merged.length).toBe(1);
+    expect(merged[0].geometry.attributes.color.count).toBe(merged[0].geometry.attributes.position.count);
   });
 });
 

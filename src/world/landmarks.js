@@ -291,6 +291,62 @@ function libertyPedestal(p) {
   });
 }
 
+// Task 224: Gewand als eine Huelle statt einzelner Kegel: neun ungleich breite, schraege Faltenbahnen, am Saum gebauscht,
+// darueber der Umhang von der linken Schulter (-x) mit schraeger Kante. Rillen leicht dunkler, damit sie auch im Schatten lesbar sind.
+// Hoehen in m ueber dem Standplatz, Radius hoechstens 5,5 (Standplatte).
+const ROBE = [[0, 5], [1.5, 5.1], [5, 4.3], [12, 3.8], [19, 3.4], [23, 3.5], [26, 3], [28.5, 1.2]]; // [Hoehe, Radius]
+function robeRadius(h) {
+  const i = Math.max(1, ROBE.findIndex(([y]) => y >= h));
+  const [[y0, r0], [y1, r1]] = [ROBE[i - 1], ROBE[i]];
+  return r0 + ((h - y0) / (y1 - y0)) * (r1 - r0);
+}
+
+function libertyRobe(material) {
+  const around = 120;
+  const top = ROBE.at(-1)[0];
+  const pos = [];
+  const color = [];
+  const index = [];
+  const edge = (a) => 17 + 8 * Math.cos(a); // Unterkante des Umhangs: links (a = PI) tief, unter dem Fackelarm hoch
+  // ein Streifen zwischen zwei Hoehen (je Winkel), eigene Punkte, damit die Umhangkante scharf bleibt
+  const band = (rows, from, to, cloakFrom, cloakTo) => {
+    const first = pos.length / 3;
+    for (let r = 0; r <= rows; r++) {
+      for (let j = 0; j < around; j++) {
+        const a = (j / around) * Math.PI * 2;
+        const h = from(a) + (r / rows) * (to(a) - from(a));
+        const cloak = cloakFrom + (r / rows) * (cloakTo - cloakFrom);
+        const warped = a - h * (cloak ? 0.09 : 0.025) + 0.3 * Math.sin(2 * a + 1); // schraeg und ungleich breit
+        const ridge = Math.abs(Math.sin(4.5 * warped)) ** 0.6; // breite Bahn, schmale Rille
+        const depth = Math.min(1, (top - h) / 8) * (cloak ? 0.7 : 0.5 + 0.6 * Math.max(0, 1 - h / 14));
+        const radius = robeRadius(h) + cloak * 0.6 + depth * (ridge - 0.7);
+        pos.push(Math.cos(a) * radius, h, Math.sin(a) * radius);
+        const shade = 1 - 0.45 * (1 - ridge) * Math.min(1, depth * 2);
+        color.push(shade, shade, shade);
+      }
+    }
+    for (let r = 0; r < rows; r++) {
+      for (let j = 0; j < around; j++) {
+        const [p, q] = [first + r * around + j, first + r * around + ((j + 1) % around)];
+        index.push(p, p + around, q, q, p + around, q + around);
+      }
+    }
+  };
+  band(32, () => 0, edge, 0, 0); // Kleid
+  band(1, edge, edge, 0, 1); // Kante des Umhangs
+  band(16, edge, () => top, 1, 1); // Umhang
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  const robe = material.clone();
+  robe.vertexColors = true;
+  const mesh = new THREE.Mesh(geometry, robe);
+  mesh.name = 'gewand';
+  return mesh;
+}
+
 export function createLiberty(parts) {
   const group = new THREE.Group();
   const pedestal = parts.find((p) => p.id === 'liberty-2');
@@ -306,7 +362,7 @@ export function createLiberty(parts) {
   add(new THREE.Mesh(new THREE.ExtrudeGeometry(star(11, fort.width / 2, fort.width / 2.9), { depth: fort.height, bevelEnabled: false }).rotateX(-Math.PI / 2), stone), 0);
   group.add(...libertyPedestal(pedestal));
   const y0 = core.base;
-  add(new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.5, 28, 12), copper), y0 + 14); // Gewand
+  add(libertyRobe(copper), y0);
   add(new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 12), copper), y0 + 30.5); // Kopf
   // Task 180: Kronenreif mit sieben kraeftigen Strahlen
   add(new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.35, 6, 16), copper), y0 + 32.2).rotation.x = Math.PI / 2;
@@ -319,18 +375,6 @@ export function createLiberty(parts) {
     ray.position.z -= 1; // leicht vor dem Kopf
     ray.rotation.z = -a;
   }
-  // Gewand: Falten als schmale senkrechte Rippen rund um den Koerper, dazu ein Guertelwulst
-  for (let i = 0; i < 10; i++) {
-    const a = (i * Math.PI * 2) / 10;
-    const fold = add(new THREE.Mesh(new THREE.ConeGeometry(0.9, 26, 5), copper), y0 + 13);
-    const r = 4.2 - 0.4 * Math.sin(i * 1.7);
-    fold.position.x += Math.cos(a) * r;
-    fold.position.z += Math.sin(a) * r;
-    fold.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12);
-    fold.rotation.order = 'XYZ';
-    fold.scale.y = -1; // Spitze nach unten: Falte laeuft nach unten aus
-  }
-  add(new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.5, 6, 16), copper), y0 + 22).rotation.x = Math.PI / 2; // Guertel
   // erhobener rechter Arm mit Aermel, Hand und Fackel mit Umgang
   const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.4, 14, 8), copper), y0 + 33);
   arm.position.x += 3.2;
