@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T11:32:55.654Z",
+ "generated": "2026-12-11T12:03:17.801Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13386,6 +13386,44 @@
     "green": 4
    },
    "costUsd": 0.6439606
+  },
+  {
+   "id": "71f0fe48-285b-4b57-a76f-90f6d032aba4",
+   "start": "2026-12-11T11:32:59.366Z",
+   "end": "2026-12-11T12:03:04.956Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 19,
+   "toolCalls": 18,
+   "tools": {
+    "Bash": 17,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 38,
+    "cacheWrite": 73581,
+    "cacheRead": 1216542,
+    "output": 8103
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 19,
+     "input": 38,
+     "cacheWrite": 73581,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 73581,
+     "cacheRead": 1216542,
+     "output": 8103
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.9941684000000001
   }
  ],
  "history": [
@@ -17484,6 +17522,22 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "178ec38",
+   "date": "2026-12-11T13:02:52+01:00",
+   "tests": 356,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
+  },
+  {
+   "hash": "96f3e75",
+   "date": "2026-12-11T13:02:52+01:00",
+   "tests": 356,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20557,6 +20611,18 @@
    "hash": "8f08bea",
    "date": "2026-12-11T12:32:39+01:00",
    "subject": "Task 233: README-Entwurf mit neuem Titelbild",
+   "fix": false
+  },
+  {
+   "hash": "178ec38",
+   "date": "2026-12-11T13:02:52+01:00",
+   "subject": "Kontrolle: Tasks 231-233 geprueft, A/D-Text in Tafel und README-Entwurf berichtigt, #29 offene Schalter, check und check:bots gruen",
+   "fix": false
+  },
+  {
+   "hash": "96f3e75",
+   "date": "2026-12-11T13:02:52+01:00",
+   "subject": "Letzte Kontrolle auf 178ec38",
    "fix": false
   }
  ],
