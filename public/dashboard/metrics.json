@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T10:39:49.507Z",
+ "generated": "2026-12-11T11:12:54.842Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13234,6 +13234,44 @@
     "green": 2
    },
    "costUsd": 0.9770232
+  },
+  {
+   "id": "980542fd-9cc1-4063-8b2a-267713988ed8",
+   "start": "2026-12-11T10:39:54.131Z",
+   "end": "2026-12-11T11:12:43.838Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 23,
+   "toolCalls": 28,
+   "tools": {
+    "Bash": 25,
+    "Read": 3
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 46,
+    "cacheWrite": 154293,
+    "cacheRead": 2568478,
+    "output": 26763
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 23,
+     "input": 46,
+     "cacheWrite": 154293,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 154293,
+     "cacheRead": 2568478,
+     "output": 26763
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 4
+   },
+   "costUsd": 1.1417418000000001
   }
  ],
  "history": [
@@ -17300,6 +17338,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "c76a2c6",
+   "date": "2026-12-11T12:12:38+01:00",
+   "tests": 356,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20349,6 +20395,12 @@
    "hash": "662d89a",
    "date": "2026-12-11T11:39:14+01:00",
    "subject": "Kontrolle: Tasks 227, 186, 230 geprueft, check und check:bots gruen, Letzte Kontrolle auf 7cd8e37",
+   "fix": false
+  },
+  {
+   "hash": "c76a2c6",
+   "date": "2026-12-11T12:12:38+01:00",
+   "subject": "Task 231: verworfene Ausprobier-Schalter samt Code entfernt",
    "fix": false
   }
  ],
