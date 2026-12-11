@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T13:44:48.599Z",
+ "generated": "2026-12-11T13:57:14.858Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13574,6 +13574,46 @@
     "green": 7
    },
    "costUsd": 1.0167606999999999
+  },
+  {
+   "id": "21cae1eb-6ee8-4976-9c72-673b45c0c200",
+   "start": "2026-12-11T13:44:53.350Z",
+   "end": "2026-12-11T13:57:03.995Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 28,
+   "toolCalls": 27,
+   "tools": {
+    "Bash": 24,
+    "Read": 1,
+    "ToolSearch": 1,
+    "Monitor": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 56,
+    "cacheWrite": 87145,
+    "cacheRead": 2033037,
+    "output": 9646
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 28,
+     "input": 56,
+     "cacheWrite": 87145,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 87145,
+     "cacheRead": 2033037,
+     "output": 9646
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 1.2969114
   }
  ],
  "history": [
@@ -17720,6 +17760,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "de74006",
+   "date": "2026-12-11T14:56:34+01:00",
+   "tests": 362,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20829,6 +20877,12 @@
    "hash": "95c97e3",
    "date": "2026-12-11T14:44:30+01:00",
    "subject": "Task 236: weniger Zeichenaufrufe an der Brooklyn Bridge (260 auf 229)",
+   "fix": false
+  },
+  {
+   "hash": "de74006",
+   "date": "2026-12-11T14:56:34+01:00",
+   "subject": "Kontrolle bis 95c97e3: 235 und 236 geprueft, check und check:bots gruen; #28 als Task 238",
    "fix": false
   }
  ],
