@@ -16,7 +16,7 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | 30 Rockefeller Plaza | [Bild](185-rockefeller.png) | nackter Block | gut | 120 / 2 → 14880 / 4 | Pfeiler, Fensterreihen, Rücksprünge |
 | Bank of America Tower | [Bild](185-bank-of-america.png) | etwas Details | etwas Details | 96 / 2 → 392 / 4 | Glasraster, schräge Facetten mit weißen Graten, Nadel; Dach endet flach, keine schräge Krone (Task 216) |
 | 30 Hudson Yards | [Bild](185-hudson-yards.png), [Plattform](215-hudson-yards-plattform.png) | etwas Details | etwas Details (Task 215) | 156 / 2 → 1188 / 2 | schräg abfallendes Dach, Glasraster, weiße Kanten, weit vorstehende Plattform; diese wirkt als Treppe aus fünf weißen Klötzen statt als Dreieck (Task 219) |
-| UNO-Sekretariat | [Sekretariat](217-uno-ostblick.png), [geschmücktes Haus](217-uno.png) | nackter Block | nackter Block (Task 217, Task 220) | Dreiecke nicht neu gezählt | Der Schmuck (Raster, weiße Stirnseiten, dunkle Bänder, 336 Dreiecke) sitzt auf dem Nachbarhaus `nyc1038758`; das Sekretariat `nyc1083875` am Fluss ist ein grauer Klotz |
+| UNO-Sekretariat | [Sekretariat](220-uno-weit.png), [nah](220-uno-nah.png) | nackter Block | gut (Task 220) | Dreiecke nicht neu gezählt | Raster, weiße Stirnseiten und dunkle Bänder sitzen auf dem Sekretariat von 1952 (`nyc1083875`). |
 | Madison Square Garden | [Bild](217-madison-square-garden.png) | nackter Block | gut (Task 217) | 384 / 2 → 3192 / 4 | runde Fassade mit senkrechten Rippen, Fensterband, Dachring, Speichendach, Anbau |
 | Met Life Tower | [Bild](185-met-life.png) | etwas Details | gut | 912 / 4 → 1332 / 5 | Uhr, Fensterreihen, Laterne |
 | The Spiral | [Bild](185-spiral.png) | etwas Details | gut (Task 212) | 68 / 2 → 1848 / 3 | grüne Terrassen mit Deckenkanten winden sich in mehreren Runden um den dunklen Turm |
@@ -29,4 +29,4 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | Flatiron Building | [Bild](185-flatiron.png) | etwas Details | etwas Details | nicht zählbar | schmaler Keil, runde Spitze, Fenster, Sockelband; Gesims nur als dünne Kante |
 | Freiheitsstatue | [Bild](185-liberty.png) | etwas Details | etwas Details | 676 / 3 → 1364 / 3 | Sternfort, Sockel, Figur, Fackel |
 
-**Ergebnis:** 1 × „nackter Block“ (UNO-Sekretariat, Task 220; vorher 4). 13 gut (vorher 4), 6 etwas Details (vorher 12). Offene Schwächen für Florians Blick: Brooklyn-Bögen und Chrysler-Krone aus gewählter Richtung nicht zu sehen.
+**Ergebnis:** Kein „nackter Block“ mehr (vorher 4). 14 gut (vorher 4), 6 etwas Details (vorher 12). Offene Schwächen für Florians Blick: Brooklyn-Bögen und Chrysler-Krone aus gewählter Richtung nicht zu sehen.

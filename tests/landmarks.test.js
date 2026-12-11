@@ -225,6 +225,19 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
     });
   }
 
+  it('UNO: der Schmuck sitzt auf dem Sekretariat von 1952, Marmor an den schmalen Stirnseiten (Task 220)', () => {
+    const parts = buildings.filter((b) => b.id.startsWith(`${UNO}-`));
+    const main = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
+    expect(main.year).toBe(1952);
+    expect(main.depth).toBeGreaterThan(3 * main.width); // schmale Scheibe, lang entlang z
+    const group = createUno(parts);
+    const marble = group.children.filter((m) => m.material.color?.getHex() === 0xffffff);
+    const ends = marble.map((m) => new THREE.Box3().setFromObject(m)).map((b) => (b.min.z + b.max.z) / 2);
+    expect(ends.some((z) => z < main.z - main.depth / 2 + 7)).toBe(true);
+    expect(ends.some((z) => z > main.z + main.depth / 2 - 7)).toBe(true);
+    for (const z of ends) expect(Math.abs(z - main.z)).toBeGreaterThan(main.depth / 2 - 7);
+  });
+
   it('New Yorker Hotel: mindestens drei Ruecksprung-Stufen unter dem Schriftband, Kanten und Pfeiler in eigenen Farben (Task 206)', () => {
     const parts = buildings.filter((b) => b.id.startsWith(`${NEW_YORKER}-`));
     const shaft = parts.filter((p) => top(p) <= 134.51).sort((a, b) => top(a) - top(b));

@@ -571,10 +571,10 @@ export function createMsg(parts) {
   return group;
 }
 
-// UNO-Sekretariat (nyc1038758, 154 m = 505 ft passt zum echten Hochhaus): gruene Rasterscheibe mit dunklen Technikbaendern zwischen
+// UNO-Sekretariat (nyc1083875, Baujahr 1952, 156 m, 21 x 87 m, lange Achse entlang z; Task 220): gruene Rasterscheibe mit dunklen Technikbaendern zwischen
 // weissen Marmorstirnseiten (Task 169). Die Quader aus NYC Open Data sind die gezeichnete Form (Task 115): auch die schmalen
 // Randquader tragen Glas bzw. Marmor, nur die Baender stehen 0,3 m vor.
-export const UNO = 'nyc1038758';
+export const UNO = 'nyc1083875';
 
 export function createUno(parts) {
   const group = new THREE.Group();
@@ -583,19 +583,19 @@ export function createUno(parts) {
   const marble = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, emissive: 0x9a9a92 }); // Task 126: leuchtet gegen das graue Stadtbild
   const band = new THREE.MeshStandardMaterial({ color: 0x17332f, roughness: 0.6 });
   const END = 7; // m: Dicke der Marmorstirnwand
-  const from = main.x - main.width / 2 + END;
-  const to = main.x + main.width / 2 - END;
+  const from = main.z - main.depth / 2 + END;
+  const to = main.z + main.depth / 2 - END;
   const top = (main.base ?? 0) + main.height;
-  const BANDS = [0, 0.25, 0.5, 0.75].map((f) => f * top).concat(top - 4); // m: Unterkante je Technikband, 4 m hoch
+  const BANDS = [0, 0.25, 0.5, 0.75].map((f) => f * top).concat(top - 3.9); // m: Unterkante je Technikband, 4 m hoch; das oberste ragt 0,1 m ueber das Glasdach (kein Flackern)
   for (const p of parts) {
-    const [x0, x1] = [p.x - p.width / 2, p.x + p.width / 2];
-    // Stueck des Quaders zwischen a und b entlang x
-    const cut = (a, b) => (Math.min(b, x1) > Math.max(a, x0) ? { ...p, x: (Math.max(a, x0) + Math.min(b, x1)) / 2, width: Math.min(b, x1) - Math.max(a, x0) } : null);
+    const [z0, z1] = [p.z - p.depth / 2, p.z + p.depth / 2];
+    // Stueck des Quaders zwischen a und b entlang z
+    const cut = (a, b) => (Math.min(b, z1) > Math.max(a, z0) ? { ...p, z: (Math.max(a, z0) + Math.min(b, z1)) / 2, depth: Math.min(b, z1) - Math.max(a, z0) } : null);
     addBoxes(group, [cut(-Infinity, from), cut(to, Infinity)].filter(Boolean), marble);
     const middle = cut(from, to);
     if (!middle) continue;
     group.add(glassBox(middle, glass));
-    addBoxes(group, BANDS.map((y) => ({ ...middle, depth: p.depth + 0.6, base: y, height: 4 })), band);
+    addBoxes(group, BANDS.map((y) => ({ ...middle, width: p.width + 0.6, base: y, height: 4 })), band);
   }
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;

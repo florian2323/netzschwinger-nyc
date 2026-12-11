@@ -46,9 +46,9 @@ const proj = (p) => {
   const d = sub(p, cam), z = dot(d, fwd);
   return [img.w / 2 + (dot(d, right) / z) * f * (img.h / 2), img.h / 2 - (dot(d, up) / z) * f * (img.h / 2)];
 };
-// Hauptquader der Scheibe (x 1076..1129, z -889..-859, Höhe 154 m)
+// Hauptquader der Scheibe (x 1257..1278, z -808..-722, Höhe 156 m)
 const pts = [];
-for (const x of [1076, 1129]) for (const z of [-889, -859]) for (const y of [0, 154]) pts.push(proj([x, y, z]));
+for (const x of [1257, 1278]) for (const z of [-808, -722]) for (const y of [0, 156]) pts.push(proj([x, y, z]));
 const x0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[0])))), x1 = Math.min(img.w - 1, Math.ceil(Math.max(...pts.map((p) => p[0]))));
 const y0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[1])))), y1 = Math.min(img.h - 1, Math.ceil(Math.max(...pts.map((p) => p[1]))));
 const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
