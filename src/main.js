@@ -7,7 +7,7 @@ import { createRooftops } from './world/rooftops.js';
 import { createBridges } from './world/bridges.js';
 import { createBridgeDetails, hideBlocks, bridgeStyleFromUrl } from './world/bridge-details.js';
 import { mergeByMaterial } from './world/merge.js';
-import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, createLiberty, createFlatiron, FLATIRON, createHudsonYards, HUDSON_YARDS, createMsg, MSG, createUno, UNO, createRockefeller, ROCKEFELLER, createDailyNews, DAILY_NEWS, createMetLife, MET_LIFE, createNyLife, NY_LIFE, createBankOfAmerica, BOA, createNewYorker, NEW_YORKER, createSpiral, SPIRAL, landmarkStyleFromUrl } from './world/landmarks.js';
+import { createChryslerCrown, createEsbTop, esbAntennaIds, createOneWtc, oneWtcIds, createLiberty, createFlatiron, FLATIRON, createHudsonYards, HUDSON_YARDS, createMsg, MSG, createUno, UNO, createUnAssembly, UN_ASSEMBLY, createRockefeller, ROCKEFELLER, createDailyNews, DAILY_NEWS, createMetLife, MET_LIFE, createNyLife, NY_LIFE, createBankOfAmerica, BOA, createNewYorker, NEW_YORKER, createSpiral, SPIRAL, landmarkStyleFromUrl } from './world/landmarks.js';
 import { createPark } from './world/park.js';
 import { createSky, followSun, lightFromUrl } from './world/sky.js';
 import { createFps } from './fps.js';
@@ -328,6 +328,9 @@ if (landmarkStyleFromUrl() === 'b') { // Wahrzeichen-Details, ?wahrzeichen=a: sc
   const unoParts = buildings.filter((b) => b.id.startsWith(`${UNO}-`));
   scene.add(mergeByMaterial(createUno(unoParts)));
   hideBlocks(city, buildings, unoParts.map((b) => b.id));
+  const assemblyParts = buildings.filter((b) => b.id.startsWith(`${UN_ASSEMBLY}-`));
+  scene.add(mergeByMaterial(createUnAssembly(assemblyParts)));
+  hideBlocks(city, buildings, assemblyParts.map((b) => b.id));
   const rockParts = buildings.filter((b) => b.id.startsWith(`${ROCKEFELLER}-`));
   scene.add(mergeByMaterial(createRockefeller(rockParts)));
   hideBlocks(city, buildings, rockParts.map((b) => b.id));

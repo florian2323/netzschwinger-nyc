@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T08:06:21.035Z",
+ "generated": "2026-12-11T08:41:50.916Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13001,6 +13001,46 @@
     "green": 1
    },
    "costUsd": 0.585486
+  },
+  {
+   "id": "90723ca9-5ec8-4564-9833-cc12dffd58a2",
+   "start": "2026-12-11T08:06:24.477Z",
+   "end": "2026-12-11T08:41:38.227Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 23,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 19,
+    "Read": 3,
+    "ToolSearch": 1,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 46,
+    "cacheWrite": 90207,
+    "cacheRead": 1679027,
+    "output": 8123
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 23,
+     "input": 46,
+     "cacheWrite": 90207,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 90207,
+     "cacheRead": 1679027,
+     "output": 8123
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 3
+   },
+   "costUsd": 1.2201054
   }
  ],
  "history": [
@@ -17019,6 +17059,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "c5be85a",
+   "date": "2026-12-11T09:41:13+01:00",
+   "tests": 364,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -20032,6 +20080,12 @@
    "hash": "246d276",
    "date": "2026-12-11T09:06:07+01:00",
    "subject": "Taskliste 2026-12-11 (8): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben, letzter Kommentar 🤖; keine offenen florian-Issues). Neu: 229 Wahrzeichen-Tabelle nach 220-228 nachziehen (Brooklyn, Queensboro, UNO stehen auf altem Stand, Ergebnis-Zeile ist Stand 219) und die drei schwaechsten als Vorrat fuer kuenftige 🎨-Tasks benennen, nach 228. Bots bleiben nach Florians Entscheidung zu 102 zurueckgestellt. 5 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "c5be85a",
+   "date": "2026-12-11T09:41:13+01:00",
+   "subject": "Kontrolle: Tasks 225-226 geprueft, check und check:bots gruen, Letzte Kontrolle auf 246d276",
    "fix": false
   }
  ],

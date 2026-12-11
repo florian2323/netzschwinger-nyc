@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { top } from '../player/movement.js';
 import { GOAL_RADIUS } from '../game/goals.js';
-import { FLATIRON, HUDSON_YARDS, MSG, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, SPIRAL } from './landmarks.js';
+import { FLATIRON, HUDSON_YARDS, MSG, UNO, UN_ASSEMBLY, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, SPIRAL } from './landmarks.js';
 
 export const MAX_HEIGHT = 4; // m über dem Dach
 const MIN_SIZE = 14; // m, kleinere Dächer bleiben leer
@@ -29,7 +29,7 @@ function rng(id) {
 }
 
 // Wahrzeichen (Daten von Hand oder eigene Aufsätze): bekommen keine Aufbauten. Chrysler, One WTC, Freiheitsstatue, 30 Hudson Yards (REPLACED in city.js) und die Ids aus landmarks.js.
-const LANDMARKS = new Set(['nyc1036156', 'nyc1088469', 'nyc1000002', 'nyc1087229', FLATIRON, HUDSON_YARDS, MSG, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, SPIRAL]);
+const LANDMARKS = new Set(['nyc1036156', 'nyc1088469', 'nyc1000002', 'nyc1087229', FLATIRON, HUDSON_YARDS, MSG, UNO, UN_ASSEMBLY, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, SPIRAL]);
 const groupOf = (id) => id.replace(/-\d+$/, '');
 // Quader aus NYC Open Data (Id "nycNNN" oder "nycNNN-<n>" mit n < 100), nicht aus einem Wahrzeichen; groß genug und hoch genug.
 export function roofCandidates(buildings) {

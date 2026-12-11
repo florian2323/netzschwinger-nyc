@@ -4,7 +4,7 @@ import { buildings, startPoint } from '../src/world/city.js';
 import { createGoals } from '../src/game/goals.js';
 import * as THREE from 'three';
 import { top } from '../src/player/movement.js';
-import { HUDSON_YARDS, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, createNewYorker, createHudsonYards, createUno, createRockefeller, createDailyNews, createMetLife, createNyLife, createBankOfAmerica, SPIRAL, createSpiral, MSG, createMsg, createChryslerCrown } from '../src/world/landmarks.js';
+import { HUDSON_YARDS, UNO, UN_ASSEMBLY, createUnAssembly, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, createNewYorker, createHudsonYards, createUno, createRockefeller, createDailyNews, createMetLife, createNyLife, createBankOfAmerica, SPIRAL, createSpiral, MSG, createMsg, createChryslerCrown } from '../src/world/landmarks.js';
 
 describe('Chrysler Building', () => {
   const parts = buildings.filter((b) => b.id.startsWith('chrysler-'));
@@ -221,6 +221,7 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
   const cases = [
     ['Hudson Yards', HUDSON_YARDS, createHudsonYards],
     ['UNO', UNO, createUno],
+    ['UNO-Generalversammlung', UN_ASSEMBLY, createUnAssembly],
     ['Rockefeller', ROCKEFELLER, createRockefeller],
     ['Daily News', DAILY_NEWS, createDailyNews],
     ['Met Life Tower', MET_LIFE, createMetLife],
@@ -250,7 +251,8 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
       group.traverse((m) => { if (m.isMesh && !m.userData.deck && !m.userData.smooth) boxes.push(new THREE.Box3().setFromObject(m)); });
       const hull = (x, y, z) => boxes.some((b) => x >= b.min.x - 1e-6 && x <= b.max.x + 1e-6 && y >= b.min.y - 1e-6 && y <= b.max.y + 1e-6 && z >= b.min.z - 1e-6 && z <= b.max.z + 1e-6);
       for (const p of parts.filter((q) => !(id === HUDSON_YARDS && q.id.includes('-e')) && !(id === NY_LIFE && isNyPyramid(q)) && !(id === MET_LIFE && isMetRoof(q)))) { // Quader ohne Huelle = unsichtbare Wand
-        for (const [x, y, z] of samples(p.x - p.width / 2, p.x + p.width / 2, p.base ?? 0, top(p), p.z - p.depth / 2, p.z + p.depth / 2)) {
+        const roofed = id === UN_ASSEMBLY ? top(p) - 6 : top(p); // Dachmulde (Task 227), eigene Pruefung unten
+        for (const [x, y, z] of samples(p.x - p.width / 2, p.x + p.width / 2, p.base ?? 0, roofed, p.z - p.depth / 2, p.z + p.depth / 2)) {
           expect(hull(x, y, z), `${p.id} bei ${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}`).toBe(true);
         }
       }
@@ -345,6 +347,27 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
         expect(steps.some((p) => inside(p, v.x, v.y, v.z, 0.5)), `Dachfenster bei ${v.x.toFixed(1)}, ${v.y.toFixed(1)}, ${v.z.toFixed(1)}`).toBe(true);
       }
     }
+  });
+
+  it('UNO-Generalversammlung: Haus von 1952 noerdlich des Sekretariats, Dach als Mulde mit Kuppel bis zur Quader-Hoehe (Task 227)', () => {
+    const parts = buildings.filter((b) => b.id.startsWith(`${UN_ASSEMBLY}-`));
+    expect(parts[0].year).toBe(1952);
+    const secretariat = buildings.find((b) => b.id === `${UNO}-1`);
+    expect(Math.min(...parts.map((p) => p.z))).toBeLessThan(secretariat.z - secretariat.depth / 2);
+    const group = createUnAssembly(parts);
+    group.updateMatrixWorld(true);
+    const dome = group.children.find((m) => m.userData.smooth);
+    const box = new THREE.Box3().setFromObject(dome);
+    expect(box.max.y).toBeCloseTo(21.6, 1);
+    for (const x of [box.min.x, box.max.x]) expect(parts.some((p) => inside(p, x, box.min.y, (box.min.z + box.max.z) / 2, 0.5))).toBe(true);
+    const ray = new THREE.Raycaster();
+    const roofAt = (z) => {
+      ray.set(new THREE.Vector3(1215, 100, z), new THREE.Vector3(0, -1, 0));
+      return ray.intersectObjects(group.children)[0].point.y;
+    };
+    const [north, middle, south] = [roofAt(-982), roofAt(-913), roofAt(-845)];
+    expect(north - middle).toBeGreaterThan(5);
+    expect(south - middle).toBeGreaterThan(5);
   });
 
   it('UNO: der Schmuck sitzt auf dem Sekretariat von 1952, Marmor an den schmalen Stirnseiten (Task 220)', () => {

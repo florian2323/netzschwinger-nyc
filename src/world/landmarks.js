@@ -705,6 +705,74 @@ export function createUno(parts) {
   return group;
 }
 
+// UNO-Generalversammlung (nyc1083872, Baujahr 1952, 21,6 m, noerdlich des Sekretariats; Task 227): heller Stein, Dach als flache
+// Mulde (an beiden Enden volle Hoehe, in der Mitte DIP tiefer) mit flacher Kuppel. Der Umriss enthaelt auch das niedrige
+// Konferenzgebaeude am Fluss (oestlich von EAST, suedlich von SOUTH): das bleibt flach. Die Quader bleiben die Physik; ueber
+// der Mulde steht man bis DIP ueber dem gezeichneten Dach, die Kuppel reicht wieder bis zur Quader-Oberkante.
+export const UN_ASSEMBLY = 'nyc1083872';
+const EAST = 1279; // m: Ostwand der Generalversammlung
+const SOUTH = -843; // m: Suedende
+const DIP = 6; // m
+const DOME = 17; // m: Radius der Kuppel
+
+export function createUnAssembly(parts) {
+  const group = new THREE.Group();
+  const lit = (color, emissive) => new THREE.MeshStandardMaterial({ color, emissive, roughness: 0.7 });
+  const stone = lit(0xf2ecdc, 0x55524a);
+  const roof = lit(0x5d6670, 0x101214);
+  const glass = lit(0x2f6f68, 0x0c2825);
+  const copper = lit(0x9fd8c4, 0x2c5a4e);
+  const white = lit(0xffffff, 0x9a9a92); // wie die Stirnseiten des Sekretariats: die geschwungene Dachkante faellt auf
+  const top = Math.max(...parts.map((p) => (p.base ?? 0) + p.height));
+  const low = top - DIP;
+  const box = (x0, x1, y0, y1, z0, z1, material) => addBoxes(group, [{ x: (x0 + x1) / 2, z: (z0 + z1) / 2, width: x1 - x0, depth: z1 - z0, base: y0, height: y1 - y0 }], material);
+  const hall = [];
+  for (const p of parts) {
+    const [x0, x1, z0, z1] = [p.x - p.width / 2, p.x + p.width / 2, p.z - p.depth / 2, p.z + p.depth / 2];
+    if (x0 < EAST && z0 < SOUTH) hall.push({ x0, x1: Math.min(x1, EAST), z0, z1: Math.min(z1, SOUTH) });
+    // Rest: Konferenzgebaeude, flach mit Fensterband
+    for (const [a, b, c] of [[Math.max(x0, EAST), x1, z0], [x0, Math.min(x1, EAST), Math.max(z0, SOUTH)]]) {
+      if (b <= a || z1 <= c) continue;
+      box(a, b, 0, top, c, z1, stone);
+      box(a - 0.2, b + 0.2, 6, 14, c + 0.1, z1 - 0.1, glass); // Stirnflaechen innen, sonst flackern sie mit dem Stein
+      box(a, b, top, top + 0.1, c, z1, roof);
+    }
+  }
+  const north = Math.min(...hall.map((h) => h.z0));
+  const [mid, half] = [(north + SOUTH) / 2, (SOUTH - north) / 2];
+  const roofAt = (z) => low + DIP * ((z - mid) / half) ** 2;
+  for (const { x0, x1, z0, z1 } of hall) {
+    box(x0, x1, 0, low, z0, z1, stone);
+    const n = Math.ceil((z1 - z0) / 2);
+    for (let i = 0; i < n; i++) { // Mulde aus Scheiben von hoechstens 2 m, Stufen unter 0,3 m
+      const [a, b] = [z0 + ((z1 - z0) * i) / n, z0 + ((z1 - z0) * (i + 1)) / n];
+      const y = Math.min(top, roofAt((a + b) / 2));
+      box(x0, x1, low, y, a, b, stone);
+      if (x1 - x0 > 5) box(x0 + 2, x1 - 2, y, y + 0.1, a, b, roof); // heller Rand bleibt
+      box(x0 - 0.4, x0 + 2, y - 1.2, y + 0.2, a, b, white); // Gesims entlang der Mulde, beide Laengsseiten
+      box(x1 - 2, x1 + 0.4, y - 1.2, y + 0.2, a, b, white);
+    }
+    // hohe schmale Fenster in beiden Laengsseiten
+    for (let z = z0 + 2; z + 1.8 <= z1; z += 6) {
+      box(x0 - 0.2, x0 + 0.1, 3, low - 2, z, z + 1.8, glass);
+      box(x1 - 0.1, x1 + 0.2, 3, low - 2, z, z + 1.8, glass);
+    }
+  }
+  const [end] = hall.filter((h) => h.z1 - h.z0 > 5).sort((a, b) => a.z0 - b.z0);
+  box(end.x0 + 8, end.x1 - 8, 3, low - 1, end.z0 - 0.2, end.z0 + 0.1, glass); // Glaswand der Nordfront
+  // flache Kuppel: Kugelkappe, Fuss am Grund der Mulde, Scheitel auf Quader-Hoehe
+  const radius = (DOME ** 2 + DIP ** 2) / (2 * DIP);
+  const cap = new THREE.SphereGeometry(radius, 32, 8, 0, 2 * Math.PI, 0, Math.asin(DOME / radius));
+  const axis = (Math.min(...hall.filter((h) => h.z0 <= mid && h.z1 >= mid).map((h) => h.x0)) + EAST) / 2;
+  smooth(group, cap, copper, axis, top - radius, mid);
+  for (let i = 0; i < 12; i++) { // helle Rippen: ohne sie wirkt die Kuppel von oben wie eine Scheibe
+    const rib = new THREE.SphereGeometry(radius + 0.15, 1, 8, (i * Math.PI) / 6, 0.7 / DOME, 0, Math.asin(DOME / radius));
+    smooth(group, rib, white, axis, top - radius, mid);
+  }
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}
+
 // Rockefeller Center, 30 Rockefeller Plaza (GE Building, nyc1076262, 254 m): schmale Kalksteinscheibe mit senkrechten Pfeilern,
 // Fensterstreifen, Geschossbaendern und dunkler Krone. Die Quader bleiben fuer die Physik und sind die gezeichnete Form (Task 115);
 // alles Aufgesetzte steht hoechstens 0,45 m vor. Ruecksprünge sind deshalb nur gemalt (Task 166): ab der Stufenhoehe ist der Stein
