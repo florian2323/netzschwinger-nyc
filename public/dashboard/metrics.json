@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T14:08:58.948Z",
+ "generated": "2026-12-11T15:48:45.699Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13726,6 +13726,145 @@
     "green": 0
    },
    "costUsd": 0.6234561999999999
+  },
+  {
+   "id": "d87069a6-6740-49cb-9e9d-737f0f811b50",
+   "start": "2026-12-11T14:09:02.203Z",
+   "end": "2026-12-11T14:16:47.741Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 12,
+   "tools": {
+    "Bash": 10,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 65875,
+    "cacheRead": 500395,
+    "output": 8895
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 65875,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 65875,
+     "cacheRead": 500395,
+     "output": 8895
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.4025295
+  },
+  {
+   "id": "a775c2ea-c7d9-4565-9a80-3f93daabb68e",
+   "start": "2026-12-11T14:17:03.414Z",
+   "end": "2026-12-11T14:40:31.041Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 16,
+   "tools": {
+    "Bash": 13,
+    "ToolSearch": 1,
+    "Read": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 28,
+    "cacheWrite": 61541,
+    "cacheRead": 762187,
+    "output": 4698
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 14,
+     "input": 28,
+     "cacheWrite": 61541,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 61541,
+     "cacheRead": 762187,
+     "output": 4698
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.7388374
+  },
+  {
+   "id": "395874a5-347b-4a4d-ace1-6d5b66936737",
+   "start": "2026-12-11T15:10:47.340Z",
+   "end": "2026-12-11T15:10:49.030Z",
+   "models": [],
+   "answers": 1,
+   "toolCalls": 0,
+   "tools": {},
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "output": 0
+   },
+   "byModel": {},
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0
+  },
+  {
+   "id": "fb29d829-8855-4016-a9e8-2e5ac501684b",
+   "start": "2026-12-11T15:41:01.122Z",
+   "end": "2026-12-11T15:48:33.613Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 8,
+   "toolCalls": 11,
+   "tools": {
+    "Read": 2,
+    "Bash": 8,
+    "Write": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 16,
+    "cacheWrite": 104592,
+    "cacheRead": 526259,
+    "output": 14720
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 8,
+     "input": 16,
+     "cacheWrite": 104592,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 104592,
+     "cacheRead": 526259,
+     "output": 14720
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 0.6182259
   }
  ],
  "history": [
@@ -17904,6 +18043,22 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "2cafaf3",
+   "date": "2026-12-11T15:16:39+01:00",
+   "tests": 363,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
+  },
+  {
+   "hash": "388bbcc",
+   "date": "2026-12-11T16:48:27+01:00",
+   "tests": 363,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -21037,6 +21192,18 @@
    "hash": "16f70fa",
    "date": "2026-12-11T15:08:45+01:00",
    "subject": "Taskliste: keine offene Rueckmeldung (#25 wartet weiter), keine neuen Tasks",
+   "fix": false
+  },
+  {
+   "hash": "2cafaf3",
+   "date": "2026-12-11T15:16:39+01:00",
+   "subject": "Task 238: README-Entwurf mit GitHub-Issues-Abschnitt und mehr Erlebnis im Ton",
+   "fix": false
+  },
+  {
+   "hash": "388bbcc",
+   "date": "2026-12-11T16:48:27+01:00",
+   "subject": "Task 234: Abschlussbericht",
    "fix": false
   }
  ],
