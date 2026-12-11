@@ -21,7 +21,7 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | Met Life Tower | [Bild](185-met-life.png) | etwas Details | gut | 912 / 4 → 1332 / 5 | Uhr, Fensterreihen, Laterne |
 | The Spiral | [Bild](185-spiral.png) | etwas Details | gut (Task 212) | 68 / 2 → 1848 / 3 | grüne Terrassen mit Deckenkanten winden sich in mehreren Runden um den dunklen Turm |
 | New Yorker Hotel | [Bild](206-newyorker-mittel.png) | etwas Details | gut (Task 206) | 60 / 2 → 1800 / 5 | Rücksprünge mit rotbraunen Kanten, Pfeilerstreifen, Leuchtschrift „NEW YORKER“, Mast |
-| New York Life Building | [Bild](185-ny-life.png) | etwas Details | gut | 84 / 2 → 288 / 2 | goldene Pyramide, Fenster, Gesims |
+| New York Life Building | [Bild](225-nylife-mittel.png), [nah](225-nylife-nah.png) | etwas Details | gut (Task 225) | 84 / 2 → 192 / 3 | glatte goldene Pyramide mit Spitze, vier Ecktürmchen, Fenster, Gesims |
 | Daily News Building | [Bild](208-daily-news-mittel.png) | etwas Details | gut (Task 208) | 348 / 2 → 1824 / 5 | gestufte Turmmasse, helle Pfeiler vor dunkelroten Fensterstreifen, Relief-Feld am Eingang |
 | Williamsburg Bridge | [Bild](185-williamsburg-bridge.png) | etwas Details | gut | 3324 → 7740 | Stahlfachwerk der Türme, Seile |
 | Manhattan Bridge | [Bild](185-manhattan-bridge.png) | etwas Details | gut | 3228 → 7788 | Fachwerktürme mit Bogen, Kugeln |

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T06:20:10.431Z",
+ "generated": "2026-12-11T06:46:37.462Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -12810,6 +12810,45 @@
     "green": 1
    },
    "costUsd": 0.6353002
+  },
+  {
+   "id": "23ecc20e-ed69-4c94-a743-82401d0ada19",
+   "start": "2026-12-11T06:20:13.976Z",
+   "end": "2026-12-11T06:46:26.715Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 23,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 21,
+    "Read": 3,
+    "ToolSearch": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 46,
+    "cacheWrite": 85601,
+    "cacheRead": 1662561,
+    "output": 5952
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 23,
+     "input": 46,
+     "cacheWrite": 85601,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 85601,
+     "cacheRead": 1662561,
+     "output": 5952
+    }
+   },
+   "checks": {
+    "runs": 2,
+    "green": 2
+   },
+   "costUsd": 1.1365442
   }
  ],
  "history": [
@@ -16788,6 +16827,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "4ac7c27",
+   "date": "2026-12-11T07:45:56+01:00",
+   "tests": 362,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -19771,6 +19818,12 @@
    "hash": "75846c7",
    "date": "2026-12-11T07:19:55+01:00",
    "subject": "Taskliste 2026-12-11 (6): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben, letzter Kommentar 🤖). Neu: 227 UNO-Hauptquartier mit Generalversammlung (geschwungenes Dach, Kuppel) statt grauem Quader (UNO hat mit 108 Dreiecken die wenigsten Details der Wahrzeichen-Tabelle; gehoert zum bestehenden Wahrzeichen, kein neues), nach 226. Bots bleiben nach Florians Entscheidung zu 102 zurueckgestellt. 5 machbare Tasks",
+   "fix": false
+  },
+  {
+   "hash": "4ac7c27",
+   "date": "2026-12-11T07:45:56+01:00",
+   "subject": "Kontrolle: Tasks 223-224 geprueft, check und check:bots gruen, Letzte Kontrolle auf 75846c7",
    "fix": false
   }
  ],

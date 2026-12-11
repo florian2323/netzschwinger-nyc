@@ -929,6 +929,8 @@ export function createMetLife(parts) {
 
 // New York Life Building (nyc1016880, 1928, 51 Madison Ave; Task 118, 174): heller Kalksteinblock mit Fensterreihen, zwei Ruecksprung-Stufen
 // und darauf die spitze goldene Pyramide. Stufen (-100, -101) und Pyramide (ab -102) sind eigene Quader (city.js); Gesimse stehen 0,4 m vor.
+// Task 225: die 16 Pyramiden-Quader bleiben nur Physik, gezeichnet wird eine glatte Pyramide, hoechstens 0,5 m neben den Stufenkanten.
+// Die Tuermchen an den Ecken der oberen Steinstufe (-101) sind reiner Schmuck ohne Quader.
 export const NY_LIFE = 'nyc1016880';
 
 const isCrown = (p) => Number(p.id.split('-').at(-1)) >= 100; // Aufsatz-Quader (city.js)
@@ -939,10 +941,35 @@ export function createNyLife(parts) {
   const windows = stoneMaterial('#d9d0bb', '#43424c');
   const gold = new THREE.MeshStandardMaterial({ color: 0xf0bc30, roughness: 0.35, metalness: 0.5, emissive: 0x7a5608 });
   const isGold = (p) => Number(p.id.split('-').at(-1)) >= 102;
-  addBoxes(group, parts.filter(isGold), gold);
+  const gilded = parts.filter(isGold).sort((a, b) => a.base - b.base);
+  const [steps, tip] = [gilded.slice(0, -1), gilded.at(-1)]; // die letzte ist die schlanke Spitze
+  addBoxes(group, [tip], gold);
   for (const p of parts.filter((q) => !isGold(q))) {
     group.add(glassBox(p, windows));
     if (p.depth > 2) addBoxes(group, [{ ...p, width: p.width + 0.8, depth: p.depth + 0.8, base: (p.base ?? 0) + p.height - 1.5, height: 1.6 }], stone);
+  }
+  const smooth = (geo, material, x, y, z) => {
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(x, y, z);
+    mesh.userData.smooth = true; // keine Quader-Form, eigene Pruefung in tests/landmarks.test.js
+    group.add(mesh);
+  };
+  // quadratischer Pyramidenstumpf, Kanten parallel zu den Waenden, jede Seite flach schattiert
+  const frustum = (below, above, height) => {
+    const geo = new THREE.CylinderGeometry(above * Math.SQRT2, below * Math.SQRT2, height, 4).rotateY(Math.PI / 4).toNonIndexed();
+    geo.computeVertexNormals();
+    return geo;
+  };
+  const [first, last] = [steps[0], steps.at(-1)];
+  const height = last.base + last.height - first.base;
+  const inset = (first.width - last.width) / (steps.length - 1); // um so viel wird jede Stufe schmaler
+  const half = first.width / 2 + inset / 4; // Mitte zwischen Aussen- und Innenkante der Stufen
+  smooth(frustum(half, half - (inset / 2) * steps.length, height), gold, first.x, first.base + height / 2, first.z);
+  const ledge = parts.find((p) => p.id.endsWith('-101'));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const [x, z] = [ledge.x + sx * (ledge.width / 2 - 1.5), ledge.z + sz * (ledge.depth / 2 - 1.5)];
+    smooth(new THREE.BoxGeometry(2.4, 3, 2.4), stone, x, ledge.base + ledge.height + 1.5, z);
+    smooth(frustum(1.2, 0, 4), gold, x, ledge.base + ledge.height + 5, z);
   }
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;
