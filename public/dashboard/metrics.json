@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T03:58:24.446Z",
+ "generated": "2026-12-11T04:08:21.333Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -12464,6 +12464,44 @@
     "green": 2
    },
    "costUsd": 0.7667932
+  },
+  {
+   "id": "b1ba157b-22c8-4867-8062-075120c12685",
+   "start": "2026-12-11T03:58:30.261Z",
+   "end": "2026-12-11T04:08:08.632Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 24,
+   "tools": {
+    "Read": 10,
+    "Bash": 14
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 80680,
+    "cacheRead": 1163538,
+    "output": 9577
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 80680,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 80680,
+     "cacheRead": 1163538,
+     "output": 9577
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 3
+   },
+   "costUsd": 0.5349118
   }
  ],
  "history": [
@@ -16370,6 +16408,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "6f7504b",
+   "date": "2026-12-11T05:08:05+01:00",
+   "tests": 359,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -19299,6 +19345,12 @@
    "hash": "ce261b1",
    "date": "2026-12-11T04:57:47+01:00",
    "subject": "Kontrolle: Tasks 221-222 geprueft, check und check:bots gruen, Letzte Kontrolle auf 76f7c68",
+   "fix": false
+  },
+  {
+   "hash": "6f7504b",
+   "date": "2026-12-11T05:08:05+01:00",
+   "subject": "Task 218: Wahrzeichen-Tabelle nachgezogen (19 gut, 1 etwas Details)",
    "fix": false
   }
  ],
