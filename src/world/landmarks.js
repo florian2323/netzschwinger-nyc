@@ -847,6 +847,7 @@ export function createNyLife(parts) {
 // Bank of America Tower (nyc1087268, 2009, 1 Bryant Park; Task 119): Glasturm mit Kristallkrone und langer Nadel. Die Krone besteht aus
 // eigenen Quadern (-100 bis -103, siehe city.js), die letzte ist die Nadel. Die Quader bleiben die gezeichnete Form (Huelle = Physik);
 // die schraegen Kristallflaechen sind deshalb aufgesetzt (Task 167): helle und dunkle Dreiecke 0,2 m vor der Wand, mit weissen Graten.
+// Am Westende ragen ueber den Dachrand Glasschirme mit schraeger Oberkante (-110 ff., Task 216).
 export const BOA = 'nyc1087268';
 
 // Quader mit Texturkoordinaten in Metern, damit das Glasraster auf jeder Wand gleich gross ist
@@ -868,8 +869,23 @@ export function createBankOfAmerica(parts) {
   const deep = glassMaterial('#3f6f96', '#86abc8');
   const steel = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.5, roughness: 0.25, emissive: 0x6a747c });
   const needle = parts.find((p) => p.id.endsWith('-103'));
-  for (const p of parts.filter((q) => q !== needle)) group.add(glassBox(p, glass));
+  for (const p of parts.filter((q) => q !== needle && !q.screen)) group.add(glassBox(p, glass));
   if (needle) addBoxes(group, [needle], steel);
+  // Glasschirme (Task 216): Quader mit schraeger Oberkante, weisse Kante oben und Sprossen an den Stoessen
+  for (const p of parts.filter((q) => q.screen)) {
+    const alongX = p.width > p.depth;
+    const mesh = glassBox(p, light);
+    const pos = mesh.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getY(i) > 0) pos.setY(i, p.screen[(alongX ? pos.getX(i) : pos.getZ(i)) > 0 ? 1 : 0] - p.height / 2);
+    }
+    mesh.geometry.computeVertexNormals();
+    group.add(mesh);
+    const end = (k) => [p.x + (alongX ? ((k - 0.5) * p.width) : 0), p.base + p.screen[k], p.z + (alongX ? 0 : (k - 0.5) * p.depth)];
+    group.add(strut(end(0), end(1), 0.45, steel));
+    const [x, y, z] = end(0);
+    group.add(strut([x, p.base, z], [x, y, z], 0.25, steel));
+  }
 
   const body = parts.filter((p) => !isCrown(p));
   const roof = Math.max(...body.map((p) => (p.base ?? 0) + p.height));

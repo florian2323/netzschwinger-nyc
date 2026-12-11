@@ -103,7 +103,29 @@ const newYorkerStepped = (list) => list.flatMap((b) => {
 const MET_ROOF = Array.from({ length: 12 }, (_, i) => [25 - i * 1.5, 21 - i * 1.35, 1.5]);
 // New York Life: zwei steinerne Ruecksprung-Stufen (-100, -101), darauf die spitze goldene Pyramide aus 16 flachen Stufen und die Spitze
 const NY_ROOF = Array.from({ length: 16 }, (_, i) => [34 - i * 2, 34 - i * 2, 1.8]);
+// Bank of America Tower (Task 216): duenne Glasschirme am Westende des Dachs, Oberkanten schraeg, zwei verschieden hohe Spitzen (Nordwest
+// 28 m, Suedwest 20 m). Mitte und Osten bleiben frei: dort fliegt man aufs Ziel auf dem Dach und weiter; schon ein Stueck an der Nordost-
+// ecke liess die Bots scheitern. Je Wand [x0, z0, x1, z1, Hoehe am Anfang, Hoehe am Ende]; je Stueck hoechstens 2,5 m Anstieg.
+export const BOA_SCREENS = [[-379, -761.5, -353, -761.5, 28, 10], [-378.5, -761, -378.5, -733.5, 28, 6], [-378.5, -733.5, -378.5, -706, 6, 20], [-379, -705.5, -353, -705.5, 20, 8]];
+function screens(list, id, walls) {
+  const parts = list.filter((b) => b.id.startsWith(`${id}-`));
+  if (!parts.length) return [];
+  const base = Math.max(...parts.map(top));
+  let n = 110;
+  return walls.flatMap(([x0, z0, x1, z1, h0, h1]) => {
+    const count = Math.ceil(Math.max(Math.hypot(x1 - x0, z1 - z0) / 16, Math.abs(h1 - h0) / 2.5));
+    return Array.from({ length: count }, (_, i) => {
+      const screen = [h0 + ((h1 - h0) * i) / count, h0 + ((h1 - h0) * (i + 1)) / count]; // Hoehe am Anfang und Ende des Stuecks
+      const x = x0 + ((x1 - x0) * (i + 0.5)) / count;
+      const z = z0 + ((z1 - z0) * (i + 0.5)) / count;
+      const width = x1 === x0 ? 1 : (x1 - x0) / count;
+      const depth = z1 === z0 ? 1 : (z1 - z0) / count;
+      return { id: `${id}-${n++}`, x, z, width, depth, base, height: Math.max(...screen), screen, source: 'nyc', year: parts[0].year, use: parts[0].use, floors: 1 };
+    });
+  });
+}
 const crowns = (list) => [
+  ...screens(list, BOA_ID, BOA_SCREENS),
   ...crown(list, MET_LIFE_ID, [...MET_ROOF, [7, 6, 6], [3, 3, 2]]), // Pyramidendach, darauf die Laterne (Task 171)
   ...crown(list, NY_LIFE_ID, [[88, 50, 6], [54, 42, 6], ...NY_ROOF, [1.5, 1.5, 5]]), // Task 174
   ...crown(list, NEW_YORKER_ID, [[30, 36, 8], [28, 32, 16], [18, 20, 8], [3, 3, 26]]), // zweite Stufe (-101) ist das Schriftband

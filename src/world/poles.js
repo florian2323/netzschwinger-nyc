@@ -25,7 +25,7 @@ const inside = (b, x, y, z) => Math.abs(x - b.x) < b.width / 2 && Math.abs(z - b
 export function polePositions(buildings, near) {
   const out = [];
   for (const b of buildings) {
-    if (b.hold) continue; // Wassertuerme, Kraene, Ballons haben eigene Anker (holds.js)
+    if (b.hold || b.screen) continue; // Wassertuerme, Kraene, Ballons haben eigene Anker (holds.js); keine Masten an Glasschirmen
     for (const { dx, dz } of SIDES) {
       const along = dx === 0 ? b.width : b.depth; // Laenge der Fassade
       if (along < MIN_WIDTH) continue;

@@ -238,6 +238,15 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
     expect(colors.size).toBeGreaterThanOrEqual(4);
   });
 
+  it('Bank of America: Glasschirme am Westende, zwei verschieden hohe Spitzen, Oberkante ohne Spruenge (Task 216)', () => {
+    const screens = buildings.filter((b) => b.id.startsWith(`${BOA}-`) && b.screen);
+    const peaks = [...new Set(screens.flatMap((p) => p.screen))].sort((a, b) => b - a);
+    expect(peaks[0]).toBeGreaterThanOrEqual(25);
+    expect(peaks).toContain(20);
+    for (const p of screens) expect(p.x + p.width / 2).toBeLessThanOrEqual(-350); // Mitte und Osten frei: Anflug aufs Ziel
+    for (const p of screens) expect(Math.abs(p.screen[1] - p.screen[0])).toBeLessThanOrEqual(2.51); // so hoch ist die unsichtbare Ecke hoechstens
+  });
+
   it('Daily News: fuenf Dachhoehen, weisse Pfeiler vor rotbraunen Feldern, Relief an der Nordseite (Task 208)', () => {
     const parts = buildings.filter((b) => b.id.startsWith(`${DAILY_NEWS}-`));
     expect(new Set(parts.map(top)).size).toBeGreaterThanOrEqual(5);
