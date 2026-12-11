@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T13:57:14.858Z",
+ "generated": "2026-12-11T13:58:09.303Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13614,6 +13614,43 @@
     "green": 3
    },
    "costUsd": 1.2969114
+  },
+  {
+   "id": "f507fc38-7ae0-44a3-9e19-140201dfc780",
+   "start": "2026-12-11T13:57:19.339Z",
+   "end": "2026-12-11T13:57:59.476Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 54348,
+    "cacheRead": 486963,
+    "output": 2932
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 54348,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 54348,
+     "cacheRead": 486963,
+     "output": 2932
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.5908966
   }
  ],
  "history": [
@@ -17768,6 +17805,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "cf20bad",
+   "date": "2026-12-11T14:57:54+01:00",
+   "tests": 362,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20883,6 +20928,12 @@
    "hash": "de74006",
    "date": "2026-12-11T14:56:34+01:00",
    "subject": "Kontrolle bis 95c97e3: 235 und 236 geprueft, check und check:bots gruen; #28 als Task 238",
+   "fix": false
+  },
+  {
+   "hash": "cf20bad",
+   "date": "2026-12-11T14:57:54+01:00",
+   "subject": "Taskliste: keine offene Rueckmeldung (#25 wartet weiter), keine neuen Tasks",
    "fix": false
   }
  ],

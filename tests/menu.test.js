@@ -1,7 +1,7 @@
 // Streckenwahl im Menue (Task 59): freies Schwingen ist Standard, „Weiter“ ohne neue Wahl startet nichts neu.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { createChoice, createShotHint, FREE, KEYS } from '../src/ui/menu.js';
+import { createChoice, createMenu, createShotHint, FREE, KEYS, TOUCH_NOTE } from '../src/ui/menu.js';
 
 describe('Streckenwahl', () => {
   it('Standard ist freies Schwingen: Spielen ohne Wahl startet kein Rennen', () => {
@@ -62,5 +62,27 @@ describe('Tastentafel (Task 230)', () => {
 
   it('jede Taste der Tafel ist im Code belegt', () => {
     for (const row of KEYS) for (const c of row.codes) expect(used(c), `${row.keys}: ${c}`).toBe(true);
+  });
+});
+
+describe('Ohne Maus (Task 237)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  // Menue mit nachgestellter Seite aufbauen und alle Texte einsammeln
+  const texts = (fine) => {
+    const made = [];
+    const element = () => {
+      const el = { style: {}, append() {}, replaceChildren() {}, setAttribute() {}, addEventListener() {} };
+      made.push(el);
+      return el;
+    };
+    vi.stubGlobal('document', { createElement: element, body: { appendChild() {} } });
+    vi.stubGlobal('matchMedia', (query) => ({ matches: query === '(pointer: fine)' && fine }));
+    createMenu({ onPlay() {} });
+    return made.map((el) => el.textContent);
+  };
+
+  it('Hinweis nur ohne feinen Zeiger', () => {
+    expect(texts(false)).toContain(TOUCH_NOTE);
+    expect(texts(true)).not.toContain(TOUCH_NOTE);
   });
 });

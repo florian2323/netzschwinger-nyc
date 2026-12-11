@@ -22,6 +22,9 @@ export const KEYS = [
   { keys: 'Esc', does: 'Pause', codes: ['Escape'] },
 ];
 
+// Handy und Tablet (Task 237): ohne feinen Zeiger kein Schwingen, das sagt das Menue
+export const TOUCH_NOTE = 'Zum Schwingen braucht es Maus und Tastatur. Figur und Gesicht zeichnen geht auch mit dem Finger.';
+
 // Erster Hinweis (Task 230): sichtbar im Spiel (Maus gefangen), bis zum allerersten Schuss, danach nie wieder
 export const SHOT_KEY = 'netzschwinger.ersterSchuss';
 export function createShotHint(storage = globalThis.localStorage) {
@@ -77,6 +80,14 @@ export function createMenu({ onPlay, onAvatar = null, routes = () => [] }) {
   sub.textContent = 'Schwing dich durch ganz Manhattan.';
   sub.style.cssText = 'margin:0 0 14px;opacity:0.8;';
 
+  const note = [];
+  if (globalThis.matchMedia?.('(pointer: fine)').matches === false) {
+    const line = document.createElement('p');
+    line.textContent = TOUCH_NOTE;
+    line.style.cssText = 'margin:0;padding:10px 12px;border:2px solid #ffc83d;border-radius:10px;font-size:14px;';
+    note.push(line);
+  }
+
   const play = document.createElement('button');
   play.textContent = 'Spielen';
   play.style.cssText = BUTTON + 'background:#d7262e;';
@@ -116,7 +127,7 @@ export function createMenu({ onPlay, onAvatar = null, routes = () => [] }) {
     table.append(term, text);
   }
 
-  panel.append(title, sub, play, list, avatar, table);
+  panel.append(title, sub, ...note, play, list, avatar, table);
   root.append(panel);
   document.body.appendChild(root);
 
