@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T01:38:46.733Z",
+ "generated": "2026-12-11T02:18:40.577Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -12199,6 +12199,44 @@
     "green": 5
    },
    "costUsd": 0.4873533
+  },
+  {
+   "id": "497e09a8-bfd9-464b-b5d1-c0d00e9f299a",
+   "start": "2026-12-11T01:38:52.454Z",
+   "end": "2026-12-11T02:18:27.895Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 18,
+   "toolCalls": 25,
+   "tools": {
+    "Bash": 15,
+    "Read": 10
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 36,
+    "cacheWrite": 93508,
+    "cacheRead": 1317134,
+    "output": 10487
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 18,
+     "input": 36,
+     "cacheWrite": 93508,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 93508,
+     "cacheRead": 1317134,
+     "output": 10487
+    }
+   },
+   "checks": {
+    "runs": 7,
+    "green": 7
+   },
+   "costUsd": 0.6106874
   }
  ],
  "history": [
@@ -16049,6 +16087,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "ff8276e",
+   "date": "2026-12-11T03:18:24+01:00",
+   "tests": 358,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -18936,6 +18982,12 @@
    "hash": "e232890",
    "date": "2026-12-11T02:38:31+01:00",
    "subject": "Task 217: Bilder Madison Square Garden (gut) und UNO; Schmuck sitzt auf dem falschen Haus (Task 220)",
+   "fix": false
+  },
+  {
+   "hash": "ff8276e",
+   "date": "2026-12-11T03:18:24+01:00",
+   "subject": "Task 220: UNO-Schmuck sitzt auf dem Sekretariat von 1952 am East River",
    "fix": false
   }
  ],
