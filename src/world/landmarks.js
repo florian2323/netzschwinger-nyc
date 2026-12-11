@@ -851,6 +851,7 @@ export function createDailyNews(parts) {
 // Metropolitan Life Tower (nyc1016741, 1909, 1 Madison Ave; Task 118, 171): weisser Marmorschaft mit Fensterreihen und vier Uhren,
 // darueber ein Saeulengeschoss, ein gestuftes Pyramidendach und die goldene Laterne. Dach (-100 bis -111) und Laterne (-112, -113)
 // sind eigene Quader (city.js) und mit dem Schaft die Huelle; Uhren, Saeulen und Gesimse stehen hoechstens 0,5 m vor.
+// Task 226: die 12 Dach-Quader bleiben nur Physik, gezeichnet wird eine glatte Pyramide mit Fussgesims und Dachfenstern.
 export const MET_LIFE = 'nyc1016741';
 const MET_LOGGIA = [157, 175]; // Hoehe des Saeulengeschosses
 
@@ -873,6 +874,25 @@ function stoneMaterial(wall = '#f1ece0', glass = '#465266') {
   return new THREE.MeshStandardMaterial({ map, roughness: 0.7 });
 }
 
+// Glatte Formen ueber gestuften Dach-Quadern (Task 225, 226): keine Quader-Form, eigene Pruefung in tests/landmarks.test.js
+function smooth(group, geo, material, x, y, z) {
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.position.set(x, y, z);
+  mesh.userData.smooth = true;
+  group.add(mesh);
+}
+// Pyramidenstumpf mit rechteckigem Fuss und Deckel ([halbe Breite, halbe Tiefe]), jede Seite flach schattiert
+function frustum(below, above, height) {
+  const geo = new THREE.BoxGeometry(2, height, 2).toNonIndexed();
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const [x, z] = p.getY(i) > 0 ? above : below;
+    p.setXYZ(i, p.getX(i) * x, p.getY(i), p.getZ(i) * z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function createMetLife(parts) {
   const group = new THREE.Group();
   const shaft = parts.reduce((a, b) => (b.width * b.depth > a.width * a.depth ? b : a));
@@ -883,13 +903,38 @@ export function createMetLife(parts) {
   const dark = new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.6 });
   group.add(glassBox(shaft, stoneMaterial()));
   const lantern = (p) => p !== shaft && p.width <= 7;
-  addBoxes(group, parts.filter((p) => p !== shaft && !lantern(p)), roof);
+  const steps = parts.filter((p) => p !== shaft && !lantern(p)).sort((a, b) => a.base - b.base);
   addBoxes(group, parts.filter(lantern), gold);
   const box = (w, h, d, x, y, z, material) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
     m.position.set(x, y, z);
     group.add(m);
   };
+  const [first, last] = [steps[0], steps.at(-1)];
+  const height = last.base + last.height - first.base;
+  // um so viel wird jede Stufe je Seite schmaler; die Flaeche laeuft mitten zwischen Aussen- und Innenkante der Stufen
+  const inset = ['width', 'depth'].map((k) => (first[k] - last[k]) / (steps.length - 1) / 2);
+  const foot = [first.width / 2 + inset[0] / 2, first.depth / 2 + inset[1] / 2];
+  const head = foot.map((half, i) => half - inset[i] * steps.length);
+  smooth(group, frustum(foot, head, height), roof, first.x, first.base + height / 2, first.z);
+  box(first.width + 0.9, 0.8, first.depth + 0.9, first.x, first.base + 0.4, first.z, marble); // Gesims am Fuss
+  // Dachfenster: unten drei, darueber zwei je Seite; heller Rahmen mit Giebelchen und dunkler Scheibe. Jedes ist so hoch wie eine
+  // Quader-Stufe (1,5 m) und beginnt an einer, so bleibt es hoechstens 0,5 m vor der Physik.
+  for (const [up, offsets] of [[3, [-4.5, 0, 4.5]], [9, [-2.5, 2.5]]]) {
+    const half = foot.map((f, i) => f - (inset[i] * up) / first.height); // Dachflaeche am Fensterfuss
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const t of offsets) {
+      const turn = Math.atan2(dx, dz);
+      const out = (dx ? half[0] : half[1]) - 0.55; // 1,2 m tief: Front knapp vor der Dachflaeche, hinten im Dach
+      const [x, y, z] = [first.x + dx * out + dz * t, first.base + up, first.z + dz * out + dx * t];
+      const piece = (geo, material, h, forward) => {
+        smooth(group, geo, material, x + dx * forward, y + h, z + dz * forward);
+        group.children.at(-1).rotation.y = turn;
+      };
+      piece(new THREE.BoxGeometry(1.6, 1.1, 1.2), marble, 0.55, 0);
+      piece(frustum([1, 0.6], [0, 0.6], 0.4), marble, 1.3, 0);
+      piece(new THREE.BoxGeometry(1, 0.85, 0.06), dark, 0.55, 0.62);
+    }
+  }
   const [low, high] = MET_LOGGIA;
   // Saeulengeschoss: dunkle Nische rundum, davor helle Saeulen
   box(shaft.width + 0.3, high - low, shaft.depth + 0.3, shaft.x, (low + high) / 2, shaft.z, dark);
@@ -948,28 +993,17 @@ export function createNyLife(parts) {
     group.add(glassBox(p, windows));
     if (p.depth > 2) addBoxes(group, [{ ...p, width: p.width + 0.8, depth: p.depth + 0.8, base: (p.base ?? 0) + p.height - 1.5, height: 1.6 }], stone);
   }
-  const smooth = (geo, material, x, y, z) => {
-    const mesh = new THREE.Mesh(geo, material);
-    mesh.position.set(x, y, z);
-    mesh.userData.smooth = true; // keine Quader-Form, eigene Pruefung in tests/landmarks.test.js
-    group.add(mesh);
-  };
-  // quadratischer Pyramidenstumpf, Kanten parallel zu den Waenden, jede Seite flach schattiert
-  const frustum = (below, above, height) => {
-    const geo = new THREE.CylinderGeometry(above * Math.SQRT2, below * Math.SQRT2, height, 4).rotateY(Math.PI / 4).toNonIndexed();
-    geo.computeVertexNormals();
-    return geo;
-  };
   const [first, last] = [steps[0], steps.at(-1)];
   const height = last.base + last.height - first.base;
   const inset = (first.width - last.width) / (steps.length - 1); // um so viel wird jede Stufe schmaler
   const half = first.width / 2 + inset / 4; // Mitte zwischen Aussen- und Innenkante der Stufen
-  smooth(frustum(half, half - (inset / 2) * steps.length, height), gold, first.x, first.base + height / 2, first.z);
+  const head = half - (inset / 2) * steps.length;
+  smooth(group, frustum([half, half], [head, head], height), gold, first.x, first.base + height / 2, first.z);
   const ledge = parts.find((p) => p.id.endsWith('-101'));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const [x, z] = [ledge.x + sx * (ledge.width / 2 - 1.5), ledge.z + sz * (ledge.depth / 2 - 1.5)];
-    smooth(new THREE.BoxGeometry(2.4, 3, 2.4), stone, x, ledge.base + ledge.height + 1.5, z);
-    smooth(frustum(1.2, 0, 4), gold, x, ledge.base + ledge.height + 5, z);
+    smooth(group, new THREE.BoxGeometry(2.4, 3, 2.4), stone, x, ledge.base + ledge.height + 1.5, z);
+    smooth(group, frustum([1.2, 1.2], [0, 0], 4), gold, x, ledge.base + ledge.height + 5, z);
   }
   group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return group;

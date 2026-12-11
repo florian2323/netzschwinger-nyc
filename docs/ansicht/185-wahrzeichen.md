@@ -18,7 +18,7 @@ Aufnahme wie in Task 155 (`netzschwinger.freeze`, Kamera 150 m vom Ziel, auf Hö
 | 30 Hudson Yards | [Bild](185-hudson-yards.png), [Plattform](219-hudson-yards-mittel.png) | etwas Details | gut (Task 219) | 156 / 2 → 1572 / 5 | schräg abfallendes Dach, Glasraster, weiße Kanten, Plattform als glattes Dreieck mit dunkler Unterseite und Glasbrüstung |
 | UNO-Sekretariat | [Sekretariat](220-uno-weit.png), [nah](220-uno-nah.png) | nackter Block | gut (Task 220) | 72 / 2 → 108 / 3 | Raster, weiße Stirnseiten und dunkle Bänder sitzen auf dem Sekretariat von 1952 (`nyc1083875`) |
 | Madison Square Garden | [Bild](217-madison-square-garden.png) | nackter Block | gut (Task 217) | 384 / 2 → 3192 / 4 | runde Fassade mit senkrechten Rippen, Fensterband, Dachring, Speichendach, Anbau |
-| Met Life Tower | [Bild](185-met-life.png) | etwas Details | gut | 912 / 4 → 1332 / 5 | Uhr, Fensterreihen, Laterne |
+| Met Life Tower | [Bild](226-metlife-mittel.png), [nah](226-metlife-nah.png) | etwas Details | gut (Task 226) | 912 / 4 → 1932 / 6 | glattes Pyramidendach mit Dachfenstern, Uhren, Säulengeschoss, Laterne |
 | The Spiral | [Bild](185-spiral.png) | etwas Details | gut (Task 212) | 68 / 2 → 1848 / 3 | grüne Terrassen mit Deckenkanten winden sich in mehreren Runden um den dunklen Turm |
 | New Yorker Hotel | [Bild](206-newyorker-mittel.png) | etwas Details | gut (Task 206) | 60 / 2 → 1800 / 5 | Rücksprünge mit rotbraunen Kanten, Pfeilerstreifen, Leuchtschrift „NEW YORKER“, Mast |
 | New York Life Building | [Bild](225-nylife-mittel.png), [nah](225-nylife-nah.png) | etwas Details | gut (Task 225) | 84 / 2 → 192 / 3 | glatte goldene Pyramide mit Spitze, vier Ecktürmchen, Fenster, Gesims |

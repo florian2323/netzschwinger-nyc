@@ -231,6 +231,7 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
   ];
   const inside = (p, x, y, z, tol) => Math.abs(x - p.x) <= p.width / 2 + tol && Math.abs(z - p.z) <= p.depth / 2 + tol && y >= (p.base ?? 0) - tol && y <= top(p) + tol;
   const isNyPyramid = (q) => { const n = Number(q.id.split('-').at(-1)); return n >= 102 && n <= 117; };
+  const isMetRoof = (q) => { const n = Number(q.id.split('-').at(-1)); return n >= 100 && n <= 111; };
   const samples = (x0, x1, y0, y1, z0, z1) => {
     const pts = [];
     for (const fx of [0.02, 0.5, 0.98]) for (const fy of [0.02, 0.5, 0.98]) for (const fz of [0.02, 0.5, 0.98]) {
@@ -245,10 +246,10 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
       const boxes = [];
       group.updateMatrixWorld(true);
       // die dreieckige Plattform von Hudson Yards ist kein Quader und hat unten ihre eigene, genauere Pruefung (Task 219)
-      // ebenso die glatte Pyramide von New York Life (Task 225)
+      // ebenso die glatten Pyramiden von New York Life (Task 225) und Met Life (Task 226)
       group.traverse((m) => { if (m.isMesh && !m.userData.deck && !m.userData.smooth) boxes.push(new THREE.Box3().setFromObject(m)); });
       const hull = (x, y, z) => boxes.some((b) => x >= b.min.x - 1e-6 && x <= b.max.x + 1e-6 && y >= b.min.y - 1e-6 && y <= b.max.y + 1e-6 && z >= b.min.z - 1e-6 && z <= b.max.z + 1e-6);
-      for (const p of parts.filter((q) => !(id === HUDSON_YARDS && q.id.includes('-e')) && !(id === NY_LIFE && isNyPyramid(q)))) { // Quader ohne Huelle = unsichtbare Wand
+      for (const p of parts.filter((q) => !(id === HUDSON_YARDS && q.id.includes('-e')) && !(id === NY_LIFE && isNyPyramid(q)) && !(id === MET_LIFE && isMetRoof(q)))) { // Quader ohne Huelle = unsichtbare Wand
         for (const [x, y, z] of samples(p.x - p.width / 2, p.x + p.width / 2, p.base ?? 0, top(p), p.z - p.depth / 2, p.z + p.depth / 2)) {
           expect(hull(x, y, z), `${p.id} bei ${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}`).toBe(true);
         }
@@ -315,6 +316,35 @@ describe('Huelle und Quader decken sich (Hudson Yards, UNO, Rockefeller)', () =>
     expect(box.min.y).toBeCloseTo(from, 3);
     expect(box.max.y).toBeCloseTo(to, 3);
     expect(box.max.x - box.min.x).toBeLessThanOrEqual(steps[0].width + 1.001);
+  });
+
+  it('Met Life: Dach-Quader unveraendert, Pyramide und Dachfenster in ihrem Umriss (Task 226)', () => {
+    const parts = buildings.filter((b) => b.id.startsWith(`${MET_LIFE}-`));
+    const steps = parts.filter(isMetRoof);
+    expect(steps.map((p) => [p.width, p.depth, p.height])).toEqual(Array.from({ length: 12 }, (_, i) => [25 - i * 1.5, 21 - i * 1.35, 1.5]));
+    const group = createMetLife(parts);
+    group.updateMatrixWorld(true);
+    const [roof, ...dormers] = group.children.filter((m) => m.userData.smooth); // zuerst angelegt: die Pyramide
+    const ray = new THREE.Raycaster();
+    for (const q of steps) for (const f of [0.05, 0.5, 0.95]) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const y = q.base + q.height * f;
+      ray.set(new THREE.Vector3(q.x + dx * 40, y, q.z + dz * 40), new THREE.Vector3(-dx, 0, -dz));
+      const hit = ray.intersectObject(roof)[0];
+      expect(hit, `${q.id} in ${y.toFixed(1)} m`).toBeDefined();
+      expect(Math.abs(40 - hit.distance - (dx ? q.width : q.depth) / 2)).toBeLessThanOrEqual(0.5);
+    }
+    const box = new THREE.Box3().setFromObject(roof);
+    expect(box.min.y).toBeCloseTo(Math.min(...steps.map((p) => p.base)), 3);
+    expect(box.max.y).toBeCloseTo(Math.max(...steps.map(top)), 3);
+    // Dachfenster: 5 je Seite, jede Ecke hoechstens 0,5 m ausserhalb der Dach-Quader
+    expect(dormers.length).toBe(4 * 5 * 3);
+    for (const mesh of dormers) {
+      const pos = mesh.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+        expect(steps.some((p) => inside(p, v.x, v.y, v.z, 0.5)), `Dachfenster bei ${v.x.toFixed(1)}, ${v.y.toFixed(1)}, ${v.z.toFixed(1)}`).toBe(true);
+      }
+    }
   });
 
   it('UNO: der Schmuck sitzt auf dem Sekretariat von 1952, Marmor an den schmalen Stirnseiten (Task 220)', () => {
