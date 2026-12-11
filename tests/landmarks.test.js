@@ -4,7 +4,7 @@ import { buildings, startPoint } from '../src/world/city.js';
 import { createGoals } from '../src/game/goals.js';
 import * as THREE from 'three';
 import { top } from '../src/player/movement.js';
-import { HUDSON_YARDS, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, createNewYorker, createHudsonYards, createUno, createRockefeller, createDailyNews, createMetLife, createNyLife, createBankOfAmerica, SPIRAL, createSpiral, MSG, createMsg } from '../src/world/landmarks.js';
+import { HUDSON_YARDS, UNO, ROCKEFELLER, DAILY_NEWS, MET_LIFE, NY_LIFE, BOA, NEW_YORKER, createNewYorker, createHudsonYards, createUno, createRockefeller, createDailyNews, createMetLife, createNyLife, createBankOfAmerica, SPIRAL, createSpiral, MSG, createMsg, createChryslerCrown } from '../src/world/landmarks.js';
 
 describe('Chrysler Building', () => {
   const parts = buildings.filter((b) => b.id.startsWith('chrysler-'));
@@ -22,6 +22,17 @@ describe('Chrysler Building', () => {
   it('Ziel liegt auf der obersten Stufe', () => {
     const goal = createGoals(buildings, startPoint()).find((g) => g.name === 'Chrysler Building');
     expect(goal.y).toBe(282);
+  });
+
+  it('Krone: je Seite und Stufe ein Faecher einzelner dunkler Dreiecksfenster', () => {
+    const fans = createChryslerCrown(parts).children.filter((m) => m.material.color.getHex() === 0x20242c);
+    const tiers = parts.filter((p) => p.base >= 242).length;
+    expect(fans.length).toBe(4 * tiers);
+    for (const f of fans) {
+      const { shapes } = f.geometry.parameters;
+      expect(shapes.length).toBeGreaterThanOrEqual(5);
+      expect(shapes.every((s) => s.getPoints().length === 3)).toBe(true);
+    }
   });
 });
 

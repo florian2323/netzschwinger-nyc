@@ -25,6 +25,18 @@ function arch(outer, inner) {
   return new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false, curveSegments: 16 });
 }
 
+// Faecher aus dreieckigen Fenstern im Bogen: Grundseite bei inner, Spitze nach aussen bei outer
+const FAN = 7; // Fenster je Bogen
+function fan(outer, inner) {
+  const step = Math.PI / FAN;
+  const at = (r, a) => new THREE.Vector2(r * Math.cos(a), r * Math.sin(a));
+  const shapes = Array.from({ length: FAN }, (_, i) => {
+    const a = (i + 0.5) * step;
+    return new THREE.Shape([at(inner, a - step * 0.38), at(outer, a), at(inner, a + step * 0.38)]);
+  });
+  return new THREE.ExtrudeGeometry(shapes, { depth: 0.3, bevelEnabled: false });
+}
+
 // parts: Quader des Chrysler Building (chrysler-1 ...), Mitte und Stufen wie in data/landmarks/chrysler.json
 export function createChryslerCrown(parts) {
   const group = new THREE.Group();
@@ -37,14 +49,15 @@ export function createChryslerCrown(parts) {
     const shell = new THREE.Mesh(new THREE.BoxGeometry(p.width + 0.4, h, p.depth + 0.4), metal);
     shell.position.set(p.x, p.base + h / 2, p.z);
     group.add(shell);
-    // je Seite gestaffelte Boegen, dazwischen dunkle Dreiecksfenster (als schmale Boegen angedeutet)
+    // je Seite zwei gestaffelte silberne Boegen, dazwischen ein Faecher dunkler Dreiecksfenster
     for (let side = 0; side < 4; side++) {
       const angle = (side * Math.PI) / 2;
       const half = (side % 2 ? p.width : p.depth) / 2 + 0.25;
       const across = side % 2 ? p.depth : p.width;
       for (let k = 0; k < ARCHES; k++) {
-        const outer = (across / 2) * (1 - k * 0.22);
-        const rim = new THREE.Mesh(arch(outer, outer * 0.82), k % 2 ? windows : metal);
+        const r = across / 2;
+        const outer = r * (1 - k * 0.22);
+        const rim = k % 2 ? new THREE.Mesh(fan(r * 0.81, r * 0.57), windows) : new THREE.Mesh(arch(outer, outer * 0.82), metal);
         rim.position.set(Math.sin(angle) * half, p.base + 0.2, Math.cos(angle) * half);
         rim.rotation.y = angle;
         rim.position.x += p.x;
