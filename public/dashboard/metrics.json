@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T03:30:50.996Z",
+ "generated": "2026-12-11T03:31:55.665Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -12389,6 +12389,43 @@
     "green": 5
    },
    "costUsd": 0.47096109999999997
+  },
+  {
+   "id": "c722eab2-8490-45bd-a09a-418862470ebf",
+   "start": "2026-12-11T03:30:57.005Z",
+   "end": "2026-12-11T03:31:47.111Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 11,
+   "toolCalls": 10,
+   "tools": {
+    "Bash": 10
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 22,
+    "cacheWrite": 64936,
+    "cacheRead": 597161,
+    "output": 3908
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 11,
+     "input": 22,
+     "cacheWrite": 64936,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 64936,
+     "cacheRead": 597161,
+     "output": 3908
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.7171681999999999
   }
  ],
  "history": [
@@ -16279,6 +16316,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 32
+  },
+  {
+   "hash": "76f7c68",
+   "date": "2026-12-11T04:31:43+01:00",
+   "tests": 359,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 32
   }
  ],
  "commits": [
@@ -19196,6 +19241,12 @@
    "hash": "2b77c33",
    "date": "2026-12-11T04:30:35+01:00",
    "subject": "Task 222: Chrysler-Krone mit dreieckigen Fenstern",
+   "fix": false
+  },
+  {
+   "hash": "76f7c68",
+   "date": "2026-12-11T04:31:43+01:00",
+   "subject": "Taskliste 2026-12-11 (2): keine neue Rueckmeldung (#25 wartet auf Florians Kaestchen zu den Hoerproben, letzter Kommentar 🤖). Neu: 223 Brooklyn Bridge mit Spitzboegen (aus 221: Bogenspitze flach), nach 219. Bots bleiben nach Florians Entscheidung zu 102 zurueckgestellt. 5 machbare Tasks",
    "fix": false
   }
  ],
