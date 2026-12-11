@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T11:22:42.871Z",
+ "generated": "2026-12-11T11:32:55.654Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13348,6 +13348,44 @@
     "green": 1
    },
    "costUsd": 0.6601138000000001
+  },
+  {
+   "id": "cf684a3e-e946-458d-9549-3987dfb33fe4",
+   "start": "2026-12-11T11:22:46.153Z",
+   "end": "2026-12-11T11:32:43.279Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 18,
+   "toolCalls": 23,
+   "tools": {
+    "Read": 5,
+    "Bash": 18
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 36,
+    "cacheWrite": 98940,
+    "cacheRead": 1492586,
+    "output": 9887
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 18,
+     "input": 36,
+     "cacheWrite": 98940,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 98940,
+     "cacheRead": 1492586,
+     "output": 9887
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.6439606
   }
  ],
  "history": [
@@ -17438,6 +17476,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "8f08bea",
+   "date": "2026-12-11T12:32:39+01:00",
+   "tests": 356,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20505,6 +20551,12 @@
    "hash": "093a2e7",
    "date": "2026-12-11T12:22:27+01:00",
    "subject": "Taskliste: keine offene Rueckmeldung (#25 wartet auf Florians Wahl der Hoerproben), Task 237 Hinweis ohne Maus, offene Schalter als Frage an Florian",
+   "fix": false
+  },
+  {
+   "hash": "8f08bea",
+   "date": "2026-12-11T12:32:39+01:00",
+   "subject": "Task 233: README-Entwurf mit neuem Titelbild",
    "fix": false
   }
  ],

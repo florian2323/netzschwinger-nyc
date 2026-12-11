@@ -14,7 +14,7 @@ export const FREE = 'frei'; // Auswahl ohne Rennen, Standard
 export const KEYS = [
   { keys: 'Linksklick', does: 'Faden schießen', codes: ['button 0'] },
   { keys: 'Rechtsklick, E, Ctrl+Klick', does: 'Faden lösen', codes: ['button 2', 'KeyE', 'ctrlKey'] },
-  { keys: 'W A S D', does: 'laufen; am Faden A/D abbiegen', codes: ['KeyW', 'KeyA', 'KeyS', 'KeyD'] },
+  { keys: 'W A S D', does: 'laufen; in der Luft und am Faden seitlich ausweichen', codes: ['KeyW', 'KeyA', 'KeyS', 'KeyD'] },
   { keys: 'Leertaste', does: 'springen; am Faden einholen', codes: ['Space'] },
   { keys: 'V', does: 'eigene Figur sehen', codes: ['KeyV'] },
   { keys: 'T', does: 'Zeitrennen', codes: ['KeyT'] },

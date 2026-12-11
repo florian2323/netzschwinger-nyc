@@ -15,7 +15,7 @@ Schwing dich an einem Netzfaden durch ganz Manhattan, im Browser und ohne Instal
 | Klick ins Bild | Maus fangen, umsehen |
 | Linksklick | Faden schießen (der leuchtende Mast wird getroffen) |
 | Rechtsklick, E oder Ctrl+Klick | Faden lösen, mit Schwung weiterfliegen |
-| WASD | laufen; in der Luft ausweichen, am Faden mit A/D abbiegen |
+| WASD | laufen; in der Luft und am Faden seitlich ausweichen |
 | Leertaste | auf dem Dach springen, am Faden einholen |
 | V | eigene Figur von hinten sehen |
 | T | Zeitrennen an und aus; nach dem Ziel: noch einmal |
