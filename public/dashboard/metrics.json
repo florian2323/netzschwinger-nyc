@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T14:08:00.711Z",
+ "generated": "2026-12-11T14:08:58.948Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13689,6 +13689,43 @@
     "green": 5
    },
    "costUsd": 0.4044485
+  },
+  {
+   "id": "5e72deb5-f2b7-4b6e-9730-2faa17f0a89c",
+   "start": "2026-12-11T14:08:05.795Z",
+   "end": "2026-12-11T14:08:49.393Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 12,
+   "toolCalls": 11,
+   "tools": {
+    "Bash": 11
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 24,
+    "cacheWrite": 55179,
+    "cacheRead": 575041,
+    "output": 3346
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 12,
+     "input": 24,
+     "cacheWrite": 55179,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 55179,
+     "cacheRead": 575041,
+     "output": 3346
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.6234561999999999
   }
  ],
  "history": [
@@ -17859,6 +17896,14 @@
    "directives": 6,
    "learnings": 72,
    "scripts": 30
+  },
+  {
+   "hash": "16f70fa",
+   "date": "2026-12-11T15:08:45+01:00",
+   "tests": 363,
+   "directives": 6,
+   "learnings": 72,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -20986,6 +21031,12 @@
    "hash": "4d06a3b",
    "date": "2026-12-11T15:07:45+01:00",
    "subject": "Task 237: Hinweis im Menue, wenn Maus und Tastatur fehlen",
+   "fix": false
+  },
+  {
+   "hash": "16f70fa",
+   "date": "2026-12-11T15:08:45+01:00",
+   "subject": "Taskliste: keine offene Rueckmeldung (#25 wartet weiter), keine neuen Tasks",
    "fix": false
   }
  ],
