@@ -337,9 +337,9 @@ Belegt durch `public/dashboard/metrics.json`: bis 2026-12-04 nur Opus, Haiku in 
 | ein anderes Modell für Suchen | `model:` in `.claude/agents/sucher.md` |
 | eine Datenregel (z. B. Rand, Raster) | Regelblock oben im jeweiligen `scripts/*-convert.mjs`, danach `npm run nyc` |
 | das Spielgefühl | Konstanten in `src/physics/rope.js`, `src/player/movement.js` (`tuneFrom` setzt den Standard: Seil um Hauskanten, kein Ausrichten, unsichtbares Kissen c, gespannt über Häuser bis 5 m Abstand, schräge Ecken; Karte `scripts/kissen-skizze.mjs`). Wassertürme, Kräne und Ballons in `src/world/holds.js` (von `city.js` dazugeladen, `check-buildings.mjs` überspringt sie beim Grundflächen-Vergleich, `tests/holds.test.js` prüft sie in 3D). Alle Adress-Schalter mit Stand: `docs/ansicht/231-schalter.md` |
-| den Ton | Konstanten (`WIND`, `HISS_*`, `CHIME`) in `src/ui/sound.js`; im Spiel Taste M |
+| den Ton | Konstanten (`WIND`, `CHIME`) in `src/ui/sound.js`; im Spiel Taste M |
 | die Musik | `src/ui/music.js` (Akkorde, Takt, Lautstärke `MUSIC_GAIN`); `?musik=0` aus; Welt kommt je Bild aus `comic.on` |
-| die Comic-Welt | Aussehen in `src/world/comic.js` (Stufen `?comic=1|2|3`, startet darin und öffnet den Riss), Übergang anhalten `?welt=0.5`; Lage des Risses in `src/game/rift.js`, sein Aussehen in `src/world/rift-look.js`; im Spiel Taste K, sobald der Riss offen ist |
+| die Comic-Welt | Aussehen in `src/world/comic.js` (`?comic=3` startet darin und öffnet den Riss), Übergang anhalten `?welt=0.5`; Lage des Risses in `src/game/rift.js`, sein Aussehen in `src/world/rift-look.js`; im Spiel Taste K, sobald der Riss offen ist |
 | Läufe starten | einmalig `scripts/dauerbetrieb-einrichten.sh` (Dienst); `scripts/dauerbetrieb.sh --probe` zeigt, was als Nächstes käme |
 | Läufe anhalten | `touch STOP` im Projektordner (hält nach dem laufenden Lauf, auch nach Neustart) |
 | wieder anwerfen | `rm STOP && launchctl kickstart gui/$(id -u)/de.netzschwinger.dauerbetrieb` |

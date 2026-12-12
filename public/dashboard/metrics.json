@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T09:58:14.310Z",
+ "generated": "2026-12-12T10:28:56.104Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13986,41 +13986,41 @@
   {
    "id": "0dd3fd5f-a159-4cfb-800f-06e608b3541e",
    "start": "2026-12-12T09:34:28.545Z",
-   "end": "2026-12-12T09:55:26.519Z",
+   "end": "2026-12-12T10:08:18.925Z",
    "models": [
     "claude-opus-5-5"
    ],
-   "answers": 14,
-   "toolCalls": 13,
+   "answers": 17,
+   "toolCalls": 14,
    "tools": {
-    "Bash": 8,
+    "Bash": 9,
     "ToolSearch": 1,
     "WebSearch": 4
    },
-   "prompts": 6,
+   "prompts": 8,
    "subagents": 0,
    "tokens": {
-    "input": 38,
-    "cacheWrite": 72961,
-    "cacheRead": 953735,
-    "output": 15496
+    "input": 48,
+    "cacheWrite": 79844,
+    "cacheRead": 1230296,
+    "output": 19145
    },
    "byModel": {
     "claude-opus-5-5": {
-     "answers": 14,
-     "input": 38,
-     "cacheWrite": 72961,
+     "answers": 17,
+     "input": 48,
+     "cacheWrite": 79844,
      "cacheWrite5m": 0,
-     "cacheWrite1h": 72961,
-     "cacheRead": 953735,
-     "output": 15496
+     "cacheWrite1h": 79844,
+     "cacheRead": 1230296,
+     "output": 19145
     }
    },
    "checks": {
     "runs": 0,
     "green": 0
    },
-   "costUsd": 1.084507
+   "costUsd": 1.2679032
   },
   {
    "id": "dcabf15e-7970-4ce4-bd71-d965384de4f0",
@@ -14059,6 +14059,156 @@
     "green": 1
    },
    "costUsd": 1.0331116
+  },
+  {
+   "id": "783166ab-3f2c-48bb-a5bf-8d99ab02d249",
+   "start": "2026-12-12T09:58:17.821Z",
+   "end": "2026-12-12T09:59:04.787Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 7,
+   "toolCalls": 6,
+   "tools": {
+    "Bash": 6
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 14,
+    "cacheWrite": 49227,
+    "cacheRead": 296512,
+    "output": 2941
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 7,
+     "input": 14,
+     "cacheWrite": 49227,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 49227,
+     "cacheRead": 296512,
+     "output": 2941
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.5119944000000001
+  },
+  {
+   "id": "3e4a8822-ef93-4fe5-b114-fdcb7702cf7d",
+   "start": "2026-12-12T09:59:14.770Z",
+   "end": "2026-12-12T10:09:12.248Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 17,
+   "toolCalls": 16,
+   "tools": {
+    "Bash": 15,
+    "Monitor": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 34,
+    "cacheWrite": 49019,
+    "cacheRead": 771411,
+    "output": 4826
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 17,
+     "input": 34,
+     "cacheWrite": 49019,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 49019,
+     "cacheRead": 771411,
+     "output": 4826
+    }
+   },
+   "checks": {
+    "runs": 3,
+    "green": 3
+   },
+   "costUsd": 0.3215451
+  },
+  {
+   "id": "34286c3d-09aa-448d-aadc-05ba0ba64107",
+   "start": "2026-12-12T10:09:23.259Z",
+   "end": "2026-12-12T10:10:09.973Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 39803,
+    "cacheRead": 379678,
+    "output": 3351
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 39803,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 39803,
+     "cacheRead": 379678,
+     "output": 3351
+    }
+   },
+   "checks": {
+    "runs": 1,
+    "green": 1
+   },
+   "costUsd": 0.46145959999999997
+  },
+  {
+   "id": "2d6b5dac-45c4-4707-8ba6-7d70725ec1ac",
+   "start": "2026-12-12T10:10:19.920Z",
+   "end": "2026-12-12T10:28:48.303Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 19,
+   "tools": {
+    "Bash": 18,
+    "Read": 1
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 48107,
+    "cacheRead": 931915,
+    "output": 7455
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 48107,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 48107,
+     "cacheRead": 931915,
+     "output": 7455
+    }
+   },
+   "checks": {
+    "runs": 5,
+    "green": 5
+   },
+   "costUsd": 0.3602495
   }
  ],
  "history": [
@@ -18309,6 +18459,38 @@
    "directives": 6,
    "learnings": 73,
    "scripts": 30
+  },
+  {
+   "hash": "d4f32c8",
+   "date": "2026-12-12T10:58:58+01:00",
+   "tests": 359,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 30
+  },
+  {
+   "hash": "ba248b4",
+   "date": "2026-12-12T11:09:06+01:00",
+   "tests": 357,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 29
+  },
+  {
+   "hash": "764e4ee",
+   "date": "2026-12-12T11:10:05+01:00",
+   "tests": 357,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 29
+  },
+  {
+   "hash": "ba9a104",
+   "date": "2026-12-12T11:28:44+01:00",
+   "tests": 355,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 29
   }
  ],
  "commits": [
@@ -21496,6 +21678,30 @@
    "hash": "d4dd61e",
    "date": "2026-12-12T10:57:57+01:00",
    "subject": "Kontrolle bis 50681aa: 239 geprueft, check und check:bots gruen; erledigte Zeilen unter Wartet auf Florian gestrichen",
+   "fix": false
+  },
+  {
+   "hash": "d4f32c8",
+   "date": "2026-12-12T10:58:58+01:00",
+   "subject": "Taskliste: #25 geschlossen (Task 240 offen), Task 241 angelegt: drei letzte Grafik-Schalter entfernen, Standard bleibt",
+   "fix": false
+  },
+  {
+   "hash": "ba248b4",
+   "date": "2026-12-12T11:09:06+01:00",
+   "subject": "Task 240: Schuss-Ton ganz weg (shot, hiss, Hoerproben-Skript und WAVs); Zisch beim Stumm-Umschalten faellt mit weg, Entstummen hoert man an der Musik; check gruen",
+   "fix": false
+  },
+  {
+   "hash": "764e4ee",
+   "date": "2026-12-12T11:10:05+01:00",
+   "subject": "Taskliste: keine offenen Rueckmeldungen; Task 242 angelegt: Abschlussbericht auf den Stand nach 241 nachziehen (234 hatte den Stand vom 11.12.), bleibt der letzte Task",
+   "fix": false
+  },
+  {
+   "hash": "ba9a104",
+   "date": "2026-12-12T11:28:44+01:00",
+   "subject": "Task 241: Schalter fassade, inwood und comic 1|2 samt Code entfernt, Standard bleibt; ?comic=3 bleibt als Werkzeug; check und check:bots gruen",
    "fix": false
   }
  ],
