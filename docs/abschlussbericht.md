@@ -61,7 +61,7 @@ Ohne Florian heißt nicht ohne seine Richtung. Ziele, Grundsätze und die Antwor
 - Die Bot-Prüfung überspringt die Strecken `downtown`, `midtown` und `bruecken` (`tests/race-route.test.js`, `UNGEPRUEFT`).
 - Die Südspitze ist ebenfalls übersprungen (`tests/island-route.test.js`). Der Nordflug ist eine Aufzeichnung mit der alten Steuerung (Task 201). Ein grünes `check:bots` sagt darüber also weniger, als der Name vermuten lässt.
 - Task 188 (kleine Hauskante lenkt in eine Lücke) ist als überholt blockiert.
-- Auf Florian warten: README-Entwurf (#28), fünf Ausprobier-Schalter (#29), Ton beim Seilschuss (#25).
+- Von Florian am 11./12.12. entschieden: README übernommen (#28), die fünf Ausprobier-Schalter entfernt (#29, Task 239), Ton beim Seilschuss kommt ganz weg (#25, Task 240).
 
 ## Was gut lief
 

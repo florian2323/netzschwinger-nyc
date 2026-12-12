@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T15:48:45.699Z",
+ "generated": "2026-12-12T09:39:26.367Z",
  "prices": {
   "claude-opus-5-5": {
    "input": 4,
@@ -13085,39 +13085,40 @@
   {
    "id": "0ec0de4a-133a-41f9-bb3d-819b886d8b01",
    "start": "2026-12-11T08:56:27.144Z",
-   "end": "2026-12-11T09:43:38.044Z",
+   "end": "2026-12-12T09:18:15.814Z",
    "models": [
     "claude-opus-5-5"
    ],
-   "answers": 44,
-   "toolCalls": 38,
+   "answers": 56,
+   "toolCalls": 48,
    "tools": {
-    "Bash": 38
+    "Bash": 47,
+    "Skill": 1
    },
-   "prompts": 6,
+   "prompts": 9,
    "subagents": 0,
    "tokens": {
-    "input": 100,
-    "cacheWrite": 97042,
-    "cacheRead": 3760783,
-    "output": 28625
+    "input": 130,
+    "cacheWrite": 343330,
+    "cacheRead": 5227595,
+    "output": 40492
    },
    "byModel": {
     "claude-opus-5-5": {
-     "answers": 44,
-     "input": 100,
-     "cacheWrite": 97042,
+     "answers": 56,
+     "input": 130,
+     "cacheWrite": 343330,
      "cacheWrite5m": 0,
-     "cacheWrite1h": 97042,
-     "cacheRead": 3760783,
-     "output": 28625
+     "cacheWrite1h": 343330,
+     "cacheRead": 5227595,
+     "output": 40492
     }
    },
    "checks": {
-    "runs": 2,
-    "green": 2
+    "runs": 4,
+    "green": 4
    },
-   "costUsd": 2.1013926
+   "costUsd": 4.602519
   },
   {
    "id": "4b2eaee1-dc21-4e3f-a475-6a3429cc991b",
@@ -13865,6 +13866,161 @@
     "green": 2
    },
    "costUsd": 0.6182259
+  },
+  {
+   "id": "e9e483ce-b948-44d9-9b16-db0abf5e7b23",
+   "start": "2026-12-11T15:48:49.013Z",
+   "end": "2026-12-11T16:19:36.517Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 20,
+   "toolCalls": 19,
+   "tools": {
+    "Bash": 15,
+    "Read": 1,
+    "ToolSearch": 1,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 40,
+    "cacheWrite": 77497,
+    "cacheRead": 1338744,
+    "output": 6989
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 20,
+     "input": 40,
+     "cacheWrite": 77497,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 77497,
+     "cacheRead": 1338744,
+     "output": 6989
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 3
+   },
+   "costUsd": 1.0276648000000002
+  },
+  {
+   "id": "45a3878b-4a61-473b-812f-0f643ff74a1e",
+   "start": "2026-12-11T16:19:53.080Z",
+   "end": "2026-12-11T16:20:42.149Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 10,
+   "toolCalls": 9,
+   "tools": {
+    "Bash": 9
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 20,
+    "cacheWrite": 62739,
+    "cacheRead": 457617,
+    "output": 3870
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 10,
+     "input": 20,
+     "cacheWrite": 62739,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 62739,
+     "cacheRead": 457617,
+     "output": 3870
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.6709154
+  },
+  {
+   "id": "5496aacb-cc5f-4ed9-a726-50f76f629f33",
+   "start": "2026-12-12T09:10:53.037Z",
+   "end": "2026-12-12T09:39:16.140Z",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "answers": 24,
+   "toolCalls": 22,
+   "tools": {
+    "Bash": 19,
+    "Read": 1,
+    "Monitor": 2
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 48,
+    "cacheWrite": 69489,
+    "cacheRead": 1508769,
+    "output": 7891
+   },
+   "byModel": {
+    "claude-sonnet-5-5": {
+     "answers": 24,
+     "input": 48,
+     "cacheWrite": 69489,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 69489,
+     "cacheRead": 1508769,
+     "output": 7891
+    }
+   },
+   "checks": {
+    "runs": 4,
+    "green": 4
+   },
+   "costUsd": 0.5078389
+  },
+  {
+   "id": "0dd3fd5f-a159-4cfb-800f-06e608b3541e",
+   "start": "2026-12-12T09:34:28.545Z",
+   "end": "2026-12-12T09:35:10.136Z",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "answers": 3,
+   "toolCalls": 7,
+   "tools": {
+    "Bash": 2,
+    "ToolSearch": 1,
+    "WebSearch": 4
+   },
+   "prompts": 1,
+   "subagents": 0,
+   "tokens": {
+    "input": 6,
+    "cacheWrite": 44350,
+    "cacheRead": 107667,
+    "output": 3851
+   },
+   "byModel": {
+    "claude-opus-5-5": {
+     "answers": 3,
+     "input": 6,
+     "cacheWrite": 44350,
+     "cacheWrite5m": 0,
+     "cacheWrite1h": 44350,
+     "cacheRead": 107667,
+     "output": 3851
+    }
+   },
+   "checks": {
+    "runs": 0,
+    "green": 0
+   },
+   "costUsd": 0.45337740000000004
   }
  ],
  "history": [
@@ -18059,6 +18215,54 @@
    "directives": 6,
    "learnings": 73,
    "scripts": 30
+  },
+  {
+   "hash": "e08ff0a",
+   "date": "2026-12-11T17:19:25+01:00",
+   "tests": 363,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 30
+  },
+  {
+   "hash": "2d166f1",
+   "date": "2026-12-11T17:20:35+01:00",
+   "tests": 363,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 30
+  },
+  {
+   "hash": "3b0040b",
+   "date": "2026-12-12T10:10:49+01:00",
+   "tests": 363,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 30
+  },
+  {
+   "hash": "f355ceb",
+   "date": "2026-12-12T10:15:04+01:00",
+   "tests": 363,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 30
+  },
+  {
+   "hash": "d476fa6",
+   "date": "2026-12-12T10:18:03+01:00",
+   "tests": 363,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 30
+  },
+  {
+   "hash": "50681aa",
+   "date": "2026-12-12T10:39:08+01:00",
+   "tests": 359,
+   "directives": 6,
+   "learnings": 73,
+   "scripts": 30
   }
  ],
  "commits": [
@@ -21204,6 +21408,42 @@
    "hash": "388bbcc",
    "date": "2026-12-11T16:48:27+01:00",
    "subject": "Task 234: Abschlussbericht",
+   "fix": false
+  },
+  {
+   "hash": "e08ff0a",
+   "date": "2026-12-11T17:19:25+01:00",
+   "subject": "Kontrolle bis 388bbcc: 234, 237, 238 geprueft, check und check:bots gruen",
+   "fix": false
+  },
+  {
+   "hash": "2d166f1",
+   "date": "2026-12-11T17:20:35+01:00",
+   "subject": "Taskliste: keine offene Rueckmeldung, keine neuen Tasks, Projekt laeuft aus",
+   "fix": false
+  },
+  {
+   "hash": "3b0040b",
+   "date": "2026-12-12T10:10:49+01:00",
+   "subject": "Task 239 angelegt: fuenf offene Schalter entfernen (Florian in #29: alle weg)",
+   "fix": false
+  },
+  {
+   "hash": "f355ceb",
+   "date": "2026-12-12T10:15:04+01:00",
+   "subject": "Task 240 angelegt: Schuss-Ton ganz weg (Florian zu #25); 239 ohne eigenen Bot-Durchlauf",
+   "fix": false
+  },
+  {
+   "hash": "d476fa6",
+   "date": "2026-12-12T10:18:03+01:00",
+   "subject": "README: neue Fassung uebernommen (Florian zu #28, Text im Gespraech freigegeben), Entwurf entfernt",
+   "fix": false
+  },
+  {
+   "hash": "50681aa",
+   "date": "2026-12-12T10:39:08+01:00",
+   "subject": "Task 239: fuenf Schalter (gefuehl, schwung, sprung, anker, luft) samt Code entfernt; tuneFrom ohne URL-Zugriff, check und check:bots gruen",
    "fix": false
   }
  ],
