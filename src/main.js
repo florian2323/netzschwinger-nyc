@@ -159,7 +159,6 @@ function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   let p = hit && pivot(hit); // Drehpunkt; gezeichnet wird der Faden bis zum Treffer (hit)
   rope = hit && { ...p, hit, pole: hit.pole, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) };
   reelLeft = 1;
-  sound.shot();
   recorder.event('shot', { eye, dir: { x: dir.x, y: dir.y, z: dir.z }, hit: hit ? { x: hit.x, y: hit.y, z: hit.z, pole: !!hit.pole } : null });
   return rope;
 }

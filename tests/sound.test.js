@@ -1,8 +1,7 @@
 // Ton (Task 60, 181): Abbildung Tempo -> Wind und Stummschalten. Web Audio ist durch eine Attrappe ersetzt, gehoert wird nichts.
 import { describe, it, expect } from 'vitest';
 import { MUSIC_GAIN, MUSIC_FADE, COMIC_BPM, BASS_ROOTS, stepSeconds } from '../src/ui/music.js';
-import { pfeif, twang } from '../scripts/schuss-proben.mjs';
-import { createSound, windSound, loadMuted, saveMuted, WIND_FULL, WIND_MAX, WIND, CHIME, HISS_PEAK, HISS_LENGTH, HISS_ATTACK, HISS_Q } from '../src/ui/sound.js';
+import { createSound, windSound, loadMuted, saveMuted, WIND_FULL, WIND_MAX, WIND, CHIME } from '../src/ui/sound.js';
 
 function memory() {
   const data = new Map();
@@ -69,7 +68,6 @@ describe('Ton', () => {
   it('vor dem ersten Klick entsteht kein Audio', () => {
     const { sound, made } = setup();
     sound.wind(20);
-    sound.shot(true);
     sound.hide(true);
     expect(made()).toBe(0);
     sound.unlock();
@@ -77,31 +75,12 @@ describe('Ton', () => {
     expect(made()).toBe(1);
   });
 
-  it('Schuss: nur ein Zisch, Festmachen ist still', () => {
-    const { ctx, sound } = setup();
-    sound.unlock();
-    ctx.started.length = 0; // die Windschleife
-    sound.shot(false);
-    sound.shot(true);
-    expect(ctx.started).toEqual(['noise', 'noise']);
+  it('Schuss, Aufprall und Landung haben keinen Ton', () => {
+    expect(setup().sound.shot).toBeUndefined();
   });
 
-  it('Zisch kurz und leise, Glocke leiser (frueher 0,12 / 0,14 s / 0,16)', () => {
-    expect(HISS_LENGTH + 0.01).toBeLessThanOrEqual(0.08); // bis stop()
-    expect(HISS_PEAK).toBeLessThanOrEqual(0.06);
+  it('Glocke leise (frueher 0,16)', () => {
     expect(CHIME.peak).toBeLessThan(0.16);
-  });
-
-  it('Zisch weich und luftig: Einsatz mindestens 15 ms, schmaler Bandpass (kein Snare-Knall)', () => {
-    expect(HISS_ATTACK).toBeGreaterThanOrEqual(0.015);
-    expect(HISS_ATTACK).toBeLessThan(HISS_LENGTH);
-    expect(HISS_PEAK).toBeLessThanOrEqual(0.05);
-    const { ctx, sound } = setup();
-    sound.unlock();
-    const before = ctx.nodes.length;
-    sound.shot();
-    const filter = ctx.nodes.slice(before).find((n) => n.kind === 'filter');
-    expect(filter.Q.value).toBeGreaterThanOrEqual(3);
   });
 
   it('Aufprall und Landung haben keinen Ton', () => {
@@ -125,7 +104,6 @@ describe('Ton', () => {
     ctx.started.length = 0;
     expect(sound.toggleMute()).toBe(true);
     expect(ctx.nodes[0].gain.target).toBe(0);
-    sound.shot(true);
     expect(ctx.started).toEqual([]);
     expect(loadMuted(storage)).toBe(true);
 
@@ -142,7 +120,6 @@ describe('Ton', () => {
     const sound = createSound({ storage: locked, makeContext: () => null });
     sound.unlock();
     sound.wind(20);
-    sound.shot(true);
     expect(sound.toggleMute()).toBe(true);
   });
 });
@@ -235,15 +212,5 @@ describe('Musik (Task 194)', () => {
     };
     expect(ticking({})).toBeGreaterThan(0);
     expect(ticking({ music: false })).toBe(0);
-  });
-});
-
-describe('Hoerproben fuer den Schuss (Task 210)', () => {
-  it('B und C kommen ohne Rauschquelle aus', () => {
-    for (const synth of [pfeif, twang]) {
-      const ctx = fakeContext();
-      synth(ctx, 0, ctx.destination);
-      expect(ctx.started).toEqual(['tone']);
-    }
   });
 });

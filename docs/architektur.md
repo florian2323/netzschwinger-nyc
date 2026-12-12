@@ -77,7 +77,7 @@ Regel: Umgerechnete Dateien nie von Hand ändern, nur die Regel im Skript (`dire
 
 Werkzeuge: `check-buildings.mjs` (prüft Gebäudedaten), `browser-check.mjs` (Chrome ohne Fenster, Screenshot), `perf.mjs` (Zeichenaufrufe, Dreiecke), `bench.mjs` (Rechenzeit je Bild auf einem festen Testflug), `bot-routes.mjs` und `bot-seeds.mjs` (Bots fliegen die Strecken mit der Standard-Steuerung aus `tests/fixtures/tune.js`, `TUNE=alt` die frühere; Schalter oben in der Datei), `kissen-skizze.mjs` (Grundriss-Karte zum Zeichnen von Formen wie dem Kissen, Vorlage `kissen-skizze.html`), `ring-suchen.mjs` (Stellen für freie Zielringe), `metrics.mjs` (Tokens und Kosten, siehe 8).
 
-Mess-Skripte einzelner Tasks (Zweck und Aufruf oben in der Datei, Ergebnis in `docs/ansicht/`): `island-ends.mjs`, `mast-gap.mjs`, `downtown-suche.mjs`, `bot-relearn.mjs`, `bot-island-seeds.mjs`, `bot-island-session.mjs`, `zeichnung-messen.mjs`, `uno-messen.mjs`, `bild-vergleich.mjs`, `esb-kreisen.mjs`, `ausweichen-skizze.mjs` (Vorlage `ausweichen-skizze.html`), `schuss-proben.mjs`.
+Mess-Skripte einzelner Tasks (Zweck und Aufruf oben in der Datei, Ergebnis in `docs/ansicht/`): `island-ends.mjs`, `mast-gap.mjs`, `downtown-suche.mjs`, `bot-relearn.mjs`, `bot-island-seeds.mjs`, `bot-island-session.mjs`, `zeichnung-messen.mjs`, `uno-messen.mjs`, `bild-vergleich.mjs`, `esb-kreisen.mjs`, `ausweichen-skizze.mjs` (Vorlage `ausweichen-skizze.html`).
 
 Zwei Prüfbefehle: `npm run check` (alle Tests außer den drei Dateien mit langen Flügen, Gebäude, Browser) und `npm run check:bots` (`tests/bot.test.js`, `race-route.test.js`, `island-route.test.js`; rund 25 Minuten). Den zweiten fährt der Kontroll-Lauf vor jedem Push, ein Task-Lauf nur bei Änderungen an Bot oder Physik.
 

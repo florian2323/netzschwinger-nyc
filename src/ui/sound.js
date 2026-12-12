@@ -1,5 +1,5 @@
-// Ton (Task 60, 61, 181, Musik 194 in music.js), mit Web Audio erzeugt, ohne Dateien: sehr kurzes, leises „Zisch“ beim Seil-Schuss, leises Pfeifen
-// des Winds nach Tempo, weiche Glocke bei Ziel und Zieleinlauf. Festmachen, Aufprall und Landung sind still (Florian, #1, #2).
+// Ton (Task 60, 61, 181, Musik 194 in music.js), mit Web Audio erzeugt, ohne Dateien: leises Pfeifen
+// des Winds nach Tempo, weiche Glocke bei Ziel und Zieleinlauf. Schuss, Festmachen, Aufprall und Landung sind still (Florian, #1, #2, #25).
 // Der Browser erlaubt Ton erst nach einer Eingabe: unlock() beim ersten Klick. Alle Lautstaerken laufen weich an und aus
 // (kein Knacken).
 import { createMusic, MUSIC_GAIN } from './music.js';
@@ -8,10 +8,6 @@ export const WIND_FULL = 45; // m/s, ab hier wird der Wind nicht mehr lauter ode
 export const WIND_MAX = 0.06; // lauteste Verstaerkung des Winds (1 = voll)
 export const WIND = { filter: 'bandpass', low: 400, high: 1600, q: 6 }; // schmales Pfeifen
 const SMOOTH = 0.1; // s, Zeitkonstante der Uebergaenge
-export const HISS_PEAK = 0.05;
-export const HISS_LENGTH = 0.07; // s
-export const HISS_ATTACK = 0.02; // s, weicher Einsatz (ein harter Knall klang nach Snare, Florian #2)
-export const HISS_Q = 4; // schmales Band statt vollem Rauschen
 const NOTE_STEP = 0.09; // s zwischen den Toenen einer Tonfolge
 export const CHIME = { peak: 0.1, goal: [880, 1320], finish: [523, 659, 784, 1047] }; // weiche Glocke
 
@@ -99,25 +95,6 @@ export function createSound({
     windFilter.frequency.setTargetAtTime(frequency, ctx.currentTime, SMOOTH);
   }
 
-  // „Zisch“: kurzes, luftiges Rauschen in schmalem Band, das nach oben gleitet
-  function hiss(at) {
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.value = HISS_Q;
-    filter.frequency.setValueAtTime(3000, at);
-    filter.frequency.exponentialRampToValueAtTime(7000, at + HISS_LENGTH);
-    const s = source();
-    chain(s, filter, envelope(at, HISS_PEAK, HISS_LENGTH, HISS_ATTACK), master);
-    s.start(at);
-    s.stop(at + HISS_LENGTH + 0.01);
-  }
-
-  // Seil-Schuss; ob der Faden etwas trifft, hoert man nicht
-  function shot() {
-    if (!ctx || muted) return;
-    hiss(ctx.currentTime);
-  }
-
   // Tonfolge; der letzte Ton klingt laenger aus
   function melody(name) {
     if (!ctx || muted) return;
@@ -139,7 +116,6 @@ export function createSound({
     if (!ctx) return muted;
     master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.02);
     musicGain?.gain.setTargetAtTime(muted ? 0 : MUSIC_GAIN, ctx.currentTime, 0.02);
-    if (!muted) hiss(ctx.currentTime); // hoerbare Antwort, auch wenn man gerade steht
     return muted;
   }
 
@@ -156,7 +132,7 @@ export function createSound({
   }
 
   return {
-    unlock, world: setWorld, wind: setWind, shot, goal: () => melody('goal'), finish: () => melody('finish'), toggleMute, hide,
+    unlock, world: setWorld, wind: setWind, goal: () => melody('goal'), finish: () => melody('finish'), toggleMute, hide,
     state: () => ({
       muted, context: ctx?.state ?? null, played: { ...played },
       music: { gain: musicGain ? (muted ? 0 : MUSIC_GAIN) : 0, ...(music?.state() ?? {}) },
