@@ -1,6 +1,6 @@
 // Comic-Look (Entwurf, Florian 2026-12-07: Spider-Verse-inspiriert, "man tritt in eine andere Welt ein").
 // Nachbearbeitung ueber das fertige Bild: die Szene wird in ein Bild mit Tiefe gemalt, ein Bildschirm-Shader macht daraus Comic.
-// Stufen (?comic=1|2|3): 1 = Umrisse + flaechige Farben, 2 = dazu Rasterpunkte im Schatten, 3 = dazu verrutschter Druck (Rot/Blau-Versatz).
+// Umrisse, flaechige Farben, Rasterpunkte im Schatten und verrutschter Druck (Rot/Blau-Versatz). ?comic=3 startet direkt in der Comic-Welt.
 // Uebergang: durch den Riss fliegen (game/rift.js) oder Taste K, sobald der Riss offen ist; der Comic "druckt" sich in wachsenden Punkten von der Bildmitte aus ein (0,8 s). ?welt=0.5 haelt ihn fuer Screenshots an.
 // Aus (Anteil 0) wird direkt gerendert, dann kostet der Comic nichts.
 import * as THREE from 'three';
@@ -12,7 +12,7 @@ const fragment = /* glsl */ `
 uniform sampler2D tColor;
 uniform sampler2D tDepth;
 uniform vec2 res;
-uniform float near, far, level, amount;
+uniform float near, far, amount;
 varying vec2 vUv;
 
 float viewDist(vec2 uv) { // Abstand zur Kamera in m
@@ -22,7 +22,6 @@ float viewDist(vec2 uv) { // Abstand zur Kamera in m
 vec3 srgb(vec3 c) { return sRGBTransferOETF(vec4(c, 1.0)).rgb; } // Zwischenbild ist linear, Bildschirm erwartet sRGB
 
 vec3 grab(vec2 uv) {
-  if (level < 2.5) return srgb(texture2D(tColor, uv).rgb);
   vec2 off = vec2(1.6, 0.6) / res; // verrutschter Druck
   return srgb(vec3(texture2D(tColor, uv + off).r, texture2D(tColor, uv).g, texture2D(tColor, uv - off).b));
 }
@@ -52,7 +51,7 @@ void main() {
   flat_ *= mix(vec3(0.85, 0.8, 1.1), vec3(1.05, 1.0, 0.95), smoothstep(0.2, 0.7, q)); // Schatten kuehl, Licht warm
 
   // Rasterpunkte: 45-Grad-Raster, Punkte wachsen mit der Dunkelheit
-  if (level > 1.5) {
+  {
     float cell = 8.0;
     vec2 p = mat2(0.7071, -0.7071, 0.7071, 0.7071) * gl_FragCoord.xy / cell;
     float r = length(fract(p) - 0.5);
@@ -80,12 +79,11 @@ void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
 `;
 
 export function comicFromUrl(params) {
-  const level = Number(params.get('comic'));
   const hold = params.has('welt') ? Number(params.get('welt')) : null;
-  return { level: level >= 1 && level <= 3 ? level : 3, on: level >= 1 && level <= 3, hold };
+  return { on: params.get('comic') === '3', hold };
 }
 
-export function createComic(renderer, { level = 3, on = false, hold = null } = {}) {
+export function createComic(renderer, { on = false, hold = null } = {}) {
   const size = renderer.getSize(new THREE.Vector2());
   const target = new THREE.WebGLRenderTarget(size.x, size.y, { samples: 4, depthTexture: new THREE.DepthTexture(size.x, size.y) });
   const material = new THREE.ShaderMaterial({
@@ -93,7 +91,7 @@ export function createComic(renderer, { level = 3, on = false, hold = null } = {
     fragmentShader: fragment,
     uniforms: {
       tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, res: { value: size.clone() },
-      near: { value: 0.1 }, far: { value: 5000 }, level: { value: level }, amount: { value: 0 },
+      near: { value: 0.1 }, far: { value: 5000 }, amount: { value: 0 },
     },
     depthTest: false, depthWrite: false,
   });

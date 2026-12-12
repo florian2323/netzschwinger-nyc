@@ -18,7 +18,7 @@ import { createGrid } from './world/grid.js';
 import { texturedGround, addRoofs, tileAt, updateOrtho, sharpCount } from './world/ortho.js';
 import { addWindows } from './world/windows.js';
 import { createLamps } from './world/lamps.js';
-import { applyFacades, styleFromUrl } from './world/facade.js';
+import { applyFacades } from './world/facade.js';
 import { createControls } from './player/controls.js';
 import { createMenu, createShotHint, menuWanted, FREE } from './ui/menu.js';
 import { createWayfinder, edgePointer, pointerText } from './ui/wayfinder.js';
@@ -57,7 +57,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false; // nur neu rechnen, wenn sich die Schattenkarte bewegt (followSun)
 document.body.appendChild(renderer.domElement);
 const comicStart = comicFromUrl(params);
-const comic = createComic(renderer, comicStart); // Comic-Welt: ?comic=1|2|3 startet darin, ?welt=0.5 haelt den Uebergang an
+const comic = createComic(renderer, comicStart); // Comic-Welt: ?comic=3 startet darin, ?welt=0.5 haelt den Uebergang an
 
 const scene = new THREE.Scene();
 
@@ -74,7 +74,7 @@ const goals = createGoals(buildings, START); // Ziele (Florian): rote Kreise auf
 const goalTracker = createTracker(goals);
 const lapGoals = raceGoals(goals); // Ziele der Strecken: dazu die freien Ringe (Task 191)
 // Riss in die Comic-Welt (Florian 2026-12-07): oeffnet sich nach der ersten geschafften Strecke, durchschwingen wechselt die Welt.
-// Taste K wechselt ebenfalls, aber erst wenn der Riss offen ist. ?comic=... oeffnet ihn sofort (zum Ausprobieren).
+// Taste K wechselt ebenfalls, aber erst wenn der Riss offen ist. ?comic=3 oeffnet ihn sofort (zum Ausprobieren).
 const riftState = loadRift();
 if (comicStart.on) riftState.open = true;
 const RIFT = riftSpot(buildings, START);
@@ -262,7 +262,7 @@ function materialsAt(x, z) {
   return tileMaterials.get(tile.name);
 }
 const city = createBuildings(buildings, materialsAt);
-applyFacades(city, buildings, styleFromUrl()); // Fassaden-Variante: ?fassade=a | c
+applyFacades(city, buildings);
 for (const m of city.children) m.castShadow = true; // empfangen: buildings.js
 scene.add(city);
 if (holdBoxes.length) { // Halte-Dinge: eigene Farben statt Hausfassade

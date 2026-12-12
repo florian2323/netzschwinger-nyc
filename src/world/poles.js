@@ -64,9 +64,7 @@ const PARK_SPACING = 50; // m
 const PARK_SIDE = 18; // m, Spitze neben der Wegmitte
 export const PARK_HEIGHT = 60; // m
 
-// ?inwood=a: alte Welt ohne diese Masten
-export function parkPoles(search = globalThis.location?.search ?? '') {
-  if (new URLSearchParams(search).get('inwood') === 'a') return [];
+export function parkPoles() {
   const length = Math.hypot(PARK_TO.x - PARK_FROM.x, PARK_TO.z - PARK_FROM.z);
   const out = [];
   for (let s = PARK_FIRST, i = 0; s <= length; s += PARK_SPACING, i++) {

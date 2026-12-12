@@ -21,7 +21,7 @@ const EVAL = evalAt >= 0 ? args.splice(evalAt, 2)[1] : null;
 const reloadAt = args.indexOf('--reload');
 const RELOAD = reloadAt >= 0 ? args.splice(reloadAt, 2)[1] : null;
 const queryAt = args.indexOf('--query');
-const QUERY = queryAt >= 0 ? args.splice(queryAt, 2)[1] : ''; // z. B. --query fassade=b haengt ?fassade=b an die Adresse
+const QUERY = queryAt >= 0 ? args.splice(queryAt, 2)[1] : ''; // z. B. --query welt=0.5 haengt ?welt=0.5 an die Adresse
 // Pfad mit Leerzeichen = verrutschter Aufruf (Koordinaten im Dateinamen, zweimal passiert: 113, 119)
 if (args.length > 1 || /\s/.test(args[0] ?? '')) {
   console.error(`Screenshot-Pfad ungültig (Leerzeichen oder mehrere Pfade): ${args.join(' | ')}`);

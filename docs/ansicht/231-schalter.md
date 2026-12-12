@@ -19,18 +19,13 @@ Regel: Hat Florian eine Variante verworfen, ist sie samt Code weg. Ohne klare An
 | `?luft=b` | am Seil weniger Verschieben mit WASD | Task 239, #29 „Alle weg“ | normal |
 | `?gefuehl=b\|c`, `?schwung=aus`, `?sprung=aus` | Spielgefühl | Task 239, #29 „Alle weg“ | a, beides an |
 | `?anker=aus` | Seil ohne Mast-Wahl | Task 239, #29 „Alle weg“ | an |
+| `?fassade=a\|b` | ältere Fassadenfarben | Task 241, #29 „Alle weg“ | c |
+| `?inwood=a` | ohne Masten an der Nordspitze | Task 241, #29 „Alle weg“ | mit |
+| `?comic=1\|2` | schwächere Comic-Stufen | Task 241, #29 „Alle weg“ | 3 |
 
 Im Code bleiben, obwohl das Spiel sie nicht mehr nutzt:
 - Das alte Polster in `update` (ohne `tune.kissen`): der aufgezeichnete Nordflug (`tests/fixtures/route-play.js`, Task 201) und ältere Physik-Tests fliegen damit.
 - `align` und `turn` in `src/physics/rope.js`: Nordflug, Bots (`flow`), `tests/crossing.test.js`.
-
-## Offen (keine Antwort von Florian)
-
-| Schalter | wofür | Stand | Standard |
-|---|---|---|---|
-| `?fassade=a\|b` | ältere Fassadenfarben | eigene Wahl (Task 19) | c |
-| `?inwood=a` | ohne Masten an der Nordspitze | eigene Wahl (Task 79) | mit |
-| `?comic=1\|2` | schwächere Comic-Stufen | Florian wählte Stufe 3 gegen Stufe 1; Stufen stecken im selben Shader | 3 |
 
 ## Bleiben als Werkzeug oder Wunsch
 
