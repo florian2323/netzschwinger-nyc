@@ -17,7 +17,7 @@ const { wrapStep } = await load('/src/physics/wrap.js');
 
 const near = createGrid(buildings);
 const START = startPoint();
-const TUNE = tuneFrom(() => null, { swing: SWING_PUSH, gravity: G }); // wie das Spiel ohne URL-Schalter
+const TUNE = tuneFrom({ swing: SWING_PUSH, gravity: G }); // wie das Spiel ohne URL-Schalter
 const EYE = 1.8;
 const AFTER = 9; // s nach dem Schuss
 const KEY_DELAY = 0.5; // s nach dem Schuss: „oh mist“, Taste druecken

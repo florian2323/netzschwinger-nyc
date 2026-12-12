@@ -45,22 +45,9 @@ const START = startPoint();
 const MAX_DT = 0.1; // s, groessere Spruenge (z. B. nach Tab-Wechsel) werden gekappt
 const NEAR = 10; // m, so weit um die Figur sucht die Physik je Schritt nach Gebaeuden (ein Schritt ist hoechstens etwa 1 m)
 const near = createGrid(buildings);
-// Hilfen zum Ausprobieren, per Adresse abschaltbar: ?anker=aus, ?schwung=aus, ?sprung=aus (auch kombiniert mit &)
 const params = new URLSearchParams(window.location.search);
-const AUTO_ANCHOR = params.get('anker') !== 'aus'; // Faden sucht sich den besten Mast im Blickfeld
-// Spielgefuehl zur Wahl (Florian: fuehlt sich etwas wie auf dem Mond an): ?gefuehl=a | b | c
-// a = wie bisher; b = sanftere Hilfen; c = schwerer: staerkere Schwerkraft, schnellere Boegen, etwas mehr Schub zum Ausgleich
-const FEELS = {
-  a: { gravity: G, swing: SWING_PUSH, jump: RELEASE_BOOST },
-  b: { gravity: G, swing: 2.5, jump: 3 },
-  c: { gravity: 16, swing: 5, jump: 6 },
-};
-const FEEL = FEELS[params.get('gefuehl')] ?? FEELS.a;
-const SWING = params.get('schwung') === 'aus' ? 0 : FEEL.swing; // Schwung-Zug am Seil in m/s^2
-const JUMP = params.get('sprung') === 'aus' ? 0 : FEEL.jump; // Sprung beim Loslassen in m/s
 // Kissen c, kein Ausrichten, Seil um Hauskanten: Standard in src/player/movement.js (tuneFrom).
-// ?luft=b: am Seil im Schwung verschiebt WASD nur ein Zehntel, kein Kreisen um das Haus (Task 189, noch offen)
-const TUNE = tuneFrom((name) => params.get(name), { swing: SWING, gravity: FEEL.gravity }); // Standard und Schalter: src/player/movement.js
+const TUNE = tuneFrom({ swing: SWING_PUSH, gravity: G }); // Standard der Steuerung: src/player/movement.js
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1); // Retina (2) rechnet die vierfache Pixelzahl; 1,5 machte den Luefter noch laut
@@ -123,7 +110,7 @@ const BOT_COUNT = BOT ? Math.max(1, Math.min(8, Number(params.get('bots')) || 3)
 const IMPROVE = params.has('botnach') ? 1 - Math.max(0, Math.min(1, Number(params.get('botnach')))) : undefined;
 const botPool = loadPool(); // Bots tauschen ihre besten Einstellungen (Task 46) und behalten sie ueber die Sitzung (Task 70)
 botPool.changed = () => savePool(botPool);
-const makeBots = (pool, route) => Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: JUMP, goals: route ? lapGoals : goals, pool, route, improve: IMPROVE })); // starten wie man selbst oben auf dem ESB
+const makeBots = (pool, route) => Array.from({ length: BOT_COUNT }, () => createBot({ start: START, near, poles, tune: TUNE, jump: RELEASE_BOOST, goals: route ? lapGoals : goals, pool, route, improve: IMPROVE })); // starten wie man selbst oben auf dem ESB
 const freeBots = makeBots(botPool, null);
 let ghosts = freeBots; // die Bots, die gerade fliegen
 // Im Zeitrennen (Task 101) fliegen sie die Strecke des Spielers, mit eigenem gespeicherten Wissen je Strecke (Task 100); ihre
@@ -168,7 +155,7 @@ window.addEventListener('keydown', (e) => {
 });
 function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
-  const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles, AUTO_ANCHOR);
+  const hit = findAnchor(eye, { x: dir.x, y: dir.y, z: dir.z }, buildings, MAX_WEB_DISTANCE, poles, true);
   let p = hit && pivot(hit); // Drehpunkt; gezeichnet wird der Faden bis zum Treffer (hit)
   rope = hit && { ...p, hit, pole: hit.pole, length: Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z) };
   reelLeft = 1;
@@ -177,7 +164,7 @@ function shoot(dir = camera.getWorldDirection(new THREE.Vector3())) {
   return rope;
 }
 const release = (jump = true) => {
-  if (rope && jump) player = releaseBoost(player, JUMP, rope);
+  if (rope && jump) player = releaseBoost(player, RELEASE_BOOST, rope);
   if (rope) recorder.event('release', { jump });
   rope = null;
   reelLeft = 1;
@@ -481,7 +468,7 @@ scene.add(marker);
 const MARKER_EVERY = 100; // ms, die Suche prueft Verdeckung gegen alle Gebaeude, daher nicht jedes Bild
 let markerAt = 0;
 function updateMarker(now) {
-  if (!AUTO_ANCHOR || now - markerAt < MARKER_EVERY) return;
+  if (now - markerAt < MARKER_EVERY) return;
   markerAt = now;
   const d = camera.getWorldDirection(new THREE.Vector3());
   const hit = autoPole({ x: camera.position.x, y: camera.position.y, z: camera.position.z }, { x: d.x, y: d.y, z: d.z }, buildings, poles);

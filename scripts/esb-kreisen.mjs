@@ -19,8 +19,6 @@ const VARIANTS = {
   'kreuzung=a kurve=a': { flow: false, carry: false },
   'kreuzung=a kurve=a seil=b': { flow: false, carry: false, seil: 'b' },
   'seil=b': { flow: true, carry: true, seil: 'b' },
-  'heute luft=b': { flow: true, carry: true, luft: 'b' },
-  'kreuzung=a kurve=a seil=b luft=b': { flow: false, carry: false, seil: 'b', luft: 'b' },
 };
 const KEYS = { '-': { forward: 0, right: 0 }, W: { forward: 1, right: 0 }, A: { forward: 0, right: -1 }, S: { forward: -1, right: 0 }, D: { forward: 0, right: 1 } };
 const EYE = 1.8;
@@ -58,7 +56,7 @@ function run(tune, key, shootAt, jumpDir) {
     if (rope) rope = takeUp(s, rope);
     if (tune.flow && air) ({ state: s, rope } = turn(s, rope, input.right, DT, tune.carry));
     const prev = s;
-    s = update(s, input, DT, near(s.x, s.z, 10), START, rope, { swing: SWING_PUSH, seil: tune.seil, luft: tune.luft });
+    s = update(s, input, DT, near(s.x, s.z, 10), START, rope, { swing: SWING_PUSH, seil: tune.seil });
     if (s.restarted) break;
     if (s.cut) rope = null;
     if (tune.seil === 'b' && rope) ({ state: s, rope } = wrapStep(near, prev, s, rope));

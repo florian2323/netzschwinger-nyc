@@ -3,4 +3,4 @@ import { tuneFrom } from '../../src/player/movement.js';
 import { SWING_PUSH } from '../../src/physics/rope.js';
 import { G } from '../../src/physics/gravity.js';
 
-export const TUNE = tuneFrom(() => null, { swing: SWING_PUSH, gravity: G });
+export const TUNE = tuneFrom({ swing: SWING_PUSH, gravity: G });

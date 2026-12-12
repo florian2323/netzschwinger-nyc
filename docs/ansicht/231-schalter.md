@@ -16,6 +16,9 @@ Regel: Hat Florian eine Variante verworfen, ist sie samt Code weg. Ohne klare An
 | `?kreuzung=b`, `?kurve=b` | Ausrichten, Abbiegen mit A/D, Weiterdrehen | #13, Variante A (Task 93) | aus |
 | `?halt=a` | ohne Wassertürme, Kräne, Ballons | #15: „die sind richtig cool“ | mit |
 | `?ring=a` | alte Lage des Chrysler-Rings | #26 „Passt so“ | Öffnung Nord/Süd |
+| `?luft=b` | am Seil weniger Verschieben mit WASD | Task 239, #29 „Alle weg“ | normal |
+| `?gefuehl=b\|c`, `?schwung=aus`, `?sprung=aus` | Spielgefühl | Task 239, #29 „Alle weg“ | a, beides an |
+| `?anker=aus` | Seil ohne Mast-Wahl | Task 239, #29 „Alle weg“ | an |
 
 Im Code bleiben, obwohl das Spiel sie nicht mehr nutzt:
 - Das alte Polster in `update` (ohne `tune.kissen`): der aufgezeichnete Nordflug (`tests/fixtures/route-play.js`, Task 201) und ältere Physik-Tests fliegen damit.
@@ -25,9 +28,6 @@ Im Code bleiben, obwohl das Spiel sie nicht mehr nutzt:
 
 | Schalter | wofür | Stand | Standard |
 |---|---|---|---|
-| `?luft=b` | am Seil weniger Verschieben mit WASD | #23: Florian will noch testen | aus |
-| `?gefuehl=b\|c`, `?schwung=aus`, `?sprung=aus` | Spielgefühl | nie beantwortet | a, beides an |
-| `?anker=aus` | Seil ohne Mast-Wahl | nie beantwortet | an |
 | `?fassade=a\|b` | ältere Fassadenfarben | eigene Wahl (Task 19) | c |
 | `?inwood=a` | ohne Masten an der Nordspitze | eigene Wahl (Task 79) | mit |
 | `?comic=1\|2` | schwächere Comic-Stufen | Florian wählte Stufe 3 gegen Stufe 1; Stufen stecken im selben Shader | 3 |

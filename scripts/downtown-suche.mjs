@@ -18,7 +18,7 @@ const { SWING_PUSH, RELEASE_BOOST, G } = await load('/src/physics/rope.js');
 const VERSATZ = Number(process.argv[2] ?? 0);
 const TRIES = Number(process.argv[3] ?? 600);
 const BOTS = 3;
-const tune = tuneFrom(() => null, { swing: SWING_PUSH, gravity: G });
+const tune = tuneFrom({ swing: SWING_PUSH, gravity: G });
 const DACH = process.env.DACH !== '0';
 const near = createGrid(buildings);
 const poles = [...polePositions(buildings, near), ...towerPoles];

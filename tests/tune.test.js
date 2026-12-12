@@ -6,16 +6,11 @@ import { SWING_PUSH } from '../src/physics/rope.js';
 import { G } from '../src/physics/gravity.js';
 import { TUNE } from './fixtures/tune.js';
 
-const tune = (query = {}) => tuneFrom((name) => query[name] ?? null, { swing: 5, gravity: 16 });
+const tune = () => tuneFrom({ swing: 5, gravity: 16 });
 
 describe('Standard-Steuerung (Task 93)', () => {
   it('ohne Schalter: kein Ausrichten, kein Abbiegen, Seil um Kanten, Kissen c', () => {
     expect(tune()).toMatchObject({ flow: false, carry: false, seil: 'b', kissen: 'c', swing: 5, gravity: 16 });
-  });
-  it('verworfene Schalter wirken nicht mehr (Task 231), ?luft=b bleibt', () => {
-    const old = { kreuzung: 'b', kurve: 'b', seil: 'a', kissen: 'a', abprall: 'a', wand: 'b', ecke: 'b', schweben: 'b' };
-    expect(tune(old)).toEqual(tune());
-    expect(tune({ luft: 'b' }).luft).toBe('b');
   });
 });
 
@@ -23,7 +18,7 @@ describe('Bot-Tests fliegen wie das Spiel (Task 197)', () => {
   const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
   it('die Test-Einstellung ist der Standard des Spiels: Kissen c, ohne Ausrichten, Seil um Kanten', () => {
-    expect(TUNE).toEqual(tuneFrom(() => null, { swing: SWING_PUSH, gravity: G }));
+    expect(TUNE).toEqual(tuneFrom({ swing: SWING_PUSH, gravity: G }));
     expect(TUNE).toMatchObject({ flow: false, seil: 'b', kissen: 'c' });
   });
   it('main.js baut seine Einstellung mit tuneFrom, die Bot-Fluege nehmen die Test-Einstellung', () => {
