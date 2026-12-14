@@ -1,49 +1,53 @@
 # Abschlussbericht: Netzschwinger NYC als Experiment mit einem KI-Agenten
 
-Stand 2026-12-11, nachmittags (Task 234). Projektende ist Sonntag, 2026-12-13; was bis dahin noch passiert, steht hier nicht.
+Stand 2026-12-14, nach Task 241 (erste Fassung: 2026-12-11, Task 234; nachgezogen in Task 242). Projektende war Sonntag, 2026-12-13. Florian ist zufrieden und nennt diesen Stand **Version 1.0** (Git-Tag `v1.0.0`).
 
 Spielen: https://florian2323.github.io/netzschwinger-nyc/
 
 ## Kurz
 
-In zwölf Tagen ist ein spielbares Manhattan im Browser entstanden, seit dem 04.12. überwiegend in automatischen Läufen. Karte und Avatar sind fertig geworden, das Schwingen ist gebaut, aber nicht in allem durch Tests belegt. Die lernenden Bots sind nicht fertig: Sie gehen in ein eigenes Projekt.
+In dreizehn Tagen ist ein spielbares Manhattan im Browser entstanden, seit dem 04.12. überwiegend in automatischen Läufen. Karte und Avatar sind fertig geworden, das Schwingen ist gebaut, aber nicht in allem durch Tests belegt. Die lernenden Bots sind nicht fertig: Sie gehen in ein eigenes Projekt.
+
+Nach der ersten Fassung dieses Berichts wurde am 12.12. nur noch aufgeräumt: Die neue README ist übernommen (`d476fa6`), die letzten acht Ausprobier- und Grafik-Schalter sind entfernt (Tasks 239 und 241; das Werkzeug `?comic=3` bleibt), und der Ton beim Seilschuss ist ganz weg (Task 240).
 
 ## Zahlen
 
 | Was | Wert | Quelle |
 |---|---|---|
-| Zeitraum | 2026-11-30 bis 2026-12-11 | `git log` |
-| Commits (vor diesem Bericht) | 523 | `git rev-list --count HEAD` |
+| Zeitraum | 2026-11-30 bis 2026-12-12 (letzter Commit vor diesem Nachtrag) | `git log` |
+| Commits (vor diesem Nachtrag) | 536 | `git rev-list --count HEAD` |
 | davon vor dem Dauerbetrieb (bis 04.12., 16:29) | 157 | `git log --until` |
-| Abgehakte / offene Tasks (vor diesem Bericht) | 237 / 9 | Kästchen in `TASKS.md` |
-| Automatische Läufe seit 04.12. | 348 | `docs/laeufe.tsv` |
-| Kosten dieser Läufe | 222,39 USD | `docs/laeufe.tsv`, Spalte `kosten_usd` |
-| Sitzungen insgesamt, auch von Hand | 369, rund 327 USD | `public/dashboard/metrics.json`, `sessions` |
+| Abgehakte / offene Tasks (vor diesem Nachtrag) | 241 / 9 | Kästchen in `TASKS.md` |
+| Automatische Läufe seit 04.12. | 357 | `docs/laeufe.tsv` |
+| Kosten dieser Läufe | 227,90 USD | `docs/laeufe.tsv`, Spalte `kosten_usd` |
+| Sitzungen insgesamt, auch von Hand | 379, rund 336 USD | `public/dashboard/metrics.json`, `sessions` (Stand 12.12., 11:28) |
 
 Die Kosten sind Rechenwerte aus dem Tokenverbrauch. Gearbeitet wurde mit einem Abo, bezahlt wurde also nicht dieser Betrag.
 
 ### Läufe je Art und Modell
 
-Quelle: `docs/laeufe.tsv`, bis einschließlich 11.12., 16:10.
+Quelle: `docs/laeufe.tsv`, bis einschließlich 12.12., 11:28. Der letzte Kontroll-Lauf danach (`dd52480`) ist dort nicht eingetragen und fehlt in Läufen und Kosten.
 
 | Art | Modell | Läufe | davon mit Fehlercode | Kosten USD | Laufzeit Std. |
 |---|---|---|---|---|---|
-| Task | Sonnet | 204 | 28 | 113,88 | 119,7 |
-| Kontrolle | Opus | 69 | 2 | 64,51 | 27,1 |
-| Taskliste-Pflege | Opus | 65 | 4 | 39,51 | 1,2 |
+| Task | Sonnet | 208 | 28 | 115,68 | 120,8 |
+| Kontrolle | Opus | 71 | 2 | 66,57 | 27,9 |
+| Taskliste-Pflege | Opus | 68 | 4 | 41,15 | 1,2 |
 | Vorlage | Opus | 10 | 3 | 4,49 | 0,2 |
 
 Von den 37 Läufen mit Fehlercode liefen 35 ins Abo-Limit (Code 78, zusammen 3,39 USD) und 2 endeten an einem verweigerten Befehl (Code 77).
 
-Knapp die Hälfte des Geldes (108,51 USD) ging in die Steuerung: prüfen, Tasks schneiden, Florian berichten. Der Rest baute.
+Knapp die Hälfte des Geldes (112,22 USD) ging in die Steuerung: prüfen, Tasks schneiden, Florian berichten. Der Rest baute.
 
 ### Anteil ohne Florian
 
-Von den 366 Commits seit Beginn des Dauerbetriebs fallen 359 in das Zeitfenster eines Laufs (Abgleich der Commit-Zeiten mit `docs/laeufe.tsv`). Das ist eine Obergrenze: Florian hat teils parallel selbst mit Claude gearbeitet, etwa am Kissen c am 09.12. (`17fcf8c`). Auf das ganze Projekt gerechnet sind höchstens rund 69 % der Commits (359 von 523) ohne Florian entstanden.
+Von den 379 Commits seit Beginn des Dauerbetriebs fallen 370 in das Zeitfenster eines Laufs (Abgleich der Commit-Zeiten mit `docs/laeufe.tsv`). Das ist eine Obergrenze: Florian hat teils parallel selbst mit Claude gearbeitet, etwa am Kissen c am 09.12. (`17fcf8c`). Auf das ganze Projekt gerechnet sind höchstens rund 69 % der Commits (370 von 536) ohne Florian entstanden.
 
 Ohne Florian heißt nicht ohne seine Richtung. Ziele, Grundsätze und die Antworten auf 29 GitHub-Issues (Fragen und Rückmeldungen, `gh issue list --state all`) kamen von Florian.
 
 ## Was erreicht ist
+
+„Version 1“ und „Version 2“ sind hier die Etappen aus `TASKS.md`. Die fertige Version 1.0 umfasst beide, mit den unten genannten Lücken.
 
 **Version 1:** erreicht am 02.12. um 13:47 (`TASKS.md`, „Stand Version 1“).
 
@@ -61,7 +65,7 @@ Ohne Florian heißt nicht ohne seine Richtung. Ziele, Grundsätze und die Antwor
 - Die Bot-Prüfung überspringt die Strecken `downtown`, `midtown` und `bruecken` (`tests/race-route.test.js`, `UNGEPRUEFT`).
 - Die Südspitze ist ebenfalls übersprungen (`tests/island-route.test.js`). Der Nordflug ist eine Aufzeichnung mit der alten Steuerung (Task 201). Ein grünes `check:bots` sagt darüber also weniger, als der Name vermuten lässt.
 - Task 188 (kleine Hauskante lenkt in eine Lücke) ist als überholt blockiert.
-- Von Florian am 11./12.12. entschieden: README übernommen (#28), die fünf Ausprobier-Schalter entfernt (#29, Task 239), Ton beim Seilschuss kommt ganz weg (#25, Task 240).
+- Von Florian am 11./12.12. entschieden und erledigt: README übernommen (#28), die fünf Ausprobier-Schalter entfernt (#29, Task 239), Ton beim Seilschuss ganz weg (#25, Task 240).
 
 ## Was gut lief
 

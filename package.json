@@ -1,7 +1,7 @@
 {
   "name": "netzschwinger-nyc",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Netzschwinger: durch ein vereinfachtes 3D-New-York schwingen, im Browser mit Three.js",
   "type": "module",
   "scripts": {
