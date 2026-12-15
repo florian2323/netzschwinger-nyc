@@ -6,6 +6,8 @@
 
 **Jetzt losschwingen:** https://florian2323.github.io/netzschwinger-nyc/ (am Rechner: zum Schwingen braucht es Maus und Tastatur)
 
+**Wie das Spiel entstand:** https://florian2323.github.io/netzschwinger-nyc/projekt/ · **Dashboard:** https://florian2323.github.io/netzschwinger-nyc/dashboard/
+
 ## Steuerung
 
 | Taste | Wirkung |
@@ -46,7 +48,7 @@ Der Agent arbeitet eine Aufgabenliste ab, einen Schritt nach dem anderen und auc
 
 Am meisten Freiheit hat mir gebracht, dass ich mit dem Agenten über [GitHub-Issues](https://github.com/florian2323/netzschwinger-nyc/issues?q=is%3Aissue) rede und dafür keinen Chat offen haben muss. Fällt mir beim Spielen etwas auf, schreibe ich ein, zwei Sätze, und er macht daraus eine Aufgabe. Braucht er eine Entscheidung, legt er mir Vorschläge hin, und ich hake an, was mir gefällt, wenn ich Zeit habe. Als ich meldete, dass man am MacBook den Faden nicht loslassen kann, war die Lösung [23 Minuten später eingebaut](https://github.com/florian2323/netzschwinger-nyc/issues/27).
 
-Was das alles gekostet hat und wie selbstständig der Agent war, zeigen die Kennzahlen in `public/dashboard/`.
+Was das alles gekostet hat und wie selbstständig der Agent war, zeigt das [Dashboard](https://florian2323.github.io/netzschwinger-nyc/dashboard/), die ganze Geschichte mit allen Pannen der [Abschlussbericht](docs/abschlussbericht.md).
 
 ## Selbst starten
 

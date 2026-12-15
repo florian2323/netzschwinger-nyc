@@ -349,5 +349,6 @@ Belegt durch `public/dashboard/metrics.json`: bis 2026-12-04 nur Opus, Haiku in 
 | selbst etwas melden (Fehler, Wunsch, Idee, auch für einen Gast) | neues Issue mit der Vorlage „Rückmeldung“ https://github.com/florian2323/netzschwinger-nyc/issues/new?labels=feedback&template=feedback.md (Markierung `feedback`, Link auf dem Pult); der nächste Lauf macht daraus einen Task ganz oben, Antworten kommen im Issue mit 🤖 (Abschnitt 7, `directives/task-lauf.md`, „Rückmeldungen von Florian“) |
 | sehen, was die Läufe gemacht und gekostet haben | `docs/laeufe.tsv` |
 | was veröffentlicht wird | jeder Push auf `main` geht live (`.github/workflows/pages.yml`) |
+| die Erklärseite zum Projekt | `public/projekt/index.html` (Bilder in `public/projekt/bilder/`, Zahlen von Hand aus `docs/abschlussbericht.md`), live unter `/netzschwinger-nyc/projekt/` |
 
 - **Sightseeing-Tour** (Task 192): `TOURS` in `race.js` neben `ROUTES`, gleiche Mechanik (`createRace`), aber `tour: true`: Uhr steht, keine Bestzeit, kein Geist, kein Riss, `flyBots(null)`. Halte sind Namen oder `{ name, nth, label }`. Bots, Bestzeitspeicher und Bot-Tests laufen nur über `ROUTES`.

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netzschwinger NYC · Wie das Spiel entstand</title>
+<meta name="description" content="Ein Manhattan zum Durchschwingen im Browser, gebaut in 13 Tagen von einem KI-Agenten, der eine Aufgabenliste abarbeitet. Wie das funktioniert hat und was dabei schiefging.">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --grid: #e6e6e3;
+    --text-primary: #191919;
+    --text-secondary: #5f5f5f;
+    --accent: #d7263d;
+    --accent-2: #3157d5;
+    --good: #00a37a;
+    --bad: #e0601f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #1b1b1b;
+      --grid: #2e2e2e;
+      --text-primary: #efefef;
+      --text-secondary: #a3a3a3;
+      --accent: #ef4058;
+      --accent-2: #6b8cff;
+      --good: #19c296;
+      --bad: #f27a3a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-0); color: var(--text-primary); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent-2); }
+  .hero { position: relative; min-height: 78vh; display: flex; align-items: flex-end; color: #fff;
+          background: #1d2547 url("bilder/titel.jpg") center / cover no-repeat; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,10,25,.88) 0%, rgba(8,10,25,.35) 45%, rgba(8,10,25,0) 70%); }
+  .hero .inner { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 0 20px 56px; width: 100%; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 13px; opacity: .85; margin: 0 0 8px; }
+  h1 { font-size: clamp(36px, 7vw, 68px); line-height: 1.02; margin: 0 0 14px; letter-spacing: -.02em;
+       background: linear-gradient(90deg, #7d8cff, #ff5d6c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.lead { font-size: clamp(18px, 2.4vw, 22px); max-width: 40ch; margin: 0 0 26px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 650; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.45); }
+  main { max-width: 980px; margin: 0 auto; padding: 0 20px 64px; }
+  section { margin-top: 64px; }
+  h2 { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.01em; }
+  h3 { font-size: 18px; margin: 0 0 6px; }
+  .intro { font-size: 19px; max-width: 64ch; }
+  .muted { color: var(--text-secondary); }
+  .small { font-size: 14px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 24px; }
+  .tile { background: var(--surface-1); border-radius: 12px; padding: 16px 18px; }
+  .tile .value { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tile .label { color: var(--text-secondary); font-size: 14px; }
+
+  .gallery { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 24px; }
+  .gallery figure { margin: 0; background: var(--surface-1); border-radius: 12px; overflow: hidden; }
+  .gallery img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .gallery .stack { display: grid; gap: 12px; }
+  .gallery figcaption { font-size: 13px; color: var(--text-secondary); padding: 8px 12px; }
+  .gallery .tall img { height: auto; }
+
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; position: relative; }
+  .step { background: var(--surface-1); border-radius: 12px; padding: 16px; position: relative; border-top: 4px solid var(--accent-2); }
+  .step.who { border-top-color: var(--accent); }
+  .step .tag { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
+  .step p { margin: 6px 0 0; font-size: 15px; }
+  .step:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 50%; transform: translate(50%, -50%);
+       font-size: 22px; color: var(--text-secondary); }
+  .loop { margin-top: 14px; background: var(--surface-1); border-radius: 12px; padding: 14px 16px; font-size: 15px;
+          border-left: 4px solid var(--accent); }
+  @media (max-width: 760px) {
+    .flow { grid-template-columns: 1fr; }
+    .step:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -14px; transform: translate(50%, 50%); }
+    .gallery { grid-template-columns: 1fr; }
+  }
+
+  .timeline { list-style: none; padding: 0; margin: 24px 0 0; border-left: 2px solid var(--grid); }
+  .timeline li { position: relative; padding: 0 0 18px 22px; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-2); }
+  .timeline li.key::before { background: var(--accent); }
+  .timeline .date { font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .card { background: var(--surface-1); border-radius: 12px; padding: 18px 20px; }
+  .card.good { border-top: 4px solid var(--good); }
+  .card.bad { border-top: 4px solid var(--bad); }
+  .card ul { margin: 8px 0 0; padding-left: 18px; }
+  .card li { margin-bottom: 10px; font-size: 15.5px; }
+
+  .lessons { counter-reset: n; list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
+  .lessons li { counter-increment: n; background: var(--surface-1); border-radius: 12px; padding: 14px 18px 14px 58px; position: relative; }
+  .lessons li::before { content: counter(n); position: absolute; left: 16px; top: 12px; width: 28px; height: 28px; border-radius: 50%;
+       background: var(--accent-2); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+
+  .cta { margin-top: 64px; background: var(--surface-1); border-radius: 16px; padding: 28px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; }
+  .cta .btn.ghost { color: var(--text-primary); border-color: var(--grid); background: transparent; }
+  footer { max-width: 980px; margin: 0 auto; padding: 0 20px 40px; font-size: 13px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="inner">
+    <p class="kicker">Ein Spiel, gebaut mit einem KI-Agenten</p>
+    <h1>Netzschwinger NYC</h1>
+    <p class="lead">Spring vom Empire State Building und schwing dich an einem Faden durch ganz Manhattan, direkt im Browser.</p>
+    <div class="buttons">
+      <a class="btn primary" href="../">Jetzt losschwingen</a>
+      <a class="btn ghost" href="../dashboard/">Dashboard ansehen</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <h2>Was hier entstanden ist</h2>
+  <p class="intro">Rund 45 000 echte Gebäude von der Südspitze bis Inwood, mit ihren echten Grundrissen und Höhen, Dächern aus Luftbildern, Hudson und East River und fünf Brücken. Du hängst den Faden an Hochhäuser, Baukräne und Heißluftballons, jagst Ringe auf berühmten Dächern, fliegst Zeitrennen gegen deine eigene Bestzeit und zeichnest dir deine Figur selbst.</p>
+  <p class="intro">Gebaut hat das ein KI-Agent (Claude Code), in dreizehn Tagen und größtenteils, während ich etwas anderes gemacht oder geschlafen habe. Ich habe Ziele vorgegeben, Geschmacksfragen entschieden und gespielt. Diese Seite erzählt, wie das funktioniert hat.</p>
+
+  <div class="gallery">
+    <figure><img src="bilder/chrysler.jpg" alt="Die Krone des Chrysler Building mit einem roten Zielring um die Spitze" loading="lazy"><figcaption>Chrysler Building: der Maßstab für alle anderen Wahrzeichen</figcaption></figure>
+    <div class="stack">
+      <figure><img src="bilder/brooklyn.jpg" alt="Blick über die Fahrbahn der Brooklyn Bridge auf ihren gotischen Turm" loading="lazy"><figcaption>Unter der Brooklyn Bridge hindurch</figcaption></figure>
+      <figure><img src="bilder/metlife.jpg" alt="Midtown von oben mit dem Met Life Tower und seiner Uhr" loading="lazy"><figcaption>Midtown bei Abendlicht</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="value">13</div><div class="label">Tage vom leeren Ordner bis Version 1.0</div></div>
+    <div class="tile"><div class="value">536</div><div class="label">Commits</div></div>
+    <div class="tile"><div class="value">357</div><div class="label">automatische Läufe des Agenten</div></div>
+    <div class="tile"><div class="value">≈ 69 %</div><div class="label">der Commits entstanden ohne mich (höchstens)</div></div>
+    <div class="tile"><div class="value">29</div><div class="label">GitHub-Issues als Gespräch zwischen uns</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Wie der Agent arbeitet</h2>
+  <p class="intro">Statt mit dem Agenten zu chatten, habe ich ihm eine Aufgabenliste, Ziele und ein paar Grundsätze gegeben. Ein kleines Skript auf einem alten Mac mini startet ihn dann immer wieder neu, Tag und Nacht, und jeder Lauf erledigt genau einen Schritt.</p>
+
+  <div class="flow">
+    <div class="step who"><div class="tag">Ich</div><h3>Ziele und Geschmack</h3><p>Ich lege fest, wohin es gehen soll, etwa „jedes Ende der Insel erreichbar“, und entscheide, was mir gefällt.</p></div>
+    <div class="step"><div class="tag">Pflege-Lauf</div><h3>Aufgaben schneiden</h3><p>Ein Lauf liest meine Rückmeldungen und macht aus den Zielen kleine Aufgaben, jede mit einem prüfbaren „Fertig, wenn“.</p></div>
+    <div class="step"><div class="tag">Task-Lauf</div><h3>Einen Schritt bauen</h3><p>Ein Lauf nimmt die oberste Aufgabe, baut sie, testet und speichert. Dann ist Schluss, und der nächste fängt frisch an.</p></div>
+    <div class="step"><div class="tag">Kontroll-Lauf</div><h3>Prüfen, dann veröffentlichen</h3><p>Alle fünf Commits prüft ein eigener Lauf die Arbeit der anderen. Erst wenn alles grün ist, geht es online.</p></div>
+  </div>
+  <div class="loop"><strong>Und zurück zu mir über GitHub-Issues:</strong> Fällt mir beim Spielen etwas auf, schreibe ich ein, zwei Sätze in ein Issue. Braucht der Agent eine Entscheidung, legt er mir dort Vorschläge mit Vor- und Nachteilen hin, und ich hake an, was mir gefällt, wenn ich Zeit habe. Als ich meldete, dass man am MacBook den Faden ohne Rechtsklick nicht loslassen kann, war die Lösung <a href="https://github.com/florian2323/netzschwinger-nyc/issues/27">23 Minuten später eingebaut</a>.</div>
+
+  <p class="muted small" style="margin-top:14px">Wie viele Tokens, Läufe und Tests es jeden Tag waren und wie selbstständig der Agent gearbeitet hat, zeigt das <a href="../dashboard/">Dashboard</a>. Die Kosten dort sind Rechenwerte aus dem Tokenverbrauch (rund 228 USD für alle automatischen Läufe); gearbeitet wurde mit einem Abo.</p>
+</section>
+
+<section>
+  <h2>Zwei Wochen im Zeitraffer</h2>
+  <ul class="timeline">
+    <li><span class="date">30.11.</span>Leerer Ordner, erste Anleitungen für den Agenten, eine Aufgabenliste.</li>
+    <li class="key"><span class="date">02.12.</span>Version 1: ganz Manhattan aus echten Daten, Schwingen von A bis Z, online auf GitHub Pages.</li>
+    <li class="key"><span class="date">04.12.</span>Der Dauerbetrieb startet. Ab jetzt arbeitet der Agent auch nachts.</li>
+    <li><span class="date">07.12.</span>Fragen und Rückmeldungen laufen über GitHub-Issues. Vom Empire State Building aus sieht man in jeder Richtung mehrere Wahrzeichen.</li>
+    <li><span class="date">09.12.</span>Neue Steuerung, Ballons und Baukräne zum Festhalten, eine Sightseeing-Tour, Musik.</li>
+    <li><span class="date">11.12.</span>Schlussstrich: keine neuen Details mehr. Aufräumen, Erklären, Übergabe der Bots an ein eigenes Projekt.</li>
+    <li class="key"><span class="date">14.12.</span>Version 1.0.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Was gut lief, was schiefging</h2>
+  <div class="two">
+    <div class="card good">
+      <h3>Gut</h3>
+      <ul>
+        <li><strong>Issues statt Chat.</strong> Die Arbeit ging weiter, auch wenn ich nicht davorsaß, und meine Antworten kamen an, wann es mir passte.</li>
+        <li><strong>Die Kontrolle fing echte Fehler.</strong> Neue Ballons im Central Park lenkten einen Testflug ab. Der Kontroll-Lauf fand das, bevor es online ging.</li>
+        <li><strong>Ehrlich aufgeben.</strong> Konnte ein Lauf eine Verbesserung nicht belegen, nahm er seinen Code zurück und schrieb auf, warum.</li>
+        <li><strong>Beim dritten Flicken fragen.</strong> Statt die dritte Sonderregel für Wände zu stapeln, fragte der Agent nach. Daraus entstand eine bessere Lösung.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h3>Schief</h3>
+      <ul>
+        <li><strong>Eine Liste, die sich selbst auffüllt.</strong> Die Regel „immer fünf Aufgaben bereithalten“ ließ den Agenten zuletzt immer neue Details an Wahrzeichen erfinden, bis ich das gestoppt habe.</li>
+        <li><strong>Ein Briefkasten, den niemand leerte.</strong> Meine ersten Antworten lagen auf einer Seite, die die automatischen Läufe gar nicht lesen konnten. Zwei Tage blieb alles liegen.</li>
+        <li><strong>Teure Messungen ohne Ergebnis.</strong> Die lernenden Bots brauchten Stunden je Messung, und das Ergebnis hing mehr vom Zufall ab als von der Änderung.</li>
+        <li><strong>Das falsche Haus geschmückt.</strong> Drei Tage trug ein Nachbarhaus die Details des UNO-Gebäudes, bis es auf einem Bild auffiel.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Was ich beim nächsten Mal gleich so mache</h2>
+  <ol class="lessons">
+    <li>Vor dem ersten Dauerbetrieb einmal durchspielen, dass der Agent meine Antworten auch wirklich abholen kann.</li>
+    <li>Keine Mindestzahl an Aufgaben. Eine leere Liste ist ein gutes Ergebnis, dann hält der Agent an und fragt.</li>
+    <li>Jedes Ziel bekommt ein Ende. Ist es erreicht, wird es geschlossen, statt tagelang weiter zu verfeinern.</li>
+    <li>Jede Aufgabe bekommt ein Zeitbudget. Wer nach einer halben Stunde Messen keinen Beleg hat, hört auf und berichtet.</li>
+  </ol>
+  <p class="muted small" style="margin-top:14px">Alle Zahlen mit Quellen, die ganze Liste der Pannen und was offen bleibt, steht im <a href="https://github.com/florian2323/netzschwinger-nyc/blob/main/docs/abschlussbericht.md">Abschlussbericht</a>.</p>
+</section>
+
+<div class="cta">
+  <div>
+    <h2 style="margin:0 0 4px">Probier es selbst</h2>
+    <p class="muted" style="margin:0">Am Rechner mit Maus und Tastatur, ohne Installation.</p>
+  </div>
+  <div class="buttons">
+    <a class="btn primary" href="../">Spielen</a>
+    <a class="btn ghost" href="https://github.com/florian2323/netzschwinger-nyc">Code auf GitHub</a>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  Gebäude: NYC Open Data · Luftbilder: NYS ITS Geospatial Services · Empire State Building und Brücken: © OpenStreetMap-Mitwirkende (ODbL) · Gebaut mit Claude Code, Three.js und Vite.
+</footer>
+
+</body>
+</html>
